@@ -3,7 +3,7 @@
 // Favoritos; depois a barra de categorias com ícones e a grade com ✓ no que está em uso. Tocar num item abre a
 // folha de baixo para vestir/tirar ou colocar/guardar (e favoritar). Embaixo, Roupas / Casa / Coleção.
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Blocks, BrickWall, Camera, Check, Crown, Eye, EyeOff, Gem, Glasses, Grid2x2, Heart, Lamp, LayoutGrid, Library, Palette, PawPrint, Shirt, Sofa, Sparkles, ToyBrick, X } from 'lucide-react';
+import { Home, Blocks, BrickWall, Camera, Check, Crown, Eye, EyeOff, Gem, Glasses, Grid2x2, Heart, Lamp, LayoutGrid, Library, Palette, PawPrint, Shirt, Sofa, Sparkles, ToyBrick, X } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { Room } from '../components/Room';
 import { ItemIcon } from '../components/ItemIcon';
@@ -12,16 +12,15 @@ import { Seg, toast } from '../components/ui';
 import { HOUSE_KINDS, ITEMS, KIND_LABEL, WEARABLE_KINDS, type Item, type ItemKind } from '../data/items';
 import { FURS, type Fur } from '../data/fur';
 import { periodOf } from '../data/lines';
-import { isPremium, owned, placeItem, setFloor, setWallpaper, storeItem, takePhoto, toggleFavorite, unwear, updatePet, useApp, wear } from '../lib/store';
+import { applySet, clearSet, currentSet, houseSets, isPremium, owned, placeItem, setFloor, setWallpaper, storeItem, takePhoto, toggleFavorite, unwear, updatePet, useApp, wear } from '../lib/store';
 import { rarityOf } from '../shared/game/catalog';
 import { play } from '../lib/sound';
 import { AlbumView, InventoryView, WorkshopView } from './Collection';
-import { DressUp } from './DressUp';
 import type { State, WearSlot } from '../types';
 
 type Part = 'roupas' | 'casa' | 'colecao';
 type WearCat = 'tudo' | 'fav' | WearSlot | 'pelagem';
-type HouseCat = 'tudo' | 'fav' | 'movel' | 'decor' | 'brinquedo' | 'parede' | 'piso';
+type HouseCat = 'tudo' | 'fav' | 'conjuntos' | 'movel' | 'decor' | 'brinquedo' | 'parede' | 'piso';
 
 const WEAR_CATS: [WearCat, string, ReactNode][] = [
   ['tudo', 'Tudo', <LayoutGrid key="a" />],
@@ -36,6 +35,7 @@ const WEAR_CATS: [WearCat, string, ReactNode][] = [
 const HOUSE_CATS: [HouseCat, string, ReactNode][] = [
   ['tudo', 'Tudo', <LayoutGrid key="a" />],
   ['fav', 'Favoritos', <Heart key="b" />],
+  ['conjuntos', 'Conjuntos', <Home key="h" />],
   ['movel', 'Móveis', <Sofa key="c" />],
   ['decor', 'Decoração', <Lamp key="d" />],
   ['brinquedo', 'Brinquedos', <ToyBrick key="e" />],
@@ -167,7 +167,6 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
   const [wcat, setWcat] = useState<WearCat>('tudo');
   const [hcat, setHcat] = useState<HouseCat>('tudo');
   const [hide, setHide] = useState(false);
-  const [dress, setDress] = useState(false);
   const [open, setOpen] = useState<Entry | null>(null);
   const [loading, setLoading] = useState(false);
   const timer = useRef<number | undefined>(undefined);
@@ -271,17 +270,10 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
       </div>
       <div className="bag2-bar">
         {part === 'roupas' ? (
-          <>
-            <button className="bag2-act" onClick={() => (setHide((h) => !h), play('toque'))} aria-pressed={hide}>
-              {hide ? <Eye size={22} /> : <EyeOff size={22} />}
-              <span>{hide ? 'Mostrar casa' : 'Esconder casa'}</span>
-            </button>
-            <button className="bag2-act is-dress" onClick={() => (play('abrir'), setDress(true))}>
-              <Shirt size={22} />
-              <span>Provador</span>
-            </button>
-            <DressUp open={dress} onClose={() => setDress(false)} />
-          </>
+          <button className="bag2-act" onClick={() => (setHide((h) => !h), play('toque'))} aria-pressed={hide}>
+            {hide ? <Eye size={22} /> : <EyeOff size={22} />}
+            <span>{hide ? 'Mostrar casa' : 'Esconder casa'}</span>
+          </button>
         ) : (
           <span className="bag2-act is-name">
             <PawPrint size={22} />
@@ -307,7 +299,9 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
       </div>
       <div className="bag2-list">
         {loading && <Loading />}
-        {list.length ? (
+        {part === 'casa' && hcat === 'conjuntos' ? (
+          <SetsView />
+        ) : list.length ? (
           <div className={`bag2-grid ${loading ? 'is-loading' : ''}`}>
             {list.map((e) => (
               <Tile key={entryId(e)} entry={e} on={isOn(e)} fur={s.pet.fur} onTap={setOpen} />
@@ -342,6 +336,61 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
         />
       )}
     </>
+  );
+}
+
+/** Conjuntos de casa: montar um conjunto inteiro (casa de arena ou coleção) ou tirar o conjunto de agora. */
+function SetsView() {
+  const s = useApp();
+  const sets = houseSets(s);
+  const now = currentSet(s);
+  return (
+    <div className="sets">
+      <button
+        className="sets-clear"
+        onClick={() => {
+          clearSet();
+          play('toque');
+          toast('Conjunto tirado. Os móveis voltaram para a Bolsa.');
+        }}
+        disabled={!s.house.items.length}
+      >
+        <X size={18} strokeWidth={3} /> Tirar o conjunto (deixar a casa vazia)
+      </button>
+      <div className="sets-grid">
+        {sets.map((st) => (
+          <button
+            key={st.id}
+            className={`sets-card ${now === st.id ? 'is-on' : ''}`}
+            onClick={() => {
+              if (now === st.id) return;
+              applySet(st.id);
+              play('colocar');
+              toast(`Conjunto ${st.name} montado!`);
+            }}
+            aria-pressed={now === st.id}
+          >
+            <span className="sets-art" aria-hidden="true">
+              <span className="sets-wall" style={{ background: WALLPAPER_CSS[st.house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} />
+              <span className="sets-floor" style={{ background: FLOOR_CSS[st.house.floor] ?? FLOOR_CSS['f-madeira'] }} />
+              <span className="sets-items">
+                {st.house.items.slice(0, 4).map((it) => {
+                  const item = ITEMS.find((i) => i.id === it.itemId);
+                  return item ? <ItemIcon key={it.uid} item={item} size={22} /> : null;
+                })}
+              </span>
+            </span>
+            <b>{st.name}</b>
+            <small>{now === st.id ? 'Montado agora' : st.from === 'arena' ? 'Casa da arena' : 'Coleção'}</small>
+            {now === st.id && (
+              <span className="bag2-check" aria-hidden="true">
+                <Check size={13} strokeWidth={4} />
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

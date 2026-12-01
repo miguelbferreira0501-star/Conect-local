@@ -1,8 +1,8 @@
 // O desenho pequeno de um item: móvel, decoração, parede, piso ou roupa (vestida num Lumbi pequenininho).
+import { StillPet } from './StillPet';
 import { memo, useEffect, useRef } from 'react';
 import { Furniture, FLOOR_CSS, Garland, WALLPAPER_CSS } from './Furniture';
 import { KitLite } from './room/kit';
-import { Hamster } from './Hamster';
 import { Glyph } from './art';
 import { WEARABLE_KINDS, type Item } from '../data/items';
 
@@ -63,16 +63,10 @@ function OtherIcon({ item, size, fur }: { item: Item; size: number; fur: string 
   if (item.kind === 'parede') return <span className="block rounded-xl" style={{ width: size * 1.3, height: size * 1.3, background: WALLPAPER_CSS[item.id] }} />;
   if (item.kind === 'piso') return <span className="block rounded-xl" style={{ width: size * 1.3, height: size * 1.3, background: FLOOR_CSS[item.id] }} />;
   if (WEARABLE_KINDS.includes(item.kind)) {
+    // vira imagem depois do primeiro desenho: grades com muitas roupas ficam leves
     return (
       <span className="icon-still">
-        <Hamster
-          growth={1}
-          fur={fur}
-          outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [item.kind]: item.id }}
-          size={Math.round(size * 1.65)}
-          idle={false}
-          label={item.name}
-        />
+        <StillPet fur={fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [item.kind]: item.id }} size={Math.round(size * 1.65)} label={item.name} />
       </span>
     );
   }

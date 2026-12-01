@@ -1395,6 +1395,55 @@ export function unwear(slot: WearSlot) {
   commit({ ...state, pet: { ...state.pet, outfit: { ...state.pet.outfit, [slot]: null } as Outfit } });
 }
 
+// ---------- Conjuntos de casa (Bolsa → Casa → Conjuntos) ----------
+
+export interface HouseSet {
+  id: string;
+  name: string;
+  house: State['house'];
+  /** De onde veio: casa de uma arena ou coleção comprada na loja. */
+  from: 'arena' | 'colecao';
+}
+
+/** Conjuntos que a pessoa pode usar: as casas das arenas já abertas e as coleções que ela comprou inteiras. */
+export function houseSets(s: State): HouseSet[] {
+  const out: HouseSet[] = [];
+  const top = currentArena(s);
+  for (const a of gameCfg().arenas) if (a.n <= top) out.push({ id: `arena-${a.n}`, name: a.name, house: arenaHouse(a.n), from: 'arena' });
+  for (const st of STYLES) {
+    if (!styleIds(st).every((id) => owned(s, id))) continue;
+    out.push({ id: st.id, name: st.name, house: { wallpaper: st.wallpaper, floor: st.floor, items: st.items.map((it, i) => ({ uid: `${st.id}-${i}`, itemId: it.itemId, x: it.x, y: it.y, z: i + 1 })) }, from: 'colecao' });
+  }
+  return out;
+}
+
+/** O conjunto que está montado agora na casa (mesma parede, piso e móveis), se houver. */
+export function currentSet(s: State): string | null {
+  const key = (h: State['house']) => `${h.wallpaper}|${h.floor}|${h.items.map((i) => i.itemId).sort().join(',')}`;
+  const now = key(s.house);
+  return houseSets(s).find((st) => key(st.house) === now)?.id ?? null;
+}
+
+/** Monta um conjunto na casa de agora (os móveis de antes voltam para a Bolsa). Só entra o que é da pessoa. */
+export function applySet(id: string): boolean {
+  const set = houseSets(state).find((st) => st.id === id);
+  if (!set) return false;
+  const left: Record<string, number> = { ...state.inventory };
+  const items = set.house.items
+    .filter((it) => (left[it.itemId] ?? 0) > 0 && (left[it.itemId] = (left[it.itemId] ?? 0) - 1) >= 0)
+    .map((it, i) => ({ ...it, uid: uid(), z: i + 1 }));
+  const wallpaper = owned(state, set.house.wallpaper) ? set.house.wallpaper : state.house.wallpaper;
+  const floor = owned(state, set.house.floor) ? set.house.floor : state.house.floor;
+  commit({ ...state, house: { ...state.house, wallpaper, floor, items } });
+  return true;
+}
+
+/** Tira o conjunto: a casa fica vazia, com parede e piso simples (tudo volta para a Bolsa). */
+export function clearSet() {
+  const base = arenaHouse(1);
+  commit({ ...state, house: { ...state.house, wallpaper: owned(state, base.wallpaper) ? base.wallpaper : state.house.wallpaper, floor: owned(state, base.floor) ? base.floor : state.house.floor, items: [] } });
+}
+
 export function setWallpaper(id: string) {
   if (owned(state, id)) commit({ ...state, house: { ...state.house, wallpaper: id } });
 }

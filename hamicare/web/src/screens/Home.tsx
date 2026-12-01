@@ -1,6 +1,6 @@
 import { PlusWeeklyCard } from '../components/PlusWeekly';
 import { MoonTeaser } from '../components/MoonTeaser';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Flame, Mail, Plus } from 'lucide-react';
 import { StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
@@ -30,7 +30,7 @@ import { JourneyCard, useKcalPop } from '../components/Journey';
 import { TaskRow } from '../components/TaskRow';
 import { MealCard } from '../components/MealPlan';
 import { Modal, Sheet, toast } from '../components/ui';
-import { MOODS, periodOf, petLine } from '../data/lines';
+import { MOODS, periodOf } from '../data/lines';
 import { placeById } from '../data/world';
 import { streakOf } from '../logic/streak';
 import { homeArenaOf, dayGoalOf, setDayGoal, dayOf, finishAdventure, kcalOf, care as doCare, todayKey, todayTasks, toggleTask, useApp, type AdventureResult } from '../lib/store';
@@ -142,11 +142,6 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
   const { layer } = useKcalPop();
   const dir = s.journey.dir;
 
-  const line = useMemo(
-    () => petLine({ period, battery: day.battery, done, total: tasks.length, user: s.profile.name, seed: s.seed + today.length + done, stats: s.pet.stats, sleeping: s.pet.sleeping }),
-    [period, day.battery, done, tasks.length, s.profile.name, s.seed, today, s.pet.stats, s.pet.sleeping],
-  );
-
   const adv = s.adventure;
   const advPlace = adv ? placeById(adv.placeId) : null;
   const advLeft = adv ? Math.max(0, Math.ceil((adv.endsAt - now) / 60_000)) : 0;
@@ -182,7 +177,6 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
   // O que ele está fazendo nesta visita (muda a cada vez que a pessoa abre o app).
   const [activity] = useState<Activity>(() => activityForVisit(new Date().getHours()));
   const act = ACTIVITIES[activity];
-  const [actLine] = useState(() => act.lines[Math.floor(Math.random() * act.lines.length)]);
   const busy = condOn || justFixed;
   const hardDay = day.battery === 1;
   // Ao abrir o app ele pode estar dormindo: na caminha (se tiver cama na casa) ou cochilando no chão. Um toque acorda.
@@ -362,25 +356,18 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             )}
           </div>
         )}
-        {!adv && !s.trek && !showMemo && (
-          <div className={`hr-bubble ${condOn && !furniture.line ? 'is-need' : ''}`}>
-            <p>{napping || sittingNow ? actLine : moonHop && !furniture.line ? 'Uau! Aqui na Lua eu pulo bem alto e caio devagarinho!' : furniture.line ?? (s.pet.sleeping ? line : justFixed ? CONDITIONS[cond].fixed : condOn ? askText(cond, need) : hardDay ? line : actLine)}</p>
-            {condOn && !furniture.line && !s.pet.sleeping && (
-              <button className="hr-need" onClick={scrollToTasks} aria-label={`${Math.min(done, need)} de ${need} tarefas feitas. Ver as tarefas`}>
-                <span className="hr-need-bar" aria-hidden="true">
-                  <i style={{ width: `${(Math.min(done, need) / need) * 100}%` }} />
-                </span>
-                <b>
-                  {Math.min(done, need)}/{need}
-                </b>
-                <ChevronRight size={16} />
-              </button>
-            )}
-            {!condOn && !day.mood && !furniture.use && (
-              <button onClick={() => openCheckin()}>
-                Como você está agora? <ChevronRight size={18} />
-              </button>
-            )}
+        {/* Sem frases em cima do Lumbi: só o lembrete de quantas tarefas faltam quando ele precisa de cuidado. */}
+        {!adv && !s.trek && !showMemo && condOn && !furniture.line && !s.pet.sleeping && (
+          <div className="hr-bubble is-need is-pill">
+            <button className="hr-need" onClick={scrollToTasks} aria-label={`${askText(cond, need)} ${Math.min(done, need)} de ${need} tarefas feitas. Ver as tarefas`}>
+              <span className="hr-need-bar" aria-hidden="true">
+                <i style={{ width: `${(Math.min(done, need) / need) * 100}%` }} />
+              </span>
+              <b>
+                {Math.min(done, need)}/{need}
+              </b>
+              <ChevronRight size={16} />
+            </button>
           </div>
         )}
         {!trekTheme && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver o quintal ›' : '‹ arraste para ver a casa ›'}</span>}

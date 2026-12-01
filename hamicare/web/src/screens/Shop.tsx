@@ -1,8 +1,9 @@
 // A Loja: a rua das lojinhas (portas grandes coloridas) e a loja em tela cheia, como um cantinho próprio:
 // o Lumbi vendedor no alto, fundo marrom, quadradinhos só com o desenho e o preço (o nome aparece ao tocar)
 // e abas da loja embaixo (Vendinha, Roupas, Casa, Comida e Baús).
-import { DressUp } from './DressUp';
 import { HouseStyles, ThemeCollections } from './StoreTab';
+import { StillPet } from '../components/StillPet';
+import type { Outfit } from '../types';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronLeft, ChevronRight, Crown, Gift, Heart, Lock } from 'lucide-react';
@@ -43,24 +44,6 @@ const DOOR_TEXT: Record<ShopId, string> = {
 };
 
 /** A aba Loja: uma porta grande e colorida para cada lojinha. */
-/** Faixa do Ateliê que abre o Provador (montar o look com todas as peças e cores). */
-function DressBanner({ onPlus }: { onPlus: () => void }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button className="dz-banner" onClick={() => (play('abrir'), setOpen(true))} data-sound="none">
-        <span className="dz-banner-ico" aria-hidden="true">👗</span>
-        <span className="min-w-0 flex-1 text-left">
-          <b>Provador</b>
-          <small>Prove tudo, escolha as cores e monte seus looks</small>
-        </span>
-        <ChevronRight size={22} strokeWidth={3} />
-      </button>
-      <DressUp open={open} onClose={() => setOpen(false)} onPlus={onPlus} />
-    </>
-  );
-}
-
 export function ShopHub({ onPlus, onGift }: { onPlus: () => void; onGift: (itemId: string) => void }) {
   const s = useApp();
   const pending = s.game.pendingChests.length;
@@ -141,7 +124,6 @@ function ShopMode({ shop, onShop, onClose, onPlus, onGift }: { shop: ShopId; onS
               </section>
             </>
           )}
-          {shop === 'roupas' && <DressBanner onPlus={onPlus} />}
           {(shop === 'roupas' || shop === 'casa' || shop === 'comida') && <AisleBody key={shop} kinds={AISLES[shop]} looks={shop === 'roupas'} onTry={openTry} onPlus={onPlus} />}
           {shop === 'baus' && (
             <div className="sm-chests">
@@ -217,7 +199,7 @@ function ShopTile({ item, onTry }: { item: Item; onTry: (item: Item, list?: Item
         )}
         {count > 0 && <span className="sm-badge sm-badge-count" aria-hidden="true">x{count}</span>}
         <span className={`sm-art ${item.kind === 'chapeu' || item.kind === 'oculos' ? 'is-head' : item.kind === 'roupa' ? 'is-body' : ''}`} aria-hidden="true">
-          {wear ? <Hamster fur={s.pet.fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [item.kind]: item.id }} size={86} idle={false} growth={1} /> : <ItemIcon item={item} size={item.svg ? 44 : 36} />}
+          {wear ? <StillPet fur={s.pet.fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [item.kind]: item.id }} size={86} /> : <ItemIcon item={item} size={item.svg ? 44 : 36} />}
         </span>
         <span className="sm-price" aria-hidden="true">
           {res === 'ja-tem' ? (
@@ -361,7 +343,7 @@ export function LookTiles({ onPlus }: { onPlus: () => void }) {
                 </span>
               )}
               <span className="sm-art" aria-hidden="true">
-                <Hamster fur={s.pet.fur} outfit={outfit} size={118} idle={false} growth={1} />
+                <StillPet fur={s.pet.fur} outfit={outfit} size={118} />
               </span>
               <span className="sm-price" aria-hidden="true">
                 {all ? (
@@ -422,7 +404,9 @@ export function TryOn({ item, list, onPick, onClose, onPlus, onGift }: { item: I
           </div>
         ) : wear ? (
           <div key={item.id} className="fit-pet">
-            <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={outfit} mood="feliz" size={250} label={`${s.pet.name} com ${item.name}`} growth={1} />
+            <span className="fit-float">
+              <StillPet fur={s.pet.fur} outfit={outfit as Outfit} mood="feliz" size={250} label={`${s.pet.name} com ${item.name}`} />
+            </span>
           </div>
         ) : (
           <div key={item.id} className="fit-pet">
@@ -471,7 +455,7 @@ export function TryOn({ item, list, onPick, onClose, onPlus, onGift }: { item: I
             return (
               <button key={it.id} className={`fit-pick ${it.id === item.id ? 'is-on' : ''}`} onClick={() => (play('vestir'), onPick(it))} aria-label={it.name} data-sound="none">
                 <span className={`sm-art ${it.kind === 'chapeu' || it.kind === 'oculos' ? 'is-head' : ''}`}>
-                  {WEARABLE_KINDS.includes(it.kind) ? <Hamster fur={s.pet.fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [it.kind]: it.id }} size={70} idle={false} growth={1} /> : <ItemIcon item={it} size={30} />}
+                  {WEARABLE_KINDS.includes(it.kind) ? <StillPet fur={s.pet.fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [it.kind]: it.id }} size={70} /> : <ItemIcon item={it} size={30} />}
                 </span>
                 {r === 'plus' && <span className="fit-pick-tag">PLUS</span>}
                 {r === 'ja-tem' && <span className="fit-pick-tag is-own">✓</span>}
@@ -536,7 +520,7 @@ export function PlusShowcase({ onTry, onAll }: { onTry: (item: Item, list?: Item
               <button className="plus-tile" onClick={() => onTry(item)} aria-label={`${wear ? 'Provar' : 'Ver na casa'}: ${item.name}`}>
                 <span className="plus-tile-art">
                   {wear ? (
-                    <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [item.kind]: item.id }} size={92} idle={false} label={item.name} growth={1} />
+                    <StillPet fur={s.pet.fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [item.kind]: item.id }} size={92} label={item.name} />
                   ) : (
                     <ItemIcon item={item} size={44} />
                   )}
