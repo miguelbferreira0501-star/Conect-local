@@ -1,11 +1,12 @@
-// Banner "Os hábitos estão melhores juntos!" (Início, depois das tarefas): o Lumbi acenando e um botão
-// para convidar amigos. O X esconde por 7 dias (fica guardado só neste aparelho).
+// Banner "Os hábitos estão melhores juntos!" (Início, depois das tarefas): o Lumbi e um botão que leva
+// para a área de amigos. O X esconde por 7 dias (fica guardado só neste aparelho).
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import { PetAct } from './LivePet';
+import { Hamster } from './Hamster';
 import { useApp } from '../lib/store';
 
 const KEY = 'hamicare:amigos-banner';
+const NO_OUTFIT = { chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null };
 const HIDE_DAYS = 7;
 
 function hiddenNow() {
@@ -44,7 +45,8 @@ export function FriendsBanner({ onInvite }: { onInvite?: () => void }) {
       <div className="fb-pet" aria-hidden="true">
         <span className="fb-spark is-a" />
         <span className="fb-spark is-b" />
-        <PetAct t="acenar" size={128} every={5200} quiet />
+        {/* o Lumbi do banner fica paradinho e sem roupa (leve e igual para todo mundo) */}
+        <Hamster fur={s.pet.fur} outfit={NO_OUTFIT} size={128} idle={false} mood="feliz" label="" growth={1} />
         <span className="fb-shadow" />
       </div>
       <span className="sr-only">{s.pet.name} quer conhecer seus amigos.</span>
