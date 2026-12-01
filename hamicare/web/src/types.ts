@@ -350,6 +350,8 @@ export interface State {
   itemMeta?: Record<string, ItemMeta>;
   /** Itens favoritos da Bolsa (coração). */
   favorites?: string[];
+  /** Looks montados no Provador (até 8), para trocar com um toque. */
+  myLooks?: { id: string; name: string; outfit: Outfit }[];
   /** Curva de níveis nova aplicada (o XP antigo foi convertido sem perder nível). */
   xpV?: number;
   /** Lembrança do Lumbi já mostrada: o dia e qual (uma por dia, nunca a mesma de ontem). */

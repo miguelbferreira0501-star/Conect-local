@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, Flame, Mail, Plus } from 'lucide-react';
 import { StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
+import { FriendsBanner } from '../components/FriendsBanner';
 import { MOON_N } from '../data/arenas';
 import { MoonOutdoors, OUTDOOR_W, Outdoors, outdoorGround, type YardTheme } from '../components/Outdoors';
 import { gameCfg } from '../lib/game';
@@ -20,7 +21,8 @@ import { destById } from '../data/destinations';
 import { TrailCard, WeekReportCard } from '../components/Trail';
 import { unreadMail } from '../lib/mail';
 import { SleepingHami } from '../components/SleepingHami';
-import { DogPose } from '../components/DogPose';
+import { SitPet } from '../components/SitPet';
+import { WALLPAPER_CSS } from '../components/Furniture';
 import { openCheckin } from '../components/MoodCheckin';
 import { WalletSheet } from './Collection';
 import { TeamHomeCard } from './social/Team';
@@ -59,6 +61,8 @@ export function useNow(ms: number) {
 
 /** Altura do cenário do Início: mais baixo, para as tarefas aparecerem sem precisar rolar (como no app do gatinho). */
 const ROOM_H = 330;
+/** Largura do Lumbi sentado (adulto): a cabeça fica do mesmo tamanho de quando ele está em pé (LivePet 140). */
+const SIT_W = 136;
 
 export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, onWorld, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onArenas: () => void; onPlus: () => void; onTeam: () => void; onWorld?: (tab?: 'arenas' | 'casa' | 'mapa') => void; onBag?: () => void; onInvite?: () => void }) {
   const [areaOpen, setAreaOpen] = useState(false);
@@ -238,7 +242,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
     </button>
   ) : sittingNow ? (
     <button className="sleep-spot sit-spot" onClick={() => (setAwake(true), play('latido'))} aria-label={`${s.pet.name} sentadinho. Toque para ele levantar`} data-sound="none">
-      <DogPose kind="senta" fur={s.pet.fur} outfit={s.pet.outfit} width={132} label="" />
+      <SitPet fur={s.pet.fur} outfit={s.pet.outfit} width={SIT_W} />
     </button>
   ) : (
     <div className="relative">
@@ -278,7 +282,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
   return (
     <div className="grid gap-4">
       {layer}
-      <section className="home-room" aria-label={`Casa do ${s.pet.name}`}>
+      <section className={`home-room ${s.trek && trekTheme ? 'is-trek' : outside ? 'is-out' : 'is-in'}`} style={{ ['--hr-top' as string]: WALLPAPER_CSS[s.house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} aria-label={`Casa do ${s.pet.name}`}>
         {s.trek && trekTheme ? (
           <TrekScene theme={trekTheme} height={ROOM_H}>
             <WalkingHami fur={s.pet.fur} outfit={s.pet.outfit} size={148} />
@@ -409,7 +413,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
           </span>
         </button>
       </section>
-      <PlusBanner onOpen={onPlus} onInvite={onInvite} />
+      <PlusBanner onOpen={onPlus} />
       <TrekGo open={trekGo && !s.trek} onClose={() => setTrekGo(false)} onGo={() => (setTrekGo(false), startTrek() && setTrekStart(true))} />
       <DestinationSheet open={destOpen} onClose={() => setDestOpen(false)} />
       <DayGoalSheet open={areaOpen} onClose={() => setAreaOpen(false)} total={tasks.length} />
@@ -467,6 +471,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
         )}
         <AddTaskSheet open={addOpen} onClose={() => setAddOpen(false)} />
       </section>
+      <FriendsBanner onInvite={onInvite} />
 
       <details className="hc-more" open={moreOpen} onToggle={(e) => setMoreOpen((e.target as HTMLDetailsElement).open)}>
         <summary>

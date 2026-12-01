@@ -73,10 +73,13 @@ interface Props {
 
 let seq = 0;
 
-type Beat = 'glance-l' | 'glance-r' | 'ear' | 'tilt' | 'wag' | 'think' | 'love' | 'happy' | 'up';
+type Beat = 'glance-l' | 'glance-r' | 'ear' | 'tilt' | 'wag' | 'think' | 'love' | 'happy' | 'up' | 'sleepy' | 'stretch';
 /** Peso de cada gesto: olhar para os lados é o mais comum; coraçõezinhos e "?" são raros (ficam especiais). */
 const BEATS: [Beat, number][] = [['glance-l', 5], ['glance-r', 5], ['ear', 4], ['tilt', 3], ['wag', 3], ['up', 2], ['think', 1.4], ['love', 1.2], ['happy', 1.4]];
-const BEAT_MS: Record<Beat, number> = { 'glance-l': 1500, 'glance-r': 1500, ear: 900, tilt: 1700, wag: 1300, up: 1400, think: 2000, love: 1900, happy: 1400 };
+const BEAT_MS: Record<Beat, number> = { 'glance-l': 1500, 'glance-r': 1500, ear: 900, tilt: 1700, wag: 1300, up: 1400, think: 2000, love: 1900, happy: 1400, sleepy: 1500, stretch: 1500 };
+/** Ao abrir o app, ele "acorda" (como um bichinho de verdade): sonolento, espreguiça, olha em volta curioso e sorri. */
+const INTRO: Beat[] = ['sleepy', 'stretch', 'glance-l', 'glance-r', 'think', 'happy'];
+let introDone = false;
 function pickBeat(): Beat {
   const total = BEATS.reduce((n, [, w]) => n + w, 0);
   let r = Math.random() * total;
@@ -130,11 +133,14 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
     if (!life || asleep || reduceMotion()) return;
     let id = 0;
     let last: Beat | null = null;
+    // a abertura só conta como vista quando começa de verdade (no modo estrito o efeito roda duas vezes)
+    const queue: Beat[] = introDone ? [] : [...INTRO];
     const next = (first = false) => {
       id = window.setTimeout(() => {
         if (!trickRef.current && !document.hidden) {
-          let b = pickBeat();
-          if (b === last) b = pickBeat();
+          introDone = true;
+          let b = queue.shift() ?? pickBeat();
+          if (!queue.length && b === last) b = pickBeat();
           last = b;
           setBeat(b);
           id = window.setTimeout(() => {
@@ -144,7 +150,7 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
           return;
         }
         next();
-      }, first ? 1600 : 2600 + Math.random() * 4200);
+      }, queue.length ? (first ? 500 : 240) : first ? 1400 : 1900 + Math.random() * 3400);
     };
     next(true);
     return () => clearTimeout(id);
@@ -176,7 +182,7 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
 
   const now = trick ? TRICKS[trick.t] : null;
   const idleBeat = !trick && !asleep ? beat : null;
-  const petMood: PetMood = asleep ? 'dormindo' : (now?.mood ?? (idleBeat === 'love' ? 'amor' : idleBeat === 'happy' ? 'risada' : mood));
+  const petMood: PetMood = asleep ? 'dormindo' : (now?.mood ?? (idleBeat === 'love' ? 'amor' : idleBeat === 'happy' ? 'risada' : idleBeat === 'sleepy' || idleBeat === 'stretch' ? 'sono' : mood));
   const bubble = now?.say ?? say;
   return (
     <div className={`live-pet ${life && !asleep ? 'll-on' : ''} ${idleBeat ? `ll-${idleBeat}` : ''} ${className}`}>
