@@ -9,7 +9,7 @@ import { showPlusOffers } from './PlusCard';
 import { partnerWord, useApp } from '../lib/store';
 import { prefersReducedMotion } from '../lib/util';
 
-export function PlusBanner({ onOpen, onInvite }: { onOpen: () => void; onInvite?: () => void }) {
+export function PlusBanner({ onOpen }: { onOpen: () => void }) {
   const s = useApp();
   const ref = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
@@ -39,17 +39,6 @@ export function PlusBanner({ onOpen, onInvite }: { onOpen: () => void; onInvite?
         </span>
       ),
     },
-    {
-      id: 'amigos',
-      cls: 'pb-mint',
-      title: `Chame amigos para cuidar com o ${s.pet.name}`,
-      art: (
-        <span className="pb-duo" aria-hidden="true">
-          <Hamster fur={s.pet.fur} outfit={s.pet.outfit} size={64} mood="feliz" label="" />
-          <Hamster fur="chocolate" size={58} mood="risada" label="" />
-        </span>
-      ),
-    },
   ];
   // Passa sozinha (para quando a pessoa está arrastando).
   useEffect(() => {
@@ -62,15 +51,16 @@ export function PlusBanner({ onOpen, onInvite }: { onOpen: () => void; onInvite?
     }, 4500);
     return () => clearInterval(t);
   }, [slides.length]);
-  // Quem já é Plus (ou criança) vê só a faixa dos amigos.
-  const shown = showPlusOffers(s) ? slides : slides.filter((sl) => sl.id === 'amigos');
+  // Quem já é Plus (ou criança) não vê a faixa (o convite de amigos virou o banner próprio, depois das tarefas).
+  const shown = showPlusOffers(s) ? slides : [];
+  if (!shown.length) return null;
   return (
     <section className="pb" aria-label="Lumbi+">
       <div ref={ref} className="pb-track" onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}>
         {shown.map((sl) => (
-          <button key={sl.id} className={`pb-slide ${sl.cls}`} onClick={sl.id === 'amigos' ? onInvite ?? onOpen : onOpen} aria-label={sl.id === 'amigos' ? `${sl.title}. Convidar amigos` : `Lumbi+: ${sl.title}. Ver planos`}>
+          <button key={sl.id} className={`pb-slide ${sl.cls}`} onClick={onOpen} aria-label={`Lumbi+: ${sl.title}. Ver planos`}>
             <span className="pb-text">
-              <span className="pb-chip">{sl.id === 'amigos' ? <>AMIGOS</> : <><Crown size={13} /> PREMIUM</>}</span>
+              <span className="pb-chip"><Crown size={13} /> PREMIUM</span>
               <b>{sl.title}</b>
             </span>
             <span className="pb-art">{sl.art}</span>

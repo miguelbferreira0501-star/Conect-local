@@ -4,7 +4,20 @@ export type TabId = 'inicio' | 'crescer' | 'cuidar' | 'loja' | 'bolsa' | 'mundo'
 export function TabIcon({ id }: { id: TabId }) {
   return (
     <span className="tab-ico" aria-hidden="true">
-      <svg viewBox="0 0 32 32" width="30" height="30">
+      <svg viewBox="-2 -2 36 36" width="32" height="32">
+        {/* contorno branco de adesivo: o mesmo desenho por trás, branco e mais grosso */}
+        <g className="ti-out">
+          <Art id={id} />
+        </g>
+        <Art id={id} />
+      </svg>
+    </span>
+  );
+}
+
+function Art({ id }: { id: TabId }) {
+  return (
+    <>
         {id === 'inicio' && (
           <g>
             <path d="M5 15 L16 5 L27 15 Z" fill="#FF6F91" stroke="#D94B70" strokeWidth="1.5" strokeLinejoin="round" />
@@ -74,20 +87,22 @@ export function TabIcon({ id }: { id: TabId }) {
           </g>
         )}
         {id === 'amigos' && (
-          // carinha do cachorro (a aba agora se chama "Lumbi")
+          // carinha do Lumbi (a aba se chama "Lumbi"): orelhas caídas, bochechas e brilho nos olhos
           <g>
-            <ellipse cx="7" cy="15" rx="4.6" ry="7.8" fill="#C98A52" transform="rotate(14 7 15)" />
-            <ellipse cx="25" cy="15" rx="4.6" ry="7.8" fill="#C98A52" transform="rotate(-14 25 15)" />
-            <ellipse cx="16" cy="17.5" rx="10" ry="9.5" fill="#FDEBD0" stroke="#D9A877" strokeWidth="1.2" />
-            <circle cx="12.4" cy="17" r="1.5" fill="#4A2C1D" />
-            <circle cx="19.6" cy="17" r="1.5" fill="#4A2C1D" />
-            <ellipse cx="16" cy="20" rx="1.6" ry="1.2" fill="#4A2C1D" />
-            <path d="M14 21.6 q2 1.4 4 0" stroke="#4A2C1D" strokeWidth="1" fill="none" strokeLinecap="round" />
-            <circle cx="10.5" cy="20.5" r="1.6" fill="#F7A9A0" opacity="0.7" />
-            <circle cx="21.5" cy="20.5" r="1.6" fill="#F7A9A0" opacity="0.7" />
+            <path d="M8.6 7.4 C4.2 7.6 1.6 12.6 2.4 18.4 C2.9 21.6 5.4 22.6 7.2 20.6 C8.6 19 9 15.6 10.6 12.6 Z" fill="#C98A52" stroke="#9E6536" strokeWidth="1.3" strokeLinejoin="round" />
+            <path d="M23.4 7.4 C27.8 7.6 30.4 12.6 29.6 18.4 C29.1 21.6 26.6 22.6 24.8 20.6 C23.4 19 23 15.6 21.4 12.6 Z" fill="#C98A52" stroke="#9E6536" strokeWidth="1.3" strokeLinejoin="round" />
+            <path d="M16 5.6 C22.6 5.6 26.4 10.4 26.4 16.6 C26.4 23.2 21.8 27.6 16 27.6 C10.2 27.6 5.6 23.2 5.6 16.6 C5.6 10.4 9.4 5.6 16 5.6 Z" fill="#FFF0DA" stroke="#E0B07E" strokeWidth="1.3" />
+            <ellipse cx="11.2" cy="20.4" rx="2.4" ry="1.7" fill="#FFAE9A" opacity="0.85" />
+            <ellipse cx="20.8" cy="20.4" rx="2.4" ry="1.7" fill="#FFAE9A" opacity="0.85" />
+            <ellipse cx="12.3" cy="16.6" rx="1.75" ry="2.2" fill="#4A2C1D" />
+            <ellipse cx="19.7" cy="16.6" rx="1.75" ry="2.2" fill="#4A2C1D" />
+            <circle cx="12.8" cy="15.8" r="0.65" fill="#FFFFFF" />
+            <circle cx="20.2" cy="15.8" r="0.65" fill="#FFFFFF" />
+            <path d="M14.7 19.3 Q16 18.5 17.3 19.3 Q17.2 20.6 16 20.9 Q14.8 20.6 14.7 19.3 Z" fill="#4A2C1D" />
+            <path d="M13.6 21.2 Q14.8 22.8 16 21.4 Q17.2 22.8 18.4 21.2" stroke="#4A2C1D" strokeWidth="1.1" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <ellipse cx="12.6" cy="9.4" rx="2.6" ry="1.3" fill="#FFFFFF" opacity="0.7" transform="rotate(-18 12.6 9.4)" />
           </g>
         )}
-      </svg>
-    </span>
+    </>
   );
 }

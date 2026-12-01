@@ -16,6 +16,7 @@ import { isPremium, owned, placeItem, setFloor, setWallpaper, storeItem, takePho
 import { rarityOf } from '../shared/game/catalog';
 import { play } from '../lib/sound';
 import { AlbumView, InventoryView, WorkshopView } from './Collection';
+import { DressUp } from './DressUp';
 import type { State, WearSlot } from '../types';
 
 type Part = 'roupas' | 'casa' | 'colecao';
@@ -166,6 +167,7 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
   const [wcat, setWcat] = useState<WearCat>('tudo');
   const [hcat, setHcat] = useState<HouseCat>('tudo');
   const [hide, setHide] = useState(false);
+  const [dress, setDress] = useState(false);
   const [open, setOpen] = useState<Entry | null>(null);
   const [loading, setLoading] = useState(false);
   const timer = useRef<number | undefined>(undefined);
@@ -269,10 +271,17 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
       </div>
       <div className="bag2-bar">
         {part === 'roupas' ? (
-          <button className="bag2-act" onClick={() => (setHide((h) => !h), play('toque'))} aria-pressed={hide}>
-            {hide ? <Eye size={22} /> : <EyeOff size={22} />}
-            <span>{hide ? 'Mostrar casa' : 'Esconder casa'}</span>
-          </button>
+          <>
+            <button className="bag2-act" onClick={() => (setHide((h) => !h), play('toque'))} aria-pressed={hide}>
+              {hide ? <Eye size={22} /> : <EyeOff size={22} />}
+              <span>{hide ? 'Mostrar casa' : 'Esconder casa'}</span>
+            </button>
+            <button className="bag2-act is-dress" onClick={() => (play('abrir'), setDress(true))}>
+              <Shirt size={22} />
+              <span>Provador</span>
+            </button>
+            <DressUp open={dress} onClose={() => setDress(false)} />
+          </>
         ) : (
           <span className="bag2-act is-name">
             <PawPrint size={22} />

@@ -199,6 +199,22 @@ export function DogPose({
             <g className="dogp-head" style={{ transformOrigin: `${S.w * 0.62}px ${S.h * 0.55}px`, transformBox: 'view-box' }}>
               {im(andaRosto, S.face)}
             </g>
+          ) : kind === 'senta' && anim ? (
+            // sentado: o rostinho se move um pouquinho (olhar para os lados) e pisca de verdade
+            <g className="dogp-face" style={{ transformOrigin: `${S.w / 2}px ${S.h * 0.4}px`, transformBox: 'view-box' }}>
+              {im(sentaRosto, S.face)}
+              <g className="dogp-lids" aria-hidden="true">
+                {[
+                  [65.7, 60],
+                  [121.3, 58.8],
+                ].map(([x, y]) => (
+                  <g key={x}>
+                    <ellipse cx={x} cy={y} rx="8.6" ry="11.2" fill="#FFEACD" filter={furF} />
+                    <path d={`M${x - 6.4} ${y + 0.5} Q${x} ${y + 5.6} ${x + 6.4} ${y + 0.5}`} stroke="#5A3524" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+                  </g>
+                ))}
+              </g>
+            </g>
           ) : (
             im(kind === 'dorme' ? dormeRosto : kind === 'senta' ? sentaRosto : andaRosto, S.face)
           )}

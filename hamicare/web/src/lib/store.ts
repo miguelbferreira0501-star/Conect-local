@@ -1371,6 +1371,26 @@ export function wear(itemId: string) {
   commit({ ...state, pet: { ...state.pet, outfit: { ...state.pet.outfit, [item.kind]: itemId } } });
 }
 
+/** Veste um look inteiro de uma vez (Provador). Só entram as peças que já são da pessoa. */
+export function setOutfit(o: Outfit) {
+  const next = { ...state.pet.outfit };
+  for (const slot of WEARABLE_KINDS as WearSlot[]) {
+    const id = o[slot] ?? null;
+    if (id === null || (owned(state, id) && itemById(id)?.kind === slot)) next[slot] = id;
+  }
+  commit({ ...state, pet: { ...state.pet, outfit: next } });
+}
+
+/** Guarda o look de agora em "Meus looks" (até 8; o mais novo primeiro). */
+export function saveMyLook(name: string, o: Outfit) {
+  const list = [{ id: uid(), name: name.trim() || 'Meu look', outfit: o }, ...(state.myLooks ?? [])].slice(0, 8);
+  commit({ ...state, myLooks: list });
+}
+
+export function deleteMyLook(id: string) {
+  commit({ ...state, myLooks: (state.myLooks ?? []).filter((l) => l.id !== id) });
+}
+
 export function unwear(slot: WearSlot) {
   commit({ ...state, pet: { ...state.pet, outfit: { ...state.pet.outfit, [slot]: null } as Outfit } });
 }

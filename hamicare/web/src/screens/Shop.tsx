@@ -1,6 +1,7 @@
 // A Loja: a rua das lojinhas (portas grandes coloridas) e a loja em tela cheia, como um cantinho próprio:
 // o Lumbi vendedor no alto, fundo marrom, quadradinhos só com o desenho e o preço (o nome aparece ao tocar)
 // e abas da loja embaixo (Vendinha, Roupas, Casa, Comida e Baús).
+import { DressUp } from './DressUp';
 import { HouseStyles, ThemeCollections } from './StoreTab';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -42,6 +43,24 @@ const DOOR_TEXT: Record<ShopId, string> = {
 };
 
 /** A aba Loja: uma porta grande e colorida para cada lojinha. */
+/** Faixa do Ateliê que abre o Provador (montar o look com todas as peças e cores). */
+function DressBanner({ onPlus }: { onPlus: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button className="dz-banner" onClick={() => (play('abrir'), setOpen(true))} data-sound="none">
+        <span className="dz-banner-ico" aria-hidden="true">👗</span>
+        <span className="min-w-0 flex-1 text-left">
+          <b>Provador</b>
+          <small>Prove tudo, escolha as cores e monte seus looks</small>
+        </span>
+        <ChevronRight size={22} strokeWidth={3} />
+      </button>
+      <DressUp open={open} onClose={() => setOpen(false)} onPlus={onPlus} />
+    </>
+  );
+}
+
 export function ShopHub({ onPlus, onGift }: { onPlus: () => void; onGift: (itemId: string) => void }) {
   const s = useApp();
   const pending = s.game.pendingChests.length;
@@ -122,6 +141,7 @@ function ShopMode({ shop, onShop, onClose, onPlus, onGift }: { shop: ShopId; onS
               </section>
             </>
           )}
+          {shop === 'roupas' && <DressBanner onPlus={onPlus} />}
           {(shop === 'roupas' || shop === 'casa' || shop === 'comida') && <AisleBody key={shop} kinds={AISLES[shop]} looks={shop === 'roupas'} onTry={openTry} onPlus={onPlus} />}
           {shop === 'baus' && (
             <div className="sm-chests">
