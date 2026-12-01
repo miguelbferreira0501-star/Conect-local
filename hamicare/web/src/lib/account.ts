@@ -179,7 +179,7 @@ async function firstSyncInner(): Promise<'nuvem' | 'aparelho' | 'escolher'> {
   return 'aparelho';
 }
 
-/** Os dois lados nasceram do mesmo começo (mesma semente e mesmo dia de criação)? */
+/** Os dois lados nasceram do mesmo começo (mesma estrelinha e mesmo dia de criação)? */
 function sameOrigin(a: State, b: State) {
   return a.seed === b.seed && a.createdAt === b.createdAt && a.pet?.name === b.pet?.name;
 }

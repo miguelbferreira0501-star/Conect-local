@@ -263,6 +263,36 @@ export function Outdoors({ period = 'tarde', height = 430, children, theme = 'pr
         {night &&
           Array.from({ length: 26 }, (_, i) => <circle key={i} className="od-star" style={{ animationDelay: `${(i * 0.37) % 3}s` }} cx={(i * 113) % W} cy={((i * 71) % 170) + 8} r={i % 4 ? 1.2 : 2} fill="#FFFFFF" />)}
 
+        {/* céu vivo: sol com brilho, arco-íris suave (de dia) e nuvens fofas passando */}
+        {!night && (
+          <g>
+            <circle cx={period === 'manha' ? 92 : 396} cy={period === 'manha' ? 70 : 96} r="46" fill="#FFFFFF" opacity="0.28" />
+            <circle cx={period === 'manha' ? 92 : 396} cy={period === 'manha' ? 70 : 96} r="26" fill={period === 'manha' ? '#FFF3B0' : '#FFD9A8'} opacity="0.95" />
+          </g>
+        )}
+        {!night && !snow && (
+          <g className="od-rainbow" opacity={period === 'manha' ? 0.6 : 0.42}>
+            {['#FF8A8A', '#FFB86B', '#FFE27A', '#9BE38A', '#7CC8F2', '#B79CF2'].map((c, i) => (
+              <path key={c} d={`M${92 + i * 9} 262 A${150 - i * 9} ${150 - i * 9} 0 0 1 ${392 - i * 9} 262`} stroke={c} strokeWidth="9.5" fill="none" />
+            ))}
+          </g>
+        )}
+        {!night &&
+          [
+            [0, 54, 1, 0],
+            [1, 118, 0.75, -34],
+            [2, 34, 0.6, -58],
+          ].map(([k, y, s, d]) => (
+            <g key={k} className="od-cloud" style={{ animationDelay: `${d}s`, animationDuration: `${90 + k * 25}s` }}>
+              <g transform={`translate(0 ${y}) scale(${s})`} fill="#FFFFFF" opacity="0.92">
+                <ellipse cx="0" cy="10" rx="46" ry="16" />
+                <circle cx="-16" cy="2" r="18" />
+                <circle cx="10" cy="-6" r="24" />
+                <circle cx="32" cy="6" r="14" />
+              </g>
+            </g>
+          ))}
+
         {/* fundo: morrinhos (ou o mar, na praia) */}
         {beach ? (
           <>
@@ -294,6 +324,17 @@ export function Outdoors({ period = 'tarde', height = 430, children, theme = 'pr
             <ellipse cx="77" cy="272" rx="38" ry="11" fill={snow ? '#FFFFFF' : '#D9B48A'} />
             <ellipse cx="77" cy="272" rx="24" ry="6" fill="none" stroke={snow ? '#DDE4F0' : '#B98E62'} strokeWidth="2" />
             {!snow && <path d="M112 290 q24 -8 30 6 q-14 10 -30 4z" fill="#C98A52" />}
+          </g>
+        )}
+
+        {!beach && !snow && (
+          <g>
+            <rect x="128" y="318" width="6" height="14" rx="3" fill="#FBEFD9" />
+            <path d="M120 322 Q122 306 131 306 Q140 306 142 322Z" fill="#F08A4B" />
+            <circle cx="128" cy="314" r="2" fill="#FFFFFF" />
+            <circle cx="135" cy="318" r="1.6" fill="#FFFFFF" />
+            <rect x="146" y="324" width="5" height="9" rx="2.5" fill="#FBEFD9" />
+            <path d="M140 327 Q142 316 148.5 316 Q155 316 157 327Z" fill="#F08A4B" />
           </g>
         )}
 
@@ -337,6 +378,19 @@ export function Outdoors({ period = 'tarde', height = 430, children, theme = 'pr
         {garden && [[70, 360, '#FF8FB8'], [110, 392, '#FFD34D'], [380, 366, '#B9A3F0'], [420, 398, '#FF8FB8'], [60, 412, '#FFFFFF'], [400, 420, '#FFD34D']].map(([x, y, c]) => flower(x as number, y as number, c as string, 4.5))}
         {!snow && !beach && !garden && [[70, 396, '#FFFFFF'], [414, 404, '#FFD34D']].map(([x, y, c]) => flower(x as number, y as number, c as string, 3.5))}
         {beach && <path d="M64 400 q8 -10 16 0 q-8 6 -16 0z M408 384 q8 -10 16 0 q-8 6 -16 0z" fill="#FFF3E0" />}
+
+        {/* tufinhos de grama no chão da frente */}
+        {!beach &&
+          [[34, 352], [168, 344], [226, 372], [300, 350], [452, 358], [130, 410], [350, 412]].map(([x, y]) => (
+            <path key={`t${x}`} d={`M${x} ${y} q1.5 -9 3.5 -1 q1.5 -12 4 0 q2 -8 3.5 1`} stroke={snow ? '#C9D4E8' : p.bush2} strokeOpacity={snow ? 0.8 : 0.45} strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          ))}
+        {/* folhinhas/pétalas caindo devagar */}
+        {!night && !snow &&
+          Array.from({ length: 5 }, (_, i) => (
+            <g key={`l${i}`} className="od-leaf" style={{ animationDelay: `-${i * 2.3}s`, animationDuration: `${10 + (i % 3) * 2}s` }}>
+              <path transform={`translate(${60 + i * 88} -10)`} d="M0 0 q6 -6 12 0 q-6 6 -12 0z" fill={beach ? '#7FD08A' : garden ? '#FFB3CC' : p.canopy[1]} />
+            </g>
+          ))}
 
         {/* vida: neve caindo, borboletas, vagalumes */}
         {snow &&

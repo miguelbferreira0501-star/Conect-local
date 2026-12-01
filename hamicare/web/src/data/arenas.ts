@@ -186,7 +186,7 @@ export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; item
   },
 };
 
-/** Casa na Lua (fora das arenas: comprada com 5.000 sementes). */
+/** Casa na Lua (fora das arenas: comprada com 5.000 estrelinhas). */
 export const MOON_N = 13;
 export const MOON_PRICE = 5000;
 export const MOON_ITEMS = [

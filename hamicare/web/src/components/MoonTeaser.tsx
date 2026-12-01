@@ -16,7 +16,7 @@ export function MoonTeaser({ onGo }: { onGo: () => void }) {
       </span>
       <span className="min-w-0 flex-1 text-left">
         <small>Viagem para a Lua</small>
-        <b>{s.moon ? `Voltar para a casa lunar do ${s.pet.name}` : s.coins >= MOON_PRICE ? 'Você já pode viajar! 🌙' : `Junte ${MOON_PRICE.toLocaleString('pt-BR')} sementes e ganhe uma casa na Lua`}</b>
+        <b>{s.moon ? `Voltar para a casa lunar do ${s.pet.name}` : s.coins >= MOON_PRICE ? 'Você já pode viajar! 🌙' : `Junte ${MOON_PRICE.toLocaleString('pt-BR')} estrelinhas e ganhe uma casa na Lua`}</b>
         {!s.moon && (
           <span className="moon-teaser-bar" aria-hidden="true">
             <span style={{ transform: `scaleX(${pct})` }} />

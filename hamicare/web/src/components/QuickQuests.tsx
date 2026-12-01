@@ -10,7 +10,7 @@ import { reflectionCoins, type QuickId } from '../shared/game';
 
 const QUICK: { id: QuickId; emoji: string; title: string; sub: string }[] = [
   { id: 'emocao', emoji: '🫶', title: 'Nomeie sua emoção', sub: 'Como você está agora?' },
-  { id: 'reflexao', emoji: '📝', title: 'Escreva uma reflexão', sub: 'Mais longa vale mais sementes' },
+  { id: 'reflexao', emoji: '📝', title: 'Escreva uma reflexão', sub: 'Mais longa vale mais estrelinhas' },
   { id: 'meta', emoji: '🎯', title: 'Complete uma meta', sub: 'Qualquer missão de hoje' },
 ];
 
@@ -54,7 +54,7 @@ export function QuickQuests({ onMeta }: { onMeta?: () => void }) {
                   if (!ready) return onMeta?.();
                   const got = claimQuickMeta();
                   play('semente');
-                  toast(`Meta do turno feita · +${got} sementes`);
+                  toast(`Meta do turno feita · +${got} estrelinhas`);
                 }}
                 aria-label={`${q.title}${ok ? ', feita' : ready ? ', pronta para pegar' : ''}`}
               >
@@ -97,7 +97,7 @@ function EmotionSheet({ open, onClose }: { open: boolean; onClose: () => void })
           onClick={() => {
             const coins = quickEmotion(picked);
             play('tarefa');
-            toast(coins ? `Emoção registrada · +${coins} sementes` : 'Emoção registrada');
+            toast(coins ? `Emoção registrada · +${coins} estrelinhas` : 'Emoção registrada');
             setPicked([]);
             onClose();
           }}
@@ -136,7 +136,7 @@ function ReflectionSheet({ open, onClose }: { open: boolean; onClose: () => void
           onClick={() => {
             const got = quickReflection(text, prompt);
             play('tarefa');
-            toast(got ? `Reflexão guardada no diário · +${got} sementes` : 'Reflexão guardada no diário');
+            toast(got ? `Reflexão guardada no diário · +${got} estrelinhas` : 'Reflexão guardada no diário');
             setText('');
             onClose();
           }}

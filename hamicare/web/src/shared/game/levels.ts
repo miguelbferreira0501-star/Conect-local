@@ -43,7 +43,7 @@ export function arenaOf(level: number, cfg: GameConfig): ArenaDef {
 
 export const nextArena = (level: number, cfg: GameConfig): ArenaDef | null => cfg.arenas.filter((a) => a.level > level).sort((a, b) => a.level - b.level)[0] ?? null;
 
-/** Prêmio em sementes por chegar a um nível. */
+/** Prêmio em estrelinhas por chegar a um nível. */
 export const levelUpCoins = (level: number, cfg: GameConfig) => cfg.levelUp.base + cfg.levelUp.perLevel * level;
 
 /**

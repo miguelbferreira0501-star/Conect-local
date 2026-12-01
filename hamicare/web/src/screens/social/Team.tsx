@@ -199,7 +199,7 @@ export function TeamTab({ api, friends, onOpenProfile }: { api: SocialApi; frien
               <Check size={14} /> Pego
             </span>
           ) : (
-            <button className="btn btn-sm shrink-0 bg-white text-[#2b2240]" onClick={() => claimTeamReward(team.id, today) && toast(`+${cfg.team.coins} sementes da turma!`)}>
+            <button className="btn btn-sm shrink-0 bg-white text-[#2b2240]" onClick={() => claimTeamReward(team.id, today) && toast(`+${cfg.team.coins} estrelinhas da turma!`)}>
               <Seed size={15} /> +{cfg.team.coins}
             </button>
           )}

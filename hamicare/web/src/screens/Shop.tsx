@@ -54,10 +54,10 @@ export function ShopHub({ onPlus, onGift }: { onPlus: () => void; onGift: (itemI
           const c = SHOP_COLORS[id];
           const badge = id === 'baus' && pending ? pending : id === 'vendinha' && gift ? 1 : 0;
           return (
-            <button key={id} className={`shop-door door-${id}`} style={{ background: c.tile, boxShadow: `0 6px 0 ${c.edge}` }} onClick={() => (play('abrir'), setOpen(id))} data-sound="none">
+            <button key={id} className={`shop-door door-${id}`} style={{ background: c.tile, boxShadow: `0 0 0 1.5px ${c.edge}, 0 6px 0 1.5px ${c.edge}`, ['--door-edge' as string]: c.edge }} onClick={() => (play('abrir'), setOpen(id))} data-sound="none">
               <span className="shop-door-text">
                 <b>{c.title}</b>
-                {id === 'vendinha' && <small>{DOOR_TEXT[id]}</small>}
+                <small>{DOOR_TEXT[id]}</small>
               </span>
               {badge > 0 && <span className="shop-door-badge">{id === 'baus' ? badge : '!'}</span>}
               <span className="shop-door-art" aria-hidden="true">
@@ -101,7 +101,7 @@ function ShopMode({ shop, onShop, onClose, onPlus, onGift }: { shop: ShopId; onS
           <button className="sm-back" onClick={onClose} aria-label="Sair da loja">
             <ChevronLeft size={24} />
           </button>
-          <span className="sm-coins" aria-label={`${s.coins} sementes`}>
+          <span className="sm-coins" aria-label={`${s.coins} estrelinhas`}>
             <Coins value={s.coins} />
           </span>
         </div>
@@ -181,7 +181,7 @@ function ShopTile({ item, onTry }: { item: Item; onTry: (item: Item, list?: Item
   const wished = s.wishlist.includes(item.id);
   const wear = WEARABLE_KINDS.includes(item.kind);
   const count = item.kind === 'comida' ? s.inventory[item.id] ?? 0 : 0;
-  const label = res === 'ja-tem' ? 'já é seu' : res === 'plus' ? 'só no Plus' : res === 'nivel' ? `libera no nível ${item.level}` : `${item.price} sementes`;
+  const label = res === 'ja-tem' ? 'já é seu' : res === 'plus' ? 'só no Plus' : res === 'nivel' ? `libera no nível ${item.level}` : `${item.price} estrelinhas`;
   return (
     <li>
       <button className={`sm-tile ${res === 'ja-tem' ? 'is-owned' : ''} ${res === 'sem-sementes' ? 'is-short' : ''}`} onClick={() => onTry(item)} aria-label={`${item.name}, ${label}`}>
@@ -252,7 +252,7 @@ function VendinhaBody({ onTry, kids }: { onTry: (item: Item, list?: Item[]) => v
         disabled={!giftReady}
         onClick={() => {
           const g = claimDailyGift();
-          if (g) toast(g.food ? `Presente: ${itemById(g.food)?.name}!` : `Presente: +${g.coins} sementes!`);
+          if (g) toast(g.food ? `Presente: ${itemById(g.food)?.name}!` : `Presente: +${g.coins} estrelinhas!`);
         }}
       >
         <Glyph e="🎁" size={40} />
@@ -330,11 +330,11 @@ export function LookTiles({ onPlus }: { onPlus: () => void }) {
           if (locked) return onPlus();
           if (lp.level > levelOf(s.xp)) return toast(`Esse look libera no nível ${lp.level}`);
           if (buyLook(look.id) === 'ok') toast(`Look ${look.name} é seu!`);
-          else toast(`Faltam ${lp.price - s.coins} sementes`);
+          else toast(`Faltam ${lp.price - s.coins} estrelinhas`);
         };
         return (
           <li key={look.id}>
-            <button className="sm-look" onClick={act} aria-label={`Look ${look.name}: ${all ? 'vestir' : locked ? 'só no Plus' : `${lp.price} sementes`}`}>
+            <button className="sm-look" onClick={act} aria-label={`Look ${look.name}: ${all ? 'vestir' : locked ? 'só no Plus' : `${lp.price} estrelinhas`}`}>
               {lp.plus && (
                 <span className="sm-badge sm-badge-plus" aria-hidden="true">
                   <Crown size={11} />
@@ -437,7 +437,7 @@ export function TryOn({ item, list, onPick, onClose, onPlus, onGift }: { item: I
             <Seed size={16} /> {item.price}
           </button>
         )}
-        {res === 'sem-sementes' && <p className="fit-note">Faltam {item.price - s.coins} sementes</p>}
+        {res === 'sem-sementes' && <p className="fit-note">Faltam {item.price - s.coins} estrelinhas</p>}
         {onGift && res !== 'plus' && !kids && (
           <button className="fit-link" onClick={() => (onClose(), onGift(item.id))}>
             <Gift size={14} /> Presentear um amigo

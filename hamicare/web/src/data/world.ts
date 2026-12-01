@@ -46,7 +46,7 @@ export const PLACES: Place[] = [
     missions: [
       m('regar', 'Regar as flores', 15, 'Reguei as margaridas uma por uma. Elas pareciam sorrir de volta.'),
       m('borboletas', 'Contar borboletas', 45, 'Contei 12 borboletas! Uma pousou no meu nariz e eu nem me mexi.'),
-      m('horta', 'Cuidar da hortinha', 120, 'Plantei sementes de girassol. Daqui a pouco tem lanche fresquinho!'),
+      m('horta', 'Cuidar da hortinha', 120, 'Plantei estrelinhas. Daqui a pouco tem lanche fresquinho!'),
     ],
     finds: [{ id: 'joaninha', name: 'Joaninha', emoji: '🐞' }, { id: 'caracol', name: 'Caracol', emoji: '🐌' }, { id: 'trevo', name: 'Trevo de 4 folhas', emoji: '🍀' }],
   },

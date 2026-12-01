@@ -2,12 +2,13 @@
 // resumo da semana, nível, fase e conquista. Um de cada vez, em tela cheia ou janela.
 import { useEffect, useState } from 'react';
 import { Hamster } from './Hamster';
+import { PetAct } from './LivePet';
 import { Modal } from './ui';
 import { AFFIRMATIONS, JOURNEY_TEXT } from '../data/lines';
 import { PHASES } from '../logic/evolution';
 import { streakOf } from '../logic/streak';
 import { minor, sinceStart, todayKey, useApp, type Celebration } from '../lib/store';
-import { addDays, dayDiff, fmtNum, hashStr, weekStart, WEEKDAYS } from '../lib/util';
+import { addDays, dayDiff, fmtNum, hashStr, weekStart } from '../lib/util';
 import { isActive } from '../logic/evolution';
 import type { Photo } from '../types';
 import { Glyph } from './art';
@@ -127,44 +128,95 @@ export function DailyWelcome({ onClose }: { onClose: () => void }) {
 }
 
 /** Ofensiva: tela cheia com raios girando, o Lumbi pulando e a semana marcada. */
+/** Número que sobe contando (0 → n) logo que a tela aparece. */
+export function useCountUp(n: number, ms = 900, delay = 350) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const t0 = performance.now() + delay;
+    const step = (t: number) => {
+      const k = Math.min(1, Math.max(0, (t - t0) / ms));
+      setV(Math.round(n * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [n, ms, delay]);
+  return v;
+}
+
+const SHORT_DAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+
+/**
+ * Ofensiva (dias seguidos): fundo com raios girando devagar, o Lumbi comemorando, o número grande subindo,
+ * a semana com a trilha preenchida nos dias feitos (o de hoje acende por último) e o recadinho.
+ */
 export function StreakScreen({ count, hammer, onClose, onShare }: { count: number; hammer?: boolean; onClose: () => void; onShare: (p: Photo) => void }) {
   const s = useApp();
   const today = todayKey();
   const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart(today), i));
   const st = streakOf(s.days, today, s.createdAt);
+  const shown = useCountUp(count);
+  const on = week.map((k) => isActive(s.days[k]) || k === today);
+  // trechos seguidos da semana (a trilha que liga os dias feitos)
+  const runs: [number, number][] = [];
+  on.forEach((v, i) => {
+    if (!v) return;
+    const last = runs[runs.length - 1];
+    if (last && last[1] === i - 1) last[1] = i;
+    else runs.push([i, i]);
+  });
   const share = () =>
     onShare({ id: `ofensiva-${today}`, date: today, caption: `🔥 ${count} ${count === 1 ? 'dia' : 'dias'} seguidos com o ${s.pet.name}!`, scene: 'ofensiva', snap: { fur: s.pet.fur, grams: s.pet.grams, phase: s.pet.phase, outfit: s.pet.outfit, mood: 'animado' } });
   return (
-    <div className="streak-screen" role="dialog" aria-modal="true" aria-label={`Ofensiva de ${count} dias`}>
-      <div className="streak-rays" aria-hidden="true" />
-      <div className="relative grid justify-items-center gap-2 text-center">
-        <div className="streak-pet">
-          <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="animado" size={200} />
+    <div className="sk" role="dialog" aria-modal="true" aria-label={`Ofensiva de ${count} dias`}>
+      <div className="sk-rays" aria-hidden="true" />
+      <div className="sk-glow" aria-hidden="true" />
+      <div className="sk-in">
+        <div className="sk-pet">
+          <span className="sk-confetti" aria-hidden="true">
+            {Array.from({ length: 10 }, (_, i) => (
+              <i key={i} style={{ ['--i' as string]: i }} />
+            ))}
+          </span>
+          <PetAct t="comemora" size={190} quiet />
         </div>
-        <p className="streak-num">
-          <Glyph e="🔥" size={54} /> {count}
+        <p className="sk-num" aria-hidden="true">
+          {shown}
         </p>
-        <p className="font-display text-[28px] font-bold leading-tight text-white">{count === 1 ? 'Primeiro dia da ofensiva!' : `${count} dias seguidos!`}</p>
-        <p className="max-w-[300px] text-[15px] font-bold text-white/90">Você apareceu por você hoje. O {s.pet.name} está orgulhoso (e pulando de alegria).</p>
+        <p className="sk-label">{count === 1 ? 'dia de ofensiva' : 'dias seguidos'}</p>
+        <div className="sk-week" aria-label={`Esta semana: ${on.filter(Boolean).length} de 7 dias`}>
+          <div className="sk-track">
+            {runs.map(([a, b]) => (
+              <span key={a} className="sk-run" style={{ left: `calc(${(a / 7) * 100}% + 4px)`, width: `calc(${((b - a + 1) / 7) * 100}% - 8px)` }} />
+            ))}
+            {week.map((k, i) => {
+              const rest = !on[i] && st.rested.includes(k);
+              return (
+                <span key={k} className={`sk-day ${on[i] ? 'is-on' : ''} ${k === today ? 'is-today' : ''}`}>
+                  <i>{on[i] ? <svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12.5 10 17l9-10" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></svg> : rest ? <Glyph e="💤" size={14} /> : null}</i>
+                </span>
+              );
+            })}
+          </div>
+          <div className="sk-letters" aria-hidden="true">
+            {week.map((k) => (
+              <b key={k}>{SHORT_DAYS[new Date(`${k}T12:00:00`).getDay()]}</b>
+            ))}
+          </div>
+        </div>
+        <p className="sk-msg">Volte todo dia e cuide de você junto com o {s.pet.name} para a sua ofensiva continuar acesa!</p>
         {hammer && (
           <p className="streak-hammer">
             <Glyph e="🔨" size={26} /> Ganhou um martelinho! Ele conserta a ofensiva se você faltar um dia.
           </p>
         )}
-        <div className="mt-2 grid grid-cols-7 gap-1.5 rounded-3xl bg-white/20 p-3">
-          {week.map((k) => (
-            <div key={k} className="grid justify-items-center gap-1 text-[11px] font-black uppercase text-white">
-              {WEEKDAYS[new Date(`${k}T12:00:00`).getDay()]}
-              <span className={`streak-dot ${isActive(s.days[k]) ? 'is-on' : st.rested.includes(k) ? 'is-rest' : ''}`}>{isActive(s.days[k]) ? '✓' : st.rested.includes(k) ? <Glyph e="💤" size={16} /> : ''}</span>
-            </div>
-          ))}
-        </div>
-        <div className="mt-3 grid w-full gap-2">
-          <button className="btn welcome-btn" onClick={onClose}>
-            Continuar
+        <div className="sk-actions">
+          <button className="sk-btn" onClick={onClose}>
+            Vamos lá!
           </button>
-          <button className="btn streak-share" onClick={share}>
-            Compartilhar com amigos
+          <button className="sk-btn is-ghost" onClick={share}>
+            Compartilhar
           </button>
         </div>
       </div>
@@ -231,7 +283,7 @@ export function CelebrationModal({ c, onClose }: { c: Celebration | undefined; o
       : c.type === 'phase'
       ? { title: `Fase ${PHASES[c.phase]}!`, text: `O ${s.pet.name} evoluiu junto com você. Constância é tudo!`, tone: 'leaf' }
       : c.type === 'achievement'
-        ? { title: c.title, icon: c.emoji, text: `Conquista nova! +${c.coins} sementes de girassol.`, tone: 'accent' }
+        ? { title: c.title, icon: c.emoji, text: `Conquista nova! +${c.coins} estrelinhas.`, tone: 'accent' }
         : c.type === 'goal'
           ? { title: 'Meta alcançada!', icon: '🏆', text: `Vocês conseguiram! O ${s.pet.name} chegou na meta dele junto com você. Escolha a próxima missão em Nossa evolução: manter o peso também é uma vitória.`, tone: 'gold' }
           : {

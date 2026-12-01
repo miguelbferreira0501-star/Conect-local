@@ -235,11 +235,11 @@ export interface Settings {
 
 /** Economia do jogo guardada no aparelho (com conta, o servidor confere e manda os valores certos). */
 export interface GameState {
-  /** Uso de cada dia (limites de XP e sementes); só os últimos dias. */
+  /** Uso de cada dia (limites de XP e estrelinhas); só os últimos dias. */
   usage: Record<string, import('./shared/game').DayUsage>;
   /** Ganhos já pagos (referência → quanto), para não pagar duas vezes e devolver certinho. */
   paid: Record<string, { xp: number; coins: number }>;
-  /** Carteira: últimos movimentos de sementes e XP. */
+  /** Carteira: últimos movimentos de estrelinhas e XP. */
   ledger: import('./shared/game').LedgerEntry[];
   fragments: number;
   pity: import('./shared/game').Pity;
@@ -338,7 +338,7 @@ export interface State {
   houses?: Record<string, House>;
   /** Pets companheiros: um ovo por arena aberta; choca com dias de cuidado. */
   companions?: CompanionState;
-  /** Comprou a casa na Lua (5.000 sementes). */
+  /** Comprou a casa na Lua (5.000 estrelinhas). */
   moon?: boolean;
   /** Martelinhos para consertar a ofensiva (ganha 1 a cada 7 dias seguidos; até 3). */
   hammers?: number;

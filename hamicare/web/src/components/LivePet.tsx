@@ -67,11 +67,25 @@ interface Props {
   act?: { t: Trick; id: number; quiet?: boolean } | null;
   /** Toque simples: só o latidinho e um pulinho bem pequeno (Início). */
   simple?: boolean;
+  /** Vida própria parado: respirar e, de vez em quando, um gesto pequeno (padrão: junto com `simple`). */
+  life?: boolean;
 }
 
 let seq = 0;
 
-export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = '', children, label, growth, cond, wear, prop, pose, fx = '', cryEvery = 0, auto = false, act = null, simple = false }: Props) {
+type Beat = 'glance-l' | 'glance-r' | 'ear' | 'tilt' | 'wag' | 'think' | 'love' | 'happy' | 'up';
+/** Peso de cada gesto: olhar para os lados é o mais comum; coraçõezinhos e "?" são raros (ficam especiais). */
+const BEATS: [Beat, number][] = [['glance-l', 5], ['glance-r', 5], ['ear', 4], ['tilt', 3], ['wag', 3], ['up', 2], ['think', 1.4], ['love', 1.2], ['happy', 1.4]];
+const BEAT_MS: Record<Beat, number> = { 'glance-l': 1500, 'glance-r': 1500, ear: 900, tilt: 1700, wag: 1300, up: 1400, think: 2000, love: 1900, happy: 1400 };
+function pickBeat(): Beat {
+  const total = BEATS.reduce((n, [, w]) => n + w, 0);
+  let r = Math.random() * total;
+  for (const [b, w] of BEATS) if ((r -= w) <= 0) return b;
+  return 'glance-l';
+}
+const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = '', children, label, growth, cond, wear, prop, pose, fx = '', cryEvery = 0, auto = false, act = null, simple = false, life = simple }: Props) {
   const s = useApp();
   const [trick, setTrick] = useState<{ t: Trick; id: number } | null>(null);
   const timers = useRef<number[]>([]);
@@ -108,6 +122,34 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
   }, [act?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const lastTap = useRef(-1);
 
+  // Vida própria quando está parado (como um bichinho de verdade): de tempos em tempos, um gesto pequeno
+  // e diferente — olhar para um lado, mexer a orelha, inclinar a cabeça, abanar o rabo, ficar curioso ("?")
+  // ou soltar coraçõezinhos. Intervalos variados para não parecer robô; um gesto por vez (leve no celular).
+  const [beat, setBeat] = useState<Beat | null>(null);
+  useEffect(() => {
+    if (!life || asleep || reduceMotion()) return;
+    let id = 0;
+    let last: Beat | null = null;
+    const next = (first = false) => {
+      id = window.setTimeout(() => {
+        if (!trickRef.current && !document.hidden) {
+          let b = pickBeat();
+          if (b === last) b = pickBeat();
+          last = b;
+          setBeat(b);
+          id = window.setTimeout(() => {
+            setBeat(null);
+            next();
+          }, BEAT_MS[b]);
+          return;
+        }
+        next();
+      }, first ? 1600 : 2600 + Math.random() * 4200);
+    };
+    next(true);
+    return () => clearTimeout(id);
+  }, [life, asleep]); // eslint-disable-line react-hooks/exhaustive-deps
+
   function run(t: Trick, quiet = false) {
     const id = ++seq;
     setTrick({ t, id });
@@ -133,10 +175,11 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
   }
 
   const now = trick ? TRICKS[trick.t] : null;
-  const petMood: PetMood = asleep ? 'dormindo' : (now?.mood ?? mood);
+  const idleBeat = !trick && !asleep ? beat : null;
+  const petMood: PetMood = asleep ? 'dormindo' : (now?.mood ?? (idleBeat === 'love' ? 'amor' : idleBeat === 'happy' ? 'risada' : mood));
   const bubble = now?.say ?? say;
   return (
-    <div className={`live-pet ${className}`}>
+    <div className={`live-pet ${life && !asleep ? 'll-on' : ''} ${idleBeat ? `ll-${idleBeat}` : ''} ${className}`}>
       {bubble && (
         <p key={bubble + (trick?.id ?? 0)} className="live-say" aria-live="polite">
           {bubble}
@@ -163,6 +206,17 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
             />
           )}
         </span>
+        {idleBeat === 'think' && (
+          <span className="ll-think" aria-hidden="true">
+            ?
+          </span>
+        )}
+        {idleBeat === 'love' && (
+          <span className="ll-love" aria-hidden="true">
+            <i />
+            <i />
+          </span>
+        )}
         {trick?.t === 'carinho' && (
           <span key={`h${trick.id}`} className="pet-hearts" aria-hidden="true">
             <i />

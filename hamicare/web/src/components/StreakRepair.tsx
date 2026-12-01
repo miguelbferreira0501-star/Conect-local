@@ -1,5 +1,5 @@
 // Martelinho: quando a ofensiva quebra (faltou um dia além do descanso da semana), dá para consertar
-// com um martelinho. Ganha 1 a cada 7 dias seguidos (guarda até 3) ou compra com sementes.
+// com um martelinho. Ganha 1 a cada 7 dias seguidos (guarda até 3) ou compra com estrelinhas.
 import { Glyph } from './art';
 import { Seed, toast } from './ui';
 import { play } from '../lib/sound';
@@ -53,7 +53,7 @@ export function StreakRepairCard() {
   );
 }
 
-/** Botão de comprar martelinho (sementes). */
+/** Botão de comprar martelinho (estrelinhas). */
 export function BuyHammer({ small }: { small?: boolean }) {
   const s = useApp();
   const full = hammersOf(s) >= HAMMER_MAX;
@@ -67,7 +67,7 @@ export function BuyHammer({ small }: { small?: boolean }) {
         if (r === 'ok') {
           play('compra');
           toast('Martelinho guardado 🔨');
-        } else if (r === 'sem-sementes') toast(`Faltam sementes: o martelinho custa ${HAMMER_PRICE}.`);
+        } else if (r === 'sem-sementes') toast(`Faltam estrelinhas: o martelinho custa ${HAMMER_PRICE}.`);
       }}
     >
       {full ? 'Bolsa cheia' : (

@@ -29,6 +29,8 @@ export interface Recap {
   /** Lugar favorito das viagens do mês. */
   place: string | null;
   journal: number;
+  /** Para o calendário: cada dia do mês, se teve cuidado. */
+  cared: boolean[];
 }
 
 const MONTHS = [
@@ -68,9 +70,11 @@ export function recapOf(s: State, month: string): Recap {
   const emotions: Record<string, number> = {};
   const taskCount: Record<string, number> = {};
   const places: Record<string, number> = {};
+  const cared: boolean[] = [];
   for (const k of keys) {
     const d = s.days[k];
     const n = d ? Object.keys(d.done).length : 0;
+    cared.push(n > 0);
     if (n) {
       daysCared++;
       run++;
@@ -117,6 +121,7 @@ export function recapOf(s: State, month: string): Recap {
     trips,
     place: p ? (destById(p[0])?.name ?? null) : null,
     journal: s.journal.filter((j) => j.date.startsWith(month)).length,
+    cared,
   };
 }
 
