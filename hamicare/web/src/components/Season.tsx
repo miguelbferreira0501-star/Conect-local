@@ -67,7 +67,7 @@ export function SeasonBanner({ s }: { s: State }) {
   function claimAll() {
     let coins = 0;
     for (const i of ready) if (claimSeasonTier(i, days)) coins += tiers[i].coins ?? 0;
-    toast(coins ? `Prêmios da temporada! +${coins} sementes` : 'Prêmios da temporada guardados!');
+    toast(coins ? `Prêmios da temporada! +${coins} estrelinhas` : 'Prêmios da temporada guardados!');
   }
 
   return (
@@ -118,7 +118,7 @@ export function SeasonBanner({ s }: { s: State }) {
 
 function tierText(t: SeasonTier): string {
   const parts: string[] = [];
-  if (t.coins) parts.push(`+${t.coins} sementes`);
+  if (t.coins) parts.push(`+${t.coins} estrelinhas`);
   if (t.fragments) parts.push(`+${t.fragments} fragmentos`);
   if (t.chest) parts.push(gameCfg().chests[t.chest].name);
   return parts.join(' e ') || 'Prêmio';
@@ -232,12 +232,12 @@ export function SeasonPass({ open, onClose }: { open: boolean; onClose: () => vo
 type PlusTier = (typeof SEASON_PLUS)[number];
 function plusText(p: PlusTier): string {
   const parts: string[] = [];
-  if (p.coins) parts.push(`+${p.coins.toLocaleString('pt-BR')} sementes`);
+  if (p.coins) parts.push(`+${p.coins.toLocaleString('pt-BR')} estrelinhas`);
   if (p.chest) parts.push(gameCfg().chests[p.chest].name);
   if (p.item) parts.push(itemById(p.item)?.name ?? 'Roupa exclusiva');
   return parts.join(' e ');
 }
-/** O prêmio grande do degrau Plus: fantasia vestida no Lumbi, baú ou sementes. */
+/** O prêmio grande do degrau Plus: fantasia vestida no Lumbi, baú ou estrelinhas. */
 function PlusPrize({ p, fur }: { p: PlusTier; fur: string }) {
   if (p.item)
     return (

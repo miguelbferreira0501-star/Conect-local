@@ -70,7 +70,7 @@ export function ChestShopView() {
           <Chest kind="ouro" size={74} />
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-[22px] font-bold leading-tight">Baús do Lumbi</h2>
-            <p className="text-[14px] font-semibold leading-snug opacity-90">Abra com as sementes que você ganha se cuidando. Cada baú traz um item para vestir ou decorar.</p>
+            <p className="text-[14px] font-semibold leading-snug opacity-90">Abra com as estrelinhas que você ganha se cuidando. Cada baú traz um item para vestir ou decorar.</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -118,7 +118,7 @@ export function ChestShopView() {
       {!shop && <p className="text-center text-muted">Carregando os baús…</p>}
 
       <p className="text-[13px] leading-snug text-muted">
-        Baús abrem só com sementes ganhas no app, nunca com dinheiro. Os itens são enfeites: não mudam missões, saúde nem a sua evolução. As chances mostradas já contam a proteção contra azar: depois de alguns baús sem item raro, a chance de raro sobe, e o {cfg.pity.rareAfter}º seguido garante raro ou melhor. Item repetido vira fragmentos para a Oficina.
+        Baús abrem só com estrelinhas ganhas no app, nunca com dinheiro. Os itens são enfeites: não mudam missões, saúde nem a sua evolução. As chances mostradas já contam a proteção contra azar: depois de alguns baús sem item raro, a chance de raro sobe, e o {cfg.pity.rareAfter}º seguido garante raro ou melhor. Item repetido vira fragmentos para a Oficina.
       </p>
 
       {opening && <ChestOpening chest={opening.chest} free={opening.free} onClose={() => setOpening(null)} />}
@@ -172,14 +172,14 @@ function ChestCard({ c, coins, oddsOpen, onOdds, onOpen }: { c: ChestView; coins
         </>
       )}
       <button className="btn btn-primary" disabled={short > 0} onClick={onOpen}>
-        {short > 0 ? `Faltam ${short} sementes` : c.offer ? `Comprar por ${c.price}` : `Abrir por ${c.price}`}
+        {short > 0 ? `Faltam ${short} estrelinhas` : c.offer ? `Comprar por ${c.price}` : `Abrir por ${c.price}`}
       </button>
     </li>
   );
 }
 
 const ERRORS: Record<OpenError, string> = {
-  'sem-sementes': 'Faltam sementes para este baú.',
+  'sem-sementes': 'Faltam estrelinhas para este baú.',
   'sem-bau': 'Este baú grátis já foi aberto.',
   rede: 'Sem conexão agora. Nada foi cobrado. Tente de novo daqui a pouco.',
 };

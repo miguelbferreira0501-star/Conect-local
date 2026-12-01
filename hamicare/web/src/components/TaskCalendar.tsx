@@ -169,7 +169,7 @@ export function TaskCalendar({ open, onClose }: { open: boolean; onClose: () => 
                         const r = toggleTask(t.id);
                         if (r && !done) {
                           play('pega', { step: 4 });
-                          toast(`+${r.reward} sementes`);
+                          toast(`+${r.reward} estrelinhas`);
                         }
                       }}
                     >

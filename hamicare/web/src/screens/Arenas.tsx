@@ -235,7 +235,7 @@ export function ArenaPin({ s, onClick }: { s: State; onClick: () => void }) {
   );
 }
 
-/** Viagem para a Lua: casa lunar por 5.000 sementes, com a animação do foguete. */
+/** Viagem para a Lua: casa lunar por 5.000 estrelinhas, com a animação do foguete. */
 function MoonCard({ onHouse }: { onHouse: () => void }) {
   const s = useApp();
   const [flying, setFlying] = useState(false);
@@ -269,7 +269,7 @@ function MoonCard({ onHouse }: { onHouse: () => void }) {
         )
       ) : (
         <>
-          <div className="bar" role="progressbar" aria-label="Sementes para a viagem" aria-valuemin={0} aria-valuemax={MOON_PRICE} aria-valuenow={Math.min(s.coins, MOON_PRICE)}>
+          <div className="bar" role="progressbar" aria-label="Estrelinhas para a viagem" aria-valuemin={0} aria-valuemax={MOON_PRICE} aria-valuenow={Math.min(s.coins, MOON_PRICE)}>
             <div className="bar-fill bar-leaf" style={{ transform: `scaleX(${pct})` }} />
           </div>
           <button
@@ -278,10 +278,10 @@ function MoonCard({ onHouse }: { onHouse: () => void }) {
             onClick={() => {
               const r = buyMoon();
               if (r === 'ok') setFlying(true);
-              else if (r === 'sem-sementes') toast(`Faltam ${MOON_PRICE - s.coins} sementes para a viagem.`);
+              else if (r === 'sem-sementes') toast(`Faltam ${MOON_PRICE - s.coins} estrelinhas para a viagem.`);
             }}
           >
-            <Seed size={14} /> {s.coins >= MOON_PRICE ? `Viajar por ${MOON_PRICE.toLocaleString('pt-BR')}` : `${s.coins.toLocaleString('pt-BR')} de ${MOON_PRICE.toLocaleString('pt-BR')} sementes`}
+            <Seed size={14} /> {s.coins >= MOON_PRICE ? `Viajar por ${MOON_PRICE.toLocaleString('pt-BR')}` : `${s.coins.toLocaleString('pt-BR')} de ${MOON_PRICE.toLocaleString('pt-BR')} estrelinhas`}
           </button>
         </>
       )}

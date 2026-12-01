@@ -92,7 +92,7 @@ export function Ball({ r, kind = 'futebol' }: { r: number; kind?: 'futebol' | 'v
 
 type Phase = 'intro' | 'play' | 'end';
 
-/** Moldura de todo jogo: tela de início, o jogo em si e o fim com estrelas e sementes. */
+/** Moldura de todo jogo: tela de início, o jogo em si e o fim com estrelas e estrelinhas. */
 export function GameFrame({ meta, onExit, onClose, hud, children }: { meta: GameMeta; onExit: () => void; onClose: () => void; hud?: ReactNode; children: (end: (score: number) => void) => ReactNode }) {
   const s = useApp();
   const [phase, setPhase] = useState<Phase>('intro');
@@ -135,7 +135,7 @@ export function GameFrame({ meta, onExit, onClose, hud, children }: { meta: Game
             </span>
             <p className="arc-how">{meta.how}</p>
             <p className="arc-prize">
-              <Glyph e="🌻" size={22} /> {left > 0 ? `Vale sementes! Ainda ${left} ${left === 1 ? 'partida premiada' : 'partidas premiadas'} hoje` : 'Hoje as partidas premiadas acabaram, mas brincar continua valendo carinho'}
+              <Glyph e="🌻" size={22} /> {left > 0 ? `Vale estrelinhas! Ainda ${left} ${left === 1 ? 'partida premiada' : 'partidas premiadas'} hoje` : 'Hoje as partidas premiadas acabaram, mas brincar continua valendo carinho'}
             </p>
             <button className="arc-go" onClick={() => (play('pulo'), setPhase('play'))}>
               Jogar!
@@ -161,14 +161,14 @@ export function GameFrame({ meta, onExit, onClose, hud, children }: { meta: Game
             <p className="arc-coins">
               {result.coins > 0 ? (
                 <>
-                  <Glyph e="🌻" size={26} /> +{result.coins} sementes
+                  <Glyph e="🌻" size={26} /> +{result.coins} estrelinhas
                 </>
               ) : (
-                <>O {s.pet.name} adorou brincar! As sementes de jogo de hoje acabaram, amanhã tem mais.</>
+                <>O {s.pet.name} adorou brincar! As estrelinhas de jogo de hoje acabaram, amanhã tem mais.</>
               )}
             </p>
             <p className="arc-next">
-              Mais estrelas, mais sementes: {meta.stars[1]} {meta.unit} = ★★ · {meta.stars[2]} {meta.unit} = ★★★
+              Mais estrelas, mais estrelinhas: {meta.stars[1]} {meta.unit} = ★★ · {meta.stars[2]} {meta.unit} = ★★★
             </p>
             <div className="arc-end-btns">
               <button className="arc-go" onClick={again}>

@@ -17,9 +17,9 @@ export function validateGameConfig(cfg: GameConfig, pool: PoolItem[], itemExists
   add(between(cfg.levelUp?.base, 0, 1000) && between(cfg.levelUp?.perLevel, 0, 200), 'Prêmio de nível: base de 0 a 1.000 e por nível de 0 a 200.');
   for (const k of ['xp', 'coins'] as const) {
     const v = cfg.task?.[k];
-    add(Array.isArray(v) && v.length === 3 && v.every((x) => between(x, 0, 200)), `Missões: ${k === 'xp' ? 'XP' : 'sementes'} leve, normal e puxada (3 números de 0 a 200).`);
+    add(Array.isArray(v) && v.length === 3 && v.every((x) => between(x, 0, 200)), `Missões: ${k === 'xp' ? 'XP' : 'estrelinhas'} leve, normal e puxada (3 números de 0 a 200).`);
   }
-  add(between(cfg.caps?.day?.xp, 10, 2000) && between(cfg.caps?.day?.coins, 5, 2000), 'Limite do dia: XP de 10 a 2.000 e sementes de 5 a 2.000.');
+  add(between(cfg.caps?.day?.xp, 10, 2000) && between(cfg.caps?.day?.coins, 5, 2000), 'Limite do dia: XP de 10 a 2.000 e estrelinhas de 5 a 2.000.');
   add(between(cfg.caps?.tasks, 1, 50), 'Limite do dia: de 1 a 50 missões contando.');
   for (const [cat, v] of Object.entries(cfg.caps?.category ?? {})) add(between(v, 5, 2000), `Limite da categoria ${cat}: de 5 a 2.000 XP.`);
   add(between(cfg.achievementXp, 0, 1000), 'Conquistas: XP de 0 a 1.000.');
@@ -33,7 +33,7 @@ export function validateGameConfig(cfg: GameConfig, pool: PoolItem[], itemExists
     add(typeof a.name === 'string' && a.name.trim().length >= 2 && a.name.length <= 40, `Arena ${a.n}: nome de 2 a 40 letras.`);
     add(typeof a.id === 'string' && /^[a-z0-9-]{2,30}$/.test(a.id), `Arena ${a.n}: código inválido.`);
     if (i > 0) add(num(a.level) && a.level > arenas[i - 1].level, `Arena ${a.n}: precisa abrir num nível maior que a anterior.`);
-    add(between(a.reward?.coins, 0, 5000), `Arena ${a.n}: prêmio de 0 a 5.000 sementes.`);
+    add(between(a.reward?.coins, 0, 5000), `Arena ${a.n}: prêmio de 0 a 5.000 estrelinhas.`);
     add(!a.reward?.chest || CHEST_ORDER.includes(a.reward.chest), `Arena ${a.n}: baú inválido.`);
     for (const id of a.reward?.items ?? []) add(itemExists(id), `Arena ${a.n}: o item "${id}" não existe.`);
   });
@@ -46,7 +46,7 @@ export function validateGameConfig(cfg: GameConfig, pool: PoolItem[], itemExists
       e.push(`Baú ${c}: faltando.`);
       continue;
     }
-    add(between(ch.price, 1, 100000), `${ch.name}: preço de 1 a 100.000 sementes.`);
+    add(between(ch.price, 1, 100000), `${ch.name}: preço de 1 a 100.000 estrelinhas.`);
     add(RARITY_ORDER.every((r) => between(ch.odds?.[r], 0, 100)), `${ch.name}: cada chance de 0 a 100.`);
     const sum = RARITY_ORDER.reduce((n, r) => n + (num(ch.odds?.[r]) ? ch.odds[r] : 0), 0);
     add(Math.abs(sum - 100) < 0.01, `${ch.name}: as chances somam ${Math.round(sum * 10) / 10}%, precisam somar 100%.`);
@@ -76,11 +76,11 @@ export function validateGameConfig(cfg: GameConfig, pool: PoolItem[], itemExists
     add(typeof c.name === 'string' && c.name.trim().length >= 2 && c.name.length <= 40, `Coleção ${c.id}: nome de 2 a 40 letras.`);
     add(Array.isArray(c.items) && c.items.length >= 2 && c.items.length <= 20, `Coleção ${c.name}: de 2 a 20 peças.`);
     for (const id of c.items ?? []) add(inPool.has(id), `Coleção ${c.name}: "${id}" não existe ou não sai em baú.`);
-    add(between(c.reward?.coins, 0, 5000) && between(c.reward?.xp, 0, 1000), `Coleção ${c.name}: prêmio de 0 a 5.000 sementes e 0 a 1.000 XP.`);
+    add(between(c.reward?.coins, 0, 5000) && between(c.reward?.xp, 0, 1000), `Coleção ${c.name}: prêmio de 0 a 5.000 estrelinhas e 0 a 1.000 XP.`);
   }
 
   // Turma
-  add(between(cfg.team?.coins, 0, 200) && between(cfg.team?.xp, 0, 50), 'Turma: prêmio de 0 a 200 sementes e 0 a 50 XP por dia completo.');
+  add(between(cfg.team?.coins, 0, 200) && between(cfg.team?.xp, 0, 50), 'Turma: prêmio de 0 a 200 estrelinhas e 0 a 50 XP por dia completo.');
 
   // Temporada
   const tiers = cfg.season?.tiers ?? [];

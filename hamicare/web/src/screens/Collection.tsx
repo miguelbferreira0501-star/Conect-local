@@ -1,5 +1,5 @@
 // Coleção: o inventário (com raridade, origem e o selo "Novo"), o Álbum de Coleções com prêmios,
-// a Oficina (fragmentos viram o item que falta) e a Carteira (histórico de sementes e XP).
+// a Oficina (fragmentos viram o item que falta) e a Carteira (histórico de estrelinhas e XP).
 import { memo, useEffect, useMemo, useState } from 'react';
 import { Check, Hammer } from 'lucide-react';
 import { ItemIcon } from '../components/ItemIcon';
@@ -182,7 +182,7 @@ export function AlbumView({ onWorkshop }: { onWorkshop: () => void }) {
                     <Check size={14} /> Recebido
                   </span>
                 ) : p.done ? (
-                  <button className="btn btn-primary btn-sm" onClick={() => claimCollection(c.id) && toast(`Coleção ${c.name} completa! +${c.reward.coins} sementes`)}>
+                  <button className="btn btn-primary btn-sm" onClick={() => claimCollection(c.id) && toast(`Coleção ${c.name} completa! +${c.reward.coins} estrelinhas`)}>
                     Pegar prêmio
                   </button>
                 ) : (
@@ -327,7 +327,7 @@ export function WalletSheet({ open, onClose }: { open: boolean; onClose: () => v
           <div className="wallet-box">
             <Seed size={22} />
             <b className="tabular-nums">{s.coins}</b>
-            <span>sementes</span>
+            <span>estrelinhas</span>
           </div>
           <div className="wallet-box">
             <Glyph e="💎" size={22} />
@@ -362,9 +362,9 @@ export function WalletSheet({ open, onClose }: { open: boolean; onClose: () => v
             ))}
           </ul>
         ) : (
-          <p className="text-muted">Ainda sem movimentos. Faça uma missão para ganhar as primeiras sementes!</p>
+          <p className="text-muted">Ainda sem movimentos. Faça uma missão para ganhar as primeiras estrelinhas!</p>
         )}
-        <p className="text-[13px] text-muted">Sementes só se ganham cuidando de você no app. Não existe compra de sementes com dinheiro.{data?.fromServer ? ' Este histórico vem da sua conta.' : ''}</p>
+        <p className="text-[13px] text-muted">Estrelinhas só se ganham cuidando de você no app. Não existe compra de estrelinhas com dinheiro.{data?.fromServer ? ' Este histórico vem da sua conta.' : ''}</p>
       </div>
     </Sheet>
   );

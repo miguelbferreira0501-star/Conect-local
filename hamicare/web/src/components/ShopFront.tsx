@@ -35,7 +35,7 @@ export const SHOPS: Record<ShopId, ShopLook> = {
     lines: [
       'Oi! Separei a coleção do dia pra você dar uma olhadinha.',
       'A coleção do dia muda à meia-noite. Amanhã tem mais!',
-      'Guardar sementes também é ótimo, viu? Sem pressa.',
+      'Guardar estrelinhas também é ótimo, viu? Sem pressa.',
       'Cuidar de si também merece um mimo de vez em quando.',
     ],
   },

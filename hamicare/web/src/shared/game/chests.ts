@@ -1,5 +1,5 @@
 // Baús: chances por raridade, proteção contra azar, escolha do item e repetidos.
-// Baús só aceitam sementes ganhas no app (nunca dinheiro). Para menores de 18 o baú é
+// Baús só aceitam estrelinhas ganhas no app (nunca dinheiro). Para menores de 18 o baú é
 // "revelado": a pessoa vê o item antes de comprar (sem sorteio na hora da compra).
 import { CHEST_ORDER, RARITY_ORDER, rarityRank, type ChestId, type GameConfig, type Rarity } from './config';
 

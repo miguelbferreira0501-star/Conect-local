@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Share2, X } from "lucide-react";
 import { Hamster } from "./Hamster";
+import { PetAct, type Trick } from "./LivePet";
+import { useCountUp } from "./Celebrate";
 import { svgToImage } from "./PoseSnap";
 import { toast } from "./ui";
 import { play } from "../lib/sound";
@@ -20,13 +22,22 @@ interface Slide {
   title: string;
   text: string;
   mood: PetMood;
+  /** Animação do Lumbi nesta tela. */
+  act?: Trick;
+  /** Número grande que sobe contando (no lugar de `big`). */
+  num?: number;
+  /** Texto depois do número ("x", "🔥"). */
+  unit?: string;
+  /** Enfeites do fundo. */
+  deco?: "estrelas" | "bolhas" | "coracoes" | "folhas" | "fogo";
 }
 
 function slidesOf(r: Recap, pet: string, current: boolean): Slide[] {
   const out: Slide[] = [
     {
       id: "oi",
-      bg: "linear-gradient(165deg, #8f7bf2, #ff8fb4)",
+      act: "acenar", deco: "estrelas",
+      bg: "radial-gradient(120% 80% at 50% 0%, #ffd1f0 0%, transparent 55%), linear-gradient(165deg, #7c5cff 0%, #c86bff 45%, #ff7eb6 100%)",
       ink: "#fff",
       eyebrow: "Sua retrospectiva",
       title: `O seu ${r.monthName}`,
@@ -35,7 +46,8 @@ function slidesOf(r: Recap, pet: string, current: boolean): Slide[] {
     },
     {
       id: "dias",
-      bg: "linear-gradient(165deg, #ffb547, #ff7a59)",
+      act: "carinho", deco: "estrelas", num: r.daysCared,
+      bg: "radial-gradient(110% 70% at 80% 10%, #fff1a8 0%, transparent 50%), linear-gradient(165deg, #ffbe3d 0%, #ff8a3d 50%, #ff5f6d 100%)",
       ink: "#fff",
       eyebrow: "Constância",
       big: String(r.daysCared),
@@ -48,7 +60,8 @@ function slidesOf(r: Recap, pet: string, current: boolean): Slide[] {
   if (r.bestRun >= 2)
     out.push({
       id: "run",
-      bg: "linear-gradient(165deg, #ff8a3c, #ff5d73)",
+      act: "comemora", deco: "fogo", num: r.bestRun, unit: " 🔥",
+      bg: "radial-gradient(100% 70% at 50% 100%, #ffd23f 0%, transparent 55%), linear-gradient(170deg, #ff6a3d 0%, #ff3d6e 60%, #c2185b 100%)",
       ink: "#fff",
       eyebrow: "Sequência",
       big: `${r.bestRun} 🔥`,
@@ -59,7 +72,8 @@ function slidesOf(r: Recap, pet: string, current: boolean): Slide[] {
   if (r.waterCups > 0)
     out.push({
       id: "agua",
-      bg: "linear-gradient(165deg, #6fc3f2, #4c8df0)",
+      act: "musica", deco: "bolhas", num: r.waterCups,
+      bg: "radial-gradient(110% 70% at 20% 0%, #b9f3ff 0%, transparent 50%), linear-gradient(165deg, #4fd1ff 0%, #3f8cff 55%, #5a5cf0 100%)",
       ink: "#fff",
       eyebrow: "Água",
       big: `${r.waterCups}`,
@@ -70,7 +84,8 @@ function slidesOf(r: Recap, pet: string, current: boolean): Slide[] {
   if (r.mood)
     out.push({
       id: "humor",
-      bg: "linear-gradient(165deg, #ffd6e4, #ffb3cc)",
+      act: "coracao", deco: "coracoes",
+      bg: "radial-gradient(110% 70% at 80% 0%, #fff 0%, transparent 50%), linear-gradient(165deg, #ffd3e6 0%, #ffa6c9 55%, #ff7fb0 100%)",
       ink: "#5a2440",
       eyebrow: "Seu humor",
       big: r.mood.emoji,
@@ -81,7 +96,8 @@ function slidesOf(r: Recap, pet: string, current: boolean): Slide[] {
   if (r.topTask)
     out.push({
       id: "habito",
-      bg: "linear-gradient(165deg, #7bd36b, #3fae8a)",
+      act: "danca", deco: "folhas", num: r.topTask.times, unit: "x",
+      bg: "radial-gradient(110% 70% at 50% 0%, #e6ffb3 0%, transparent 55%), linear-gradient(165deg, #6edc5f 0%, #2fbf8f 55%, #1d9a9a 100%)",
       ink: "#fff",
       eyebrow: "Hábito favorito",
       big: `${r.topTask.times}x`,
@@ -92,7 +108,8 @@ function slidesOf(r: Recap, pet: string, current: boolean): Slide[] {
   if (r.trips > 0)
     out.push({
       id: "viagem",
-      bg: "linear-gradient(165deg, #6b5fd8, #3b3f9c)",
+      act: "estrela", deco: "estrelas", num: r.trips,
+      bg: "radial-gradient(90% 60% at 70% 10%, #a88bff 0%, transparent 55%), linear-gradient(170deg, #4a3fc9 0%, #2c2f8f 60%, #1b1d5e 100%)",
       ink: "#fff",
       eyebrow: "Viagens",
       big: String(r.trips),
@@ -105,7 +122,8 @@ function slidesOf(r: Recap, pet: string, current: boolean): Slide[] {
   if (r.journal > 0)
     out.push({
       id: "diario",
-      bg: "linear-gradient(165deg, #f6c177, #e58f65)",
+      act: "curioso", deco: "folhas", num: r.journal,
+      bg: "radial-gradient(110% 70% at 20% 0%, #fff0c2 0%, transparent 55%), linear-gradient(165deg, #ffc46b 0%, #f39a5b 55%, #e0706a 100%)",
       ink: "#fff",
       eyebrow: "Diário",
       big: String(r.journal),
@@ -115,7 +133,8 @@ function slidesOf(r: Recap, pet: string, current: boolean): Slide[] {
     });
   out.push({
     id: "fim",
-    bg: "linear-gradient(165deg, #8f7bf2, #ff8fb4)",
+      deco: "coracoes",
+    bg: "radial-gradient(120% 80% at 50% 0%, #ffd1f0 0%, transparent 55%), linear-gradient(165deg, #7c5cff 0%, #c86bff 45%, #ff7eb6 100%)",
     ink: "#fff",
     eyebrow: `Seu ${r.monthName} em um cartão`,
     title: "Obrigado por cuidar de você",
@@ -211,6 +230,68 @@ async function drawCard(
   return new Promise((ok) => c.toBlob(ok, "image/png"));
 }
 
+/** O número grande sobe contando, com um pulinho no fim. */
+function BigNum({ n, unit }: { n: number; unit?: string }) {
+  const v = useCountUp(n, 1100, 450);
+  return (
+    <p className={`rc-big ${v === n ? "is-done" : ""}`} aria-label={`${n}${unit ?? ""}`}>
+      {v}
+      {unit && <span className="rc-unit">{unit}</span>}
+    </p>
+  );
+}
+
+const DECO: Record<NonNullable<Slide["deco"]>, string> = {
+  estrelas: "✦",
+  bolhas: "",
+  coracoes: "♥",
+  folhas: "❀",
+  fogo: "✦",
+};
+/** Enfeites que flutuam no fundo (formas suaves + símbolos), diferentes em cada tela. */
+function Deco({ kind }: { kind?: Slide["deco"] }) {
+  if (!kind) return null;
+  return (
+    <div className={`rc-deco is-${kind}`} aria-hidden="true">
+      <span className="rc-blob is-a" />
+      <span className="rc-blob is-b" />
+      <span className="rc-blob is-c" />
+      {Array.from({ length: 9 }, (_, k) => (
+        <i key={k}>{DECO[kind]}</i>
+      ))}
+    </div>
+  );
+}
+
+/** Calendário do mês: uma bolinha por dia, acesa nos dias de cuidado (acendem uma a uma). */
+function MonthDots({ cared, month }: { cared: boolean[]; month: string }) {
+  // Começa na coluna do dia da semana do dia 1 (domingo primeiro), como um calendário de verdade.
+  const pad = new Date(`${month}-01T12:00:00Z`).getUTCDay();
+  return (
+    <div className="rc-cal" aria-hidden="true">
+      {Array.from({ length: pad }, (_, k) => <span key={`p${k}`} />)}
+      {cared.map((on, k) => (
+        <i key={k} className={on ? "is-on" : ""} style={{ animationDelay: `${300 + k * 35}ms` }}>
+          {k + 1}
+        </i>
+      ))}
+    </div>
+  );
+}
+
+/** Corrente de foguinhos: um por dia do recorde (até 14). */
+function FlameChain({ n }: { n: number }) {
+  const shown = Math.min(n, 14);
+  return (
+    <div className="rc-flames" aria-hidden="true">
+      {Array.from({ length: shown }, (_, k) => (
+        <i key={k} style={{ animationDelay: `${400 + k * 90}ms` }}>🔥</i>
+      ))}
+      {n > shown && <b>+{n - shown}</b>}
+    </div>
+  );
+}
+
 export function RecapScreen({
   month,
   onClose,
@@ -279,6 +360,8 @@ export function RecapScreen({
       aria-label={`Retrospectiva de ${r.monthName}`}
       style={{ background: sl.bg, color: sl.ink }}
     >
+      <Deco kind={sl.deco} key={`d-${sl.id}`} />
+      {sl.id === "fim" && <div className="rc-confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, k) => <i key={k} />)}</div>}
       <div className="rc-bars" aria-hidden="true">
         {slides.map((x, k) => (
           <span key={x.id}>
@@ -355,21 +438,18 @@ export function RecapScreen({
           ) : (
             <>
               <div className="rc-pet">
-                <Hamster
-                  fur={s.pet.fur}
-                  phase={s.pet.phase}
-                  outfit={s.pet.outfit}
-                  mood={sl.mood}
-                  size={sl.big ? 150 : 210}
-                  idle={false}
-                  neutral
-                  label=""
-                />
+                <PetAct t={sl.act ?? "acenar"} size={sl.big || sl.num != null ? 160 : 220} every={4200} quiet />
               </div>
-              {sl.big && <p className="rc-big">{sl.big}</p>}
+              {sl.num != null ? (
+                <BigNum n={sl.num} unit={sl.unit} />
+              ) : (
+                sl.big && <p className="rc-big">{sl.big}</p>
+              )}
             </>
           )}
           <h2 className="rc-title">{sl.title}</h2>
+          {sl.id === "dias" && <MonthDots cared={r.cared} month={r.month} />}
+          {sl.id === "run" && <FlameChain n={r.bestRun} />}
           <p className="rc-text">{sl.text}</p>
         </div>
       </div>

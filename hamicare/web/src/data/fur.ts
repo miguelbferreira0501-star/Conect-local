@@ -10,7 +10,7 @@ export interface Fur {
   pattern?: 'panda' | 'manchas';
   patch?: string;
   plus?: boolean;
-  /** Pelagem especial: comprada com sementes no Armário. */
+  /** Pelagem especial: comprada com estrelinhas no Armário. */
   price?: number;
   /** Só para a namorada (ou namorado) do Lumbi. */
   partner?: boolean;

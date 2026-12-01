@@ -30,7 +30,7 @@ export function AreaSheet({ open, onClose }: { open: boolean; onClose: () => voi
     <Sheet open={open} onClose={onClose} title={pick ? AREAS[pick].label : 'Mudar de área'}>
       {!pick ? (
         <div className="grid gap-2 pb-2">
-          <p className="text-[14px] text-muted">Escolha o que você quer cuidar agora. O {s.pet.name}, as sementes, as roupas e o seu progresso continuam iguais.</p>
+          <p className="text-[14px] text-muted">Escolha o que você quer cuidar agora. O {s.pet.name}, as estrelinhas, as roupas e o seu progresso continuam iguais.</p>
           {list.map((a) => (
             <button key={a} className="opt" aria-pressed={current === a} onClick={() => (a === current ? onClose() : setPick(a))}>
               <Glyph e={AREAS[a].emoji} size={42} />

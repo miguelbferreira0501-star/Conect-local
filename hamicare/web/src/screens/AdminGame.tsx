@@ -117,13 +117,13 @@ export function AdminGame() {
             <Num key={`xp${i}`} label={`XP ${['leve', 'normal', 'puxada'][i]}`} value={cfg.task.xp[i]} onChange={(v) => edit((c) => (c.task.xp[i] = v))} />
           ))}
           {[0, 1, 2].map((i) => (
-            <Num key={`c${i}`} label={`Sementes ${['leve', 'normal', 'puxada'][i]}`} value={cfg.task.coins[i]} onChange={(v) => edit((c) => (c.task.coins[i] = v))} />
+            <Num key={`c${i}`} label={`Estrelinhas ${['leve', 'normal', 'puxada'][i]}`} value={cfg.task.coins[i]} onChange={(v) => edit((c) => (c.task.coins[i] = v))} />
           ))}
         </div>
         <p className="text-[13px] font-bold">Limites do dia (protegem contra exagero)</p>
         <div className="grid grid-cols-3 gap-2">
           <Num label="XP no dia" value={cfg.caps.day.xp} onChange={(v) => edit((c) => (c.caps.day.xp = v))} />
-          <Num label="Sementes no dia" value={cfg.caps.day.coins} onChange={(v) => edit((c) => (c.caps.day.coins = v))} />
+          <Num label="Estrelinhas no dia" value={cfg.caps.day.coins} onChange={(v) => edit((c) => (c.caps.day.coins = v))} />
           <Num label="Missões que contam" value={cfg.caps.tasks} onChange={(v) => edit((c) => (c.caps.tasks = v))} />
           {Object.keys(cfg.caps.category).map((k) => (
             <Num key={k} label={`XP de ${k}`} value={cfg.caps.category[k as keyof typeof cfg.caps.category]} onChange={(v) => edit((c) => (c.caps.category[k as keyof typeof cfg.caps.category] = v))} />
@@ -141,7 +141,7 @@ export function AdminGame() {
             </div>
             <div className="grid grid-cols-3 gap-2">
               <Num label="Abre no nível" value={a.level} onChange={(v) => edit((c) => (c.arenas[i].level = v))} />
-              <Num label="Sementes" value={a.reward.coins} onChange={(v) => edit((c) => (c.arenas[i].reward.coins = v))} />
+              <Num label="Estrelinhas" value={a.reward.coins} onChange={(v) => edit((c) => (c.arenas[i].reward.coins = v))} />
               <label className="grid gap-0.5 text-[12px] font-bold text-muted">
                 Baú grátis
                 <select className="field !min-h-[40px] !px-2 !py-1 text-[15px] text-ink" value={a.reward.chest ?? ''} onChange={(e) => edit((c) => (c.arenas[i].reward.chest = (e.target.value || undefined) as ChestId | undefined))}>
@@ -204,7 +204,7 @@ export function AdminGame() {
               <input className="field !min-h-[40px] !py-1 text-[14px] text-ink" value={col.items.join(', ')} onChange={(e) => edit((c) => (c.collections[i].items = e.target.value.split(',').map((x) => x.trim()).filter(Boolean)))} />
             </label>
             <div className="grid grid-cols-2 gap-2">
-              <Num label="Sementes" value={col.reward.coins} onChange={(v) => edit((c) => (c.collections[i].reward.coins = v))} />
+              <Num label="Estrelinhas" value={col.reward.coins} onChange={(v) => edit((c) => (c.collections[i].reward.coins = v))} />
               <Num label="XP" value={col.reward.xp} onChange={(v) => edit((c) => (c.collections[i].reward.xp = v))} />
             </div>
           </div>
@@ -215,7 +215,7 @@ export function AdminGame() {
         {cfg.season.tiers.map((t, i) => (
           <div key={i} className="grid grid-cols-4 items-end gap-2">
             <Num label={`${i + 1}º: dias`} value={t.days} onChange={(v) => edit((c) => (c.season.tiers[i].days = v))} />
-            <Num label="Sementes" value={t.coins} onChange={(v) => edit((c) => (c.season.tiers[i].coins = v || undefined))} />
+            <Num label="Estrelinhas" value={t.coins} onChange={(v) => edit((c) => (c.season.tiers[i].coins = v || undefined))} />
             <Num label="Fragmentos" value={t.fragments} onChange={(v) => edit((c) => (c.season.tiers[i].fragments = v || undefined))} />
             <label className="grid gap-0.5 text-[12px] font-bold text-muted">
               Baú
@@ -255,7 +255,7 @@ export function AdminGame() {
                   <th>Perfil</th>
                   <th>Nível 5</th>
                   <th>Última arena</th>
-                  <th>Sementes/sem.</th>
+                  <th>Estrelinhas/sem.</th>
                 </tr>
               </thead>
               <tbody>

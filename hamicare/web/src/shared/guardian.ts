@@ -8,7 +8,7 @@ export type GuardianPeriod = 'mes' | 'ano';
 /** Preço social de 1 pessoa por mês de Plus (bem abaixo da assinatura). Em centavos. */
 export const SEAT_CENTS: Record<GuardianPeriod, number> = { mes: 990, ano: 9900 };
 export const PERIOD_MONTHS: Record<GuardianPeriod, number> = { mes: 1, ano: 12 };
-/** Sementes de agradecimento por pessoa ajudada (até 3000 por pedido). */
+/** Estrelinhas de agradecimento por pessoa ajudada (até 3000 por pedido). */
 export const GUARDIAN_BONUS_PER_SEAT = 100;
 export const GUARDIAN_BONUS_MAX = 3000;
 /** Valor livre do Super-herói: mínimo de 1 pessoa, máximo de R$ 5.000 por pedido. */

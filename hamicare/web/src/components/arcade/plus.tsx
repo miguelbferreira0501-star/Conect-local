@@ -266,7 +266,7 @@ export function Skate({ end }: { end: End }) {
       <Hud
         items={[
           { icon: '🛹', text: `${Math.floor(dist.current / 40)} m`, label: 'Distância' },
-          { icon: '🌻', text: got.current, label: 'Sementes' },
+          { icon: '🌻', text: got.current, label: 'Estrelinhas' },
         ]}
       />
       <div ref={ref} className="arc-stage arc-city" onPointerDown={jump}>
@@ -391,7 +391,7 @@ export function Clouds({ end }: { end: End }) {
       <Hud
         items={[
           { icon: '☁️', text: `${height()} m`, label: 'Altura' },
-          { icon: '🌻', text: got.current, label: 'Sementes' },
+          { icon: '🌻', text: got.current, label: 'Estrelinhas' },
         ]}
       />
       <div

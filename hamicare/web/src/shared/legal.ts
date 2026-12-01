@@ -60,7 +60,7 @@ export const PRIVACY: LegalDoc = {
         'Com conta, tratamos:',
         [
           'Dados da conta: nome, e-mail, faixa de idade e senha. A senha é guardada de forma embaralhada (hash), e nem nós conseguimos lê-la.',
-          'Backup do progresso: tudo o que o app guarda no aparelho, como Lumbi, roupas, casa, missões, sementes, conquistas e configurações.',
+          'Backup do progresso: tudo o que o app guarda no aparelho, como Lumbi, roupas, casa, missões, estrelinhas, conquistas e configurações.',
           'Dados de saúde, que a LGPD chama de dados sensíveis: peso, medidas, metas de peso, calorias do cardápio e das missões, humor, sono, diário e respostas dos exercícios de bem-estar. Eles ficam apenas no seu backup privado e nunca aparecem para amigos.',
           'Parte social, se você usar: perfil público (nome, código de amigo, aparência do Lumbi, casa, nível, bio, ofensiva e conquistas), amizades, grupos, posts, fotos que você escolher postar, comentários, reações, presentes, bloqueios e denúncias.',
           'Lembretes, se você ligar: o endereço de notificação do aparelho, o horário escolhido, o fuso horário e os tipos de lembrete.',
@@ -187,7 +187,7 @@ export const TERMS: LegalDoc = {
     'O Lumbi é um app de autocuidado com um bichinho virtual. Ele não é serviço médico nem nutricional.',
     'As calorias são estimativas. Antes de mudar sua alimentação ou começar exercícios, converse com um profissional de saúde.',
     'Seja gentil na comunidade. Conteúdo que machuca alguém é removido.',
-    'Sementes e itens do app são virtuais e não valem dinheiro.',
+    'Estrelinhas e itens do app são virtuais e não valem dinheiro.',
   ],
   sections: [
     {
@@ -252,16 +252,16 @@ export const TERMS: LegalDoc = {
       ],
     },
     {
-      h: '7. Sementes e itens virtuais',
+      h: '7. Estrelinhas e itens virtuais',
       body: [
         [
-          'Sementes são a moeda do app. Você ganha cuidando do Lumbi, cumprindo missões e jogando no parque de jogos (até 8 partidas premiadas por dia).',
-          'Quem assina o Lumbi+ recebe uma mesada de 500 sementes por semana (pega no app, uma vez por semana, enquanto o Plus estiver ativo) e um martelinho por mês, além da trilha Plus da temporada (sementes, baús e fantasias exclusivas em cada degrau, liberados pelos dias ativos no mês). Tudo isso faz parte dos benefícios do Plus: sementes não são vendidas avulsas.',
-          'Sementes, roupas, pelagens, móveis e outros itens são licenças de uso dentro do app. Eles não têm valor em dinheiro, não podem ser trocados por dinheiro nem vendidos fora do app.',
+          'Estrelinhas são a moeda do app. Você ganha cuidando do Lumbi, cumprindo missões e jogando no parque de jogos (até 8 partidas premiadas por dia).',
+          'Quem assina o Lumbi+ recebe uma mesada de 500 estrelinhas por semana (pega no app, uma vez por semana, enquanto o Plus estiver ativo) e um martelinho por mês, além da trilha Plus da temporada (estrelinhas, baús e fantasias exclusivas em cada degrau, liberados pelos dias ativos no mês). Tudo isso faz parte dos benefícios do Plus: estrelinhas não são vendidas avulsas.',
+          'Estrelinhas, roupas, pelagens, móveis e outros itens são licenças de uso dentro do app. Eles não têm valor em dinheiro, não podem ser trocados por dinheiro nem vendidos fora do app.',
           'Presentes entre amigos são permitidos dentro do app.',
-          'Podemos ajustar preços em sementes, itens e temporadas para manter o jogo equilibrado.',
+          'Podemos ajustar preços em estrelinhas, itens e temporadas para manter o jogo equilibrado.',
         ],
-        'Baús: abrem só com sementes do app. Não existe compra avulsa de sementes, baús ou chances com dinheiro, e a assinatura Lumbi+ não dá baús. Os itens dos baús são só enfeites (roupas e decoração): não mudam missões, saúde, nível nem progresso.',
+        'Baús: abrem só com estrelinhas do app. Não existe compra avulsa de estrelinhas, baús ou chances com dinheiro, e a assinatura Lumbi+ não dá baús. Os itens dos baús são só enfeites (roupas e decoração): não mudam missões, saúde, nível nem progresso.',
         'As chances de cada raridade aparecem na loja antes de abrir e já contam a proteção contra azar: depois de alguns baús sem item raro, a chance de raro sobe, e há um limite garantido. Item repetido vira fragmentos, que podem ser trocados na Oficina pelo item que você escolher.',
         'Para menores de 18 anos, o baú é revelado: o item aparece antes da compra e é exatamente ele que vem. Nada é sorteado na hora da compra.',
       ],
@@ -283,7 +283,7 @@ export const TERMS: LegalDoc = {
         [
           'Quem não pode pagar o Lumbi+ pode pedir um de presente. Os pedidos formam uma fila por ordem de chegada; quando um Guardião paga, cada vaga vira 1 mês (ou 1 ano) de Lumbi+ para a próxima pessoa da fila. Não prometemos prazo, porque depende de quantos Guardiões existirem.',
           'Ser Guardião é para maiores de 18 anos e só pelo site, com pagamento único pelo Mercado Pago (Pix ou cartão). Não há renovação automática.',
-          'O Guardião escolhe o nível (Aliado, Protetor ou Super-herói, com valor livre), o nome no mural (ou anônimo) e um recadinho opcional, que passa pelo filtro de gentileza. Como agradecimento, ganha sementes no app (100 por pessoa ajudada, até 3.000 por pedido).',
+          'O Guardião escolhe o nível (Aliado, Protetor ou Super-herói, com valor livre), o nome no mural (ou anônimo) e um recadinho opcional, que passa pelo filtro de gentileza. Como agradecimento, ganha estrelinhas no app (100 por pessoa ajudada, até 3.000 por pedido).',
           'O valor pago não é doação para entidade beneficente nem gera recibo para imposto de renda: é a compra de assinaturas do Lumbi+ para outras pessoas.',
           'Você pode desistir em até 7 dias (Código de Defesa do Consumidor, art. 49). Se alguma vaga já tiver sido entregue, ela continua com a pessoa que recebeu e devolvemos o valor das vagas ainda não entregues.',
         ],

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, Gift, Plus, QrCode, ScanLine, Search, Share2 } from 'lucide-react';
 import qrcode from 'qrcode-generator';
 import { Hamster } from './Hamster';
+import { Glyph } from './art';
 import { Seed, Sheet, toast } from './ui';
 import { Avatar } from '../screens/social/Post';
 import { friendRewardClaimed, useApp } from '../lib/store';
@@ -140,16 +141,25 @@ export function FriendTree({ me, friends, onAdd, onOpenProfile }: { me: Profile 
       </section>
       {next >= 0 && (
         <button className="ft-reward" onClick={onAdd}>
-          <span className="ft-reward-ico">
-            <Gift size={30} />
+          <span className="ft-reward-shine" aria-hidden="true" />
+          <span className="ft-reward-ico" aria-hidden="true">
+            <span className="ft-gift"><Glyph e="🎁" size={40} /></span>
+            <span className="ft-gift-spark">✦</span>
           </span>
           <span className="min-w-0 flex-1 text-left">
             <small>Prêmio do {next + 1}º amigo</small>
             <b>
-              Convide amigos e ganhe <Seed size={14} /> {FRIEND_LADDER[next]} sementes!
+              Convide e ganhe <span className="ft-reward-amt"><Seed size={16} /> {FRIEND_LADDER[next]}</span>
             </b>
+            <span className="ft-reward-steps" aria-label={`${next} de ${FRIEND_LADDER.length} prêmios pegos`}>
+              {FRIEND_LADDER.map((_, k) => (
+                <i key={k} className={k < next ? 'is-got' : k === next ? 'is-next' : ''} />
+              ))}
+            </span>
           </span>
-          <ChevronRight size={22} />
+          <span className="ft-reward-go" aria-hidden="true">
+            <ChevronRight size={22} strokeWidth={3} />
+          </span>
         </button>
       )}
     </div>
@@ -173,7 +183,7 @@ export function AddFriendMenu({ open, me, server, onClose, onCode }: { open: boo
           >
             <Gift size={34} className="text-[#d9443f]" />
             <b>Convide seus amigos</b>
-            <small>Ganhe sementes quando eles entrarem!</small>
+            <small>Ganhe estrelinhas quando eles entrarem!</small>
           </button>
           <div className="grid grid-cols-2 gap-3">
             <button className="am-card" onClick={onCode}>

@@ -47,7 +47,7 @@ export function hashStr(s: string): number {
   return h >>> 0;
 }
 
-/** Gerador pseudoaleatório com semente: as escolhas do dia não mudam a cada abertura. */
+/** Gerador pseudoaleatório com estrelinha: as escolhas do dia não mudam a cada abertura. */
 export function mulberry32(seed: number) {
   let a = seed;
   return () => {
