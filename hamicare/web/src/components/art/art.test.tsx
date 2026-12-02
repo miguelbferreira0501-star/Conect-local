@@ -40,7 +40,7 @@ describe('ilustrações no lugar dos emojis', () => {
   it('cada desenho vira um SVG sem erro e sem emoji dentro', () => {
     for (const k of Object.keys(ART)) {
       const html = renderToStaticMarkup(<Glyph e={k} size={40} />);
-      expect(html.startsWith('<svg'), k).toBe(true);
+      expect(html.startsWith('<svg') || html.startsWith('<img'), k).toBe(true);
       expect(html.includes('NaN'), k).toBe(false);
       expect(/[\u{1F300}-\u{1FAFF}]/u.test(html.replace(/aria-label="[^"]*"/g, '')), k).toBe(false);
     }

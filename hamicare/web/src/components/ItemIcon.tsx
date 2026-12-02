@@ -1,5 +1,6 @@
 // O desenho pequeno de um item: móvel, decoração, parede, piso ou roupa (vestida num Lumbi pequenininho).
 import { StillPet } from './StillPet';
+import { paintedFor } from './art/moveis';
 import { memo, useEffect, useRef } from 'react';
 import { Furniture, FLOOR_CSS, Garland, WALLPAPER_CSS } from './Furniture';
 import { KitLite } from './room/kit';
@@ -7,6 +8,8 @@ import { Glyph } from './art';
 import { WEARABLE_KINDS, type Item } from '../data/items';
 
 export const ItemIcon = memo(function ItemIcon({ item, size = 34, fur = 'caramelo' }: { item: Item; size?: number; fur?: string }) {
+  const painted = paintedFor(item);
+  if (painted) return <img src={painted} alt="" className="painted-icon" style={{ width: size * 1.5, height: size * 1.5 }} draggable={false} />;
   // Enfeites que atravessam a parede (pisca-pisca, bandeirinhas): no quadradinho, um pedaço do varal.
   if (item.svg === 'pisca' || item.svg === 'bandeirinhas')
     return (

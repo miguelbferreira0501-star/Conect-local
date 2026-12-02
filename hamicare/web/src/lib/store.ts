@@ -22,6 +22,7 @@ import { addUsage, arenaItemsOf, arenaOf, baseGrant, canCraft, capGrant, chestPo
 import { arenaHouse, isWheel, MOON_ITEMS, MOON_N, MOON_PRICE, upgradeHouse } from '../data/arenas';
 import { companionById, eggWarmth, HATCH_DAYS, withEggs } from '../data/companions';
 import { KIT_PLACE } from '../components/room/kit';
+import { PAINT_PLACE } from '../components/art/moveis';
 import { gameCfg } from './game';
 import type { GameState, ItemOrigin } from '../types';
 import { REMINDER_DEFAULTS } from '../shared/reminders';
@@ -1482,7 +1483,7 @@ export function placeItem(itemId: string): 'ok' | 'movido' | 'ja-esta' | 'sem-it
   }
   const z = Math.max(0, ...state.house.items.map((i) => i.z)) + 1;
   // Quadro e relógio vão para a parede; tapete, para o meio do chão; o resto, para o chão.
-  const place = KIT_PLACE[itemById(itemId)?.svg ?? ''];
+  const place = KIT_PLACE[itemById(itemId)?.svg ?? ''] ?? PAINT_PLACE[itemId];
   const y = place === 'parede' ? 40 : place === 'tapete' ? 94 : 78;
   // Vai para a parte da casa que aparece na tela, ao lado do Lumbi (não atrás dos botões das bordas),
   // no lugar mais livre entre alguns pontos perto do meio.

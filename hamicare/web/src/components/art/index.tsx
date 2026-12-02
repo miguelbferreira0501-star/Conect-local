@@ -7,6 +7,7 @@ import { HOME } from './home';
 import { FOOD } from './food';
 import { WORLD } from './world';
 import { ARENA_DECOR } from './arenaDecor';
+import { paintedFor } from './moveis';
 
 const norm = (e: string) => e.replace(/️/g, '');
 
@@ -27,6 +28,12 @@ interface GlyphProps {
 /** Desenha a ilustração do emoji; se ainda não houver desenho, mostra o próprio emoji. */
 export function Glyph({ e, size = 32, className = '', style, label }: GlyphProps) {
   if (!e) return null;
+  // móveis com a arte nova (imagem pintada)
+  const painted = e.startsWith('art:') ? paintedFor({ id: e.slice(4), art: e }) : null;
+  if (painted) {
+    const box = size === 'fill' ? { width: '100%', height: 'auto' } : { width: size, height: size, objectFit: 'contain' as const };
+    return <img src={painted} alt={label ?? ''} className={`glyph glyph-painted ${className}`} style={{ display: 'inline-block', flexShrink: 0, ...box, ...style }} draggable={false} />;
+  }
   const draw = ART[norm(e)];
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true as const };
   if (!draw) {

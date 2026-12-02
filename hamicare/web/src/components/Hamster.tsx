@@ -2,6 +2,7 @@
 // (cabeça, orelhas, corpo, bracinhos e rabo). Cada parte tem o seu pivô, então ele respira, mexe a cabeça,
 // abana o rabo, balança as orelhas e acena de verdade. O rostinho é desenhado no mesmo traço da folha de
 // expressões, e as roupas vestem o contorno do corpo dele (com manga nos bracinhos).
+import { roupaSprite } from './art/roupas';
 import {
   createContext,
   useContext,
@@ -299,9 +300,16 @@ export function Hamster({
   const asleep = mood === "dormindo";
   const faceCond = condFace && cond && cond !== "terra" ? cond : undefined;
 
-  const costume = costumeOf(outfit.roupa);
-  const shape = costume ? null : garmentShape(outfit.roupa);
-  const garment = costume
+  // roupa pintada (arte nova): vira uma imagem por cima do corpo; sem a roupa desenhada em vetor
+  const spr = roupaSprite(outfit.roupa);
+  const sprH = roupaSprite(outfit.chapeu);
+  const sprO = roupaSprite(outfit.oculos);
+  const sprA = roupaSprite(outfit.acessorio);
+  const costume = spr ? null : costumeOf(outfit.roupa);
+  const shape = costume || spr ? null : garmentShape(outfit.roupa);
+  const garment = spr
+    ? null
+    : costume
     ? costume.c1
     : shape
       ? garmentColor(outfit.roupa)
@@ -312,7 +320,9 @@ export function Hamster({
   const neckItem =
     !!outfit.acessorio &&
     NECK_ITEMS.has(itemById(outfit.acessorio)?.base ?? outfit.acessorio);
-  const sleeve = costume
+  const sleeve = spr
+    ? null
+    : costume
     ? costume.c1
     : outfit.roupa && !NO_SLEEVE.has(itemById(outfit.roupa)?.base ?? "")
       ? garment
@@ -475,13 +485,13 @@ export function Hamster({
           </g>
 
           {/* rabo (atrás do corpo) */}
-          <g className={tailCls} style={pivot(PIV.tail)}>
+          {!spr?.full && <g className={tailCls} style={pivot(PIV.tail)}>
             {img(dogTail, "rabo", wetStyle, furF)}
-          </g>
+          </g>}
 
           {/* corpo */}
-          {img(dogBody, "corpo", wetStyle, furF)}
-          {fur.pattern === "manchas" && fur.patch && (
+          {!spr?.full && img(dogBody, "corpo", wetStyle, furF)}
+          {!spr?.full && fur.pattern === "manchas" && fur.patch && (
             <g clipPath={`url(#cb${uid})`} fill={fur.patch} opacity="0.9">
               <ellipse
                 cx="80"
@@ -496,7 +506,7 @@ export function Hamster({
           )}
 
           {/* roupa vestindo o corpo, com cara de tecido */}
-          {outfit.roupa && (
+          {outfit.roupa && !spr && (
             <g filter={`url(#t${uid})`}>
               {clothFill(
                 <g>
@@ -587,7 +597,7 @@ export function Hamster({
           <PropInHands prop={pose === "segurar" ? undefined : prop} />
 
           {/* bracinhos (com manga, se a roupa tiver) */}
-          {(["l", "r"] as const).map((s) => (
+          {!spr?.full && (["l", "r"] as const).map((s) => (
             <g
               key={s}
               className={armCls(s)}
@@ -621,6 +631,9 @@ export function Hamster({
               )}
             </g>
           ))}
+
+          {/* roupa pintada por cima do corpo e dos bracinhos */}
+          {spr && <image href={spr.url} x={spr.x} y={spr.y} width={spr.w} height={spr.h} preserveAspectRatio="none" />}
 
           {/* cabeça: rostinho, orelhas, chapéu e óculos acompanham */}
           <g className={headCls} style={pivot(PIV.head)}>
@@ -721,8 +734,8 @@ export function Hamster({
             <g filter={`url(#t${uid})`}>
               <g transform={FACE_T}>
                 <CostumeFront id={outfit.roupa} geo={HEAD_GEO} />
-                <Glasses id={outfit.oculos} eyeY={FACE.eyeY} ex={FACE.ex} />
-                <Hat id={outfit.chapeu} geo={HEAD_GEO} />
+                {!sprO && <Glasses id={outfit.oculos} eyeY={FACE.eyeY} ex={FACE.ex} />}
+                {!sprH && <Hat id={outfit.chapeu} geo={HEAD_GEO} />}
                 {prop === "fones" && (
                   <g>
                     <path
@@ -757,6 +770,9 @@ export function Hamster({
                 )}
               </g>
             </g>
+            {/* óculos e chapéu pintados acompanham a cabeça */}
+            {sprO && <image href={sprO.url} x={sprO.x} y={sprO.y} width={sprO.w} height={sprO.h} preserveAspectRatio="none" />}
+            {sprH && <image href={sprH.url} x={sprH.x} y={sprH.y} width={sprH.w} height={sprH.h} preserveAspectRatio="none" />}
             {cond === "calor" &&
               [
                 [-1, 0.2, 0],
@@ -796,12 +812,12 @@ export function Hamster({
           {/* colares no pescoço e coisinhas na patinha */}
           <g filter={`url(#t${uid})`}>
             <g clipPath={neckItem ? `url(#n${uid})` : undefined}>
-              <Accessory
+              {sprA ? <image href={sprA.url} x={sprA.x} y={sprA.y} width={sprA.w} height={sprA.h} preserveAspectRatio="none" /> : <Accessory
                 id={outfit.acessorio}
                 geo={{ top: 93.5, h: 64, w: neckItem ? 44 : 52.6, eyeY: 62 }}
                 paw="#FDEBD2"
                 head={{ cx: 99, cy: 62, rx: 50, ry: 43 }}
-              />
+              />}
             </g>
           </g>
           {shine && (
