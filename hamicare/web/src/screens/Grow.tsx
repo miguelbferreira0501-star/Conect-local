@@ -2,7 +2,12 @@
 // o planejador de missões (nome, área e até 50 tarefas) e testes rápidos para se conhecer (não são diagnóstico).
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronLeft, ChevronRight, Heart, Lock, Phone, Plus, Sparkles, Trash2, Wand2, X } from 'lucide-react';
+import { mix } from '../components/room/kit';
+
+/** Botões "Para você": fundo pastel claro e a borda de baixo (volume) um tom mais escuro. */
+const lighten = (c: string) => mix(c, '#FFFFFF', 0.45);
+const darken = (c: string) => mix(c, '#5A6A8A', 0.32);
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Heart, Lock, Phone, Plus, Sparkles, Trash2, Wand2, X } from 'lucide-react';
 import { Glyph } from '../components/art';
 import { RoutineArt, TestArt } from '../components/RoutineArt';
 import { Hamster } from '../components/Hamster';
@@ -116,7 +121,7 @@ function DailyMission({ onGo }: { onGo: Go }) {
                 </button>
               ) : (
                 <button className="gw-mission-go" onClick={() => look.go(onGo)} aria-label={`Ir: ${q.title}`}>
-                  <ChevronRight size={20} strokeWidth={3} />
+                  <ArrowRight size={22} strokeWidth={2.8} />
                 </button>
               )}
             </li>
@@ -580,8 +585,8 @@ export function Grow({ onGo, onPlus }: { onGo: Go; onPlus: () => void }) {
         <div className="gw-foryou">
           {FOR_YOU.map((f) => (
             <button key={f.id} onClick={f.act}>
-              <span style={{ background: f.tone }}>
-                <Glyph e={f.emoji} size={30} />
+              <span style={{ background: lighten(f.tone), ['--edge' as string]: darken(f.tone) }}>
+                <Glyph e={f.emoji} size={46} />
               </span>
               {f.label}
             </button>
