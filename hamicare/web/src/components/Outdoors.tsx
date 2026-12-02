@@ -250,6 +250,19 @@ export function Outdoors({ period = 'tarde', height = 430, children, theme = 'pr
       <circle r={r * 0.55} fill="#FFFFFF" />
     </g>
   );
+  /** Moitinha de flores plantada no chão: folhas, caules e 3 flores juntinhas (nada de flor solta no ar). */
+  const clump = (x: number, y: number, cs: string[], s = 1) => (
+    <g key={`c${x}-${y}`} transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="0" cy="2" rx="20" ry="4" fill="#000" opacity="0.08" />
+      <path d="M-16 2 Q-14 -12 -4 -6 Q-2 -16 6 -8 Q12 -16 16 2 Z" fill={p.bush2} />
+      {[[-9, -16], [0, -24], [9, -15]].map(([fx, fy], i) => (
+        <g key={i}>
+          <path d={`M${fx * 0.4} 0 Q${fx * 0.6} ${fy / 2} ${fx} ${fy}`} stroke={p.bush1} strokeWidth="2" fill="none" />
+          {flower(fx, fy, cs[i % cs.length], 4.2)}
+        </g>
+      ))}
+    </g>
+  );
   return (
     <div className={`outdoors ${night ? 'is-night' : ''} ${still ? 'is-still' : ''}`} style={{ height, background: p.ground }}>
       <svg className="od-art" viewBox={`0 0 ${W} 430`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -314,7 +327,7 @@ export function Outdoors({ period = 'tarde', height = 430, children, theme = 'pr
         <Blob x={128} y={306} r={42} c={p.bush1} n={4} flat />
         <Blob x={214} y={316} r={24} c={p.bush2} n={3} flat />
         <Blob x={318} y={300} r={40} c={p.bush3} n={4} flat />
-        {!snow && !beach && [[300, 270, '#E2553C'], [326, 292, '#E2553C'], [118, 284, '#F7B6C8']].map(([x, y, c]) => flower(x as number, y as number, c as string, 5.5))}
+        {!snow && !beach && clump(300, 300, ['#E2553C', '#FFFFFF', '#E2553C'], 0.8)}
 
         {/* esquerda: pinheiro grande (ou coqueiro) + toco */}
         {beach ? <CurvyTree x={80} p={p} palm /> : <BigPine x={44} y={300} s={1.5} p={p} snow={snow} />}
@@ -375,8 +388,9 @@ export function Outdoors({ period = 'tarde', height = 430, children, theme = 'pr
 
         {/* chão da frente: a mesma cor da página, sem linha */}
         <path d={`M0 330 Q130 318 250 326 Q380 334 ${W} 322 V430 H0Z`} fill={p.ground} />
-        {garden && [[70, 360, '#FF8FB8'], [110, 392, '#FFD34D'], [380, 366, '#B9A3F0'], [420, 398, '#FF8FB8'], [60, 412, '#FFFFFF'], [400, 420, '#FFD34D']].map(([x, y, c]) => flower(x as number, y as number, c as string, 4.5))}
-        {!snow && !beach && !garden && [[70, 396, '#FFFFFF'], [414, 404, '#FFD34D']].map(([x, y, c]) => flower(x as number, y as number, c as string, 3.5))}
+        {/* canteirinhos de flores encostados nas árvores e na pedra (nada espalhado solto) */}
+        {garden && [clump(96, 352, ['#FF8FB8', '#FFD34D', '#FFFFFF']), clump(312, 346, ['#B9A3F0', '#FF8FB8', '#B9A3F0']), clump(448, 360, ['#FFD34D', '#FFFFFF', '#FF8FB8'], 0.9)]}
+        {!snow && !beach && !garden && [clump(98, 350, ['#FFFFFF', '#FFD34D', '#FFFFFF'], 0.85), clump(446, 356, ['#FF8FB8', '#FFFFFF', '#FF8FB8'], 0.8)]}
         {beach && <path d="M64 400 q8 -10 16 0 q-8 6 -16 0z M408 384 q8 -10 16 0 q-8 6 -16 0z" fill="#FFF3E0" />}
 
         {/* tufinhos de grama no chão da frente */}

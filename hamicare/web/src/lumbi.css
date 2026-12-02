@@ -920,16 +920,18 @@
 .home-room.is-out > .hr-scroll .outdoors { height: calc(330px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) !important; }
 .home-room.is-in::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 0; height: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 2px); background: var(--hr-top, #f3e6d6); background-position: bottom; }
 
-/* ===== Barra de abas: ícones com contorno branco de adesivo, aba atual em destaque e pulinho ao tocar ===== */
-.tabbar .tab svg, .tabbar .tab img { filter: drop-shadow(0 1.5px 1px rgba(40, 30, 70, 0.22)) !important; overflow: visible; }
+/* ===== Barra de abas: ícones com contorno branco grosso; a aba atual só ganha um fundinho cinza (simples) ===== */
+.tabbar .tab svg, .tabbar .tab img { filter: drop-shadow(0 1px 1px rgba(40, 30, 70, 0.18)) !important; overflow: visible; }
 .ti-out [fill='none'] { fill: none !important; }
 .ti-out *:not([fill='none']) { fill: #fff !important; }
-.ti-out * { stroke: #fff !important; stroke-width: 4.6px !important; stroke-linejoin: round !important; opacity: 1 !important; }
-.tab-ico { filter: saturate(0.55) opacity(0.82); width: 44px !important; height: 38px !important; border-radius: 16px; }
-.tab[aria-current='page'] .tab-ico { filter: none; background: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 3px 0 rgba(43, 34, 64, 0.12); transform: translateY(-3px) scale(1.08); }
-.tab:active .tab-ico { transform: translateY(1px) scale(0.92); transition-duration: 90ms; }
+.ti-out * { stroke: #fff !important; stroke-width: 7.5px !important; stroke-linejoin: round !important; stroke-linecap: round !important; opacity: 1 !important; }
+.tab { border-radius: 22px; transition: background-color 120ms ease; -webkit-tap-highlight-color: transparent; }
+.tab-ico, .tab[aria-current='page'] .tab-ico { filter: none !important; background: none !important; box-shadow: none !important; transform: none !important; animation: none !important; width: 44px !important; height: 38px !important; }
+.tab[aria-current='page'] { background: rgba(43, 34, 64, 0.08); }
+:root[data-screen='inicio'] .tab[aria-current='page'] { background: rgba(255, 255, 255, 0.22); }
+.tab:active { background: rgba(43, 34, 64, 0.06); }
+.tab:active .tab-ico { transform: none !important; }
 .tab-label { font-weight: 800; }
-.tab[aria-current='page'] .tab-label { font-weight: 900; }
 
 /* ===== Lumbi sentado com vida (Início) ===== */
 .sit-pet { position: relative; display: inline-block; }
