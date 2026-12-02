@@ -753,7 +753,6 @@ export const ITEMS: Item[] = [
   ...KIT_ITEMS,
   // Móveis
   W('rodinha', 'Rodinha de exercício', 'movel', 30, { svg: 'rodinha', size: 26, souvenir: true }),
-  W('caminha', 'Caminha de cachorro', 'movel', 35, { svg: 'caminha', size: 26 }),
   W('casinha', 'Casinha de madeira', 'movel', 50, { svg: 'casinha', size: 28 }),
   W('mesa', 'Mesinha', 'movel', 30, { svg: 'mesa', size: 22 }),
   W('luminaria', 'Luminária de pé', 'movel', 35, { svg: 'luminaria', size: 12 }),
@@ -1077,6 +1076,12 @@ export const ITEMS: Item[] = [
   W('f-nuvem', 'Piso de nuvem', 'piso', 70, { plus: true }),
   W('f-ladrilho', 'Ladrilho colorido', 'piso', 50, { level: 4 }),
 ];
+
+/** Roupas com o desenho novo (pintado). As roupas antigas saem da loja; quem já tem continua usando. */
+export const PAINTED_ROUPAS = new Set(['moletom-urso', 'jardineira', 'sueter-trancas', 'capa-chuva', 'pijama-lua', 'vestido-flores', 'jaqueta-college', 'camisa-havaiana', 'colete-explorador', 'sueter-natal', 'cardiga-perolas', 'macacao-dino', 'jaleco-chef', 'marinheiro-roupa', 'jaqueta-rock']);
+for (const i of ITEMS) if (i.kind === 'roupa' && !PAINTED_ROUPAS.has(i.id) && !i.souvenir && !i.chestOnly) i.souvenir = true;
+/** Peça que saiu da loja (ainda vale para quem já tem). */
+export const retired = (id: string) => { const i = ITEMS.find((x) => x.id === id); return !!i && i.kind === 'roupa' && !PAINTED_ROUPAS.has(i.id) && !i.chestOnly && !i.arena; };
 
 export const itemById = (id: string | null | undefined) => ITEMS.find((i) => i.id === id);
 
@@ -1427,7 +1432,6 @@ export const STYLES: StyleSet[] = [
       { itemId: 'nuvem', x: 20, y: 28 },
       { itemId: 'estrela', x: 80, y: 26 },
       { itemId: 'ursinho', x: 82, y: 76 },
-      { itemId: 'caminha', x: 22, y: 76 },
     ],
   },
 ];
