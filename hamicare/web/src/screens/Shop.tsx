@@ -16,6 +16,7 @@ import { Coins, Seed, toast } from '../components/ui';
 import { SHOP_COLORS, SHOPS, ShopFront, ShopIcon, type ShopId } from '../components/ShopFront';
 import { PLUS_COUNTS } from '../components/PlusCard';
 import { KIT_PLACE } from '../components/room/kit';
+import { PAINT_PLACE } from '../components/art/moveis';
 import { ITEMS, KIND_LABEL, LOOKS, SEASONS, WEARABLE_KINDS, currentSeason, inSeason, itemById, type Item, type ItemKind } from '../data/items';
 import { periodOf } from '../data/lines';
 import { levelOf } from '../logic/progress';
@@ -481,7 +482,7 @@ function dailyCollection(today: string): Item[] {
 function previewHouse(house: House, item: Item): House {
   if (item.kind === 'parede') return { ...house, wallpaper: item.id };
   if (item.kind === 'piso') return { ...house, floor: item.id };
-  const place = KIT_PLACE[item.svg ?? ''];
+  const place = KIT_PLACE[item.svg ?? ''] ?? PAINT_PLACE[item.id];
   const spot = place === 'parede' ? { x: 50, y: 30 } : place === 'tapete' ? { x: 50, y: 95 } : { x: 74, y: 82 };
   return { ...house, items: [...house.items, { uid: 'provador', itemId: item.id, ...spot, z: 999 }] };
 }

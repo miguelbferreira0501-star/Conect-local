@@ -3,6 +3,7 @@ import { ArrowUpToLine, X } from 'lucide-react';
 import type { House } from '../types';
 import { itemById } from '../data/items';
 import type { Period } from '../data/lines';
+import { PAINT_PLACE, paintedFor } from './art/moveis';
 import { FLOOR_TONE, Furniture, Garland, WALLPAPER_CSS } from './Furniture';
 import { Glyph } from './art';
 import { KIT_PLACE } from './room/kit';
@@ -50,7 +51,7 @@ const FLAT = /^tapete/;
 
 /** Onde a peça está: tapete (deitado no chão), parede (pendurado) ou chão (em pé, com sombra). */
 export function placeOf(itemId: string, svg: string | undefined, y: number): 'tapete' | 'parede' | 'chao' {
-  const kit = svg ? KIT_PLACE[svg] : undefined;
+  const kit = (svg ? KIT_PLACE[svg] : undefined) ?? PAINT_PLACE[itemId];
   if (kit === 'tapete' || FLAT.test(itemId)) return 'tapete';
   if (kit === 'parede') return 'parede';
   return y < WALL_H - 4 ? 'parede' : 'chao';
@@ -169,7 +170,7 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
             }}
           >
             <div className="room-item-art" style={it.flip ? { transform: 'scaleX(-1)' } : undefined}>
-              {item.svg ? <Furniture id={item.svg} c1={item.c1} c2={item.c2} /> : <Glyph e={item.art ?? item.emoji} size="fill" />}
+              {paintedFor(item) ? <img src={paintedFor(item)!} alt="" className="painted" draggable={false} /> : item.svg ? <Furniture id={item.svg} c1={item.c1} c2={item.c2} /> : <Glyph e={item.art ?? item.emoji} size="fill" />}
             </div>
             {use && <div className={`room-use use-${use.kind}`}>{use.node(px)}</div>}
             {use?.kind === 'banho' && item.svg && (

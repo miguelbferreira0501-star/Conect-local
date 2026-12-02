@@ -1016,3 +1016,8 @@
 .sit-pet.sp-hop > svg { animation: sp-hop 0.8s cubic-bezier(0.34, 1.5, 0.64, 1) 1; }
 @keyframes sp-sway { 0%, 100% { rotate: 0deg; } 25% { rotate: -1.4deg; } 55% { rotate: 1deg; } 80% { rotate: 1.6deg; } }
 @media (prefers-reduced-motion: reduce) { .ll-on .dog-head-idle, .ll-on .dog-face-turn, .sit-pet > svg, .sit-pet .dogp-face { animation: none !important; } }
+
+/* ===== Móveis pintados (arte nova) ===== */
+.room-item-art > img.painted { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.room-item:not(.is-flat) > .room-item-art > img.painted { filter: drop-shadow(0 4px 3px rgba(60, 40, 30, 0.16)); }
+.painted-icon { display: block; object-fit: contain; user-select: none; -webkit-user-drag: none; }
