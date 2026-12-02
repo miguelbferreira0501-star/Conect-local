@@ -12,7 +12,9 @@ import { Room, useKindOf } from '../components/Room';
 import { itemById } from '../data/items';
 import { play } from '../lib/sound';
 import { floorPalette, tonePalette } from '../components/Furniture';
-import { TREK_THEMES, Suitcase, TrekBar, TrekScene, TrekStart, TrekUnpack, WalkingHami, finishTrek, trekThemeOf } from '../components/Trek';
+import { TREK_THEMES, Suitcase, TrekBar, TrekStart, TrekUnpack, finishTrek, trekThemeOf } from '../components/Trek';
+import { TripScene } from '../components/TripScene';
+import { WalkLumbi } from '../components/WalkLumbi';
 import type { TrekResult } from '../lib/store';
 import { introDay, partnerOn, startTrek, trekPlaceOf, trekReady } from '../lib/store';
 import { PartnerPet } from '../components/Partner';
@@ -278,9 +280,9 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
       {layer}
       <section className={`home-room ${s.trek && trekTheme ? 'is-trek' : outside ? 'is-out' : 'is-in'}`} style={{ ['--hr-top' as string]: WALLPAPER_CSS[s.house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} aria-label={`Casa do ${s.pet.name}`}>
         {s.trek && trekTheme ? (
-          <TrekScene theme={trekTheme} height={ROOM_H}>
-            <WalkingHami fur={s.pet.fur} outfit={s.pet.outfit} size={148} />
-          </TrekScene>
+          <TripScene theme={trekTheme} height={ROOM_H}>
+            <WalkLumbi fur={s.pet.fur} width={128} />
+          </TripScene>
         ) : outside ? (
           <PanRoom key={onMoon ? 'lua' : 'fora'} width={onMoon ? 1.9 : OUTDOOR_W / 390}>
             {onMoon ? (
