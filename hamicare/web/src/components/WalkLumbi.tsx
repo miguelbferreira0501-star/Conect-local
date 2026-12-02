@@ -19,11 +19,13 @@ import { furById } from '../data/fur';
 const BOX = {
   cabeca: [262, 84, 733, 578],
   orelha: [262, 141, 362, 489],
-  corpo: [308, 602, 611, 429],
+  corpo: [308, 602, 611, 400],
   braco: [622, 723, 197, 189],
   rabo: [308, 762, 219, 242],
 } as const;
-const HIP = { x: 662, y: 1000 };
+const HIP = { x: 690, y: 1000 };
+/** Distância entre o quadril da perna da frente e o da de trás. */
+const BACK = 128;
 const NECK = { x: 640, y: 640 };
 const EAR = { x: 590, y: 168 };
 const TAIL = { x: 500, y: 905 };
@@ -32,7 +34,8 @@ const EYE = { x: 828, y: 388, rx: 34, ry: 49 };
 const CREAM = '#FEEFD9';
 const LINE = '#F5B87A';
 /** Perninha (pé para a direita), com o quadril em (0,0). */
-const LEG = 'M-88 -40 L-84 118 Q-82 170 -30 170 L96 170 Q134 168 132 138 Q128 108 90 100 L88 -40 Z';
+// O topo sobe por dentro da barriga e some aos poucos (máscara), então não aparece corte no quadril.
+const LEG = 'M-112 -56 L108 -56 L98 18 L92 100 Q130 106 132 138 Q134 168 96 170 L-30 170 Q-82 170 -84 118 L-94 18 Z';
 
 const rot = (a: number, c: { x: number; y: number }) => `rotate(${a.toFixed(2)} ${c.x} ${c.y})`;
 
@@ -77,7 +80,7 @@ export function WalkLumbi({ width = 160, walking = true, speed = 1, className = 
       const liftF = -24 * Math.pow(Math.max(0, cp), 1.5) * w;
       const liftB = -24 * Math.pow(Math.max(0, -cp), 1.5) * w;
       tf('legF', `translate(${HIP.x} ${(HIP.y + liftF + bob * 0.5).toFixed(2)}) rotate(${(-a).toFixed(2)})`);
-      tf('legB', `translate(${HIP.x - 64} ${(HIP.y + liftB + bob * 0.5).toFixed(2)}) rotate(${a.toFixed(2)})`);
+      tf('legB', `translate(${HIP.x - BACK} ${(HIP.y + liftB + bob * 0.5).toFixed(2)}) rotate(${a.toFixed(2)})`);
       // bracinho ao contrário da perna da frente
       tf('arm', rot(w ? 16 * sp : 3 * Math.sin(t * 2), ARM));
       // cabeça: atrasada em relação ao corpo e balançando
@@ -111,17 +114,21 @@ export function WalkLumbi({ width = 160, walking = true, speed = 1, className = 
     const [x, y, w, h] = BOX[k];
     return <image href={src} x={x} y={y} width={w} height={h} filter={filter} />;
   };
-  const leg = (back: boolean) => <path d={LEG} fill={back ? '#F7E2C3' : CREAM} stroke={back ? '#EDAA6C' : LINE} strokeWidth={13} strokeLinejoin="round" filter={filter} />;
+  const leg = (back: boolean) => <path d={LEG} fill={CREAM} stroke={back ? '#F2B275' : LINE} strokeWidth={13} strokeLinejoin="round" filter={filter} mask={`url(#${fid}m)`} />;
   return (
     <svg viewBox="230 60 780 1140" width={width} height={(width * 1140) / 780} className={`block overflow-visible ${className}`} role="img" aria-label="Lumbi andando">
-      {colors && (
-        <defs>
-          <FurFilter id={fid} c={colors} />
-        </defs>
-      )}
+      <defs>
+        {colors && <FurFilter id={fid} c={colors} />}
+        <linearGradient id={`${fid}g`} x1="0" y1="-56" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#000" />
+          <stop offset="0.2" stopColor="#000" />
+          <stop offset="0.5" stopColor="#FFF" />
+        </linearGradient>
+        <mask id={`${fid}m`} maskUnits="userSpaceOnUse" x="-200" y="-80" width="400" height="300">
+          <rect x="-200" y="-80" width="400" height="300" fill={`url(#${fid}g)`} />
+        </mask>
+      </defs>
       <ellipse ref={set('shadow')} cx={HIP.x} cy={1176} rx={230} ry={22} fill="#2A2040" opacity={0.13} />
-      <g ref={set('legB')}>{leg(true)}</g>
-      <g ref={set('legF')}>{leg(false)}</g>
       <g ref={set('body')}>
         <g ref={set('tail')}>{img('rabo', rabo)}</g>
         {img('corpo', corpo)}
@@ -135,6 +142,9 @@ export function WalkLumbi({ width = 160, walking = true, speed = 1, className = 
           <g ref={set('ear')}>{img('orelha', orelha)}</g>
         </g>
       </g>
+      {/* perninhas na frente do corpo: continuam o contorno da barriga, sem corte no quadril */}
+      <g ref={set('legB')}>{leg(true)}</g>
+      <g ref={set('legF')}>{leg(false)}</g>
     </svg>
   );
 }
