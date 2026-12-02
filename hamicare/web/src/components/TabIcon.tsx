@@ -4,7 +4,7 @@ export type TabId = 'inicio' | 'crescer' | 'cuidar' | 'loja' | 'bolsa' | 'mundo'
 export function TabIcon({ id }: { id: TabId }) {
   return (
     <span className="tab-ico" aria-hidden="true">
-      <svg viewBox="-2 -2 36 36" width="32" height="32">
+      <svg viewBox="-3 -3 38 38" width="34" height="34">
         {/* contorno branco de adesivo: o mesmo desenho por trás, branco e mais grosso */}
         <g className="ti-out">
           <Art id={id} />

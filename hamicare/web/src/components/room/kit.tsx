@@ -2,6 +2,7 @@ import { createContext, useContext, useId, type ReactNode } from 'react';
 import { ThemeKit } from './themeKit';
 
 /** Ícones pequenos (listas, lojas): desenha sem o filtro de contorno, que pesa muito no celular. */
+import { FLAT, FlatPiece } from './flat';
 export const KitLite = createContext(false);
 
 // Kit de móveis da casa (desenhos próprios do Lumbi). Cada peça aceita duas cores (c1 principal, c2 detalhe),
@@ -140,6 +141,8 @@ const starD = (x: number, y: number, r: number) => {
 const sparkleD = (x: number, y: number, r: number) => `M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r} Z`;
 
 export function Kit({ id, c1 = '#FF9FC2', c2 = '#FFFFFF' }: { id: string; c1?: string; c2?: string }) {
+  // peças já redesenhadas no estilo novo
+  if (FLAT[id]) return <FlatPiece id={id} c1={c1} c2={c2} />;
   switch (id) {
     // ---------------- Quarto ----------------
     case 'k-cama':
