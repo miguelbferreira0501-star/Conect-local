@@ -210,7 +210,7 @@ export function DogPose({
                   [121.3, 58.8],
                 ].map(([x, y]) => (
                   <g key={x}>
-                    <ellipse cx={x} cy={y} rx="8.6" ry="11.2" fill="#FFEACD" filter={furF} />
+                    <ellipse cx={x} cy={y} rx="9.4" ry="12" fill="#FDEBD2" filter={furF} />
                     <path d={`M${x - 6.4} ${y + 0.5} Q${x} ${y + 5.6} ${x + 6.4} ${y + 0.5}`} stroke="#5A3524" strokeWidth="3.2" fill="none" strokeLinecap="round" />
                   </g>
                 ))}

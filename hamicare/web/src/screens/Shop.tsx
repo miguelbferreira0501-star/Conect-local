@@ -17,7 +17,7 @@ import { SHOP_COLORS, SHOPS, ShopFront, ShopIcon, type ShopId } from '../compone
 import { PLUS_COUNTS } from '../components/PlusCard';
 import { KIT_PLACE } from '../components/room/kit';
 import { PAINT_PLACE } from '../components/art/moveis';
-import { ITEMS, KIND_LABEL, LOOKS, SEASONS, WEARABLE_KINDS, currentSeason, inSeason, itemById, type Item, type ItemKind } from '../data/items';
+import { ITEMS, KIND_LABEL, LOOKS, SEASONS, WEARABLE_KINDS, currentSeason, inSeason, itemById, retired, type Item, type ItemKind } from '../data/items';
 import { periodOf } from '../data/lines';
 import { levelOf } from '../logic/progress';
 import { hashStr, mulberry32 } from '../lib/util';
@@ -319,25 +319,21 @@ function AisleBody({ kinds, looks, onTry, onPlus }: { kinds: ItemKind[]; looks?:
 export function LookTiles({ onPlus }: { onPlus: () => void }) {
   const s = useApp();
   const kids = s.profile.ageGroup === 'ate12';
+  const [open, setOpen] = useState<string | null>(null);
   return (
+    <>
+    {open && <LookFit lookId={open} onClose={() => setOpen(null)} onPlus={onPlus} />}
     <ul className="sm-looks">
-      {LOOKS.filter((look) => !(kids && lookPrice(s, look.id).plus)).map((look) => {
+      {LOOKS.filter((look) => !(kids && lookPrice(s, look.id).plus) && !look.items.some(retired)).map((look) => {
         const lp = lookPrice(s, look.id);
         const items = look.items.map((id) => itemById(id)!).filter(Boolean);
         const outfit = { ...s.pet.outfit };
         for (const it of items) outfit[it.kind as WearSlot] = it.id;
         const all = lp.missing.length === 0;
         const locked = lp.plus && !isPremium(s);
-        const act = () => {
-          if (all) return items.forEach((i) => wearItem(i.id)), toast(`Look ${look.name} vestido!`);
-          if (locked) return onPlus();
-          if (lp.level > levelOf(s.xp)) return toast(`Esse look libera no nível ${lp.level}`);
-          if (buyLook(look.id) === 'ok') toast(`Look ${look.name} é seu!`);
-          else toast(`Faltam ${lp.price - s.coins} estrelinhas`);
-        };
         return (
           <li key={look.id}>
-            <button className="sm-look" onClick={act} aria-label={`Look ${look.name}: ${all ? 'vestir' : locked ? 'só no Plus' : `${lp.price} estrelinhas`}`}>
+            <button className="sm-look" onClick={() => (play('vestir'), setOpen(look.id))} aria-label={`Look ${look.name}: ${all ? 'vestir' : locked ? 'só no Plus' : `${lp.price} estrelinhas`}`}>
               {lp.plus && (
                 <span className="sm-badge sm-badge-plus" aria-hidden="true">
                   <Crown size={11} />
@@ -364,6 +360,51 @@ export function LookTiles({ onPlus }: { onPlus: () => void }) {
         );
       })}
     </ul>
+    </>
+  );
+}
+
+/** Provador do look: tocar num look abre o Lumbi vestido com ele, o preço e o botão (nada é comprado sem querer). */
+function LookFit({ lookId, onClose, onPlus }: { lookId: string; onClose: () => void; onPlus: () => void }) {
+  const s = useApp();
+  const look = LOOKS.find((l) => l.id === lookId);
+  if (!look) return null;
+  const lp = lookPrice(s, look.id);
+  const items = look.items.map((id) => itemById(id)!).filter(Boolean);
+  const outfit = { chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null } as Outfit;
+  for (const it of items) outfit[it.kind as WearSlot] = it.id;
+  const all = lp.missing.length === 0;
+  const locked = lp.plus && !isPremium(s);
+  const kids = s.profile.ageGroup === 'ate12';
+  const act = () => {
+    if (all) return items.forEach((i) => wearItem(i.id)), toast(`Look ${look.name} vestido!`), onClose();
+    if (locked) return kids ? undefined : onPlus();
+    if (lp.level > levelOf(s.xp)) return toast(`Esse look libera no nível ${lp.level}`);
+    if (buyLook(look.id) === 'ok') return toast(`Look ${look.name} é seu!`), onClose();
+    toast(`Faltam ${lp.price - s.coins} estrelinhas`);
+  };
+  return (
+    <div className="fitting" role="dialog" aria-modal="true" aria-label={`Look ${look.name}`}>
+      <div className="fit-top">
+        <button className="sm-back !static" onClick={onClose} aria-label="Voltar">
+          <ChevronLeft size={24} />
+        </button>
+      </div>
+      <div className="fit-stage">
+        <div className="fit-pet">
+          <span className="fit-float">
+            <StillPet fur={s.pet.fur} outfit={outfit} mood="feliz" size={250} label={`${s.pet.name} com o look ${look.name}`} />
+          </span>
+        </div>
+      </div>
+      <div className="fit-info">
+        <p className="fit-name">{look.name}</p>
+        <button className="fit-btn" onClick={act} disabled={!all && !locked && s.coins < lp.price}>
+          {all ? 'Vestir o look' : locked ? <><Crown size={16} /> {kids ? 'Exclusivo do Lumbi+' : 'Liberar com o Plus'}</> : <><Seed size={16} /> {lp.price}</>}
+        </button>
+        {!all && !locked && s.coins < lp.price && <p className="fit-note">Faltam {lp.price - s.coins} estrelinhas</p>}
+      </div>
+    </div>
   );
 }
 

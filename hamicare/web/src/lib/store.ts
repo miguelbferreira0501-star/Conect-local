@@ -83,7 +83,7 @@ export function fresh(): State {
     journal: [],
     jar: [],
     // Os móveis do quartinho inicial já são da pessoa (pode guardar e recolocar).
-    inventory: { 'p-azulzinho': 1, 'f-creme': 1, 'p-menta': 1, 'f-pistache': 1, 'p-creme': 1, 'f-madeira': 1, cenoura: 3, maca: 2, estrelinha: 3, caminha: 1, planta: 1, ...Object.fromEntries(arenaHouse(1).items.map((i) => [i.itemId, 1])) },
+    inventory: { 'p-azulzinho': 1, 'f-creme': 1, 'p-menta': 1, 'f-pistache': 1, 'p-creme': 1, 'f-madeira': 1, cenoura: 3, maca: 2, estrelinha: 3, planta: 1, ...Object.fromEntries(arenaHouse(1).items.map((i) => [i.itemId, 1])) },
     wishlist: [],
     // Casa inicial: um quartinho já decorado (cama, criado-mudo, guarda-roupa, rodinha…).
     house: arenaHouse(1),
@@ -156,8 +156,16 @@ function upgradeHouses(input: State): State {
   }
   // A rodinha de exercício (coisa de hamster) saiu do jogo: some também da bolsa.
   if (Object.keys(s.inventory).some(isWheel)) s = { ...s, inventory: Object.fromEntries(Object.entries(s.inventory).filter(([id]) => !isWheel(id))) };
+  // A caminha rosa antiga (o "disco" rosa) saiu do jogo: some da casa e da bolsa.
+  const gone = (id: string) => REMOVED_ITEMS.has(id);
+  const clean = (h: State['house']) => (h.items.some((i) => gone(i.itemId)) ? { ...h, items: h.items.filter((i) => !gone(i.itemId)) } : h);
+  if (s.house.items.some((i) => gone(i.itemId))) s = { ...s, house: clean(s.house) };
+  if (Object.values(s.houses ?? {}).some((h) => h.items.some((i) => gone(i.itemId)))) s = { ...s, houses: Object.fromEntries(Object.entries(s.houses ?? {}).map(([k, h]) => [k, clean(h)])) };
+  if (Object.keys(s.inventory).some(gone)) s = { ...s, inventory: Object.fromEntries(Object.entries(s.inventory).filter(([id]) => !gone(id))) };
   return s;
 }
+/** Itens que saíram do jogo. */
+const REMOVED_ITEMS = new Set(['caminha']);
 
 function normalizeRest(s: State, raw: State): State {
   // Só a área de hábitos saudáveis por enquanto: quem estava numa área de peso ou calma passa para hábitos (o Lumbi para de mudar de peso).

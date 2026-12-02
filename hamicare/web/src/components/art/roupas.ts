@@ -20,7 +20,7 @@ const PLACE: Record<string, { box: [number, number, number, number]; full: boole
   'cardiga-perolas': { box: [41.60, 94.34, 116.60, 75.59], full: false },
   'macacao-dino': { box: [42.97, 97.07, 144.73, 86.33], full: false },
   'capuz-dino': { box: [34.77, -14.26, 127.34, 112.89], full: false },
-  'jaleco-chef': { box: [40.23, 87.50, 120.70, 105.47], full: false },
+  'jaleco-chef': { box: [40.23, 87.11, 120.70, 105.86], full: false },
   'chef': { box: [49.80, -35.35, 101.76, 61.91], full: false },
   'marinheiro-roupa': { box: [40.62, 92.77, 117.97, 82.23], full: false },
   'chapeu-marinheiro': { box: [55.08, -9.77, 71.29, 40.23], full: false },
