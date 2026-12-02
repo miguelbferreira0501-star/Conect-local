@@ -1,7 +1,7 @@
 // Poses inteiras do cachorro, tiradas da folha de poses: dormindo enroladinho, sentadinho e andando de lado.
 // Cada pose tem as partes que mexem separadas (rabo que abana, perninhas que andam) e a roupa que ele está usando
 // veste o corpo dele também nessas poses. O rostinho fica por cima, sem mudar de cor com a pelagem.
-import { useId, type CSSProperties } from 'react';
+import { useContext, useId, type CSSProperties } from 'react';
 import dorme from '../assets/dog/dog-dorme.webp';
 import dormeRosto from '../assets/dog/dog-dorme-rosto.webp';
 import senta from '../assets/dog/dog-senta.webp';
@@ -13,7 +13,7 @@ import andaRabo from '../assets/dog/dog-anda-rabo.webp';
 import andaPernaF from '../assets/dog/dog-anda-pernaF.webp';
 import andaPernaT from '../assets/dog/dog-anda-pernaT.webp';
 import { SPRITES } from './dogSprites';
-import { FabricFilter, FurFilter, dogColors, shadeHex } from './Hamster';
+import { FabricFilter, FurFilter, PetMotion, dogColors, shadeHex } from './Hamster';
 import { Clothes, costumeOf, garmentColor, garmentShape, sleeveOf } from './Wear';
 import { furById } from '../data/fur';
 import { itemById } from '../data/items';
@@ -107,7 +107,8 @@ export function DogPose({
   const seam = garment ? shadeHex(garment, 0.16) : null;
   const height = (width * S.h) / S.w;
   const print = PRINT[kind];
-  const anim = !still;
+  const motion = useContext(PetMotion);
+  const anim = !still && motion;
 
   const tail = kind === 'senta' ? { href: sentaRabo, box: SPRITES.senta.rabo, piv: [150, 150] } : kind === 'anda' ? { href: andaRabo, box: SPRITES.anda.rabo, piv: SPRITES.anda.pivRabo } : null;
 

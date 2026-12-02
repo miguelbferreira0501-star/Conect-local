@@ -77,6 +77,8 @@ function mix(a: string, b: string, t: number) {
 
 /** Tamanho do mascote da pessoa (cresce com os dias de cuidado). O App informa; o padrão é o tamanho máximo. */
 export const GrowthContext = createContext(1);
+/** O Lumbi só se mexe na tela principal e no Bem-estar; no resto do app ele fica parado (true = pode animar). */
+export const PetMotion = createContext(false);
 const NO_OUTFIT: Outfit = {
   chapeu: null,
   oculos: null,
@@ -278,7 +280,7 @@ export function Hamster({
   mood = "feliz",
   outfit = NO_OUTFIT,
   size = 180,
-  idle = true,
+  idle: idleProp = true,
   label,
   neutral,
   wet: wetProp,
@@ -290,6 +292,8 @@ export function Hamster({
   prop,
   phase = 0,
 }: HamsterProps) {
+  const motion = useContext(PetMotion);
+  const idle = idleProp && motion;
   const wet = wetProp || cond === "chuva";
   const fur = furById(furId);
   const colors = dogColors(fur);
@@ -409,7 +413,7 @@ export function Hamster({
       height={size}
       role="img"
       aria-label={label ?? "Mascote"}
-      className="block overflow-visible"
+      className={motion ? "block overflow-visible" : "block overflow-visible pet-frozen"}
     >
       <defs>
         {colors && <FurFilter id={`f${uid}`} c={colors} />}
