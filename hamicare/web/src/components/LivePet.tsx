@@ -1,7 +1,7 @@
 // O mascote reage ao toque de um jeito natural: um latidinho, pulinho, rabo abanando e os bracinhos batendo.
 // Sozinho, ele respira, pisca, mexe a cabeça e as orelhas e abana o rabo.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Hamster, type DogPose } from './Hamster';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Hamster, PetMotion, type DogPose } from './Hamster';
 import { SleepingHami } from './SleepingHami';
 import { play, type SoundId } from '../lib/sound';
 import { useApp } from '../lib/store';
@@ -90,6 +90,13 @@ const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?
 
 export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = '', children, label, growth, cond, wear, prop, pose, fx = '', cryEvery = 0, auto = false, act = null, simple = false, life = simple }: Props) {
   const s = useApp();
+  // fora da tela principal e do Bem-estar ele fica parado: sem gestos, ações sozinho nem truques
+  const motion = useContext(PetMotion);
+  if (!motion) {
+    life = false;
+    auto = false;
+    cryEvery = 0;
+  }
   const [trick, setTrick] = useState<{ t: Trick; id: number } | null>(null);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
@@ -157,6 +164,7 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
   }, [life, asleep]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function run(t: Trick, quiet = false) {
+    if (!motion) return;
     const id = ++seq;
     setTrick({ t, id });
     if (!quiet || t === 'late') play(TRICKS[t].sound);

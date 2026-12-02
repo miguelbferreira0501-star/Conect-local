@@ -6,6 +6,10 @@ import { Hamster } from './Hamster';
 import type { Outfit, PetMood } from '../types';
 
 const cache = new Map<string, string>();
+const PAD_X = 30;
+const PAD_TOP = 60;
+const BOX_W = (200 + 2 * PAD_X) / 200;
+const BOX_H = (200 + PAD_TOP) / 200;
 const assets = new Map<string, Promise<string>>();
 const asData = (href: string) => {
   let p = assets.get(href);
@@ -27,9 +31,11 @@ const idle = () => new Promise<void>((ok) => ((window as Window & { requestIdleC
 
 async function snap(svg: SVGSVGElement, size: number): Promise<string> {
   const clone = svg.cloneNode(true) as SVGSVGElement;
-  const k = Math.min(2, window.devicePixelRatio || 1) ;
-  clone.setAttribute('width', String(size * k));
-  clone.setAttribute('height', String(size * k));
+  const k = Math.min(2, window.devicePixelRatio || 1);
+  // margem em volta (chapéus altos e laços passam do quadro do Lumbi): nada fica cortado na foto
+  clone.setAttribute('viewBox', `${-PAD_X} ${-PAD_TOP} ${200 + 2 * PAD_X} ${200 + PAD_TOP}`);
+  clone.setAttribute('width', String(size * BOX_W * k));
+  clone.setAttribute('height', String(size * BOX_H * k));
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   await Promise.all(
     Array.from(clone.querySelectorAll('image')).map(async (el) => {
@@ -42,8 +48,8 @@ async function snap(svg: SVGSVGElement, size: number): Promise<string> {
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
   await img.decode();
   const c = document.createElement('canvas');
-  c.width = size * k;
-  c.height = size * k;
+  c.width = size * BOX_W * k;
+  c.height = size * BOX_H * k;
   c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
   const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/png'));
   return blob ? URL.createObjectURL(blob) : img.src;
@@ -52,7 +58,7 @@ async function snap(svg: SVGSVGElement, size: number): Promise<string> {
 type Props = { fur: string; outfit: Outfit; size: number; mood?: PetMood; label?: string; growth?: number };
 
 export const StillPet = memo(function StillPet({ fur, outfit, size, mood = 'feliz', label = '', growth = 1 }: Props) {
-  const key = `${fur}|${outfit.chapeu}|${outfit.oculos}|${outfit.roupa}|${outfit.acessorio}|${outfit.efeito ?? ''}|${mood}|${size}|${growth}`;
+  const key = `v2|${fur}|${outfit.chapeu}|${outfit.oculos}|${outfit.roupa}|${outfit.acessorio}|${outfit.efeito ?? ''}|${mood}|${size}|${growth}`;
   const [url, setUrl] = useState(() => cache.get(key) ?? null);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -77,7 +83,13 @@ export const StillPet = memo(function StillPet({ fur, outfit, size, mood = 'feli
       alive = false;
     };
   }, [key, size]);
-  if (url) return <img src={url} width={size} height={size} alt={label} className="still-pet" draggable={false} />;
+  if (url)
+    return (
+      // o quadro tem o tamanho do Lumbi; a imagem (com margem para chapéus altos) sai um pouco para fora dele
+      <span className="still-pet" style={{ width: size }} role={label ? 'img' : undefined} aria-label={label || undefined}>
+        <img src={url} alt="" draggable={false} />
+      </span>
+    );
   return (
     <span ref={ref} className="icon-still still-pet-live" aria-label={label || undefined}>
       <Hamster fur={fur} outfit={outfit} size={size} idle={false} mood={mood} growth={growth} label={label} />

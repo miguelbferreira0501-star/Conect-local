@@ -974,11 +974,12 @@
 
 
 /* Lumbi "foto" (StillPet): as mesmas regras de tamanho do desenho valem para a imagem */
-.still-pet { display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
-.sm-art img.still-pet { width: 86%; height: auto; }
-.sm-art.is-head img.still-pet { width: 132%; max-width: none; margin-top: -4%; }
-.sm-art.is-body img.still-pet { width: 122%; max-width: none; max-height: none; margin-bottom: -4%; }
-.fit-pick .sm-art img.still-pet { width: 100%; }
+.still-pet { position: relative; display: block; flex: none; max-width: none; aspect-ratio: 1; user-select: none; }
+.still-pet > img { position: absolute; left: -15%; top: -30%; width: 130%; height: 130%; max-width: none; -webkit-user-drag: none; pointer-events: none; }
+.sm-art .still-pet { width: 86% !important; }
+.sm-art.is-head .still-pet { width: 132% !important; margin-top: -4%; }
+.sm-art.is-body .still-pet { width: 122% !important; margin-bottom: -4%; }
+.fit-pick .sm-art .still-pet { width: 100% !important; }
 .sm-card, .sm-grid > *, .bag2-tile { content-visibility: auto; contain-intrinsic-size: auto 150px; }
 .fit-float { display: block; will-change: transform; animation: fit-float 3.2s ease-in-out infinite; }
 @keyframes fit-float { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-5px) scale(1.01, 0.99); } }
@@ -1021,3 +1022,18 @@
 .room-item-art > img.painted { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .room-item:not(.is-flat) > .room-item-art > img.painted { filter: drop-shadow(0 4px 3px rgba(60, 40, 30, 0.16)); }
 .painted-icon { display: block; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+
+/* Banner de amigos: igual ao modelo (fundo verde-água liso, sem contorno, Lumbi parado) */
+.fb { align-items: center; padding: 22px 0 22px 24px; gap: 0; border: 0; border-radius: 30px; background: #58b7b5; box-shadow: none; min-height: 196px; }
+.fb h2 { font-size: 24px; line-height: 1.05; text-shadow: none; }
+.fb p { font-size: 14.5px; line-height: 1.25; font-weight: 800; }
+.fb-text { gap: 8px; padding-right: 4px; }
+.fb-go { min-width: 0; width: 100%; max-width: 250px; margin-top: 8px; padding: 13px 18px; border: 0; background: #fff; color: #2b2b33; font-size: 19px; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.1); }
+.fb-go:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1); }
+.fb-x { top: 12px; right: 12px; width: 32px; height: 32px; background: #4fa8a5; }
+.fb-dog { flex: none; width: 106px; height: auto; margin: 10px 6px -6px 0; align-self: flex-end; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+@media (max-width: 360px) { .fb-dog { width: 96px; } .fb h2 { font-size: 21px; } }
+
+/* Fora da tela principal e do Bem-estar o Lumbi fica parado (nada se mexe dentro dele nem em volta) */
+.pet-frozen, .pet-frozen * { animation: none !important; transition: none !important; }
+.fit-float, .shop-door-art > *, .ft-gift, .sf-hop { animation: none !important; }
