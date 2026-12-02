@@ -23,9 +23,9 @@ const BOX = {
   braco: [622, 723, 197, 189],
   rabo: [308, 762, 219, 242],
 } as const;
-const HIP = { x: 690, y: 1000 };
+const HIP = { x: 670, y: 1000 };
 /** Distância entre o quadril da perna da frente e o da de trás. */
-const BACK = 128;
+const BACK = 120;
 const NECK = { x: 640, y: 640 };
 const EAR = { x: 590, y: 168 };
 const TAIL = { x: 500, y: 905 };
@@ -34,11 +34,10 @@ const EYE = { x: 828, y: 388, rx: 34, ry: 49 };
 const CREAM = '#FEEFD9';
 const LINE = '#F5B87A';
 /** Perninha (pé para a direita), com o quadril em (0,0). */
-// Perninhas: o recheio sobe por dentro da barriga (fica escondido nela) e o contorno começa na borda da
-// barriga, continuando o desenho, sem linha atravessada no quadril.
-const LEG_FILL = 'M-100 4 Q-96 -58 4 -60 Q100 -58 102 4 L100 18 L94 100 Q132 106 134 138 Q136 170 98 172 L-30 172 Q-84 172 -86 120 L-96 18 Z';
-const LEG_F = 'M106 -22 Q101 -4 100 18 L94 100 Q132 106 134 138 Q136 170 98 172 L-30 172 Q-84 172 -86 120 L-96 18 Q-97 8 -98 0';
-const LEG_B = 'M-110 -22 Q-99 -4 -96 18 L-86 120 Q-84 172 -30 172 L98 172 Q136 170 134 138 Q132 106 94 100 L100 18 Q100 8 100 0';
+// Perninhas (atrás do corpo, como no desenho): a parte de cima fica escondida embaixo da barriga e o lado de
+// fora começa exatamente na borda da barriga e afina até o pé, então o contorno continua sem corte.
+const LEG_F = 'M-100 -10 Q-96 -96 20 -98 Q130 -96 132 -10 L132 0 Q118 40 100 64 L96 112 Q132 118 132 148 Q132 174 98 176 L-40 176 Q-92 176 -94 130 L-98 20 Z';
+const LEG_B = 'M-68 -10 Q-64 -96 30 -98 Q108 -96 110 -10 L98 20 L96 112 Q132 118 132 148 Q132 174 98 176 L-40 176 Q-92 176 -94 130 L-96 70 Q-90 24 -68 0 Z';
 
 const rot = (a: number, c: { x: number; y: number }) => `rotate(${a.toFixed(2)} ${c.x} ${c.y})`;
 
@@ -74,16 +73,16 @@ export function WalkLumbi({ width = 160, walking = true, speed = 1, className = 
       const cp = Math.cos(p);
       // corpo: sobe nos cruzamentos das pernas, desce no apoio
       const up = w ? 0.5 - 0.5 * Math.cos(2 * p) : 0.5 + 0.5 * Math.sin(t * 2);
-      const bob = -(w ? 16 : 4) * up;
+      const bob = -(w ? 10 : 3) * up;
       const sq = 1 + (w ? 0.022 : 0.01) * (up - 0.5) * 2;
       const lean = w ? 2 + 1.2 * Math.sin(2 * p) : 0;
       tf('body', `translate(0 ${bob.toFixed(2)}) ${rot(lean, { x: HIP.x, y: 1170 })} translate(${HIP.x} 1170) scale(${(2 - sq).toFixed(4)} ${sq.toFixed(4)}) translate(${-HIP.x} -1170)`);
       // pernas: o pé que vai para a frente levanta
-      const a = 20 * sp * w;
-      const liftF = -24 * Math.pow(Math.max(0, cp), 1.5) * w;
-      const liftB = -24 * Math.pow(Math.max(0, -cp), 1.5) * w;
-      tf('legF', `translate(${HIP.x} ${(HIP.y + liftF + bob * 0.5).toFixed(2)}) rotate(${(-a).toFixed(2)})`);
-      tf('legB', `translate(${HIP.x - BACK} ${(HIP.y + liftB + bob * 0.5).toFixed(2)}) rotate(${a.toFixed(2)})`);
+      const a = 15 * sp * w;
+      const liftF = -18 * Math.pow(Math.max(0, cp), 1.5) * w;
+      const liftB = -18 * Math.pow(Math.max(0, -cp), 1.5) * w;
+      tf('legF', `translate(${HIP.x} ${(HIP.y + liftF).toFixed(2)}) rotate(${(-a).toFixed(2)})`);
+      tf('legB', `translate(${HIP.x - BACK} ${(HIP.y + liftB).toFixed(2)}) rotate(${a.toFixed(2)})`);
       // bracinho ao contrário da perna da frente
       tf('arm', rot(w ? 16 * sp : 3 * Math.sin(t * 2), ARM));
       // cabeça: atrasada em relação ao corpo e balançando
@@ -117,18 +116,17 @@ export function WalkLumbi({ width = 160, walking = true, speed = 1, className = 
     const [x, y, w, h] = BOX[k];
     return <image href={src} x={x} y={y} width={w} height={h} filter={filter} />;
   };
-  const leg = (back: boolean) => (
-    <g filter={filter}>
-      <path d={LEG_FILL} fill={CREAM} />
-      <path d={back ? LEG_B : LEG_F} fill="none" stroke={back ? '#F2B275' : LINE} strokeWidth={13} strokeLinejoin="round" strokeLinecap="round" />
-    </g>
-  );
+  const leg = (back: boolean) => <path d={back ? LEG_B : LEG_F} fill={CREAM} stroke={back ? '#F2B275' : LINE} strokeWidth={13} strokeLinejoin="round" filter={filter} />;
+
   return (
     <svg viewBox="230 60 780 1140" width={width} height={(width * 1140) / 780} className={`block overflow-visible ${className}`} role="img" aria-label="Lumbi andando">
       <defs>
         {colors && <FurFilter id={fid} c={colors} />}
       </defs>
       <ellipse ref={set('shadow')} cx={HIP.x} cy={1176} rx={230} ry={22} fill="#2A2040" opacity={0.13} />
+      {/* perninhas atrás do corpo */}
+      <g ref={set('legB')}>{leg(true)}</g>
+      <g ref={set('legF')}>{leg(false)}</g>
       <g ref={set('body')}>
         <g ref={set('tail')}>{img('rabo', rabo)}</g>
         {img('corpo', corpo)}
@@ -142,9 +140,6 @@ export function WalkLumbi({ width = 160, walking = true, speed = 1, className = 
           <g ref={set('ear')}>{img('orelha', orelha)}</g>
         </g>
       </g>
-      {/* perninhas na frente do corpo: continuam o contorno da barriga, sem corte no quadril */}
-      <g ref={set('legB')}>{leg(true)}</g>
-      <g ref={set('legF')}>{leg(false)}</g>
     </svg>
   );
 }
