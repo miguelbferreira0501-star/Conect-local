@@ -3,8 +3,8 @@
 // Não aparece para quem já é Plus nem para crianças de até 12 anos.
 import { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Crown } from 'lucide-react';
-import { Hamster } from './Hamster';
-import { partnerOutfit } from './Partner';
+import artMomentos from '../assets/banner-plus-momentos.webp';
+import artPar from '../assets/banner-plus-par.webp';
 import { showPlusOffers } from './PlusCard';
 import { partnerWord, useApp } from '../lib/store';
 import { prefersReducedMotion } from '../lib/util';
@@ -20,24 +20,14 @@ export function PlusBanner({ onOpen }: { onOpen: () => void }) {
       id: 'momentos',
       cls: 'pb-yellow',
       title: `Mais pequenos momentos com ${ele}`,
-      art: (
-        // o Lumbi de verdade espiando por cima da faixa (vivo, fazendo as ações dele)
-        <span className="pb-peek" aria-hidden="true">
-          <Hamster fur={s.pet.fur} outfit={s.pet.outfit} size={124} mood="risada" label="" />
-        </span>
-      ),
+      // arte do banner (fixa, igual ao modelo)
+      art: <img className="pb-img is-momentos" src={artMomentos} alt="" draggable={false} />,
     },
     {
       id: 'par',
       cls: 'pb-pink',
       title: `${word === 'namorada' ? 'Uma namorada' : 'Um namorado'} para o ${s.pet.name}`,
-      art: (
-        <span className="pb-duo" aria-hidden="true">
-          <Hamster fur={s.pet.fur} outfit={s.pet.outfit} size={66} mood="feliz" label="" />
-          <span className="pb-heart">♥</span>
-          <Hamster fur={word === 'namorada' ? 'rosinha' : 'creme'} outfit={partnerOutfit(s)} size={62} mood="amor" label="" />
-        </span>
-      ),
+      art: <img className="pb-img is-par" src={artPar} alt="" draggable={false} />,
     },
   ];
   // Passa sozinha (para quando a pessoa está arrastando).
