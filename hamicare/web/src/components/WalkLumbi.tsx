@@ -34,8 +34,11 @@ const EYE = { x: 828, y: 388, rx: 34, ry: 49 };
 const CREAM = '#FEEFD9';
 const LINE = '#F5B87A';
 /** Perninha (pé para a direita), com o quadril em (0,0). */
-// O topo sobe por dentro da barriga e some aos poucos (máscara), então não aparece corte no quadril.
-const LEG = 'M-112 -56 L108 -56 L98 18 L92 100 Q130 106 132 138 Q134 168 96 170 L-30 170 Q-82 170 -84 118 L-94 18 Z';
+// Perninhas: o recheio sobe por dentro da barriga (fica escondido nela) e o contorno começa na borda da
+// barriga, continuando o desenho, sem linha atravessada no quadril.
+const LEG_FILL = 'M-100 4 Q-96 -58 4 -60 Q100 -58 102 4 L100 18 L94 100 Q132 106 134 138 Q136 170 98 172 L-30 172 Q-84 172 -86 120 L-96 18 Z';
+const LEG_F = 'M106 -22 Q101 -4 100 18 L94 100 Q132 106 134 138 Q136 170 98 172 L-30 172 Q-84 172 -86 120 L-96 18 Q-97 8 -98 0';
+const LEG_B = 'M-110 -22 Q-99 -4 -96 18 L-86 120 Q-84 172 -30 172 L98 172 Q136 170 134 138 Q132 106 94 100 L100 18 Q100 8 100 0';
 
 const rot = (a: number, c: { x: number; y: number }) => `rotate(${a.toFixed(2)} ${c.x} ${c.y})`;
 
@@ -76,7 +79,7 @@ export function WalkLumbi({ width = 160, walking = true, speed = 1, className = 
       const lean = w ? 2 + 1.2 * Math.sin(2 * p) : 0;
       tf('body', `translate(0 ${bob.toFixed(2)}) ${rot(lean, { x: HIP.x, y: 1170 })} translate(${HIP.x} 1170) scale(${(2 - sq).toFixed(4)} ${sq.toFixed(4)}) translate(${-HIP.x} -1170)`);
       // pernas: o pé que vai para a frente levanta
-      const a = 26 * sp * w;
+      const a = 20 * sp * w;
       const liftF = -24 * Math.pow(Math.max(0, cp), 1.5) * w;
       const liftB = -24 * Math.pow(Math.max(0, -cp), 1.5) * w;
       tf('legF', `translate(${HIP.x} ${(HIP.y + liftF + bob * 0.5).toFixed(2)}) rotate(${(-a).toFixed(2)})`);
@@ -114,19 +117,16 @@ export function WalkLumbi({ width = 160, walking = true, speed = 1, className = 
     const [x, y, w, h] = BOX[k];
     return <image href={src} x={x} y={y} width={w} height={h} filter={filter} />;
   };
-  const leg = (back: boolean) => <path d={LEG} fill={CREAM} stroke={back ? '#F2B275' : LINE} strokeWidth={13} strokeLinejoin="round" filter={filter} mask={`url(#${fid}m)`} />;
+  const leg = (back: boolean) => (
+    <g filter={filter}>
+      <path d={LEG_FILL} fill={CREAM} />
+      <path d={back ? LEG_B : LEG_F} fill="none" stroke={back ? '#F2B275' : LINE} strokeWidth={13} strokeLinejoin="round" strokeLinecap="round" />
+    </g>
+  );
   return (
     <svg viewBox="230 60 780 1140" width={width} height={(width * 1140) / 780} className={`block overflow-visible ${className}`} role="img" aria-label="Lumbi andando">
       <defs>
         {colors && <FurFilter id={fid} c={colors} />}
-        <linearGradient id={`${fid}g`} x1="0" y1="-56" x2="0" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#000" />
-          <stop offset="0.2" stopColor="#000" />
-          <stop offset="0.5" stopColor="#FFF" />
-        </linearGradient>
-        <mask id={`${fid}m`} maskUnits="userSpaceOnUse" x="-200" y="-80" width="400" height="300">
-          <rect x="-200" y="-80" width="400" height="300" fill={`url(#${fid}g)`} />
-        </mask>
       </defs>
       <ellipse ref={set('shadow')} cx={HIP.x} cy={1176} rx={230} ry={22} fill="#2A2040" opacity={0.13} />
       <g ref={set('body')}>

@@ -1090,3 +1090,13 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .pb-img { display: block; height: 100%; width: auto; max-width: 52vw; object-fit: contain; object-position: right bottom; user-select: none; -webkit-user-drag: none; }
 .pb-img.is-par { height: auto; max-height: 90%; max-width: 46vw; align-self: center; }
 .pb-pink .pb-text { max-width: 50%; }
+
+/* ===== Crescer: botões no estilo de cartão com volume ===== */
+.gw-foryou { gap: 14px !important; padding: 4px 16px 10px !important; }
+.gw-foryou button { width: 92px !important; gap: 8px !important; font-size: 14px !important; font-weight: 800 !important; color: var(--ink) !important; }
+.gw-foryou button > span { width: 88px !important; height: 88px !important; border-radius: 26px !important; box-shadow: 0 6px 0 var(--edge, rgba(0, 0, 0, 0.15)) !important; transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out) !important; }
+.gw-foryou button:active > span { transform: translateY(5px) !important; box-shadow: 0 1px 0 var(--edge, rgba(0, 0, 0, 0.15)) !important; }
+.gw-claim { min-width: 96px; min-height: 42px !important; padding: 0 20px !important; border-radius: 99px !important; font-size: 16px; box-shadow: 0 4px 0 #d99a2b !important; animation: none !important; transition: transform 120ms ease, box-shadow 120ms ease; }
+.gw-claim:active { transform: translateY(3px); box-shadow: 0 1px 0 #d99a2b !important; }
+.gw-mission-go { width: 92px !important; height: 42px !important; border-radius: 99px !important; background: #EEF1F6 !important; color: #2D3348 !important; box-shadow: 0 4px 0 #C9CFDB; transition: transform 120ms ease, box-shadow 120ms ease; }
+.gw-mission-go:active { transform: translateY(3px); box-shadow: 0 1px 0 #C9CFDB; }
