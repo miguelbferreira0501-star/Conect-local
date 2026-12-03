@@ -194,6 +194,8 @@ interface DogGeo {
   cheeks: readonly { cx: number; cy: number; rx: number; ry: number }[];
 }
 const NO_T = "translate(0 0)";
+/** Eixo do espelho das orelhas no três-quartos (2 × o meio do rostinho). */
+const EAR_MIRROR_X = 191;
 const GEO_3Q: DogGeo = {
   is3q: true,
   vec: DOG_VEC,
@@ -201,7 +203,7 @@ const GEO_3Q: DogGeo = {
   head: HEAD_3Q,
   body: BODY_3Q,
   mouth: NO_T,
-  piv: PIV,
+  piv: { ...PIV, earL: [EAR_MIRROR_X - PIV.earR[0], PIV.earR[1]] },
   skirt: SKIRT,
   sleeve: SLEEVE,
   cuff: CUFF,
@@ -836,12 +838,6 @@ export function Hamster({
 
           {/* cabeça: rostinho, orelhas, chapéu e óculos acompanham */}
           <g className={headCls} style={pivot(G.piv.head)}>
-            {/* a orelha de lá fica atrás da cabeça; a de cá, na frente (três-quartos) */}
-            {!costume && G.is3q && (
-              <g className={earCls("l")} style={pivot(G.piv.earL)}>
-                {part("orelhaE", wetStyle)}
-              </g>
-            )}
             {part("cabeca", wetStyle)}
             <g clipPath={`url(#hd${uid})`}>
               <HeadPattern fur={fur} front={!G.is3q} />
@@ -862,6 +858,12 @@ export function Hamster({
             {!costume && !G.is3q && (
               <g className={earCls("l")} style={pivot(G.piv.earL)}>
                 {part("orelhaE", wetStyle)}
+              </g>
+            )}
+            {/* com o rostinho de frente, as duas orelhas ficam iguais e na frente: a da esquerda é o espelho da direita */}
+            {!costume && G.is3q && (
+              <g className={earCls("l")} style={pivot(G.piv.earL)}>
+                <g transform={`translate(${EAR_MIRROR_X} 0) scale(-1 1)`}>{part("orelhaD", wetStyle)}</g>
               </g>
             )}
             {!costume && (

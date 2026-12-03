@@ -1242,3 +1242,8 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .chip-gem { background: linear-gradient(180deg, #EAF6FF, #D3ECFF); color: #1D4F8F; }
 :root[data-theme='dark'] .chip-gem { background: rgba(110, 175, 255, 0.2); color: var(--ink); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .chip-gem { background: rgba(110, 175, 255, 0.2); color: var(--ink); } }
+
+/* Sem o Lumbi tremendo (frio, medo, chorinho, latido): ele fica parado nessas horas. */
+.fx-shiver, .fx-sob, .lb-act-bark { animation: none !important; }
+.hfx-shiver { display: none !important; }
+.sx-curled.is-shiver { animation: sx-in 900ms ease both !important; }
