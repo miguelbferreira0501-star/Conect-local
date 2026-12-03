@@ -1,5 +1,5 @@
-// O mascote: o cachorrinho creme de orelhas caramelo, montado em partes recortadas dos desenhos dele
-// (cabeça, orelhas, corpo, bracinhos e rabo). Cada parte tem o seu pivô, então ele respira, mexe a cabeça,
+// O mascote: o cachorrinho creme de orelhas caramelo, desenhado em vetor (dogVec.ts) a partir da arte dele,
+// em partes (cabeça, orelhas, corpo, bracinhos e rabo). Cada parte tem o seu pivô, então ele respira, mexe a cabeça,
 // abana o rabo, balança as orelhas e acena de verdade. O rostinho é desenhado no mesmo traço da folha de
 // expressões, e as roupas vestem o contorno do corpo dele (com manga nos bracinhos).
 import { roupaSprite } from './art/roupas';
@@ -10,15 +10,8 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import dogHead from "../assets/dog/dog-cabeca.webp";
-import dogBody from "../assets/dog/dog-corpo.webp";
-import dogEarL from "../assets/dog/dog-orelhaE.webp";
-import dogEarR from "../assets/dog/dog-orelhaD.webp";
-import dogArmL from "../assets/dog/dog-bracoE.webp";
-import dogArmR from "../assets/dog/dog-bracoD.webp";
-import dogTail from "../assets/dog/dog-rabo.webp";
+import { DOG_VEC } from "./dogVec";
 import {
-  LAYERS,
   PATH_BRACOD,
   PATH_BRACOE,
   PATH_CABECA,
@@ -246,26 +239,18 @@ export function FurFilter({
   );
 }
 
-const img = (
-  href: string,
-  key: keyof typeof LAYERS,
-  style?: CSSProperties,
-  filter?: string,
-) => {
-  const L = LAYERS[key];
+/** Cores do desenho original (pelagem caramelo). */
+export const DOG_DEFAULT = { body: "#FDEDD2", line: "#F3AF72", ear: "#BF7F48" };
+/** Uma parte do Lumbi desenhada em vetor: preenchimento e contorno (só onde a arte tem linha). */
+export function DogPartShape({ k, c, style }: { k: keyof typeof DOG_VEC; c: { body: string; line: string; ear: string }; style?: CSSProperties }) {
+  const p = DOG_VEC[k];
   return (
-    <image
-      href={href}
-      x={L.x}
-      y={L.y}
-      width={L.w}
-      height={L.h}
-      preserveAspectRatio="none"
-      style={style}
-      filter={filter}
-    />
+    <g style={style}>
+      <path d={p.fill} fill={p.stroke ? c.body : c.ear} />
+      {p.stroke && <path d={p.stroke} fill="none" stroke={c.line} strokeWidth={p.t} strokeLinecap="round" strokeLinejoin="round" />}
+    </g>
   );
-};
+}
 const pivot = (p: readonly [number, number]): CSSProperties => ({
   transformOrigin: `${p[0]}px ${p[1]}px`,
   transformBox: "view-box",
@@ -332,7 +317,8 @@ export function Hamster({
       ? garment
       : null;
   const seam = garment ? shadeHex(garment, 0.16) : null;
-  const furF = colors ? `url(#f${uid})` : undefined;
+  const dogC = colors ?? DOG_DEFAULT;
+  const part = (k: keyof typeof DOG_VEC, style?: CSSProperties) => <DogPartShape k={k} c={dogC} style={style} />;
   const wetStyle: CSSProperties | undefined = wet
     ? { filter: "saturate(0.88) brightness(0.94)" }
     : undefined;
@@ -416,7 +402,6 @@ export function Hamster({
       className={motion ? "block overflow-visible" : "block overflow-visible pet-frozen"}
     >
       <defs>
-        {colors && <FurFilter id={`f${uid}`} c={colors} />}
         <clipPath id={`cb${uid}`}>
           <path d={PATH_CORPO} />
           {dress && <path d={SKIRT} />}
@@ -490,11 +475,11 @@ export function Hamster({
 
           {/* rabo (atrás do corpo) */}
           {!spr?.full && <g className={tailCls} style={pivot(PIV.tail)}>
-            {img(dogTail, "rabo", wetStyle, furF)}
+            {part("rabo", wetStyle)}
           </g>}
 
           {/* corpo */}
-          {!spr?.full && img(dogBody, "corpo", wetStyle, furF)}
+          {!spr?.full && part("corpo", wetStyle)}
           {!spr?.full && fur.pattern === "manchas" && fur.patch && (
             <g clipPath={`url(#cb${uid})`} fill={fur.patch} opacity="0.9">
               <ellipse
@@ -607,12 +592,7 @@ export function Hamster({
               className={armCls(s)}
               style={pivot(s === "l" ? PIV.armL : PIV.armR)}
             >
-              {img(
-                s === "l" ? dogArmL : dogArmR,
-                s === "l" ? "bracoE" : "bracoD",
-                wetStyle,
-                furF,
-              )}
+              {part(s === "l" ? "bracoE" : "bracoD", wetStyle)}
               {sleeve && (
                 <g clipPath={`url(#a${s}${uid})`}>
                   <g clipPath={`url(#sl${s}${uid})`} filter={`url(#t${uid})`}>
@@ -641,7 +621,7 @@ export function Hamster({
 
           {/* cabeça: rostinho, orelhas, chapéu e óculos acompanham */}
           <g className={headCls} style={pivot(PIV.head)}>
-            {img(dogHead, "cabeca", wetStyle, furF)}
+            {part("cabeca", wetStyle)}
             {fur.pattern === "manchas" && fur.patch && (
               <g clipPath={`url(#hd${uid})`} fill={fur.patch} opacity="0.9">
                 <ellipse
@@ -689,12 +669,7 @@ export function Hamster({
                   className={earCls(s)}
                   style={pivot(s === "l" ? PIV.earL : PIV.earR)}
                 >
-                  {img(
-                    s === "l" ? dogEarL : dogEarR,
-                    s === "l" ? "orelhaE" : "orelhaD",
-                    wetStyle,
-                    furF,
-                  )}
+                  {part(s === "l" ? "orelhaE" : "orelhaD", wetStyle)}
                 </g>
               ))}
             {cond === "gripado" && condFace && <SickProps />}
@@ -716,7 +691,7 @@ export function Hamster({
                   <ellipse cx={FACE_CX} cy="70" rx="46" ry="29" />
                 </clipPath>
                 <g clipPath={`url(#fh${uid})`}>
-                  {img(dogHead, "cabeca", wetStyle, furF)}
+                  {part("cabeca", wetStyle)}
                   <DogFace
                     mood={mood}
                     cond={faceCond}
