@@ -1,19 +1,16 @@
 // Poses inteiras do cachorro, tiradas da folha de poses: dormindo enroladinho, sentadinho e andando de lado.
+// Sentado e dormindo são desenhados em vetor (dogPoseVec.ts); andando (passeio e viagem) continua como antes.
 // Cada pose tem as partes que mexem separadas (rabo que abana, perninhas que andam) e a roupa que ele está usando
 // veste o corpo dele também nessas poses. O rostinho fica por cima, sem mudar de cor com a pelagem.
 import { useContext, useId, type CSSProperties } from 'react';
-import dorme from '../assets/dog/dog-dorme.webp';
-import dormeRosto from '../assets/dog/dog-dorme-rosto.webp';
-import senta from '../assets/dog/dog-senta.webp';
-import sentaRabo from '../assets/dog/dog-senta-rabo.webp';
-import sentaRosto from '../assets/dog/dog-senta-rosto.webp';
 import anda from '../assets/dog/dog-anda.webp';
 import andaRosto from '../assets/dog/dog-anda-rosto.webp';
 import andaRabo from '../assets/dog/dog-anda-rabo.webp';
 import andaPernaF from '../assets/dog/dog-anda-pernaF.webp';
 import andaPernaT from '../assets/dog/dog-anda-pernaT.webp';
 import { SPRITES } from './dogSprites';
-import { FabricFilter, FurFilter, PetMotion, dogColors, shadeHex } from './Hamster';
+import { POSE_VEC, type PoseLayer } from './dogPoseVec';
+import { DOG_INK, FabricFilter, FurFilter, PetMotion, dogColors, shadeHex } from './Hamster';
 import { Clothes, costumeOf, garmentColor, garmentShape, sleeveOf } from './Wear';
 import { furById } from '../data/fur';
 import { itemById } from '../data/items';
@@ -110,7 +107,23 @@ export function DogPose({
   const motion = useContext(PetMotion);
   const anim = !still && motion;
 
-  const tail = kind === 'senta' ? { href: sentaRabo, box: SPRITES.senta.rabo, piv: [150, 150] } : kind === 'anda' ? { href: andaRabo, box: SPRITES.anda.rabo, piv: SPRITES.anda.pivRabo } : null;
+  const tail = kind === 'senta' ? { href: '', box: SPRITES.senta.rabo, piv: [150, 150] } : kind === 'anda' ? { href: andaRabo, box: SPRITES.anda.rabo, piv: SPRITES.anda.pivRabo } : null;
+  // cores do desenho vetorial (a pelagem escolhida muda o corpo, o contorno e as orelhas)
+  const col: Record<PoseLayer['c'], string> = {
+    line: colors?.line ?? '#F3AF72',
+    body: colors?.body ?? '#FDEDD2',
+    ear: colors?.ear ?? '#BF7F48',
+    ink: DOG_INK,
+    cheek: '#FEB288',
+    white: '#FFFFFF',
+  };
+  const vec = (L: readonly PoseLayer[], style?: CSSProperties) => (
+    <g style={style}>
+      {L.map((l, i) => (
+        <path key={i} d={l.d} fill={col[l.c]} fillRule="evenodd" />
+      ))}
+    </g>
+  );
 
   return (
     <svg viewBox={`0 0 ${S.w} ${S.h}`} width={width} height={height} role="img" aria-label={label ?? 'Mascote'} className="block overflow-visible">
@@ -145,7 +158,7 @@ export function DogPose({
         >
           {tail && (
             <g className={anim ? (kind === 'anda' ? 'dog-wag-fast' : 'dog-wag') : undefined} style={pivot(tail.piv)}>
-              {im(tail.href, tail.box, furF, wetStyle)}
+              {kind === 'senta' ? vec(POSE_VEC.senta.rabo ?? [], wetStyle) : im(tail.href, tail.box, furF, wetStyle)}
             </g>
           )}
           {kind === 'anda' && (
@@ -153,7 +166,7 @@ export function DogPose({
               {im(andaPernaT, SPRITES.anda.pernaT, furF, wetStyle)}
             </g>
           )}
-          {im(kind === 'dorme' ? dorme : kind === 'senta' ? senta : anda, S.base, furF, wetStyle)}
+          {kind === 'anda' ? im(anda, S.base, furF, wetStyle) : vec(POSE_VEC[kind].base, wetStyle)}
           {garment && (
             <g clipPath={costume ? undefined : `url(#hm${uid})`}>
               <g clipPath={`url(#cl${uid})`} filter={flip ? undefined : `url(#t${uid})`}>
@@ -203,21 +216,21 @@ export function DogPose({
           ) : kind === 'senta' && anim ? (
             // sentado: o rostinho se move um pouquinho (olhar para os lados) e pisca de verdade
             <g className="dogp-face" style={{ transformOrigin: `${S.w / 2}px ${S.h * 0.4}px`, transformBox: 'view-box' }}>
-              {im(sentaRosto, S.face)}
+              {vec(POSE_VEC.senta.rosto)}
               <g className="dogp-lids" aria-hidden="true">
                 {[
                   [65.7, 60],
                   [121.3, 58.8],
                 ].map(([x, y]) => (
                   <g key={x}>
-                    <ellipse cx={x} cy={y} rx="9.4" ry="12" fill="#FDEBD2" filter={furF} />
+                    <ellipse cx={x} cy={y} rx="9.4" ry="12" fill={col.body} />
                     <path d={`M${x - 6.4} ${y + 0.5} Q${x} ${y + 5.6} ${x + 6.4} ${y + 0.5}`} stroke="#5A3524" strokeWidth="3.2" fill="none" strokeLinecap="round" />
                   </g>
                 ))}
               </g>
             </g>
           ) : (
-            im(kind === 'dorme' ? dormeRosto : kind === 'senta' ? sentaRosto : andaRosto, S.face)
+            kind === 'anda' ? im(andaRosto, S.face) : vec(POSE_VEC[kind].rosto)
           )}
           {kind === 'anda' && carry && (
             <g transform="translate(-22 66) rotate(-6)">

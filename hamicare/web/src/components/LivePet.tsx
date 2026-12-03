@@ -3,6 +3,7 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Hamster, PetMotion, type DogPose } from './Hamster';
 import { SleepingHami } from './SleepingHami';
+import { useGaze } from './useGaze';
 import { play, type SoundId } from '../lib/sound';
 import { useApp } from '../lib/store';
 import type { Outfit, PetMood } from '../types';
@@ -163,6 +164,10 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
     return () => clearTimeout(id);
   }, [life, asleep]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Ele olha para onde a pessoa toca (o rostinho e a cabeça viram para o dedo).
+  const rootRef = useRef<HTMLDivElement>(null);
+  const looking = useGaze(rootRef, life && !asleep);
+
   function run(t: Trick, quiet = false) {
     if (!motion) return;
     const id = ++seq;
@@ -193,7 +198,7 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
   const petMood: PetMood = asleep ? 'dormindo' : (now?.mood ?? (idleBeat === 'love' ? 'amor' : idleBeat === 'happy' ? 'risada' : idleBeat === 'sleepy' || idleBeat === 'stretch' ? 'sono' : mood));
   const bubble = now?.say ?? say;
   return (
-    <div className={`live-pet ${life && !asleep ? 'll-on' : ''} ${idleBeat ? `ll-${idleBeat}` : ''} ${className}`}>
+    <div ref={rootRef} className={`live-pet ${life && !asleep ? 'll-on' : ''} ${looking && !trick ? 'll-look' : ''} ${idleBeat ? `ll-${idleBeat}` : ''} ${className}`}>
       {bubble && (
         <p key={bubble + (trick?.id ?? 0)} className="live-say" aria-live="polite">
           {bubble}

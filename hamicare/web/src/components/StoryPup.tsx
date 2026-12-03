@@ -8,20 +8,14 @@
 // de tremer e fica esperando, com a cabecinha inclinada; só
 // quando a pessoa leva ele para casa ele explode de alegria: olhos brilhando, boca aberta, orelhas para cima,
 // o corpinho rebolando de felicidade e as patinhas batendo na borda da caixa.
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import cabeca from '../assets/dog/dog-cabeca.webp';
-import orelhaE from '../assets/dog/dog-orelhaE.webp';
-import orelhaD from '../assets/dog/dog-orelhaD.webp';
-import { LAYERS } from './dogRig';
-import { DOG_INK, FurFilter, NOSE, dogColors } from './Hamster';
+import { DOG_DEFAULT, DOG_INK, DogPartShape, NOSE, dogColors } from './Hamster';
 import { furById } from '../data/fur';
 import { prefersReducedMotion } from '../lib/util';
 
 export type PupState = 'triste' | 'medo' | 'confia' | 'espera' | 'feliz';
 
-const SKIN = '#FDEDD2';
-const LINE = '#F2AE6E';
 const EYES = [
   { x: 69.5, y: 63, s: -1 },
   { x: 126, y: 63, s: 1 },
@@ -30,11 +24,6 @@ const EYES = [
 const S = 1.06;
 const T = `translate(${130 - 100 * S} ${77 - 108 * S}) scale(${S})`;
 
-const L = (k: keyof typeof LAYERS) => LAYERS[k];
-const img = (href: string, k: keyof typeof LAYERS, filter?: string) => {
-  const b = L(k);
-  return <image href={href} x={b.x} y={b.y} width={b.w} height={b.h} filter={filter} />;
-};
 
 /** Gota de lágrima com o centro em (0, 0). */
 const DROP = 'M0 -5 C2.6 -1.2 4.2 1.6 4.2 3.4 A4.2 4.2 0 0 1 -4.2 3.4 C-4.2 1.6 -2.6 -1.2 0 -5Z';
@@ -75,9 +64,8 @@ function BoxFront() {
 
 export function StoryPup({ fur, state, petting }: { fur: string; state: PupState; petting: number }) {
   const root = useRef<SVGSVGElement>(null);
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const colors = dogColors(furById(fur));
-  const furF = colors ? `url(#sp${uid})` : undefined;
+  const c = colors ?? DOG_DEFAULT;
 
   // ---------- movimentos que nunca param (respirar, piscar, tremer, fungar, lágrimas) ----------
   useEffect(() => {
@@ -479,7 +467,6 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
 
   return (
     <svg ref={root} className="cxp" viewBox="-10 -70 280 260" role="img" aria-label="Filhote dentro da caixa">
-      <defs>{colors && <FurFilter id={`sp${uid}`} c={colors} />}</defs>
       <g className="cxp-all">
         <BoxBack />
         <g transform={T}>
@@ -488,10 +475,10 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
               <g className="cxp-lift">
                 <g className="cxp-pet">
                   {/* pescoço e peitinho (atrás da cabeça, entram na caixa): a cabeça nunca fica "solta" */}
-                  <path d="M58 170 C56 122 72 96 100 96 C128 96 144 122 142 170Z" fill={SKIN} stroke={LINE} strokeWidth="3" filter={furF} />
+                  <path d="M58 170 C56 122 72 96 100 96 C128 96 144 122 142 170Z" fill={c.body} stroke={c.line} strokeWidth="2.8" />
                   <g className="cxp-head-jolt">
                     <g className="cxp-head">
-                      {img(cabeca, 'cabeca', furF)}
+                      <DogPartShape k="cabeca" c={c} />
                       {/* rostinho */}
                       <ellipse className="cxp-cheek" cx="56" cy="78" rx="11" ry="10" fill="#FEB587" opacity="0.55" />
                       <ellipse className="cxp-cheek" cx="139" cy="78" rx="11" ry="10" fill="#FEB587" opacity="0.55" />
@@ -521,8 +508,7 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
                                   ? `M${e.x - 14} ${e.y - 18} H${e.x + 14} V${e.y - 12} L${e.x - 14} ${e.y - 3.5}Z`
                                   : `M${e.x - 14} ${e.y - 18} H${e.x + 14} V${e.y - 3.5} L${e.x - 14} ${e.y - 12}Z`
                               }
-                              fill={SKIN}
-                              filter={furF}
+                              fill={c.body}
                             />
                           </g>
                         ))}
@@ -591,10 +577,10 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
                   </g>
                   {/* orelhas (por cima da cabeça, como no desenho), com o pingo de água na ponta */}
                   <g className="cxp-earpose-l">
-                    <g className="cxp-ear-l">{img(orelhaE, 'orelhaE', furF)}</g>
+                    <g className="cxp-ear-l"><DogPartShape k="orelhaE" c={c} /></g>
                   </g>
                   <g className="cxp-earpose-r">
-                    <g className="cxp-ear-r">{img(orelhaD, 'orelhaD', furF)}</g>
+                    <g className="cxp-ear-r"><DogPartShape k="orelhaD" c={c} /></g>
                   </g>
                   <g className="cxp-drip-l" opacity="0">
                     <path d={DROP} fill="#B9E2FF" stroke="#7CBCEB" strokeWidth="0.8" />
@@ -611,15 +597,15 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
         {/* patinhas segurando a borda da caixa (por cima da frente) */}
         <g className="cxp-shiver">
           {[100, 160].map((x) => (
-            <g key={x} className="cxp-paw" filter={furF}>
+            <g key={x} className="cxp-paw">
               <path
                 d={`M${x - 15} 84 Q${x - 16} 70 ${x} 69 Q${x + 16} 70 ${x + 15} 84 Q${x} 89 ${x - 15} 84Z`}
-                fill={SKIN}
-                stroke={LINE}
+                fill={c.body}
+                stroke={c.line}
                 strokeWidth="2.6"
                 strokeLinejoin="round"
               />
-              <path d={`M${x - 5} 77 V83 M${x + 5} 77 V83`} stroke={LINE} strokeWidth="2" strokeLinecap="round" opacity={0.9} />
+              <path d={`M${x - 5} 77 V83 M${x + 5} 77 V83`} stroke={c.line} strokeWidth="2" strokeLinecap="round" opacity={0.9} />
             </g>
           ))}
         </g>

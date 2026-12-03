@@ -1,9 +1,10 @@
 // O Lumbi sentadinho no Início, com vida: respira, abana o rabo devagar, pisca, olha para os lados,
 // inclina a cabeça, fica curioso ("?") ou solta coraçõezinhos. Um gesto pequeno por vez, em intervalos
-// variados (nada de robô). Ao abrir o app, ele "acorda": pisca devagar, olha em volta curioso e sorri.
-import { useContext, useEffect, useState } from 'react';
+// variados (nada de robô). Quando a pessoa toca na tela, ele olha para o dedo. Ao abrir o app, ele "acorda": pisca devagar, olha em volta curioso e sorri.
+import { useContext, useEffect, useRef, useState } from 'react';
 import { DogPose } from './DogPose';
 import { GrowthContext } from './Hamster';
+import { useGaze } from './useGaze';
 import type { Outfit } from '../types';
 
 type Beat = 'glance-l' | 'glance-r' | 'tilt' | 'tilt-r' | 'wag' | 'think' | 'love' | 'up' | 'blink2' | 'hop' | 'sleepy';
@@ -24,6 +25,9 @@ const reduce = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pr
 export function SitPet({ fur, outfit, width }: { fur: string; outfit?: Outfit; width: number }) {
   const k = Math.min(1, Math.max(0.4, useContext(GrowthContext)));
   const [beat, setBeat] = useState<Beat | null>(null);
+  // olha para onde a pessoa toca
+  const ref = useRef<HTMLSpanElement>(null);
+  const looking = useGaze(ref, true);
   useEffect(() => {
     if (reduce()) return;
     let id = 0;
@@ -48,9 +52,9 @@ export function SitPet({ fur, outfit, width }: { fur: string; outfit?: Outfit; w
     return () => clearTimeout(id);
   }, []);
   return (
-    <span className={`sit-pet ll-on ${beat ? `sp-${beat}` : ''}`}>
+    <span ref={ref} className={`sit-pet ll-on ${looking ? 'll-look' : beat ? `sp-${beat}` : ''}`}>
       <DogPose kind="senta" fur={fur} outfit={outfit} width={Math.round(width * k)} label="" />
-      {beat === 'think' && <span className="ll-think sp-q">?</span>}
+      {beat === 'think' && !looking && <span className="ll-think sp-q">?</span>}
       {beat === 'love' && (
         <span className="ll-love">
           <i />
