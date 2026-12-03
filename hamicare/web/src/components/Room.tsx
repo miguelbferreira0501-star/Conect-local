@@ -33,6 +33,8 @@ interface Props {
   ghost?: { uid: string; ok: boolean };
   /** Enquanto arrasta (para a marca mudar de cor na hora). */
   onDrag?: (uid: string, x: number, y: number) => void;
+  /** Tocar no guarda-roupa abre a Bolsa (roupas). */
+  onWardrobe?: () => void;
 }
 
 export type UseKind = 'deitar' | 'banho' | 'sentar' | 'correr' | 'balancar';
@@ -64,7 +66,7 @@ const depth = (y: number) => 0.8 + 0.2 * Math.min(1, Math.max(0, (y - WALL_H) / 
  * A casa do Lumbi: um cômodo de verdade (parede lisa de uma cor só até o chão, chão em perspectiva,
  * janela com cortina) e os móveis posicionados em % (arrastáveis no modo de edição).
  */
-export function Room({ house, period = 'tarde', height = 260, children, editing, selected, onSelect, onMove, onRemove, onFront, onUse, usage, only, ghost, onDrag, wide = 1 }: Props & { wide?: number }) {
+export function Room({ house, period = 'tarde', height = 260, children, editing, selected, onSelect, onMove, onRemove, onFront, onUse, usage, only, ghost, onDrag, onWardrobe, wide = 1 }: Props & { wide?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ uid: string; x: number; y: number } | null>(null);
   const grab = useRef({ dx: 0, dy: 0 });
@@ -130,17 +132,18 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
         const place = placeOf(it.itemId, item.svg, live.y);
         const k = place === 'parede' ? 1 : depth(live.y);
         const kind = !editing && onUse ? useKindOf(it.itemId, item.svg) : null;
+        const closet = !editing && !!onWardrobe && (item.svg === 'k-guarda-roupa' || /guarda-roupa/.test(it.itemId));
         const use = usage?.uid === it.uid ? usage : null;
         const px = ((ref.current?.clientWidth ?? 390) * (item.size ?? 12)) / wide / 100;
         const movable = editing && (!only || only === it.uid);
         return (
           <div
             key={it.uid}
-            role={editing || kind ? 'button' : 'img'}
-            aria-label={kind ? `${item.name}: levar o Lumbi até lá` : item.name}
-            tabIndex={editing || kind ? 0 : -1}
-            onClick={kind ? () => onUse?.(it.uid, kind) : undefined}
-            className={`room-item ${place === 'tapete' ? 'is-flat' : ''} ${movable ? 'is-editable' : ''} ${selected === it.uid ? 'is-selected' : ''} ${kind ? 'is-usable' : ''} ${ghost?.uid === it.uid ? 'is-ghost' : ''}`}
+            role={editing || kind || closet ? 'button' : 'img'}
+            aria-label={kind ? `${item.name}: levar o Lumbi até lá` : closet ? `${item.name}: abrir a Bolsa` : item.name}
+            tabIndex={editing || kind || closet ? 0 : -1}
+            onClick={kind ? () => onUse?.(it.uid, kind) : closet ? onWardrobe : undefined}
+            className={`room-item ${place === 'tapete' ? 'is-flat' : ''} ${movable ? 'is-editable' : ''} ${selected === it.uid ? 'is-selected' : ''} ${kind || closet ? 'is-usable' : ''} ${ghost?.uid === it.uid ? 'is-ghost' : ''}`}
             style={{
               left: `${live.x}%`,
               top: `${live.y}%`,

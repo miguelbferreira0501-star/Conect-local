@@ -6,6 +6,7 @@ import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Home, Blocks, BrickWall, Camera, Check, Crown, Eye, EyeOff, Gem, Glasses, Grid2x2, Heart, Lamp, LayoutGrid, Library, Palette, PawPrint, Shirt, Sofa, Sparkles, ToyBrick, X } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { Room } from '../components/Room';
+import { PanRoom } from '../components/PanRoom';
 import { ItemIcon } from '../components/ItemIcon';
 import { FLOOR_CSS, WALLPAPER_CSS } from '../components/Furniture';
 import { Seg, toast } from '../components/ui';
@@ -254,9 +255,11 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
       {/* o quarto com o Lumbi dentro (nas roupas dá para esconder a casa e ver só ele) */}
       <div className={`bag2-stage ${showRoom ? '' : 'is-plain'}`}>
         {showRoom ? (
-          <Room house={s.house} period={periodOf()} height={300}>
-            {!s.adventure && <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={150} label={s.pet.name} />}
-          </Room>
+          <PanRoom key="casa" width={1.45}>
+            <Room house={s.house} period={periodOf()} height={300} wide={1.45}>
+              {!s.adventure && <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={140} label={s.pet.name} />}
+            </Room>
+          </PanRoom>
         ) : (
           <div className="bag2-plain">
             <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={220} label={s.pet.name} />

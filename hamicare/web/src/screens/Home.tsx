@@ -51,6 +51,7 @@ import { petMoodOf } from '../lib/petState';
 import { ACTIVITIES, activityForVisit, askText, conditionNeed, conditionOf, CONDITIONS, cryEvery, type Activity } from '../lib/hamiDay';
 import { seeMemory, setBattery } from '../lib/store';
 import { memoryOf } from '../lib/memory';
+import { PanRoom } from '../components/PanRoom';
 
 
 export function useNow(ms: number) {
@@ -67,7 +68,7 @@ const ROOM_H = 330;
 /** Largura do Lumbi sentado (adulto): a cabeça fica do mesmo tamanho de quando ele está em pé (LivePet 140). */
 const SIT_W = 136;
 
-export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, onWorld, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onArenas: () => void; onPlus: () => void; onTeam: () => void; onWorld?: (tab?: 'arenas' | 'casa' | 'mapa') => void; onBag?: () => void; onInvite?: () => void }) {
+export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, onWorld, onBag, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onArenas: () => void; onPlus: () => void; onTeam: () => void; onWorld?: (tab?: 'arenas' | 'casa' | 'mapa') => void; onBag?: () => void; onInvite?: () => void }) {
   const [areaOpen, setAreaOpen] = useState(false);
   const [wallet, setWallet] = useState(false);
   const [cal, setCal] = useState(false);
@@ -298,7 +299,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
           </PanRoom>
         ) : (
           <PanRoom key="casa" width={1.45}>
-            <Room house={s.house} period={period} height={ROOM_H} wide={1.45} onUse={(uid, kind) => (napping && furniture.use?.uid === uid && setAwake(true), furniture.useItem(uid, kind))} usage={furniture.usage}>
+            <Room house={s.house} period={period} height={ROOM_H} wide={1.45} onUse={(uid, kind) => (napping && furniture.use?.uid === uid && setAwake(true), furniture.useItem(uid, kind))} usage={furniture.usage} onWardrobe={onBag}>
               {furniture.use ? null : duo}
             </Room>
           </PanRoom>
@@ -516,32 +517,6 @@ function yardThemeOf(house: { items: { itemId: string }[]; wallpaper: string; fl
   return arena === 'neve' ? 'neve' : arena === 'tropical' ? 'praia' : arena === 'jardim' ? 'jardim' : 'prado';
 }
 
-function PanRoom({ children, width = 1.9 }: { children: React.ReactNode; width?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; left: number } | null>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-  }, []);
-  return (
-    <div
-      ref={ref}
-      className="hr-scroll"
-      onPointerDown={(e) => {
-        if (e.pointerType !== 'mouse') return;
-        drag.current = { x: e.clientX, left: ref.current!.scrollLeft };
-      }}
-      onPointerMove={(e) => {
-        if (!drag.current) return;
-        ref.current!.scrollLeft = drag.current.left - (e.clientX - drag.current.x);
-      }}
-      onPointerUp={() => (drag.current = null)}
-      onPointerLeave={() => (drag.current = null)}
-    >
-      <div className="hr-inner" style={{ width: `${width * 100}%` }}>{children}</div>
-    </div>
-  );
-}
 
 /** A pessoa escolhe quantas missões quer fazer por dia. */
 function DayGoalSheet({ open, onClose, total }: { open: boolean; onClose: () => void; total: number }) {
