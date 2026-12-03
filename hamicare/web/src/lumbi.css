@@ -1171,3 +1171,15 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .sm-looks .sm-art { place-items: end center; overflow: visible; }
 .sm-looks .sm-art .still-pet { width: 72% !important; margin-bottom: 1%; }
 .sm-looks .sm-look { overflow: hidden; }
+
+/* Início: tudo feito sem animação (só "Uhuul!" e o +), e o + enquanto ainda tem tarefa */
+.hc-alldone.is-done { animation: none; gap: 4px; padding: 18px 16px 22px; }
+.hc-alldone.is-done p b { font-size: 28px; }
+.hc-add-row { display: flex; justify-content: center; padding-top: 2px; }
+.hc-alldone-add.is-small { width: 54px; height: 54px; margin-top: 0; }
+
+/* Crescer: botões "Para você" menores */
+.gw-foryou { gap: 10px !important; }
+.gw-foryou button { width: 70px !important; font-size: 12.5px !important; gap: 6px !important; }
+.gw-foryou button > span { width: 66px !important; height: 66px !important; border-radius: 20px !important; box-shadow: 0 5px 0 var(--edge, rgba(0, 0, 0, 0.15)) !important; }
+.gw-foryou button > span .glyph, .gw-foryou button > span svg { width: 36px !important; height: 36px !important; }
