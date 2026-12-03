@@ -1509,3 +1509,20 @@ span.tcal-ico { background: transparent; }
 .sb-home-btn { animation: sx-in 500ms ease both, sb-home-pulse 1.6s ease-in-out 0.8s infinite; }
 @keyframes sb-home-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
 @media (prefers-reduced-motion: reduce) { .sb-home-btn { animation: none; } .sb-glow { transition: none; } }
+/* Lumbi de frente (fora da tela principal): os bracinhos ficam dos dois lados, então os ângulos são espelhados */
+.dog-front .dog-wave { animation-name: dog-wave-f; }
+@keyframes dog-wave-f { 0%, 100% { transform: rotate(52deg); } 50% { transform: rotate(84deg); } }
+.dog-front .dog-cheer-l { animation-name: dog-cheer-l-f; }
+.dog-front .dog-cheer-r { animation-name: dog-cheer-r-f; }
+@keyframes dog-cheer-l-f { from { transform: rotate(46deg); } to { transform: rotate(84deg); } }
+@keyframes dog-cheer-r-f { from { transform: rotate(-46deg); } to { transform: rotate(-84deg); } }
+.dog-front .dog-hold-l { transform: rotate(-40deg); }
+.dog-front .dog-hold-r { transform: rotate(40deg); }
+.dog-front .dog-paddle-l { animation-name: dog-paddle-l-f; }
+.dog-front .dog-paddle-r { animation-name: dog-paddle-r-f; }
+@keyframes dog-paddle-l-f { from { transform: rotate(20deg); } to { transform: rotate(60deg); } }
+@keyframes dog-paddle-r-f { from { transform: rotate(-20deg); } to { transform: rotate(-60deg); } }
+.dog-front.ll-stretch .dog-arm-idle-l, .ll-stretch .dog-front .dog-arm-idle-l { animation-name: ll-stretch-l-f !important; }
+.dog-front.ll-stretch .dog-arm-idle-r, .ll-stretch .dog-front .dog-arm-idle-r { animation-name: ll-stretch-r-f !important; }
+@keyframes ll-stretch-l-f { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(150deg); } }
+@keyframes ll-stretch-r-f { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(-150deg); } }

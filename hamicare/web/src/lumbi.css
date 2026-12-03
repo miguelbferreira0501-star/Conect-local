@@ -1022,7 +1022,7 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 
 /* ===== Móveis pintados (arte nova) ===== */
 .room-item-art > img.painted { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-.room-item:not(.is-flat) > .room-item-art > img.painted { filter: drop-shadow(0 4px 3px rgba(60, 40, 30, 0.16)); }
+.room-item:not(.is-flat) > .room-item-art > img.painted { filter: drop-shadow(0 1px 1px rgba(60, 40, 30, 0.14)); }
 .painted-icon { display: block; object-fit: contain; user-select: none; -webkit-user-drag: none; }
 
 /* Banner de amigos: igual ao modelo (fundo verde-água liso, sem contorno, Lumbi parado) */
@@ -1080,16 +1080,21 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .home-room .trip { margin-top: calc(-1 * var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); }
 
 /* ===== Banners do Plus no Início: iguais aos modelos (arte fixa, sem animação) ===== */
-.pb-slide.pb-yellow, .pb-slide.pb-pink { min-height: 104px; padding: 12px 52px 16px 16px; border-radius: 26px; }
+.pb-slide.pb-yellow, .pb-slide.pb-pink { min-height: 86px; padding: 10px 48px 14px 14px; border-radius: 22px; }
 .pb-yellow { background: #fdd855 !important; color: #5a3416 !important; box-shadow: inset 0 0 0 3px #f6c64a !important; }
 .pb-pink { background: #fcaebd !important; color: #6e1f3c !important; box-shadow: inset 0 0 0 3px #f9a0b3 !important; }
-.pb-yellow .pb-chip, .pb-pink .pb-chip { background: rgba(255, 255, 255, 0.45); font-size: 11px; padding: 3px 10px; }
-.pb-yellow .pb-text b, .pb-pink .pb-text b { font-size: 17px !important; line-height: 1.12; }
+.pb-yellow .pb-chip, .pb-pink .pb-chip { background: rgba(255, 255, 255, 0.45); font-size: 10px; padding: 2px 8px; }
+.pb-yellow .pb-text b, .pb-pink .pb-text b { font-size: 15.5px !important; line-height: 1.12; }
 .pb-yellow .pb-go { background: #6b3a1c; color: #fff; }
 .pb-pink .pb-go { background: #fff; color: #f0558a; }
-.pb-art:has(.pb-img) { right: 44px; }
-.pb-img { display: block; height: 100%; width: auto; max-width: 52vw; object-fit: contain; object-position: right bottom; user-select: none; -webkit-user-drag: none; }
-.pb-img.is-par { height: auto; max-height: 90%; max-width: 46vw; align-self: center; }
+/* arte do banner: o Lumbi em vetor, inteiro (sem corte), de pé no rodapé da faixa */
+.pb-art:has(.pb-scene) { right: 46px; top: 0; bottom: 0; align-items: center; }
+.pb-scene { position: relative; display: flex; align-items: flex-end; gap: 0; }
+.pb-scene > svg { display: block; flex: none; }
+.pb-sparks { position: absolute; left: -10px; top: 6px; }
+.pb-scene.is-par { align-items: center; gap: 2px; }
+.pb-love { animation: pb-beat 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pb-love { animation: none; } }
 .pb-pink .pb-text { max-width: 50%; }
 
 /* ===== Crescer: botões no estilo de cartão com volume ===== */
@@ -1211,20 +1216,12 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .sit-pet.ll-look .dogp-face { animation: none !important; transform: translate(calc(var(--lx, 0) * 6px), calc(var(--ly, 0) * 4px)); }
 .sit-pet.ll-look > svg { transform: rotate(calc(var(--lx, 0) * 4deg)); }
 
-/* ===== Lumbi sempre de frente: cabeça e rosto não viram nem inclinam; só os olhinhos passeiam ===== */
+/* ===== Cabeça e rosto não viram nem inclinam ===== */
 .dog-head-idle, .dog-face-turn, .sit-pet .dogp-face { animation: none !important; transform: none !important; rotate: none !important; translate: none !important; }
 .sit-pet > svg, .sit-pet.sp-glance-l > svg, .sit-pet.sp-glance-r > svg, .sit-pet.sp-tilt > svg, .sit-pet.sp-tilt-r > svg, .sit-pet.sp-think > svg, .sit-pet.ll-look > svg { transform: none; }
+/* os olhinhos ficam olhando para quem usa o app (não passeiam para os lados); só acompanham o dedo */
 .dog-eyes-look, .dogp-eyes { transition: transform 0.38s cubic-bezier(0.34, 1.2, 0.64, 1); }
-.ll-on .dog-eyes-look, .sit-pet .dogp-eyes { animation: ll-eyes 7.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
-@keyframes ll-eyes { 0%, 100% { translate: 0 0; } 14%, 30% { translate: -2.4px 0.3px; } 44% { translate: 0.4px -0.6px; } 60%, 74% { translate: 2.4px 0.3px; } 88% { translate: 0 0.4px; } }
-.ll-glance-l .dog-eyes-look, .sit-pet.sp-glance-l .dogp-eyes { transform: translateX(-2.8px); }
-.ll-glance-r .dog-eyes-look, .sit-pet.sp-glance-r .dogp-eyes { transform: translateX(2.8px); }
-.ll-up .dog-eyes-look, .sit-pet.sp-up .dogp-eyes { transform: translateY(-2.4px); }
-.ll-think .dog-eyes-look, .sit-pet.sp-think .dogp-eyes { transform: translate(2px, -2px); }
-.ll-tilt .dog-eyes-look, .sit-pet.sp-tilt .dogp-eyes { transform: translate(-1.6px, 0.8px); }
-.sit-pet.sp-tilt-r .dogp-eyes { transform: translate(1.6px, 0.8px); }
-.ll-on.ll-look .dog-eyes-look, .sit-pet.ll-look .dogp-eyes { animation: none; transform: translate(calc(var(--lx, 0) * 2.8px), calc(var(--ly, 0) * 2.2px)); }
-@media (prefers-reduced-motion: reduce) { .ll-on .dog-eyes-look, .sit-pet .dogp-eyes { animation: none; } }
+.ll-on.ll-look .dog-eyes-look, .sit-pet.ll-look .dogp-eyes { transform: translate(calc(var(--lx, 0) * 2.8px), calc(var(--ly, 0) * 2.2px)); }
 /* adesivo branco da cabecinha do Lumbi (o desenho dela é ~4x maior que o quadro do ícone) */
 .ti-out .lh-sil * { stroke-width: 30px !important; }
 
@@ -1249,3 +1246,5 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .chip-gem { background: linear-gradient(180deg, #EAF6FF, #D3ECFF); color: #1D4F8F; }
 :root[data-theme='dark'] .chip-gem { background: rgba(110, 175, 255, 0.2); color: var(--ink); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .chip-gem { background: rgba(110, 175, 255, 0.2); color: var(--ink); } }
+.pb:has(.pb-scene) .pb-dots { justify-content: flex-start; left: 16px; right: auto; }
+.pb-pink .pb-text, .pb-yellow .pb-text { max-width: 48%; }

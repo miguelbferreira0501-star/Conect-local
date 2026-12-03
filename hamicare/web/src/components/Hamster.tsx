@@ -12,12 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { DOG_VEC } from "./dogVec";
-import {
-  PATH_BRACOD,
-  PATH_BRACOE,
-  PATH_CABECA,
-  PATH_CORPO,
-} from "./dogRig";
+import { DOG_VEC_FRONT } from "./dogVecFront";
 import { furById, type Fur } from "../data/fur";
 import { itemById } from "../data/items";
 import {
@@ -74,6 +69,8 @@ function mix(a: string, b: string, t: number) {
 export const GrowthContext = createContext(1);
 /** O Lumbi só se mexe na tela principal e no Bem-estar; no resto do app ele fica parado (true = pode animar). */
 export const PetMotion = createContext(false);
+/** De que lado o Lumbi aparece: de três-quartos só na tela principal; no resto do app, de frente. */
+export const PetView = createContext<"front" | "3q">("front");
 const NO_OUTFIT: Outfit = {
   chapeu: null,
   oculos: null,
@@ -116,6 +113,8 @@ export interface HamsterProps {
   condFace?: boolean;
   /** O que ele segura na atividade (livro, fones, desenho, halteres, varinha de bolhas). */
   prop?: HamiProp;
+  /** De frente ou de três-quartos (sem valor: o da tela, via PetView). */
+  view?: "front" | "3q";
 }
 
 // ---------- Geometria (quadro 0–200; pezinhos em y≈192) ----------
@@ -179,6 +178,88 @@ const CUFF = {
 };
 /** Patinhas (pontas dos bracinhos), para coisas seguras na mão. */
 const PAW = { l: [57, 139.5] as const, r: [131.5, 145] as const };
+
+/** Tudo que muda entre o Lumbi de três-quartos (tela principal) e o de frente (resto do app). */
+interface DogGeo {
+  is3q: boolean;
+  vec: typeof DOG_VEC;
+  face: string;
+  head: string;
+  body: string;
+  mouth: string;
+  piv: Record<keyof typeof PIV, readonly [number, number]>;
+  skirt: string;
+  sleeve: typeof SLEEVE;
+  cuff: typeof CUFF;
+  headBox: typeof HEAD;
+  eyes: readonly { rx: number; ry: number }[];
+  cheeks: readonly { cx: number; cy: number; rx: number; ry: number }[];
+}
+const NO_T = "translate(0 0)";
+const GEO_3Q: DogGeo = {
+  is3q: true,
+  vec: DOG_VEC,
+  face: FACE_3Q,
+  head: HEAD_3Q,
+  body: BODY_3Q,
+  mouth: MOUTH_T,
+  piv: PIV,
+  skirt: SKIRT,
+  sleeve: SLEEVE,
+  cuff: CUFF,
+  headBox: HEAD,
+  eyes: EYE_SZ,
+  cheeks: [
+    { cx: 55, cy: 77.2, rx: 12.6, ry: 13.6 },
+    { cx: 140.8, cy: 77.2, rx: 14.2, ry: 14.6 },
+  ],
+};
+/** De frente: o desenho de antes (sem contorno), com o rostinho no meio e as duas orelhas na frente. */
+const GEO_FRONT: DogGeo = {
+  is3q: false,
+  vec: DOG_VEC_FRONT,
+  face: NO_T,
+  head: NO_T,
+  body: NO_T,
+  mouth: NO_T,
+  piv: {
+    head: [100.4, 106],
+    earL: [58, 27],
+    earR: [143, 25],
+    armL: [62.6, 111],
+    armR: [134.6, 110.4],
+    tail: [141, 160],
+  },
+  skirt: "M66 146 C60 160 54 172 50 183 Q100 191 150 183 C146 172 140 160 134 146 Z",
+  sleeve: {
+    l: "M20 90 L80 90 L80 126 L56 141.5 L28 128 Z",
+    r: "M120 90 L180 90 L172 128 L142.5 141.5 L118 126 Z",
+  },
+  cuff: {
+    l: "M41.5 134.5 Q49 142 58 139.8",
+    r: "M139.5 139.6 Q148.5 142 156 134",
+  },
+  headBox: { cx: FACE_CX, cy: 58, rx: 58, top: 12 },
+  eyes: [
+    { rx: 7.2, ry: 9.8 },
+    { rx: 7.2, ry: 9.8 },
+  ],
+  cheeks: [
+    { cx: 57.5, cy: 76.5, rx: 12.6, ry: 13.6 },
+    { cx: 137.9, cy: 76.5, rx: 12.6, ry: 13.6 },
+  ],
+};
+const GeoCtx = createContext<DogGeo>(GEO_FRONT);
+/** Roupa pintada (de frente) levada para o corpo de três-quartos: duas metades esticadas de jeitos diferentes.
+ *  Esquerda: braço (38.5) até o meio do peito (99.3) vão para 46–97; direita: 99.3–157.4 vão para 97–152. */
+const WARP_3Q = (() => {
+  const C0 = 99.3, C1 = 97;
+  const half = (x0: number, x1: number, y0: number, y1: number, clip0: number, clip1: number) => {
+    const a = (y1 - y0) / (x1 - x0);
+    return { a: +a.toFixed(4), b: +(y0 - a * x0).toFixed(3), x0: clip0, x1: clip1 };
+  };
+  return [half(38.5, C0, 46, C1, -40, C1 + 0.4), half(C0, 157.4, C1, 152, C1 - 0.4, 240)];
+})();
 /** Roupas sem manga (o bracinho fica de fora). */
 const NO_SLEEVE = new Set([
   "regata",
@@ -309,8 +390,8 @@ export function DogShade({ id, c }: { id: string; c: DogColors }) {
 
 /** Uma parte do Lumbi desenhada em vetor: o pelo com volume (filtro `shade`, de DogShade) e, nas patinhas,
  *  os tracinhos. */
-export function DogPartShape({ k, c, shade, style, lineOnly }: { k: keyof typeof DOG_VEC; c: DogColors; shade?: string; style?: CSSProperties; lineOnly?: boolean }) {
-  const p = DOG_VEC[k];
+export function DogPartShape({ k, c, shade, style, lineOnly, vec = DOG_VEC }: { k: keyof typeof DOG_VEC; c: DogColors; shade?: string; style?: CSSProperties; lineOnly?: boolean; vec?: typeof DOG_VEC }) {
+  const p = vec[k];
   const ear = p.tone === "ear";
   return (
     <g style={style}>
@@ -330,36 +411,38 @@ export function LumbiHeadArt({ fur, mood = "feliz", silhouette }: { fur?: string
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const f = furById(fur ?? "caramelo");
   const c = colorsOf(f);
+  const V = DOG_VEC_FRONT;
   if (silhouette)
     return (
       <g className="lh-sil">
-        <path d={DOG_VEC.orelhaE.fill} />
-        <path d={DOG_VEC.cabeca.fill} />
-        <path d={DOG_VEC.orelhaD.fill} />
+        <path d={V.orelhaE.fill} />
+        <path d={V.cabeca.fill} />
+        <path d={V.orelhaD.fill} />
       </g>
     );
+  // de frente, olhando para quem usa o app
   return (
-    <g>
-      <defs>
-        <DogShade id={`v${uid}`} c={c} />
-        <clipPath id={`hd${uid}`}>
-          <path d={DOG_VEC.cabeca.fill} />
-        </clipPath>
-      </defs>
-      <DogPartShape k="orelhaE" c={c} shade={`v${uid}`} />
-      <DogPartShape k="cabeca" c={c} shade={`v${uid}`} />
-      <g clipPath={`url(#hd${uid})`}>
-        <HeadPattern fur={f} />
-        <g transform={FACE_3Q}>
+    <GeoCtx.Provider value={GEO_FRONT}>
+      <g>
+        <defs>
+          <DogShade id={`v${uid}`} c={c} />
+          <clipPath id={`hd${uid}`}>
+            <path d={V.cabeca.fill} />
+          </clipPath>
+        </defs>
+        <DogPartShape k="cabeca" c={c} shade={`v${uid}`} vec={V} />
+        <g clipPath={`url(#hd${uid})`}>
+          <HeadPattern fur={f} front />
           <DogFace mood={mood} young={0} light={!!c.dark} muzzle={f.pattern === "peito" ? f.patch : undefined} />
         </g>
+        <DogPartShape k="orelhaE" c={c} shade={`v${uid}`} vec={V} />
+        <DogPartShape k="orelhaD" c={c} shade={`v${uid}`} vec={V} />
       </g>
-      <DogPartShape k="orelhaD" c={c} shade={`v${uid}`} />
-    </g>
+    </GeoCtx.Provider>
   );
 }
 /** Quadro (viewBox) que enquadra a cabecinha, com as orelhas. */
-export const LUMBI_HEAD_BOX = "21 -20 160 160";
+export const LUMBI_HEAD_BOX = "11.5 -28 177 177";
 export function LumbiHead({ fur, mood, size = 32 }: { fur?: string; mood?: PetMood; size?: number }) {
   return (
     <svg className="lumbi-head" viewBox={LUMBI_HEAD_BOX} width={size} height={size} aria-hidden="true" style={{ overflow: "visible" }}>
@@ -388,7 +471,10 @@ export function Hamster({
   condFace = true,
   prop,
   phase = 0,
+  view: viewProp,
 }: HamsterProps) {
+  const ctxView = useContext(PetView);
+  const G = (viewProp ?? ctxView) === "3q" ? GEO_3Q : GEO_FRONT;
   const motion = useContext(PetMotion);
   const idle = idleProp && motion;
   const wet = wetProp || cond === "chuva";
@@ -432,7 +518,7 @@ export function Hamster({
   const dogC = colors ?? DOG_DEFAULT;
   // o bracinho apoiado na barriga é só o tracinho da patinha: sem sombra própria, para não marcar a barriga
   const part = (k: keyof typeof DOG_VEC, style?: CSSProperties) => (
-    <DogPartShape k={k} c={dogC} shade={`v${uid}`} lineOnly={k === "bracoD"} style={style} />
+    <DogPartShape k={k} c={dogC} shade={`v${uid}`} lineOnly={G.is3q && k === "bracoD"} style={style} vec={G.vec} />
   );
   const wetStyle: CSSProperties | undefined = wet
     ? { filter: "saturate(0.88) brightness(0.94)" }
@@ -502,12 +588,12 @@ export function Hamster({
               : "";
 
   // o bracinho levantado (acenando, festa, pulando) fica na frente da cabeça para aparecer
-  const armUp = pose === "tchau" || pose === "festa" || pose === "pular";
+  const armUp = G.is3q && (pose === "tchau" || pose === "festa" || pose === "pular");
   const arm = (s: "l" | "r") => (
             <g
               key={s}
               className={armCls(s)}
-              style={pivot(s === "l" ? PIV.armL : PIV.armR)}
+              style={pivot(s === "l" ? G.piv.armL : G.piv.armR)}
             >
               {part(s === "l" ? "bracoE" : "bracoD", wetStyle)}
               {sleeve && (
@@ -515,14 +601,14 @@ export function Hamster({
                   <g clipPath={`url(#sl${s}${uid})`} filter={`url(#t${uid})`}>
                     <rect x="20" y="90" width="160" height="70" fill={sleeve} />
                     <path
-                      d={s === "l" ? PATH_BRACOE : PATH_BRACOD}
+                      d={s === "l" ? G.vec.bracoE.fill : G.vec.bracoD.fill}
                       fill="none"
                       stroke={shadeHex(sleeve, 0.16)}
                       strokeWidth="4.4"
                     />
                   </g>
                   <path
-                    d={CUFF[s]}
+                    d={G.cuff[s]}
                     fill="none"
                     stroke={shadeHex(sleeve, 0.2)}
                     strokeWidth="3.2"
@@ -539,33 +625,39 @@ export function Hamster({
   );
 
   return (
+    <GeoCtx.Provider value={G}>
     <svg
       viewBox="0 0 200 200"
       width={size}
       height={size}
       role="img"
       aria-label={label ?? "Mascote"}
-      className={motion ? "block overflow-visible" : "block overflow-visible pet-frozen"}
+      className={`block overflow-visible ${G.is3q ? "dog-3q" : "dog-front"}${motion ? "" : " pet-frozen"}`}
     >
       <defs>
         <clipPath id={`cb${uid}`}>
-          <path d={PATH_CORPO} />
-          {dress && <path d={SKIRT} />}
+          <path d={G.vec.corpo.fill} />
+          {dress && <path d={G.skirt} />}
         </clipPath>
         <clipPath id={`ch${uid}`}>
           <path d={dress ? HEM_DRESS : HEM_TOP} />
         </clipPath>
         <clipPath id={`hd${uid}`}>
-          <path d={PATH_CABECA} />
+          <path d={G.vec.cabeca.fill} />
         </clipPath>
         {(["l", "r"] as const).map((s) => (
           <clipPath key={s} id={`a${s}${uid}`}>
-            <path d={s === "l" ? PATH_BRACOE : PATH_BRACOD} />
+            <path d={s === "l" ? G.vec.bracoE.fill : G.vec.bracoD.fill} />
           </clipPath>
         ))}
         {(["l", "r"] as const).map((s) => (
           <clipPath key={`s${s}`} id={`sl${s}${uid}`}>
-            <path d={SLEEVE[s]} />
+            <path d={G.sleeve[s]} />
+          </clipPath>
+        ))}
+        {WARP_3Q.map((w, i) => (
+          <clipPath key={`w${i}`} id={`w${i}${uid}`}>
+            <rect x={w.x0} y="-20" width={w.x1 - w.x0} height="240" />
           </clipPath>
         ))}
         {/* tudo abaixo do queixo: os colares saem de trás da cabeça */}
@@ -609,34 +701,19 @@ export function Hamster({
           <circle cx="100" cy="104" r="96" fill={`url(#g${uid})`} />
         )}
         <EffectBack id={outfit.efeito} geo={BODY_GEO} uid={uid} />
-        <ellipse
-          className={
-            pose === "pular"
-              ? "dog-hop-shadow"
-              : pose === "lua"
-                ? "dog-moon-shadow"
-                : pose === "rolar"
-                  ? "dog-roll-shadow"
-                  : undefined
-          }
-          cx="100"
-          cy="192.5"
-          rx="48"
-          ry="5"
-          fill="rgba(60,30,40,0.14)"
-        />
+        {/* sem sombra embaixo dele (fica mais limpo no cenário) */}
         {/* balanço de peso de um pé pro outro (bem lento), por fora da respiração */}
         <g className={idle && !asleep && !pose ? "lb-sway" : undefined} style={{ transformOrigin: "100px 192px" }}>
         <g className={bodyCls} style={{ transformOrigin: "100px 192px" }}>
           <g filter={`url(#t${uid})`}>
-            <g transform={BODY_3Q}>
+            <g transform={G.body}>
               <Cape id={outfit.roupa} geo={BODY_GEO} />
               <AccessoryBack id={outfit.acessorio} geo={BODY_GEO} />
             </g>
           </g>
 
           {/* rabo (atrás do corpo) */}
-          {!spr?.full && <g className={tailCls} style={pivot(PIV.tail)}>
+          {!spr?.full && <g className={tailCls} style={pivot(G.piv.tail)}>
             {part("rabo", wetStyle)}
           </g>}
 
@@ -663,7 +740,7 @@ export function Hamster({
                       fill={garment}
                     />
                   )}
-                  <g transform={BODY_3Q}>
+                  <g transform={G.body}>
                   <Clothes
                     id={outfit.roupa}
                     geo={
@@ -695,14 +772,14 @@ export function Hamster({
               {/* contorno e bainha da roupa, um tom mais escuro */}
               <g clipPath={costume ? undefined : `url(#ch${uid})`}>
                 <path
-                  d={PATH_CORPO}
+                  d={G.vec.corpo.fill}
                   fill="none"
                   stroke={seam ?? garment}
                   strokeWidth="4.4"
                 />
                 {dress && (
                   <path
-                    d={SKIRT}
+                    d={G.skirt}
                     fill="none"
                     stroke={seam ?? garment}
                     strokeWidth="4.4"
@@ -746,23 +823,34 @@ export function Hamster({
           {!spr?.full && (["l", "r"] as const).filter((sd) => !(sd === "l" && armUp)).map(arm)}
 
           {/* roupa pintada por cima do corpo e dos bracinhos */}
-          {spr && <image href={spr.url} x={spr.x} y={spr.y} width={spr.w} height={spr.h} preserveAspectRatio="none" transform={BODY_3Q} />}
+          {spr &&
+            (G.is3q ? (
+              // de três-quartos: a roupa (pintada de frente) "vira" junto com ele: o lado de lá encolhe e o
+              // meio do peito (bolsos, botões) vai para o lado da virada
+              WARP_3Q.map((w, i) => (
+                <g key={i} clipPath={`url(#w${i}${uid})`}>
+                  <image href={spr.url} x={spr.x} y={spr.y} width={spr.w} height={spr.h} preserveAspectRatio="none" transform={`matrix(${w.a} 0 0 1 ${w.b} 0)`} />
+                </g>
+              ))
+            ) : (
+              <image href={spr.url} x={spr.x} y={spr.y} width={spr.w} height={spr.h} preserveAspectRatio="none" />
+            ))}
 
           {/* cabeça: rostinho, orelhas, chapéu e óculos acompanham */}
-          <g className={headCls} style={pivot(PIV.head)}>
+          <g className={headCls} style={pivot(G.piv.head)}>
             {/* a orelha de lá fica atrás da cabeça; a de cá, na frente (três-quartos) */}
-            {!costume && (
-              <g className={earCls("l")} style={pivot(PIV.earL)}>
+            {!costume && G.is3q && (
+              <g className={earCls("l")} style={pivot(G.piv.earL)}>
                 {part("orelhaE", wetStyle)}
               </g>
             )}
             {part("cabeca", wetStyle)}
             <g clipPath={`url(#hd${uid})`}>
-              <HeadPattern fur={fur} />
-              {wet && <path d={PATH_CABECA} fill="#5B8FD6" opacity="0.07" />}
+              <HeadPattern fur={fur} front={!G.is3q} />
+              {wet && <path d={G.vec.cabeca.fill} fill="#5B8FD6" opacity="0.07" />}
               {/* o rostinho desliza mais que a cabeça quando ela vira: dá a sensação de cabeça redonda (3D) */}
               <g className={headCls.includes("idle") ? "dog-face-turn" : undefined}>
-                <g transform={FACE_3Q}>
+                <g transform={G.face}>
                   <DogFace
                     mood={mood}
                     cond={faceCond}
@@ -773,15 +861,20 @@ export function Hamster({
                 </g>
               </g>
             </g>
+            {!costume && !G.is3q && (
+              <g className={earCls("l")} style={pivot(G.piv.earL)}>
+                {part("orelhaE", wetStyle)}
+              </g>
+            )}
             {!costume && (
-              <g className={earCls("r")} style={pivot(PIV.earR)}>
+              <g className={earCls("r")} style={pivot(G.piv.earR)}>
                 {part("orelhaD", wetStyle)}
               </g>
             )}
             {cond === "gripado" && condFace && <SickProps />}
             <g filter={`url(#t${uid})`}>
-              {costume && <path d={PATH_CABECA} fill={costume.c1} />}
-              <g transform={`${HEAD_3Q} ${FACE_T}`}>
+              {costume && <path d={G.vec.cabeca.fill} fill={costume.c1} />}
+              <g transform={`${G.head} ${FACE_T}`}>
                 {costume && (
                   <CostumeBack
                     id={outfit.roupa}
@@ -794,11 +887,11 @@ export function Hamster({
               <g>
                 {/* abertura do capuz: o rostinho aparece */}
                 <clipPath id={`fh${uid}`}>
-                  <ellipse cx={FACE_CX} cy="70" rx="46" ry="29" transform={FACE_3Q} />
+                  <ellipse cx={FACE_CX} cy="70" rx="46" ry="29" transform={G.face} />
                 </clipPath>
                 <g clipPath={`url(#fh${uid})`}>
                   {part("cabeca", wetStyle)}
-                  <g transform={FACE_3Q}>
+                  <g transform={G.face}>
                     <DogFace
                       mood={mood}
                       cond={faceCond}
@@ -808,7 +901,7 @@ export function Hamster({
                   </g>
                 </g>
                 <ellipse
-                  transform={FACE_3Q}
+                  transform={G.face}
                   cx={FACE_CX}
                   cy="70"
                   rx="46"
@@ -820,10 +913,10 @@ export function Hamster({
               </g>
             )}
             <g filter={`url(#t${uid})`}>
-              <g transform={`${FACE_3Q} ${FACE_T}`}>
+              <g transform={`${G.face} ${FACE_T}`}>
                 {!sprO && <Glasses id={outfit.oculos} eyeY={FACE.eyeY} ex={FACE.ex} />}
               </g>
-              <g transform={`${HEAD_3Q} ${FACE_T}`}>
+              <g transform={`${G.head} ${FACE_T}`}>
                 <CostumeFront id={outfit.roupa} geo={HEAD_GEO} />
                 {!sprH && <Hat id={outfit.chapeu} geo={HEAD_GEO} />}
                 {prop === "fones" && (
@@ -861,8 +954,8 @@ export function Hamster({
               </g>
             </g>
             {/* óculos e chapéu pintados acompanham a cabeça */}
-            {sprO && <image href={sprO.url} x={sprO.x} y={sprO.y} width={sprO.w} height={sprO.h} preserveAspectRatio="none" transform={FACE_3Q} />}
-            {sprH && <image href={sprH.url} x={sprH.x} y={sprH.y} width={sprH.w} height={sprH.h} preserveAspectRatio="none" transform={HEAD_3Q} />}
+            {sprO && <image href={sprO.url} x={sprO.x} y={sprO.y} width={sprO.w} height={sprO.h} preserveAspectRatio="none" transform={G.face} />}
+            {sprH && <image href={sprH.url} x={sprH.x} y={sprH.y} width={sprH.w} height={sprH.h} preserveAspectRatio="none" transform={G.head} />}
             {cond === "calor" &&
               [
                 [-1, 0.2, 0],
@@ -873,7 +966,7 @@ export function Hamster({
                   key={i}
                   className="drip"
                   style={{ animationDelay: `${delay}s` }}
-                  d={`M${HEAD.cx + sd * (HEAD.rx - 10)} ${HEAD.top + 26 + dy * 40} q-4 7 0 10.5 q4 -3.5 0 -10.5 Z`}
+                  d={`M${G.headBox.cx + sd * (G.headBox.rx - 10)} ${G.headBox.top + 26 + dy * 40} q-4 7 0 10.5 q4 -3.5 0 -10.5 Z`}
                   fill="#BFE6FF"
                   stroke="#7CC4F0"
                   strokeWidth="1"
@@ -891,7 +984,7 @@ export function Hamster({
                   key={i}
                   className="drip"
                   style={{ animationDelay: `${i * 0.3}s` }}
-                  d={`M${HEAD.cx + dx * HEAD.rx} ${HEAD.top + 12 + dy * 80} q-3.5 6 0 9 q3.5 -3 0 -9 Z`}
+                  d={`M${G.headBox.cx + dx * G.headBox.rx} ${G.headBox.top + 12 + dy * 80} q-3.5 6 0 9 q3.5 -3 0 -9 Z`}
                   fill="#8FD0FF"
                   stroke="#5BA9E8"
                   strokeWidth="0.8"
@@ -916,27 +1009,28 @@ export function Hamster({
             <g fill="#FFF3A6">
               <path
                 className="sparkle"
-                d={`M${HEAD.cx - HEAD.rx - 4} ${HEAD.top + 34} l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z`}
+                d={`M${G.headBox.cx - G.headBox.rx - 4} ${G.headBox.top + 34} l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z`}
               />
               <path
                 className="sparkle"
                 style={{ animationDelay: "0.5s" }}
-                d={`M${HEAD.cx + HEAD.rx + 4} ${HEAD.top + 74} l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z`}
+                d={`M${G.headBox.cx + G.headBox.rx + 4} ${G.headBox.top + 74} l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z`}
               />
               <path
                 className="sparkle"
                 style={{ animationDelay: "1s" }}
-                d={`M${HEAD.cx + 30} ${HEAD.top - 2} l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z`}
+                d={`M${G.headBox.cx + 30} ${G.headBox.top - 2} l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z`}
               />
             </g>
           )}
-          {phase >= 3 && <Sparkles top={HEAD.top} w={HEAD.rx} />}
+          {phase >= 3 && <Sparkles top={G.headBox.top} w={G.headBox.rx} />}
           <EffectFront id={outfit.efeito} geo={BODY_GEO} />
         </g>
         </g>
       </g>
       {pose !== 'lua' && <MoodMarks mood={mood} />}
     </svg>
+    </GeoCtx.Provider>
   );
 }
 
@@ -1034,7 +1128,7 @@ function BodyPattern({ fur }: { fur: Fur }) {
   return null;
 }
 /** Manchas da cabeça (fora do rostinho). */
-function HeadPattern({ fur }: { fur: Fur }) {
+function HeadPattern({ fur, front }: { fur: Fur; front?: boolean }) {
   if (!fur.patch) return null;
   if (fur.pattern === "malhado")
     return <path d="M112 16 C128 14 146 26 150 44 C142 52 126 50 118 40 C112 32 108 22 112 16 Z" fill={fur.patch} />;
@@ -1050,7 +1144,7 @@ function HeadPattern({ fur }: { fur: Fur }) {
     );
   if (fur.pattern === "peito")
     // listrinha branca no meio da testa até o focinho
-    return <path d="M84 30 C80 44 76 58 74 70 L94 70 C92 58 90 44 88 30 Z" fill={fur.patch} opacity="0.9" />;
+    return <path d="M84 30 C80 44 76 58 74 70 L94 70 C92 58 90 44 88 30 Z" fill={fur.patch} opacity="0.9" transform={front ? "translate(13.5 0)" : undefined} />;
   return null;
 }
 
@@ -1104,6 +1198,7 @@ function DogFace({
   muzzle?: string;
 }) {
   const DOG_INK = light ? "#17110F" : INK_BASE;
+  const G = useContext(GeoCtx);
   const sleepy = mood === "sono" || mood === "dormindo";
   const cry = mood === "choro";
   const sad = mood === "manha";
@@ -1255,7 +1350,7 @@ function DogFace({
         }}
       >
         {xs.map((x, i) => (
-          <DotEye key={x} x={x} k={k} rx={EYE_SZ[i].rx} ry={EYE_SZ[i].ry} ink={DOG_INK} />
+          <DotEye key={x} x={x} k={k} rx={G.eyes[i].rx} ry={G.eyes[i].ry} ink={DOG_INK} />
         ))}
       </g>
     );
@@ -1347,24 +1442,19 @@ function DogFace({
   return (
     <g>
       {/* focinho de outra cor (peito branco) */}
-      {muzzle && <ellipse cx="97" cy="72" rx="19" ry="13.5" fill={muzzle} transform={MOUTH_T} />}
+      {muzzle && <ellipse cx="97" cy="72" rx="19" ry="13.5" fill={muzzle} transform={G.mouth} />}
       {/* bochechas */}
-      <ellipse
-        cx="55"
-        cy="77.2"
-        rx="12.6"
-        ry="13.6"
-        fill={cheek}
-        opacity={face === "frio" ? 0.75 : light ? 0.85 : 1}
-      />
-      <ellipse
-        cx="140.8"
-        cy="77.2"
-        rx="14.2"
-        ry="14.6"
-        fill={cheek}
-        opacity={face === "frio" ? 0.75 : light ? 0.85 : 1}
-      />
+      {G.cheeks.map((ch) => (
+        <ellipse
+          key={ch.cx}
+          cx={ch.cx}
+          cy={ch.cy}
+          rx={ch.rx}
+          ry={ch.ry}
+          fill={cheek}
+          opacity={face === "frio" ? 0.75 : light ? 0.85 : 1}
+        />
+      ))}
       {light ? (
         <g>
           {xs.map((x, i) => (
@@ -1372,8 +1462,8 @@ function DogFace({
               key={x}
               cx={x}
               cy={y}
-              rx={EYE_SZ[i].rx + 1.4}
-              ry={EYE_SZ[i].ry + 1.4}
+              rx={G.eyes[i].rx + 1.4}
+              ry={G.eyes[i].ry + 1.4}
               fill="#FFFFFF"
               opacity="0.22"
             />
@@ -1384,7 +1474,7 @@ function DogFace({
         <g className="dog-eyes-look">{eyes()}</g>
       )}
       {/* focinho e boca (um pouco para o lado da virada) */}
-      <g transform={MOUTH_T}>
+      <g transform={G.mouth}>
         <path d={NOSE} fill={face === "gripado" ? "#E0605E" : DOG_INK} />
         {mouth()}
       </g>

@@ -887,12 +887,13 @@ h3 {
   box-shadow: 0 3px 5px rgba(0, 0, 0, 0.12);
   z-index: 2;
 }
+/* sombra de contato: baixinha e bem debaixo dos pés do móvel (os pés "pisam" nela; nada de parecer flutuar) */
 .room-shadow {
   position: absolute;
-  translate: -50% -55%;
-  aspect-ratio: 5 / 1;
+  translate: -50% -72%;
+  aspect-ratio: 8 / 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(40, 20, 10, 0.32), rgba(40, 20, 10, 0));
+  background: radial-gradient(closest-side, rgba(40, 20, 10, 0.3), rgba(40, 20, 10, 0.16) 55%, rgba(40, 20, 10, 0));
   pointer-events: none;
   z-index: 3;
 }
