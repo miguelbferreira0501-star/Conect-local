@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Hamster } from './Hamster';
+import { StoryPup } from './StoryPup';
 import { Leaf } from './StoryArt';
 import { play, startLoop } from '../lib/sound';
 import { rain } from '../lib/particles';
@@ -143,7 +144,9 @@ export function StoryIntro({ fur, onDone, onLogin, entrance }: { fur: string; on
     return () => clearTimeout(t);
   }, [scene, still, entrance]);
 
+  const [petting, setPetting] = useState(0);
   const tapPup = () => {
+    if (scene === 'medo' || scene === 'confia') setPetting((n) => n + 1);
     if (scene === 'medo') {
       play('choro');
       setScene('confia');
@@ -157,7 +160,7 @@ export function StoryIntro({ fur, onDone, onLogin, entrance }: { fur: string; on
     }
   };
 
-  const mood: PetMood = scene === 'feliz' ? (hearts > 1 ? 'amor' : 'animado') : scene === 'confia' ? 'surpreso' : 'choro';
+  const mood: PetMood = hearts > 1 ? 'amor' : 'animado';
   const close = scene !== 'rua';
   const out = scene === 'feliz';
 
@@ -178,29 +181,27 @@ export function StoryIntro({ fur, onDone, onLogin, entrance }: { fur: string; on
       )}
 
       <div className={`sb-box ${close ? 'is-close' : ''}`}>
-        <BoxBack />
-        <button
-          className={`sb-pup ${out ? 'is-out' : scene === 'confia' ? 'is-calm' : 'is-shiver'}`}
-          onClick={tapPup}
-          disabled={scene === 'rua' || scene === 'caixa'}
-          aria-label="Fazer carinho no filhote"
-        >
-          <Hamster fur={fur} size={out ? 170 : 160} mood={mood} outfit={NO_OUTFIT} grams={90} growth={0.78} idle={out} label="" />
-          {(scene === 'medo' || scene === 'confia') && <span className="sb-tap" aria-hidden="true" />}
-          {out &&
-            Array.from({ length: Math.min(hearts + 2, 7) }, (_, i) => (
-              <span key={`${hearts}-${i}`} className="sb-heart" style={{ left: `${24 + ((i * 19) % 56)}%`, animationDelay: `${i * 0.15}s` }}>
-                ♥
-              </span>
-            ))}
-        </button>
-        <BoxFront />
-        {/* patinhas na beirada da caixa */}
-        {!out && (
-          <svg className="sb-paws" viewBox="0 0 80 20" aria-hidden="true">
-            <ellipse cx="18" cy="10" rx="13" ry="8" fill="#FFF3E2" stroke="#E8B98A" strokeWidth="2" />
-            <ellipse cx="62" cy="10" rx="13" ry="8" fill="#FFF3E2" stroke="#E8B98A" strokeWidth="2" />
-          </svg>
+        {!out ? (
+          <>
+            {/* filhote montado em partes, animado (triste → com medo → confiando) */}
+            <StoryPup fur={fur} state={scene === 'confia' ? 'confia' : scene === 'medo' ? 'medo' : 'triste'} petting={petting} />
+            <button className="sb-pup-hit" onClick={tapPup} disabled={scene === 'rua' || scene === 'caixa'} aria-label="Fazer carinho no filhote">
+              {(scene === 'medo' || scene === 'confia') && <span className="sb-tap" aria-hidden="true" />}
+            </button>
+          </>
+        ) : (
+          <>
+            <BoxBack />
+            <button className="sb-pup is-out" onClick={tapPup} aria-label="Fazer carinho no filhote">
+              <Hamster fur={fur} size={170} mood={mood} outfit={NO_OUTFIT} grams={90} growth={0.78} idle label="" />
+              {Array.from({ length: Math.min(hearts + 2, 7) }, (_, i) => (
+                <span key={`${hearts}-${i}`} className="sb-heart" style={{ left: `${24 + ((i * 19) % 56)}%`, animationDelay: `${i * 0.15}s` }}>
+                  ♥
+                </span>
+              ))}
+            </button>
+            <BoxFront />
+          </>
         )}
         {/* tigelinha vazia */}
         <svg className="sb-bowl" viewBox="0 0 60 26" aria-hidden="true">
@@ -208,7 +209,6 @@ export function StoryIntro({ fur, onDone, onLogin, entrance }: { fur: string; on
           <ellipse cx="30" cy="8" rx="26" ry="5" fill="#B8BDD6" />
           <ellipse cx="30" cy="8" rx="19" ry="3" fill="#7E84A2" />
         </svg>
-        {!out && scene !== 'rua' && <span className="sb-breath" aria-hidden="true" />}
       </div>
 
       <p className="sx-text" aria-live="polite">

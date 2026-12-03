@@ -1502,3 +1502,8 @@ span.tcal-ico { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .wl-rays, .wl-cloud { animation: none; } }
 .sb-rain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
 .wl.is-leaving .wl-fx { opacity: 0; }
+/* filhote em partes dentro da caixa */
+.cxp { position: absolute; left: -3.85%; bottom: 0; width: 107.7%; height: auto; overflow: visible; z-index: 2; }
+.sb-pup-hit { position: absolute; left: 18%; width: 64%; top: -24px; height: 120px; z-index: 5; background: none; border: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+.sb-pup-hit:disabled { cursor: default; }
+.sb-pup-hit .sb-tap { top: auto; bottom: 6px; left: 78%; width: 42px; height: 42px; margin-left: -21px; }
