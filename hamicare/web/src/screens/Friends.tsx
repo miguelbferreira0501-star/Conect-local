@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Gift as GiftIcon, Plus, Share2, UserPlus, X } from 'lucide-react';
-import { Hamster } from '../components/Hamster';
+import { Hamster, LumbiHead } from '../components/Hamster';
 import { Empty, Sheet, toast } from '../components/ui';
 import { itemById } from '../data/items';
 import { checkKindness, REASON_TEXT } from '../shared/moderation';
@@ -100,23 +100,33 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
   }
 
   const myId = me?.id ?? '';
-  const TABS: { id: Tab; label: string; icon: string }[] = [
-    { id: 'feed', icon: '🏡', label: 'Feed' },
-    { id: 'turma', icon: 'art:turma', label: 'Turma' },
-    { id: 'grupos', icon: '👥', label: 'Grupos' },
-    { id: 'amigos', icon: '🐹', label: `Amigos${fs?.incoming.length ? ` (${fs.incoming.length})` : ''}` },
-    { id: 'desafios', icon: '🎯', label: 'Desafios' },
-    { id: 'ranking', icon: '🏆', label: 'Ranking' },
-    { id: 'presentes', icon: '🎁', label: 'Presentes' },
+  // cada seção tem a sua cor: bolha do ícone clarinha, e a selecionada fica toda pintada (com relevo)
+  const TABS: { id: Tab; label: string; icon: React.ReactNode; c: [string, string, string]; badge?: number }[] = [
+    { id: 'feed', icon: <Glyph e="🏡" size={28} />, label: 'Feed', c: ['#FF8A5B', '#FFE6DA', '#D9623A'] },
+    { id: 'turma', icon: <Glyph e="art:turma" size={30} />, label: 'Turma', c: ['#8C7CF0', '#ECE8FF', '#6A58D0'] },
+    { id: 'grupos', icon: <Glyph e="👥" size={28} />, label: 'Grupos', c: ['#38AEE0', '#DFF3FC', '#1D86B6'] },
+    { id: 'amigos', icon: <LumbiHead fur={s.pet.fur} size={34} />, label: 'Amigos', c: ['#E9A23B', '#FDF0D8', '#BD7A1C'], badge: fs?.incoming.length },
+    { id: 'desafios', icon: <Glyph e="🎯" size={28} />, label: 'Desafios', c: ['#FF6F91', '#FFE3EA', '#D94B70'] },
+    { id: 'ranking', icon: <Glyph e="🏆" size={28} />, label: 'Ranking', c: ['#F2B705', '#FFF4CC', '#C48F00'] },
+    { id: 'presentes', icon: <Glyph e="🎁" size={28} />, label: 'Presentes', c: ['#45BE76', '#DEF6E7', '#2A9656'] },
   ];
   return (
     <Shell>
       <DuoCard api={api} friends={fs?.friends ?? []} />
       <MyHeader me={me} api={api} postsCount={myPosts} friendsCount={fs?.friends.length ?? 0} onAdd={() => setMenu(true)} error={profileErr} onRetry={refreshFriends} />
-      <div className="tabs-scroll" role="tablist" aria-label="Seções">
+      <div className="fr-tabs" role="tablist" aria-label="Seções">
         {TABS.map((t) => (
-          <button key={t.id} role="tab" aria-selected={tab === t.id} className={`chip ${tab === t.id ? 'chip-accent' : 'chip-plain'}`} onClick={() => setTab(t.id)}>
-            <Glyph e={t.icon} size={20} /> {t.label}
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={tab === t.id}
+            className="fr-tab"
+            style={{ '--c': t.c[0], '--c2': t.c[1], '--c3': t.c[2] } as React.CSSProperties}
+            onClick={() => setTab(t.id)}
+          >
+            <span className="fr-tab-ico">{t.icon}</span>
+            <span className="fr-tab-label">{t.label}</span>
+            {!!t.badge && <span className="fr-tab-badge" aria-label={`${t.badge} pedidos`}>{t.badge}</span>}
           </button>
         ))}
       </div>
@@ -641,7 +651,7 @@ function GiftSheet({ api, itemId, friends, onClose }: { api: SocialApi; itemId: 
       {item && (
         <div className="grid gap-3 pt-1">
           <p className="text-[16px]">
-            Mandar <b>{item.name}</b> por {item.price} estrelinhas. Você tem {s.coins}.
+            Mandar <b>{item.name}</b> por {item.price} diamantes. Você tem {s.coins}.
           </p>
           {friends.length ? (
             friends.map((p) => (
@@ -656,7 +666,7 @@ function GiftSheet({ api, itemId, friends, onClose }: { api: SocialApi; itemId: 
             className="btn btn-primary"
             disabled={!to || s.coins < item.price}
             onClick={async () => {
-              if (!to || !payGift(item.id)) return toast('Faltam estrelinhas.');
+              if (!to || !payGift(item.id)) return toast('Faltam diamantes.');
               try {
                 await api.sendGift(to, item.id, 'Um presentinho pra você!');
                 logEvent('vibe');

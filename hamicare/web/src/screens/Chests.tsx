@@ -29,7 +29,7 @@ export function RarityChip({ r }: { r: Rarity }) {
 export function Fragments({ n }: { n: number }) {
   return (
     <span className="chip chip-plain tabular-nums" aria-label={`${n} fragmentos`}>
-      <Glyph e="💎" size={16} /> {n}
+      <Glyph e="🧩" size={16} /> {n}
     </span>
   );
 }
@@ -70,11 +70,11 @@ export function ChestShopView() {
           <Chest kind="ouro" size={74} />
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-[22px] font-bold leading-tight">Baús do Lumbi</h2>
-            <p className="text-[14px] font-semibold leading-snug opacity-90">Abra com as estrelinhas que você ganha se cuidando. Cada baú traz um item para vestir ou decorar.</p>
+            <p className="text-[14px] font-semibold leading-snug opacity-90">Abra com os diamantes que você ganha se cuidando. Cada baú traz um item para vestir ou decorar.</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <span className="chip chip-gold tabular-nums">
+          <span className="chip chip-gem tabular-nums">
             <Seed /> {s.coins}
           </span>
           <Fragments n={s.game.fragments} />
@@ -118,7 +118,7 @@ export function ChestShopView() {
       {!shop && <p className="text-center text-muted">Carregando os baús…</p>}
 
       <p className="text-[13px] leading-snug text-muted">
-        Baús abrem só com estrelinhas ganhas no app, nunca com dinheiro. Os itens são enfeites: não mudam missões, saúde nem a sua evolução. As chances mostradas já contam a proteção contra azar: depois de alguns baús sem item raro, a chance de raro sobe, e o {cfg.pity.rareAfter}º seguido garante raro ou melhor. Item repetido vira fragmentos para a Oficina.
+        Baús abrem só com diamantes ganhos no app, nunca com dinheiro. Os itens são enfeites: não mudam missões, saúde nem a sua evolução. As chances mostradas já contam a proteção contra azar: depois de alguns baús sem item raro, a chance de raro sobe, e o {cfg.pity.rareAfter}º seguido garante raro ou melhor. Item repetido vira fragmentos para a Oficina.
       </p>
 
       {opening && <ChestOpening chest={opening.chest} free={opening.free} onClose={() => setOpening(null)} />}
@@ -172,14 +172,14 @@ function ChestCard({ c, coins, oddsOpen, onOdds, onOpen }: { c: ChestView; coins
         </>
       )}
       <button className="btn btn-primary" disabled={short > 0} onClick={onOpen}>
-        {short > 0 ? `Faltam ${short} estrelinhas` : c.offer ? `Comprar por ${c.price}` : `Abrir por ${c.price}`}
+        {short > 0 ? `Faltam ${short} diamantes` : c.offer ? `Comprar por ${c.price}` : `Abrir por ${c.price}`}
       </button>
     </li>
   );
 }
 
 const ERRORS: Record<OpenError, string> = {
-  'sem-sementes': 'Faltam estrelinhas para este baú.',
+  'sem-sementes': 'Faltam diamantes para este baú.',
   'sem-bau': 'Este baú grátis já foi aberto.',
   rede: 'Sem conexão agora. Nada foi cobrado. Tente de novo daqui a pouco.',
 };
@@ -261,7 +261,7 @@ export function ChestOpening({ chest, free, onClose }: { chest: ChestId; free: b
             <h2 className="font-display text-[26px] font-bold leading-tight text-[#2b2240]">{item.name}</h2>
             {result.duplicate ? (
               <p className="text-[15px] font-semibold text-[#4b4560]">
-                Você já tinha este. Virou <b>+{result.fragments} fragmentos</b> <Glyph e="💎" size={16} /> para a Oficina.
+                Você já tinha este. Virou <b>+{result.fragments} fragmentos</b> <Glyph e="🧩" size={16} /> para a Oficina.
               </p>
             ) : (
               <p className="text-[15px] font-semibold text-[#4b4560]">Novo na sua coleção! Está no Armário, em Itens.</p>

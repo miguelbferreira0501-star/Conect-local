@@ -35,7 +35,7 @@ export const SHOPS: Record<ShopId, ShopLook> = {
     lines: [
       'Oi! Separei a coleção do dia pra você dar uma olhadinha.',
       'A coleção do dia muda à meia-noite. Amanhã tem mais!',
-      'Guardar estrelinhas também é ótimo, viu? Sem pressa.',
+      'Guardar diamantes também é ótimo, viu? Sem pressa.',
       'Cuidar de si também merece um mimo de vez em quando.',
     ],
   },
@@ -167,7 +167,7 @@ export function ShopIcon({ id, size = 28, c }: { id: ShopId; size?: number; c?: 
   );
 }
 
-/** O Lumbi de vendedor da loja, com o fundo e o balcão. Tocar nele faz ele pular e falar outra coisa.
+/** O Lumbi de vendedor da loja, com o fundo e o balcão. Tocar nele faz ele balançar e falar outra coisa.
  *  `immersive`: versão da tela cheia da loja (placa redonda com o ícone e a fala só aparece ao tocar). */
 export function ShopFront({ shop, immersive }: { shop: ShopId; immersive?: boolean }) {
   const s = useApp();

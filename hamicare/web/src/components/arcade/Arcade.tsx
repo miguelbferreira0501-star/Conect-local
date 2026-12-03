@@ -12,13 +12,13 @@ import { Clouds, Skate, Volley } from './plus';
 
 export const ARCADE: GameMeta[] = [
   { id: 'volei', name: 'Vôlei na praia', hint: 'Partida contra um rival', how: 'Use as setas para andar e o botão do meio para pular. Rebata a bola por cima da rede: quem fizer 5 pontos vence.', icon: '🏐', stars: [0, 8, 12], unit: 'pontos', tone: 'beach' },
-  { id: 'skate', name: 'Skate radical', hint: 'Pule os obstáculos da cidade', how: 'O Lumbi anda de skate sozinho. Toque para pular os cones e caixas (dois toques fazem um pulo duplo) e pegue as estrelinhas no ar.', icon: '🛹', stars: [0, 60, 140], unit: 'pontos', tone: 'city' },
+  { id: 'skate', name: 'Skate radical', hint: 'Pule os obstáculos da cidade', how: 'O Lumbi anda de skate sozinho. Toque para pular os cones e caixas (dois toques fazem um pulo duplo) e pegue os diamantes no ar.', icon: '🛹', stars: [0, 60, 140], unit: 'pontos', tone: 'city' },
   { id: 'nuvens', name: 'Pula nuvens', hint: 'Suba o mais alto que der', how: 'O Lumbi quica sozinho nas nuvens. Arraste o dedo para os lados para guiar. Nuvens com estrela dão um superpulo!', icon: '☁️', stars: [0, 60, 150], unit: 'pontos', tone: 'sky' },
   { id: 'embaixadinha', name: 'Embaixadinha', hint: 'Não deixe a bola cair', how: 'Toque na bola para chutar para cima. Toque do lado para mandar ela para o outro lado. Quantas embaixadinhas você consegue?', icon: '⚽', stars: [0, 12, 25], unit: 'embaixadinhas', tone: 'grass' },
-  { id: 'carrinho', name: 'Corrida de carrinho', hint: 'Desvie dos cones', how: 'Toque à esquerda ou à direita para trocar de pista. Desvie dos cones e pedras e pegue estrelinhas e estrelas.', icon: '🚗', stars: [0, 25, 55], unit: 'pontos', tone: 'road' },
+  { id: 'carrinho', name: 'Corrida de carrinho', hint: 'Desvie dos cones', how: 'Toque à esquerda ou à direita para trocar de pista. Desvie dos cones e pedras e pegue diamantes e estrelas.', icon: '🚗', stars: [0, 25, 55], unit: 'pontos', tone: 'road' },
   { id: 'penalti', name: 'Pênalti', hint: '5 chutes contra o goleiro', how: 'Toque no canto do gol para chutar. O goleiro se mexe: escolha bem o canto!', icon: '🥅', stars: [0, 3, 5], unit: 'gols', tone: 'pitch' },
   { id: 'memoria', name: 'Memória do Lumbi', hint: 'Ache os pares', how: 'Vire duas cartas por vez e ache os pares iguais com o menor número de jogadas.', icon: '🃏', stars: [0, 10, 14], unit: 'pontos', tone: 'cards' },
-  { id: 'chuva', name: 'Chuva de estrelinhas', hint: 'Pegue o que cai do céu', how: '', icon: '🌻', stars: [0, 30, 50], unit: 'pontos', tone: 'rain' },
+  { id: 'chuva', name: 'Chuva de diamantes', hint: 'Pegue o que cai do céu', how: '', icon: '💎', stars: [0, 30, 50], unit: 'pontos', tone: 'rain' },
   { id: 'bolinha', name: 'Busca a bolinha', hint: 'Jogue e ele traz de volta', how: '', icon: '🎾', stars: [0, 99, 99], unit: '', tone: 'grass' },
 ];
 export const metaOf = (id: GameId) => ARCADE.find((g) => g.id === id)!;
@@ -69,7 +69,7 @@ export function ArcadeHub({ onClose, legacy }: { onClose: () => void; legacy: Pa
         <div className="arc-top">
           <div className="min-w-0">
             <h2 className="arc-hub-title">Parque de jogos</h2>
-            <p className="arc-hub-sub">Brinque com o {s.pet.name} e ganhe estrelinhas</p>
+            <p className="arc-hub-sub">Brinque com o {s.pet.name} e ganhe diamantes</p>
           </div>
           <button className="icon-btn" onClick={onClose} aria-label="Sair">
             <X size={20} />
@@ -86,7 +86,7 @@ export function ArcadeHub({ onClose, legacy }: { onClose: () => void; legacy: Pa
             <span className="arc-daily-bar">
               <span style={{ width: `${(left / JOGO.perDay) * 100}%` }} />
             </span>
-            <small>Cada partida vale de 1 a 3 estrelas. Mais estrelas, mais estrelinhas!</small>
+            <small>Cada partida vale de 1 a 3 estrelas. Mais estrelas, mais diamantes!</small>
           </span>
         </div>
         <div className="arc-tiles">
@@ -102,7 +102,7 @@ export function ArcadeHub({ onClose, legacy }: { onClose: () => void; legacy: Pa
                 <span className="arc-tile-name">{g.name}</span>
                 <span className="arc-tile-hint">{g.hint}</span>
                 <span className="arc-tile-prize">
-                  <Glyph e="🌻" size={16} /> até {gameCoins(g.id, 3)}
+                  <Glyph e="💎" size={16} /> até {gameCoins(g.id, 3)}
                 </span>
               </button>
             );
@@ -110,7 +110,7 @@ export function ArcadeHub({ onClose, legacy }: { onClose: () => void; legacy: Pa
         </div>
         {showPlusOffers(s) && (
           <button className="arc-plus-cta" onClick={() => (onClose(), openUi('plus'))}>
-            <Glyph e="👑" size={26} /> Com o Lumbi+ você libera vôlei, skate e pula nuvens, e eles valem mais estrelinhas
+            <Glyph e="👑" size={26} /> Com o Lumbi+ você libera vôlei, skate e pula nuvens, e eles valem mais diamantes
           </button>
         )}
       </div>

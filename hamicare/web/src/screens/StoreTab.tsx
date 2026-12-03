@@ -1,6 +1,6 @@
 // Loja (aba própria): só as lojinhas (vendinha, roupas, casa, comida e baús). As coleções temáticas e as casas
 // prontas continuam aqui para as lojinhas usarem.
-// As estrelinhas só aparecem aqui, onde se compra.
+// Os diamantes só aparecem aqui, onde se compra.
 import { useState } from 'react';
 import { Lock, Sparkles } from 'lucide-react';
 import { FLOOR_CSS, WALLPAPER_CSS } from '../components/Furniture';
@@ -25,7 +25,7 @@ function ThemeCard({ st }: { st: StyleSet }) {
     const r = buyStyle(st.id);
     if (r === 'ok') play('compra');
     else play('erro');
-    toast(r === 'ok' ? `${st.name}: casa arrumada e roupinha vestida!` : r === 'sem-sementes' ? `Faltam ${price - s.coins} estrelinhas para essa coleção.` : 'Essa coleção é do Lumbi+.');
+    toast(r === 'ok' ? `${st.name}: casa arrumada e roupinha vestida!` : r === 'sem-sementes' ? `Faltam ${price - s.coins} diamantes para essa coleção.` : 'Essa coleção é do Lumbi+.');
   };
   return (
     <article className="st-theme" style={{ background: st.tone }}>
@@ -97,7 +97,7 @@ export function HouseStyles() {
                 onClick={() => {
                   const r = buyStyle(st.id);
                   if (r === 'ok') play('compra');
-                  toast(r === 'ok' ? `Casa no estilo ${st.name}!` : r === 'sem-sementes' ? 'Faltam estrelinhas para essa coleção.' : 'Esse estilo é do Lumbi+.');
+                  toast(r === 'ok' ? `Casa no estilo ${st.name}!` : r === 'sem-sementes' ? 'Faltam diamantes para essa coleção.' : 'Esse estilo é do Lumbi+.');
                 }}
               >
                 {locked ? <Lock size={14} /> : <Seed />} {price || 'Já é sua'}

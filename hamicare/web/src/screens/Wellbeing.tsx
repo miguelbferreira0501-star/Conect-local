@@ -128,7 +128,7 @@ export function Wellbeing({ onPlus }: { onPlus: () => void }) {
   );
 }
 
-/** O Lumbi no cantinho de baixo: tocar nele faz ele pular, soltar coraçõezinhos e falar alguma coisa gentil. */
+/** O Lumbi no cantinho de baixo: tocar nele faz ele balançar, soltar coraçõezinhos e falar alguma coisa gentil. */
 function WellbeingPet() {
   const s = useApp();
   const [n, setN] = useState(0);

@@ -289,7 +289,7 @@
 .unp-gift small { font-size: 15px; font-weight: 900; color: #e2547a; }
 .unp-volta .unp-btn { margin-top: 6px; max-width: 360px; }
 @keyframes unp-spin { to { rotate: 360deg; } }
-@keyframes unp-jump { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-16px) rotate(-3deg); } 60% { transform: translateY(-16px) rotate(3deg); } }
+@keyframes unp-jump { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-4deg); } 70% { transform: rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .unp-rays, .unp-hero, .unp-gift { animation: none !important; } }
 
 /* Caminhada mais viva: passo mais solto, cabeça balançando atrasada do corpo e poeirinha atrás dos pés. */
@@ -456,9 +456,9 @@
 .home-room .hr-bubble { max-width: calc(100% - 110px); }
 .pb-mint { background: linear-gradient(135deg, #8fe0c0, #5cc9a7); color: #103b2f; }
 .pb-mint .pb-go { background: #fff; color: #2f9e7c; }
-/* toque no Lumbi: só um pulinho bem pequeno junto do latido */
+/* toque no Lumbi: um amassadinho junto do latido (sem pular) */
 .lb-act-nudge { animation: lb-nudge 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) 1; }
-@keyframes lb-nudge { 0%, 100% { transform: none; } 40% { transform: translateY(-4px) scale(1.01, 0.99); } }
+@keyframes lb-nudge { 0%, 100% { transform: none; } 40% { transform: scale(1.03, 0.97); } }
 
 /* Rodada 81: o Lumbi parado só pisca (sem respirar, virar a cabeça, mexer orelhas, braços ou rabo).
    Também deixa o Início bem mais leve: as partes com filtro de cor não são redesenhadas a cada quadro. */
@@ -657,8 +657,8 @@
 .ll-wag .dog-wag, .ll-happy .dog-wag, .ll-love .dog-wag { animation: ll-wag 0.32s ease-in-out 4 !important; }
 @keyframes ll-wag { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(16deg); } }
 /* pulinho de alegria pequenininho */
-.ll-happy .live-body { animation: ll-hop 0.7s cubic-bezier(0.34, 1.5, 0.64, 1) 1; }
-@keyframes ll-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+.ll-happy .live-body { animation: ll-hop 0.8s ease-in-out 1; transform-origin: 100px 190px; transform-box: view-box; }
+@keyframes ll-hop { 0%, 100% { transform: none; } 25% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } 75% { transform: rotate(-1.2deg); } }
 /* "?" de curiosidade e coraçõezinhos (por cima da cabeça) */
 .live-pet-btn { position: relative; }
 span.ll-think { position: absolute; top: 2%; right: 18%; display: grid; place-items: center; width: 24px; height: 28px; font-family: var(--font-display, inherit); font-size: 22px; font-weight: 900; color: #3b2f4a; text-shadow: 0 0 0 #fff, 2px 0 #fff, -2px 0 #fff, 0 2px #fff, 0 -2px #fff; animation: ll-pop 2s ease both; pointer-events: none; }
@@ -954,7 +954,7 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 @keyframes sp-blink { 0%, 46% { opacity: 0; } 47% { opacity: 1; } 49%, 100% { opacity: 0; } }
 @keyframes sp-blink2 { 0% { opacity: 0; } 10% { opacity: 1; } 24% { opacity: 0; } 44% { opacity: 1; } 58%, 100% { opacity: 0; } }
 @keyframes sp-sleepy { 0% { opacity: 0; } 20%, 60% { opacity: 1; } 75% { opacity: 0; } 82% { opacity: 1; } 90%, 100% { opacity: 0; } }
-@keyframes sp-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(0) scale(1.04, 0.95); } 55% { transform: translateY(-8px) scale(0.98, 1.03); } 80% { transform: translateY(0) scale(1.02, 0.98); } }
+@keyframes sp-hop { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(1.04, 0.96); } 60% { transform: scale(0.98, 1.02); } }
 @media (prefers-reduced-motion: reduce) { .sit-pet .dogp-lids, .sit-pet .dog-wag, .sit-pet > svg { animation: none !important; transition: none; } }
 .dogp-lids { opacity: 0; }
 
@@ -1210,3 +1210,42 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .sit-pet .dogp-face, .sit-pet > svg { transition: transform 0.42s cubic-bezier(0.34, 1.3, 0.64, 1); }
 .sit-pet.ll-look .dogp-face { animation: none !important; transform: translate(calc(var(--lx, 0) * 6px), calc(var(--ly, 0) * 4px)); }
 .sit-pet.ll-look > svg { transform: rotate(calc(var(--lx, 0) * 4deg)); }
+
+/* ===== Lumbi sempre de frente: cabeça e rosto não viram nem inclinam; só os olhinhos passeiam ===== */
+.dog-head-idle, .dog-face-turn, .sit-pet .dogp-face { animation: none !important; transform: none !important; rotate: none !important; translate: none !important; }
+.sit-pet > svg, .sit-pet.sp-glance-l > svg, .sit-pet.sp-glance-r > svg, .sit-pet.sp-tilt > svg, .sit-pet.sp-tilt-r > svg, .sit-pet.sp-think > svg, .sit-pet.ll-look > svg { transform: none; }
+.dog-eyes-look, .dogp-eyes { transition: transform 0.38s cubic-bezier(0.34, 1.2, 0.64, 1); }
+.ll-on .dog-eyes-look, .sit-pet .dogp-eyes { animation: ll-eyes 7.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes ll-eyes { 0%, 100% { translate: 0 0; } 14%, 30% { translate: -2.4px 0.3px; } 44% { translate: 0.4px -0.6px; } 60%, 74% { translate: 2.4px 0.3px; } 88% { translate: 0 0.4px; } }
+.ll-glance-l .dog-eyes-look, .sit-pet.sp-glance-l .dogp-eyes { transform: translateX(-2.8px); }
+.ll-glance-r .dog-eyes-look, .sit-pet.sp-glance-r .dogp-eyes { transform: translateX(2.8px); }
+.ll-up .dog-eyes-look, .sit-pet.sp-up .dogp-eyes { transform: translateY(-2.4px); }
+.ll-think .dog-eyes-look, .sit-pet.sp-think .dogp-eyes { transform: translate(2px, -2px); }
+.ll-tilt .dog-eyes-look, .sit-pet.sp-tilt .dogp-eyes { transform: translate(-1.6px, 0.8px); }
+.sit-pet.sp-tilt-r .dogp-eyes { transform: translate(1.6px, 0.8px); }
+.ll-on.ll-look .dog-eyes-look, .sit-pet.ll-look .dogp-eyes { animation: none; transform: translate(calc(var(--lx, 0) * 2.8px), calc(var(--ly, 0) * 2.2px)); }
+@media (prefers-reduced-motion: reduce) { .ll-on .dog-eyes-look, .sit-pet .dogp-eyes { animation: none; } }
+/* adesivo branco da cabecinha do Lumbi (o desenho dela é ~4x maior que o quadro do ícone) */
+.ti-out .lh-sil * { stroke-width: 30px !important; }
+
+/* ===== Amigos: seções (Feed, Turma, Grupos...) como cartõezinhos coloridos com relevo ===== */
+.fr-tabs { display: flex; gap: 10px; margin: 0 -16px; padding: 4px 16px 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
+.fr-tabs::-webkit-scrollbar { display: none; }
+.fr-tab { position: relative; flex: none; display: grid; justify-items: center; align-content: start; gap: 5px; width: 80px; padding: 9px 4px 8px; border-radius: 22px; scroll-snap-align: start; background: var(--surface, #fff); border: 3px solid #fff; color: var(--ink, #2b2240); box-shadow: 0 0 0 1.5px var(--c2), 0 5px 0 1.5px var(--c2), 0 8px 14px -8px var(--c3); transition: transform 120ms ease, box-shadow 120ms ease, background-color 160ms ease; -webkit-tap-highlight-color: transparent; }
+.fr-tab-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 17px; background: radial-gradient(circle at 35% 28%, #fff 0 18%, transparent 60%), var(--c2); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.06); }
+.fr-tab-ico > * { filter: drop-shadow(0 1.5px 0 rgba(0, 0, 0, 0.1)); }
+.fr-tab-label { font-size: 13px; font-weight: 900; line-height: 1.1; letter-spacing: 0.01em; white-space: nowrap; }
+.fr-tab[aria-selected='true'] { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 82%, #fff), var(--c)); background-color: var(--c); color: #fff; box-shadow: 0 0 0 1.5px var(--c3), 0 5px 0 1.5px var(--c3), 0 10px 16px -8px var(--c3); transform: translateY(-2px); }
+.fr-tab[aria-selected='true'] .fr-tab-ico { background: radial-gradient(circle at 35% 28%, #fff 0 30%, transparent 70%), rgba(255, 255, 255, 0.9); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.08); }
+.fr-tab[aria-selected='true'] .fr-tab-label { text-shadow: 0 1.5px 0 var(--c3); }
+.fr-tab:active { transform: translateY(3px); box-shadow: 0 0 0 1.5px var(--c2), 0 2px 0 1.5px var(--c2); }
+.fr-tab[aria-selected='true']:active { box-shadow: 0 0 0 1.5px var(--c3), 0 2px 0 1.5px var(--c3); }
+.fr-tab-badge { position: absolute; top: -7px; right: -5px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; display: grid; place-items: center; background: #FF4F7B; color: #fff; font-size: 12px; font-weight: 900; border: 2.5px solid #fff; }
+:root[data-theme='dark'] .fr-tab { border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.06), 0 5px 0 1.5px rgba(0, 0, 0, 0.35); }
+:root[data-theme='dark'] .fr-tab:not([aria-selected='true']) .fr-tab-ico { background: rgba(255, 255, 255, 0.1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .fr-tab { border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.06), 0 5px 0 1.5px rgba(0, 0, 0, 0.35); } }
+
+/* saldo de diamantes: azulzinho de gema (no lugar do amarelo da moeda antiga) */
+.chip-gem { background: linear-gradient(180deg, #EAF6FF, #D3ECFF); color: #1D4F8F; }
+:root[data-theme='dark'] .chip-gem { background: rgba(110, 175, 255, 0.2); color: var(--ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .chip-gem { background: rgba(110, 175, 255, 0.2); color: var(--ink); } }

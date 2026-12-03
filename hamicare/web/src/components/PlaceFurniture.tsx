@@ -109,7 +109,7 @@ export function PlaceFurniture({ item, onPick, onClose, onPlus }: { item: Item; 
       play('compra');
       toast(mine ? 'Mudou de lugar!' : `${item.name} já está na sua casa!`);
       onClose();
-    } else if (r === 'sem-sementes') toast(`Faltam ${item.price - s.coins} estrelinhas`);
+    } else if (r === 'sem-sementes') toast(`Faltam ${item.price - s.coins} diamantes`);
   }
 
   return (
@@ -154,7 +154,7 @@ export function PlaceFurniture({ item, onPick, onClose, onPlus }: { item: Item; 
             )}
           </button>
         )}
-        {res === 'sem-sementes' && <p className="pl-note">Faltam {item.price - s.coins} estrelinhas</p>}
+        {res === 'sem-sementes' && <p className="pl-note">Faltam {item.price - s.coins} diamantes</p>}
         {variants.length > 1 && (
           <div className="pl-grid">
             {variants.map((v) => (

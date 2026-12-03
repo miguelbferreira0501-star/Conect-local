@@ -67,7 +67,7 @@ export function SeasonBanner({ s }: { s: State }) {
   function claimAll() {
     let coins = 0;
     for (const i of ready) if (claimSeasonTier(i, days)) coins += tiers[i].coins ?? 0;
-    toast(coins ? `Prêmios da temporada! +${coins} estrelinhas` : 'Prêmios da temporada guardados!');
+    toast(coins ? `Prêmios da temporada! +${coins} diamantes` : 'Prêmios da temporada guardados!');
   }
 
   return (
@@ -96,7 +96,7 @@ export function SeasonBanner({ s }: { s: State }) {
             <li key={i} className={`season-node ${got ? 'is-got' : open ? 'is-ready' : ''}`}>
               <span className="season-day">{t.days}d</span>
               <button className="season-prize" disabled={!open || got} onClick={() => claimSeasonTier(i, days) && toast(tierText(t) + '!')} aria-label={`Degrau ${i + 1}: ${tierText(t)}${got ? ', pego' : open ? ', pronto para pegar' : `, abre com ${t.days} dias ativos`}`}>
-                {t.chest ? <Chest kind={t.chest} size={34} /> : t.fragments ? <Glyph e="💎" size={28} /> : <Seed size={26} />}
+                {t.chest ? <Chest kind={t.chest} size={34} /> : t.fragments ? <Glyph e="🧩" size={28} /> : <Seed size={26} />}
                 <small>{t.chest ? (t.coins ? `+${t.coins}` : 'Baú') : t.fragments ? `+${t.fragments}` : `+${t.coins}`}</small>
                 {got && <span className="season-check">✓</span>}
               </button>
@@ -118,7 +118,7 @@ export function SeasonBanner({ s }: { s: State }) {
 
 function tierText(t: SeasonTier): string {
   const parts: string[] = [];
-  if (t.coins) parts.push(`+${t.coins} estrelinhas`);
+  if (t.coins) parts.push(`+${t.coins} diamantes`);
   if (t.fragments) parts.push(`+${t.fragments} fragmentos`);
   if (t.chest) parts.push(gameCfg().chests[t.chest].name);
   return parts.join(' e ') || 'Prêmio';
@@ -195,7 +195,7 @@ export function SeasonPass({ open, onClose }: { open: boolean; onClose: () => vo
                 onClick={() => (openTier ? claimSeasonTier(i, days) && toast(tierText(t) + '!') : toast(`Abre com ${t.days} ${t.days === 1 ? 'dia ativo' : 'dias ativos'} no mês.`))}
                 aria-label={`Dia ${t.days}, grátis: ${tierText(t)}${got ? ', pego' : openTier ? ', pronto para pegar' : ''}`}
               >
-                {t.chest ? <Chest kind={t.chest} size={50} /> : t.fragments ? <Glyph e="💎" size={44} /> : <Seed size={40} />}
+                {t.chest ? <Chest kind={t.chest} size={50} /> : t.fragments ? <Glyph e="🧩" size={44} /> : <Seed size={40} />}
                 <small>{t.chest ? (t.coins ? `+${t.coins}` : 'Baú') : t.fragments ? `+${t.fragments}` : `+${t.coins}`}</small>
                 {got && <span className="sp-check"><Check size={18} strokeWidth={4} /></span>}
               </button>
@@ -232,12 +232,12 @@ export function SeasonPass({ open, onClose }: { open: boolean; onClose: () => vo
 type PlusTier = (typeof SEASON_PLUS)[number];
 function plusText(p: PlusTier): string {
   const parts: string[] = [];
-  if (p.coins) parts.push(`+${p.coins.toLocaleString('pt-BR')} estrelinhas`);
+  if (p.coins) parts.push(`+${p.coins.toLocaleString('pt-BR')} diamantes`);
   if (p.chest) parts.push(gameCfg().chests[p.chest].name);
   if (p.item) parts.push(itemById(p.item)?.name ?? 'Roupa exclusiva');
   return parts.join(' e ');
 }
-/** O prêmio grande do degrau Plus: fantasia vestida no Lumbi, baú ou estrelinhas. */
+/** O prêmio grande do degrau Plus: fantasia vestida no Lumbi, baú ou diamantes. */
 function PlusPrize({ p, fur }: { p: PlusTier; fur: string }) {
   if (p.item)
     return (

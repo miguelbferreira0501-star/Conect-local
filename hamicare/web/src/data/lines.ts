@@ -169,7 +169,7 @@ export const REFLECTIONS = [
 
 export const NOTIFS = {
   tarefas: ['Que tal uma caminhada hoje?', 'Hora de cuidar um pouquinho de você.', 'Um copo d’água agora? O Lumbi acompanha 💧'],
-  hami: ['O Lumbi está esperando pra brincar!', 'O Lumbi guardou uma estrelinha pra você 🌻'],
+  hami: ['O Lumbi está esperando pra brincar!', 'O Lumbi guardou um diamante pra você 💎'],
   missoes: ['Sua nova missão está disponível!', 'Tem desafio novo no Lumbi.'],
   aventura: ['O Lumbi voltou da aventura e encontrou algo interessante!'],
   amigos: ['Um amigo mandou uma vibe boa pra você 💛'],

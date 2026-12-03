@@ -1,4 +1,4 @@
-// Prêmio por amigo: cada amigo novo vale mais estrelinhas que o anterior (até o 5º). O servidor confere as amizades.
+// Prêmio por amigo: cada amigo novo vale mais diamantes que o anterior (até o 5º). O servidor confere as amizades.
 import { Glyph } from './art';
 import { Seed, toast } from './ui';
 import { play } from '../lib/sound';
@@ -42,7 +42,7 @@ export function FriendLadder({ friends, onInvite }: { friends: number; onInvite?
                     const got2 = claimFriendReward(n, friends);
                     if (got2) {
                       play('semente');
-                      toast(`+${got2} estrelinhas pelo ${n}º amigo!`);
+                      toast(`+${got2} diamantes pelo ${n}º amigo!`);
                     }
                   }}
                 >

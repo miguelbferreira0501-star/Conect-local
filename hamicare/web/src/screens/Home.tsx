@@ -581,7 +581,7 @@ export function AdventureModal({ result, onClose }: { result: AdventureResult | 
             </p>
             <p className="font-display text-[18px] font-semibold text-muted">Com carinho, {s.pet.name}</p>
             <div className="flex flex-wrap gap-2">
-              <span className="chip chip-gold">+{result.coins} estrelinhas</span>
+              <span className="chip chip-gem">+{result.coins} diamantes</span>
               <span className="chip chip-plain">+{result.xp} XP</span>
               {find && (
                 <span className="chip chip-leaf">

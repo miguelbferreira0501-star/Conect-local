@@ -1,5 +1,5 @@
 // Economia do jogo no servidor: carteira, ganhos com limites, compras e baús.
-// O servidor nunca confia no app para XP, estrelinhas, itens, sorteios ou arenas:
+// O servidor nunca confia no app para XP, diamantes, itens, sorteios ou arenas:
 // recalcula tudo com o motor do jogo (web/src/shared/game) e guarda no banco.
 import { randomInt } from 'node:crypto';
 import { Hono } from 'hono';
@@ -315,7 +315,7 @@ async function applyGrant(db: pg.PoolClient, userId: string, w: WalletRow, raw: 
   const before = w.xp;
   let next = { ...w, coins: w.coins + paid.coins, xp: w.xp + paid.xp };
   // Degrau da temporada também pode dar fragmentos e um baú grátis.
-  // Degrau da trilha Plus: baú grátis e roupa exclusiva, além das estrelinhas.
+  // Degrau da trilha Plus: baú grátis e roupa exclusiva, além dos diamantes.
   if (src.kind === 'temporada-plus') {
     const t = SEASON_PLUS[src.tier];
     if (t?.chest) next = { ...next, pending_chests: [...next.pending_chests, t.chest] };
@@ -506,7 +506,7 @@ game.post('/chest/open', async (c) => {
         if (i < 0) throw new AppError(409, 'sem_bau_gratis', 'Não há baú grátis desse tipo para abrir.');
         pending = [...pending.slice(0, i), ...pending.slice(i + 1)];
       } else if (w.coins < price) {
-        throw new AppError(409, 'sem_sementes', 'Estrelinhas insuficientes para este baú.');
+        throw new AppError(409, 'sem_sementes', 'Diamantes insuficientes para este baú.');
       }
       const minor = await isMinorUser(db, userId);
       const owned = await ownedSet(db, userId);

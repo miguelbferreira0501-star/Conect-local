@@ -661,7 +661,7 @@ export function TrekUnpack({ result, onClose }: { result: TrekResult | null; onC
               <i>
                 <Seed size={34} />
               </i>
-              <b>Estrelinhas</b>
+              <b>Diamantes</b>
               <small>+{result.coins}</small>
             </span>
             <span className="unp-gift" style={{ animationDelay: '0.55s' }}>

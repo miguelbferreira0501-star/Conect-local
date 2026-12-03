@@ -935,7 +935,7 @@ export const ITEMS: Item[] = [
     ['p-celeste', 'Parede celeste', 'parede', { rarity: 'epico' }],
     ['f-ouro', 'Piso de ouro', 'piso', { rarity: 'epico' }],
   ]),
-  // Casa na Lua: vem junto com a viagem (5.000 estrelinhas), não está à venda.
+  // Casa na Lua: vem junto com a viagem (5.000 diamantes), não está à venda.
   W('p-lua', 'Parede lunar com a Terra', 'parede', 0, { souvenir: true, rarity: 'lendario' }),
   W('f-lua', 'Chão da Lua', 'piso', 0, { souvenir: true, rarity: 'lendario' }),
   W('foguete-hami', 'Foguete do Lumbi', 'decor', 0, { souvenir: true, rarity: 'lendario', art: 'art:foguete', size: 22 }),

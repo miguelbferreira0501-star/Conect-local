@@ -211,7 +211,7 @@ export function Kart({ end }: { end: End }) {
         <span className="arc-road-side arc-road-r" />
         {things.current.map((t) => (
           <div key={t.id} className="arc-obj" style={{ transform: `translate(${laneX(t.lane) - 24}px, ${t.y - 24}px)` }}>
-            {t.kind === 'cone' ? <Cone /> : t.kind === 'pedra' ? <Rock /> : <Glyph e={t.kind === 'semente' ? '🌻' : '⭐'} size={42} />}
+            {t.kind === 'cone' ? <Cone /> : t.kind === 'pedra' ? <Rock /> : <Glyph e={t.kind === 'semente' ? '💎' : '⭐'} size={42} />}
           </div>
         ))}
         <div className={`arc-obj ${crashed.current ? 'arc-shake' : ''}`} style={{ transform: `translate(${carX.current - 48}px, ${h - 150}px)` }}>

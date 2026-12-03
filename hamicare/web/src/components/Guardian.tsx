@@ -1,7 +1,7 @@
 // Guardiões do Lumbi: quem pode pagar dá Lumbi+ para quem não pode agora (ideia do Finch, do nosso jeito).
 // - Pedir ajuda: entra na fila; quando um Guardião paga, o Plus liga sozinho (ordem de chegada).
 // - Ser Guardião (só adultos, só no site): Aliado (1 pessoa), Protetor (3) ou Super-herói (você escolhe o valor),
-//   por 1 mês ou 1 ano, pagamento único (Pix ou cartão), nome no mural e 100 estrelinhas por pessoa ajudada.
+//   por 1 mês ou 1 ano, pagamento único (Pix ou cartão), nome no mural e 100 diamantes por pessoa ajudada.
 import { useCallback, useEffect, useState } from 'react';
 import { Glyph } from './art';
 import { Seed, Sheet, toast } from './ui';
