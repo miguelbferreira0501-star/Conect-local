@@ -110,7 +110,9 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
           return <span key={`s${it.uid}`} className={`room-foot ${ghost.ok ? 'is-ok' : 'is-bad'} ${wall ? 'is-wall' : ''}`} style={{ left: `${live.x}%`, top: `${live.y}%`, width: `${((item.size ?? 12) * (wall ? 1 : 1.05) * k) / wide}%` }} />;
         }
         if (placeOf(it.itemId, item.svg, live.y) !== 'chao') return null;
-        return <span key={`s${it.uid}`} className="room-shadow" style={{ left: `${live.x}%`, top: `${live.y}%`, width: `${((item.size ?? 12) * 0.95 * k) / wide}%` }} />;
+        // os móveis desenhados já trazem a sombrinha de contato nos pés; aqui só os que são imagem
+        if (!paintedFor(item)) return null;
+        return <span key={`s${it.uid}`} className="room-shadow" style={{ left: `${live.x}%`, top: `${live.y}%`, width: `${((item.size ?? 12) * 0.86 * k) / wide}%` }} />;
       })}
 
       {items.map((it) => {

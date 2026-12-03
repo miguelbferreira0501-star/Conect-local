@@ -3,8 +3,8 @@
 // Não aparece para quem já é Plus nem para crianças de até 12 anos.
 import { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Crown } from 'lucide-react';
-import artMomentos from '../assets/banner-plus-momentos.webp';
-import artPar from '../assets/banner-plus-par.webp';
+import { Hamster } from './Hamster';
+import { DogPose } from './DogPose';
 import { showPlusOffers } from './PlusCard';
 import { partnerWord, useApp } from '../lib/store';
 import { prefersReducedMotion } from '../lib/util';
@@ -21,13 +21,28 @@ export function PlusBanner({ onOpen }: { onOpen: () => void }) {
       cls: 'pb-yellow',
       title: `Mais pequenos momentos com ${ele}`,
       // arte do banner (fixa, igual ao modelo)
-      art: <img className="pb-img is-momentos" src={artMomentos} alt="" draggable={false} />,
+      // o Lumbi de verdade (desenho em vetor, nítido e inteiro), de frente, com brilhinhos
+      art: (
+        <span className="pb-scene">
+          <Sparks />
+          <Hamster fur={s.pet.fur} outfit={s.pet.outfit} mood="feliz" size={82} idle={false} label="" />
+        </span>
+      ),
     },
     {
       id: 'par',
       cls: 'pb-pink',
       title: `${word === 'namorada' ? 'Uma namorada' : 'Um namorado'} para o ${s.pet.name}`,
-      art: <img className="pb-img is-par" src={artPar} alt="" draggable={false} />,
+      art: (
+        <span className="pb-scene is-par">
+          <DogPose kind="senta" fur={s.pet.fur} outfit={s.pet.outfit} width={56} still />
+          <svg className="pb-love" viewBox="0 0 40 36" width="24" height="22" aria-hidden="true">
+            <path d="M20 34 C8 25 2 19 2 11.5 C2 5.8 6.4 2 11.4 2 C15.2 2 18.2 4.2 20 7.6 C21.8 4.2 24.8 2 28.6 2 C33.6 2 38 5.8 38 11.5 C38 19 32 25 20 34 Z" fill="#FF5D73" />
+            <ellipse cx="11" cy="10" rx="4.4" ry="2.8" fill="#FFFFFF" opacity="0.6" transform="rotate(-30 11 10)" />
+          </svg>
+          <Hamster fur={word === 'namorada' ? 'rosinha' : 'creme'} mood="risada" size={70} growth={0.92} idle={false} label="" />
+        </span>
+      ),
     },
   ];
   // Passa sozinha (para quando a pessoa está arrastando).
@@ -66,5 +81,15 @@ export function PlusBanner({ onOpen }: { onOpen: () => void }) {
         ))}
       </span>
     </section>
+  );
+}
+
+/** Tracinhos de brilho (como na arte do banner), em vetor. */
+function Sparks() {
+  return (
+    <svg className="pb-sparks" viewBox="0 0 30 30" width="26" height="26" aria-hidden="true">
+      <path d="M12 4 L15 14" stroke="#FFF6C2" strokeWidth="4.4" strokeLinecap="round" />
+      <path d="M3 15 L12 18" stroke="#FFF6C2" strokeWidth="4.4" strokeLinecap="round" />
+    </svg>
   );
 }

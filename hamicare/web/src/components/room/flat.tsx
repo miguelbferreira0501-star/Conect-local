@@ -14,7 +14,13 @@ const GOLD = '#F2C14E';
 
 /** Forma com cantos arredondados (o traço da mesma cor arredonda as quinas). */
 const P = ({ d, c, r = 5 }: { d: string; c: string; r?: number }) => <path d={d} fill={c} stroke={c} strokeWidth={r} strokeLinejoin="round" />;
-const Shadow = ({ cx, cy, rx, ry = rx * 0.14 }: { cx: number; cy: number; rx: number; ry?: number }) => <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#3A2C5A" opacity="0.1" />;
+/** Sombra de contato: baixinha, logo embaixo dos pés (eles "pisam" nela; o móvel não parece flutuar). */
+const Shadow = ({ cx, cy, rx }: { cx: number; cy: number; rx: number; ry?: number }) => (
+  <g>
+    <ellipse cx={cx} cy={cy - 2} rx={rx * 0.96} ry={Math.max(3, rx * 0.075)} fill="#3A2C5A" opacity="0.1" />
+    <ellipse cx={cx} cy={cy - 2.5} rx={rx * 0.86} ry={Math.max(2, rx * 0.04)} fill="#3A2C5A" opacity="0.12" />
+  </g>
+);
 /** Caixa vista de frente e um pouco de cima: tampo (claro), frente e faixa de base (escura). */
 function Box({ x, y, w, h, d, c, top, base = true }: { x: number; y: number; w: number; h: number; d: number; c: string; top?: string; base?: boolean }) {
   const k = d * 0.5;

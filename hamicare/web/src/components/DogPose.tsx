@@ -127,15 +127,18 @@ export function DogPose({
   };
   const vec = (L: readonly PoseLayer[], style?: CSSProperties) => (
     <g style={style}>
-      {L.map((l, i) => (
-        <path
-          key={i}
-          d={l.d}
-          fill={col[l.c]}
-          fillRule="evenodd"
-          filter={l.c === 'line' ? `url(#v${uid}b)` : l.c === 'ear' ? `url(#v${uid}e)` : undefined}
-        />
-      ))}
+      {L.map((l, i) =>
+        l.c === 'line' ? (
+          // sem contorno por fora: a silhueta vira pelo (com o volume macio) e a linha só fica nos vãos de
+          // dentro (entre as patinhas), um pouco encolhida para não aparecer na borda
+          <g key={i}>
+            <path d={l.d} fill={col.body} fillRule="evenodd" filter={`url(#v${uid}b)`} />
+            <path d={l.d} fill={col.line} fillRule="evenodd" filter={`url(#er${uid})`} />
+          </g>
+        ) : (
+          <path key={i} d={l.d} fill={col[l.c]} fillRule="evenodd" filter={l.c === 'ear' ? `url(#v${uid}e)` : undefined} />
+        ),
+      )}
     </g>
   );
 
@@ -144,6 +147,9 @@ export function DogPose({
       <defs>
         {colors && <FurFilter id={`f${uid}`} c={colors} />}
         {kind !== 'anda' && <DogShade id={`v${uid}`} c={dc} />}
+        <filter id={`er${uid}`} x="-5%" y="-5%" width="110%" height="110%">
+          <feMorphology operator="erode" radius="3.4" />
+        </filter>
         <clipPath id={`cl${uid}`}>
           <path d={S.clothes} />
         </clipPath>
@@ -166,7 +172,8 @@ export function DogPose({
             <circle cx={S.w * 0.1} cy={S.h - 12} r="5" fill="rgba(255,255,255,0.75)" />
           </g>
         )}
-        <ellipse className={anim && kind === 'anda' ? (fast ? 'dogp-shadow is-fast' : 'dogp-shadow') : undefined} style={{ transformOrigin: `${S.w * 0.5}px ${S.h - 4}px` }} cx={S.w * 0.5} cy={S.h - 4} rx={S.w * 0.34} ry="4.6" fill="rgba(60,30,40,0.13)" />
+        {/* sombra no chão só andando (sentado e dormindo ele fica sem sombra embaixo) */}
+        {kind === 'anda' && <ellipse className={anim ? (fast ? 'dogp-shadow is-fast' : 'dogp-shadow') : undefined} style={{ transformOrigin: `${S.w * 0.5}px ${S.h - 4}px` }} cx={S.w * 0.5} cy={S.h - 4} rx={S.w * 0.34} ry="4.6" fill="rgba(60,30,40,0.13)" />}
         <g
           className={anim ? (kind === 'anda' ? (fast ? 'dogp-bob is-fast' : 'dogp-bob') : kind === 'dorme' ? 'hami-sleep' : 'hami-breathe') : undefined}
           style={{ transformOrigin: `${S.w / 2}px ${S.h}px` }}
