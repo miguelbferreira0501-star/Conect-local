@@ -1507,3 +1507,14 @@ span.tcal-ico { background: transparent; }
 .sb-pup-hit { position: absolute; left: 18%; width: 64%; top: -24px; height: 120px; z-index: 5; background: none; border: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 .sb-pup-hit:disabled { cursor: default; }
 .sb-pup-hit .sb-tap { top: auto; bottom: 6px; left: 78%; width: 42px; height: 42px; margin-left: -21px; }
+
+/* Final da história: corações, luz quentinha e a tela "esquentando" ao levar ele para casa */
+.sb-hearts { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.sb-hearts .sb-heart { text-shadow: 0 2px 6px rgba(255, 90, 130, 0.35); }
+.sb-glow { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 74%, rgba(255, 214, 150, 0.6), rgba(255, 190, 120, 0.18) 45%, rgba(255, 190, 120, 0) 72%); transition: opacity 1.2s ease, background-color 0.9s ease; }
+.sb-glow.is-on { opacity: 1; }
+.sb-glow.is-full { z-index: 20; background-color: #fff4e6; }
+.sb-espera .sb-cone, .sb-casa .sb-cone { animation: none; opacity: 1; filter: saturate(1.3) brightness(1.1); }
+.sb-home-btn { animation: sx-in 500ms ease both, sb-home-pulse 1.6s ease-in-out 0.8s infinite; }
+@keyframes sb-home-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+@media (prefers-reduced-motion: reduce) { .sb-home-btn { animation: none; } .sb-glow { transition: none; } }
