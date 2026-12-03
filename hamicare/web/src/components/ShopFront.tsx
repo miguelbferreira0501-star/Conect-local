@@ -10,7 +10,7 @@ import type { Outfit } from '../types';
 
 export type ShopId = 'vendinha' | 'roupas' | 'casa' | 'comida' | 'baus';
 
-const O = (chapeu: string, roupa: string, acessorio: string): Outfit => ({ chapeu, oculos: null, roupa, acessorio, efeito: null });
+const O = (chapeu: string | null, roupa: string, acessorio: string): Outfit => ({ chapeu, oculos: null, roupa, acessorio, efeito: null });
 
 interface ShopLook {
   name: string;
@@ -26,7 +26,7 @@ interface ShopLook {
 export const SHOPS: Record<ShopId, ShopLook> = {
   vendinha: {
     name: 'Vendinha do {pet}',
-    outfit: O('bone-rosa', 'avental-vendinha', 'm-sacola'),
+    outfit: O(null, 'avental-vendinha', 'm-sacola'),
     awning: ['#FF86AC', '#FFFFFF'],
     wall: '#FFF3E8',
     wall2: '#FFE6D4',
