@@ -1,7 +1,7 @@
 // História do começo: o filhotinho da caixa de papelão. Numa esquina fria, à noite, embaixo de um
 // poste, alguém deixou uma caixinha com um bilhete "me leva?". Dentro está um filhote bem pequeno,
 // tremendo e triste. A pessoa chega perto, faz carinho devagar (ele tem medo no começo), ele confia,
-// a chuva para e ele fica esperando, abanando o rabinho tímido. Só quando a pessoa leva ele para casa
+// a chuva para e ele fica esperando, com a cabecinha inclinada. Só quando a pessoa leva ele para casa
 // ele explode de alegria. É o mesmo filhote do começo ao fim. Ilustração plana própria; o texto aparece
 // letra por letra.
 import { useEffect, useRef, useState } from 'react';
