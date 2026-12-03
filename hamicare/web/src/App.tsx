@@ -24,7 +24,8 @@ import { SettingsSheet } from './screens/Settings';
 import { Evolution } from './screens/Evolution';
 import { GuardianHost } from './components/Guardian';
 import { Paywall } from './screens/Paywall';
-import { AccountSection } from './screens/Account';
+import { AccountSection, SyncChoiceModal } from './screens/Account';
+import { AccountGate } from './components/AccountGate';
 import { captureRef, useAccount } from './lib/account';
 import { ResetPassword } from './screens/ResetPassword';
 import { LegalHost } from './components/Legal';
@@ -70,8 +71,12 @@ export default function App() {
   const s = useApp();
   // Ao abrir o app já logado, confere a conta e liga o backup e a carteira do servidor
   // (antes isso só acontecia ao abrir Missões, Amigos ou Ajustes).
-  useAccount();
+  const acc = useAccount();
   const account = <AccountSection />;
+  // Conta obrigatória: quem usa o app instalado sem conta vê a tela de criar conta (só some com a conta
+  // criada; se o servidor cair na hora, dá para continuar e ela volta na próxima vez que abrir o app).
+  const [skipAccount, setSkipAccount] = useState(false);
+  const needAccount = acc.ready && acc.online && !acc.user && !skipAccount;
   const [tab, setTab] = useState<Tab>(initialTab);
   const [settings, setSettings] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -217,6 +222,9 @@ export default function App() {
       <GrowthContext.Provider value={growth.scale}>
         <Onboarding />
         <ResetPassword />
+        <div className="relative z-[64]">
+          <SyncChoiceModal />
+        </div>
         <LegalHost />
         <Toaster />
       </GrowthContext.Provider>
@@ -267,11 +275,15 @@ export default function App() {
       </Sheet>
       {current?.type === 'level' ? <LevelUpScreen c={current} onClose={() => setQueue((q) => q.slice(1))} /> : <CelebrationModal c={current} onClose={() => setQueue((q) => q.slice(1))} />}
       {current?.type === 'streak' && <StreakScreen count={current.count} hammer={current.hammer} onClose={() => setQueue((q) => q.slice(1))} onShare={(photo) => (setQueue((q) => q.slice(1)), shareTo({ kind: 'foto', photo }))} />}
-      {showWelcome && <DailyWelcome onClose={markWelcomed} />}
+      {showWelcome && !needAccount && <DailyWelcome onClose={markWelcomed} />}
+      {needAccount && <AccountGate onSkip={() => setSkipAccount(true)} />}
       <ResetPassword />
+      <div className="relative z-[64]">
+        <SyncChoiceModal />
+      </div>
       <LegalHost />
       <GoalDone />
-      {!showWelcome && <MoodCheckinHost />}
+      {!showWelcome && !needAccount && <MoodCheckinHost />}
       <GuardianHost />
       <DuoSync />
       {recap && <RecapScreen month={recap} onClose={() => setRecap(null)} />}

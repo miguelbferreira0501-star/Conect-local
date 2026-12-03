@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Cloud, LogOut, Shield } from 'lucide-react';
+import { Cloud, Eye, EyeOff, LogOut, Shield } from 'lucide-react';
 import { Modal, Seg, toast } from '../components/ui';
 import { Hamster } from '../components/Hamster';
 import { LegalLinks } from '../components/Legal';
@@ -38,7 +38,6 @@ export function AccountSection() {
       ) : (
         <AuthForm />
       )}
-      <SyncChoiceModal />
       {admin && <Admin onClose={() => setAdmin(false)} />}
     </Group>
   );
@@ -97,17 +96,24 @@ function LoggedIn({ user, onAdmin }: { user: User; onAdmin: () => void }) {
   );
 }
 
-function AuthForm() {
+export type AuthResult = 'nuvem' | 'aparelho' | 'escolher';
+
+/** Formulário de criar conta / entrar. Usado no começo do app (obrigatório), no aviso para quem ainda não
+ *  tem conta e nos ajustes. `name`/`ageGroup` vêm do começo quando a pessoa ainda não terminou as perguntas. */
+export function AuthForm({ name, ageGroup, initialMode = 'criar', gate, onDone, onOffline }: { name?: string; ageGroup?: User['ageGroup']; initialMode?: 'entrar' | 'criar'; gate?: boolean; onDone?: (r: AuthResult) => void; onOffline?: () => void }) {
   const s = useApp();
-  const [mode, setMode] = useState<'entrar' | 'criar'>('criar');
+  const [mode, setMode] = useState<'entrar' | 'criar'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
   const [terms, setTerms] = useState(false);
   const [health, setHealth] = useState(false);
   const [busy, setBusy] = useState(false);
   const [forgot, setForgot] = useState(false);
-  const isKid = s.profile.ageGroup === 'ate12';
+  const age = ageGroup ?? s.profile.ageGroup;
+  const isKid = age === 'ate12';
   if (forgot) return <ForgotForm initialEmail={email} onBack={() => setForgot(false)} />;
+  const emailOk = /^\S+@\S+\.\S+$/.test(email.trim());
   return (
     <form
       className="grid gap-3"
@@ -115,24 +121,37 @@ function AuthForm() {
         e.preventDefault();
         setBusy(true);
         try {
-          const r = mode === 'criar' ? await register({ name: s.profile.name || 'Alguém', email, password, ageGroup: s.profile.ageGroup, guardianConsent: isKid }) : await login(email, password);
+          const r =
+            mode === 'criar'
+              ? await register({ name: (name ?? s.profile.name).trim() || 'Alguém', email: email.trim(), password, ageGroup: age, guardianConsent: isKid })
+              : await login(email.trim(), password);
           if (r !== 'escolher') toast(r === 'nuvem' ? 'Progresso recuperado da nuvem!' : 'Conta pronta. Seu progresso está salvo na nuvem.');
+          onDone?.(r);
         } catch (err) {
-          toast(err instanceof ApiError ? err.message : 'Não deu certo agora.');
+          if (err instanceof ApiError) toast(err.message);
+          else {
+            toast('Não conseguimos falar com o Lumbi agora. Confira a internet e tente de novo.');
+            onOffline?.();
+          }
         } finally {
           setBusy(false);
         }
       }}
     >
-      <p className="text-[14px] text-muted">Com conta, seu progresso é salvo na nuvem automaticamente e você pode adicionar amigos. Sem conta, tudo fica só neste aparelho.</p>
+      {!gate && <p className="text-[14px] text-muted">Com conta, seu progresso é salvo na nuvem automaticamente e você pode adicionar amigos. Sem conta, tudo fica só neste aparelho.</p>}
       <Seg value={mode} onChange={setMode} label="Conta" options={[{ id: 'criar', label: 'Criar conta' }, { id: 'entrar', label: 'Já tenho conta' }]} />
       <label className="grid gap-1" htmlFor="acc-email">
         <span className="text-[14px] font-extrabold">E-mail</span>
-        <input id="acc-email" type="email" autoComplete="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input id="acc-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" className="field" placeholder="voce@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
       </label>
       <label className="grid gap-1" htmlFor="acc-pass">
-        <span className="text-[14px] font-extrabold">Senha</span>
-        <input id="acc-pass" type="password" autoComplete={mode === 'criar' ? 'new-password' : 'current-password'} minLength={8} className="field" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <span className="text-[14px] font-extrabold">Senha{mode === 'criar' && <span className="font-semibold text-muted"> (mínimo 8 caracteres)</span>}</span>
+        <span className="relative block">
+          <input id="acc-pass" type={show ? 'text' : 'password'} autoComplete={mode === 'criar' ? 'new-password' : 'current-password'} minLength={8} className="field w-full !pr-12" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <button type="button" className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-xl text-muted" onClick={() => setShow((v) => !v)} aria-label={show ? 'Esconder senha' : 'Mostrar senha'}>
+            {show ? <EyeOff size={20} /> : <Eye size={20} />}
+          </button>
+        </span>
       </label>
       {mode === 'criar' && (
         <>
@@ -151,8 +170,8 @@ function AuthForm() {
           </label>
         </>
       )}
-      <button className="btn btn-primary" type="submit" disabled={busy || !email || password.length < 8 || (mode === 'criar' && !(terms && health))}>
-        {mode === 'criar' ? 'Criar conta' : 'Entrar'}
+      <button className="btn btn-primary" type="submit" disabled={busy || !emailOk || password.length < 8 || (mode === 'criar' && !(terms && health))}>
+        {busy ? (mode === 'criar' ? 'Criando…' : 'Entrando…') : mode === 'criar' ? 'Criar conta' : 'Entrar'}
       </button>
       {mode === 'entrar' && (
         <button type="button" className="justify-self-center text-[14px] font-extrabold text-muted underline underline-offset-4" onClick={() => setForgot(true)}>

@@ -6,7 +6,6 @@ import { Hamster } from '../components/Hamster';
 import { checkReset, finishReset } from '../lib/account';
 import { ApiError } from '../lib/social/api';
 import { useApp } from '../lib/store';
-import { SyncChoiceModal } from './Account';
 
 /** Pega o código do link uma vez e tira da barra de endereço (não fica no histórico nem em capturas de tela). */
 function takeToken(): string | null {
@@ -66,8 +65,8 @@ export function ResetPassword() {
   const mismatch = again.length > 0 && again !== password;
 
   return (
-    <>
-      <SyncChoiceModal />
+    // por cima da tela de criar conta (quem abre o link ainda não está logado)
+    <div className="relative z-[64]">
       <Modal open={stage !== 'pronto'} onClose={stage === 'form' ? () => {} : close} label="Criar senha nova">
         <div className="grid gap-3 p-5">
           <div className="flex items-center gap-3">
@@ -119,6 +118,6 @@ export function ResetPassword() {
           )}
         </div>
       </Modal>
-    </>
+    </div>
   );
 }

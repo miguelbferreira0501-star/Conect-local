@@ -20,7 +20,7 @@ export function LegalHost() {
   }, []);
   const doc = LEGAL[id ?? last];
   return (
-    <Sheet open={!!id} onClose={() => setId(null)} title={doc.title}>
+    <Sheet top open={!!id} onClose={() => setId(null)} title={doc.title}>
       <article className="legal grid gap-4 pb-6">
         <p className="text-[13px] font-bold text-muted">Versão de {formatLegalDate(LEGAL_INFO.atualizado)}</p>
         <div className="legal-summary grid gap-2 rounded-3xl p-4">
