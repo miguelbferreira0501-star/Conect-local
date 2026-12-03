@@ -122,19 +122,17 @@ export interface HamsterProps {
 const EYE = { l: 69.2, r: 126.2, y: 62.6, rx: 7, ry: 9.8 };
 /** Tamanho de cada olho: o da esquerda (o mais longe) é um pouco mais estreito, como na arte. */
 const EYE_SZ = [
-  { rx: 6.3, ry: 9.8 },
-  { rx: 7.9, ry: 9.9 },
+  { rx: 7.2, ry: 9.8 },
+  { rx: 7.2, ry: 9.8 },
 ] as const;
 const FACE_CX = 97.7;
-/** Leva o rostinho (desenhado de frente) para o rosto de três-quartos da arte: menor, inclinado e mais à esquerda. */
+/** Rostinho na cabeça de três-quartos: de frente, no meio da cabeça, olhando para quem usa o app. */
 export const FACE_3Q =
-  "translate(83.85 64.7) rotate(9.5) scale(0.856) translate(-97.7 -62.6)";
+  "translate(95.5 64.5) scale(0.88) translate(-97.7 -62.6)";
 /** Leva chapéus e capuzes (feitos para a cabeça antiga) para a cabeça nova. */
 const HEAD_3Q = "translate(40.1 12.4) scale(0.96) translate(-39.7 -11.7)";
 /** Leva as roupas (feitas para o corpo antigo, mais à esquerda) para o corpo novo. */
 const BODY_3Q = "translate(63.2 0) scale(0.952 1) translate(-55.4 0)";
-/** Focinho e boca ficam um pouco mais para o lado da virada (três-quartos). */
-const MOUTH_T = "translate(-5 3.4)";
 /** Quadro do rosto para chapéus, óculos, fones e capuz: olhos em 100 ± 25 na altura 80. */
 const FACE = {
   cx: FACE_CX,
@@ -202,7 +200,7 @@ const GEO_3Q: DogGeo = {
   face: FACE_3Q,
   head: HEAD_3Q,
   body: BODY_3Q,
-  mouth: MOUTH_T,
+  mouth: NO_T,
   piv: PIV,
   skirt: SKIRT,
   sleeve: SLEEVE,
@@ -210,8 +208,8 @@ const GEO_3Q: DogGeo = {
   headBox: HEAD,
   eyes: EYE_SZ,
   cheeks: [
-    { cx: 55, cy: 77.2, rx: 12.6, ry: 13.6 },
-    { cx: 140.8, cy: 77.2, rx: 14.2, ry: 14.6 },
+    { cx: 57.5, cy: 76.5, rx: 13.2, ry: 14 },
+    { cx: 137.9, cy: 76.5, rx: 13.2, ry: 14 },
   ],
 };
 /** De frente: o desenho de antes (sem contorno), com o rostinho no meio e as duas orelhas na frente. */
