@@ -438,13 +438,21 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             </ul>
           </div>
         ))}
+        {/* + para adicionar tarefas enquanto ainda tem tarefa para fazer (some quando acaba tudo) */}
+        {tasks.length > 0 && done < tasks.length && (
+          <div className="hc-add-row">
+            <button className="hc-alldone-add is-small" onClick={() => setAddOpen(true)} aria-label="Adicionar tarefa">
+              <Plus size={26} strokeWidth={3} />
+            </button>
+          </div>
+        )}
         {tasks.length > 0 && done >= tasks.length && (
-          <div className="hc-alldone">
-            <PetAct t="danca" size={130} quiet />
+          // tudo feito: sem animação, só o "Uhuul!" e o + para adicionar mais
+          <div className="hc-alldone is-done">
             <p>
-              <b>Uhuul!</b> Tarefas de hoje concluídas!
+              <b>Uhuul!</b>
             </p>
-            <button className="hc-alldone-add" onClick={() => setAddOpen(true)} aria-label="Adicionar mais tarefas">
+            <button className="hc-alldone-add" onClick={() => setAddOpen(true)} aria-label="Tarefas de hoje concluídas. Adicionar mais tarefas">
               <Plus size={30} strokeWidth={3} />
             </button>
           </div>
