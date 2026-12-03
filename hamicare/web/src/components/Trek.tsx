@@ -11,7 +11,8 @@ import { shade } from './Furniture';
 import { Glyph } from './art';
 import { Seed } from './ui';
 import { PetAct } from './LivePet';
-import { StickerDogFace } from './Stickers';
+import { SouvenirCard } from './SouvenirCard';
+import { TripScene } from './TripScene';
 import type { State } from '../types';
 
 // O Lumbi passeando de mochilinha (WalkingHami.tsx).
@@ -562,29 +563,22 @@ export function TrekUnpack({ result, onClose }: { result: TrekResult | null; onC
   const s = useApp();
   const [step, setStep] = useState<'mala' | 'verso' | 'frente' | 'fim' | 'volta'>('mala');
   const [pick, setPick] = useState<0 | 1 | null>(null);
+  const [flipping, setFlipping] = useState(false);
   useEffect(() => {
-    if (result) (setStep('mala'), setPick(null));
+    if (result) (setStep('mala'), setPick(null), setFlipping(false));
   }, [result]);
   if (!result) return null;
   const tale = TREK_TALES[Math.abs(result.tale) % TREK_TALES.length] ?? TREK_TALES[0];
   const food = itemById(result.food);
   const dark = step === 'frente' || step === 'fim';
   const home = step === 'volta';
-  const card = (
-    <div className="unp-card is-front">
-      <div className="unp-card-art">
-        <TrekScene theme={result.place} height={210} still>
-          <WalkingHami fur={s.pet.fur} outfit={s.pet.outfit} size={96} still />
-        </TrekScene>
-      </div>
-      <b>{placeName(result.place)}</b>
-    </div>
-  );
+  const card = <SouvenirCard place={result.place} count={result.cards} fur={s.pet.fur} flipped big />;
+
   return (
     <div className={`unp ${dark ? 'is-dark' : ''} ${home ? 'is-home' : ''}`} role="dialog" aria-modal="true" aria-label="A mala da viagem">
       {!dark && !home && (
         <div className="unp-top" aria-hidden="true">
-          <TrekScene theme={result.place} height={120} still />
+          <TripScene theme={result.place} height={120} still />
         </div>
       )}
       {step === 'mala' && (
@@ -600,19 +594,23 @@ export function TrekUnpack({ result, onClose }: { result: TrekResult | null; onC
         <div className="unp-body">
           <h2>{s.pet.name} trouxe um cartão de lembrança</h2>
           <p className="unp-sub">Toda vez que ele volta de uma viagem, você ganha 1 cartão do lugar por onde ele passou.</p>
-          <div className="unp-card is-back">
-            <span className="stk">
-              <StickerDogFace size={86} />
-            </span>
-            <i>Lumbi</i>
-          </div>
+          <SouvenirCard place={result.place} count={result.cards} fur={s.pet.fur} flipped={flipping} />
           <p className="unp-plus">
             Cartão de lembrança +1 · você tem {result.cards} de {placeName(result.place)}
           </p>
           <span className="unp-mala">
             <Suitcase size={70} />
           </span>
-          <button className="unp-btn" data-sound="conquista" onClick={() => setStep('frente')}>
+          <button
+            className="unp-btn"
+            data-sound="conquista"
+            disabled={flipping}
+            onClick={() => {
+              // vira a carta em 3D e só depois mostra a historinha
+              setFlipping(true);
+              window.setTimeout(() => setStep('frente'), 1300);
+            }}
+          >
             Virar
           </button>
         </div>
@@ -620,7 +618,7 @@ export function TrekUnpack({ result, onClose }: { result: TrekResult | null; onC
       {step === 'frente' && (
         <div className="unp-body">
           <p className="unp-story">{tale.s}</p>
-          <div className="unp-flip">{card}</div>
+          {card}
           <h2>
             {s.pet.name} {tale.q}
           </h2>

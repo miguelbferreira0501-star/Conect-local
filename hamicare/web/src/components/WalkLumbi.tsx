@@ -24,6 +24,11 @@ const BOX = {
   rabo: [308, 762, 219, 242],
 } as const;
 const HIP = { x: 670, y: 1000 };
+/** Passo: metade do passo, altura que o pé sobe, comprimento da perna e quanto do ciclo o pé fica no chão. */
+const STRIDE = 56;
+const LIFT = 30;
+const LEG_LEN = 176;
+const STANCE = 0.6;
 /** Distância entre o quadril da perna da frente e o da de trás. */
 const BACK = 120;
 const NECK = { x: 640, y: 640 };
@@ -68,23 +73,33 @@ export function WalkLumbi({ width = 160, walking = true, speed = 1, className = 
       last = now;
       const t = (now - t0) / 1000;
       const w = walking && !still ? 1 : 0;
-      const p = (t / (0.9 / speed)) * Math.PI * 2; // um ciclo = 2 passos
-      const sp = Math.sin(p);
-      const cp = Math.cos(p);
-      // corpo: sobe nos cruzamentos das pernas, desce no apoio
-      const up = w ? 0.5 - 0.5 * Math.cos(2 * p) : 0.5 + 0.5 * Math.sin(t * 2);
-      const bob = -(w ? 10 : 3) * up;
-      const sq = 1 + (w ? 0.022 : 0.01) * (up - 0.5) * 2;
-      const lean = w ? 2 + 1.2 * Math.sin(2 * p) : 0;
+      const T = 0.9 / speed; // um ciclo = 2 passos
+      const u = (t / T) % 1;
+      const p = u * Math.PI * 2;
+      // Cada perna: 60% do ciclo apoiada (o pé fica plano e vai para trás na velocidade do chão) e 40% no ar
+      // (o pé sobe, vai para a frente e pousa, com a pontinha levantando de leve).
+      const legAt = (v: number) => {
+        const k = ((v % 1) + 1) % 1;
+        if (k < STANCE) return { x: STRIDE * (1 - (2 * k) / STANCE), lift: 0, toe: 0 };
+        const s = (k - STANCE) / (1 - STANCE);
+        const e = s * s * (3 - 2 * s);
+        return { x: -STRIDE + 2 * STRIDE * e, lift: LIFT * Math.sin(Math.PI * s), toe: -7 * Math.sin(Math.PI * s) * (1 - s * 0.5) };
+      };
+      const fF = w ? legAt(u) : { x: 0, lift: 0, toe: 0 };
+      const fB = w ? legAt(u + 0.5) : { x: 0, lift: 0, toe: 0 };
+      // corpo: mais alto quando passa por cima da perna apoiada, mais baixo quando os dois pés tocam o chão
+      const up = w ? 0.5 + 0.5 * Math.cos(4 * Math.PI * (u - STANCE / 2)) : 0.5 + 0.5 * Math.sin(t * 2);
+      const bob = -(w ? 11 : 3) * up;
+      const sq = 1 + (w ? 0.02 : 0.01) * (up - 0.5) * 2;
+      const lean = w ? 2.5 + 0.8 * Math.sin(4 * Math.PI * u) : 0;
       tf('body', `translate(0 ${bob.toFixed(2)}) ${rot(lean, { x: HIP.x, y: 1170 })} translate(${HIP.x} 1170) scale(${(2 - sq).toFixed(4)} ${sq.toFixed(4)}) translate(${-HIP.x} -1170)`);
-      // pernas: o pé que vai para a frente levanta
-      const a = 15 * sp * w;
-      const liftF = -18 * Math.pow(Math.max(0, cp), 1.5) * w;
-      const liftB = -18 * Math.pow(Math.max(0, -cp), 1.5) * w;
-      tf('legF', `translate(${HIP.x} ${(HIP.y + liftF).toFixed(2)}) rotate(${(-a).toFixed(2)})`);
-      tf('legB', `translate(${HIP.x - BACK} ${(HIP.y + liftB).toFixed(2)}) rotate(${a.toFixed(2)})`);
+      // pernas: inclinadas (skew) para o pé continuar plano; no ar o pé sobe e gira um pouquinho
+      const legT = (hx: number, f: { x: number; lift: number; toe: number }) =>
+        `translate(${hx} ${(HIP.y + bob * 0.35 - f.lift).toFixed(2)}) skewX(${((Math.atan2(f.x, LEG_LEN) * 180) / Math.PI).toFixed(2)}) rotate(${f.toe.toFixed(2)} 0 ${LEG_LEN})`;
+      tf('legF', legT(HIP.x, fF));
+      tf('legB', legT(HIP.x - BACK, fB));
       // bracinho ao contrário da perna da frente
-      tf('arm', rot(w ? 16 * sp : 3 * Math.sin(t * 2), ARM));
+      tf('arm', rot(w ? (-14 * fF.x) / STRIDE : 3 * Math.sin(t * 2), ARM));
       // cabeça: atrasada em relação ao corpo e balançando
       const pl = 2 * (p - 0.6);
       const hRot = w ? -1.5 + 2.4 * Math.sin(pl) : 1.6 * Math.sin(t * 1.3);

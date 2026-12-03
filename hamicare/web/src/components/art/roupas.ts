@@ -7,7 +7,7 @@ for (const [path, url] of Object.entries(files)) URL_OF[path.split('/').pop()!.r
 
 /** Onde a roupa fica no desenho (x, y, largura, altura na caixa 0..200 do Lumbi). */
 const PLACE: Record<string, { box: [number, number, number, number]; full: boolean }> = {
-  'moletom-urso': { box: [35.35, 112.70, 127.34, 80.08], full: false },
+  'moletom-urso': { box: [19.73, 92.58, 167.58, 97.85], full: false },
   'jardineira': { box: [47.07, 97.07, 104.49, 84.38], full: false },
   'sueter-trancas': { box: [39.65, 90.62, 118.75, 83.20], full: false },
   'capa-chuva': { box: [37.50, 90.82, 124.41, 101.76], full: false },
@@ -19,18 +19,18 @@ const PLACE: Record<string, { box: [number, number, number, number]; full: boole
   'sueter-natal': { box: [37.89, 90.82, 124.41, 101.76], full: false },
   'cardiga-perolas': { box: [41.60, 94.34, 116.60, 75.59], full: false },
   'macacao-dino': { box: [42.97, 97.07, 144.73, 86.33], full: false },
-  'capuz-dino': { box: [34.77, -14.26, 127.34, 112.89], full: false },
+  'capuz-dino': { box: [34.96, -14.26, 126.95, 117.97], full: false },
   'jaleco-chef': { box: [40.23, 87.11, 120.70, 105.86], full: false },
-  'chef': { box: [49.80, -35.35, 101.76, 61.91], full: false },
+  'chef': { box: [48.24, -35.55, 102.93, 96.09], full: false },
   'marinheiro-roupa': { box: [40.62, 92.77, 117.97, 82.23], full: false },
-  'chapeu-marinheiro': { box: [55.08, -9.77, 71.29, 40.23], full: false },
+  'chapeu-marinheiro': { box: [47.85, -9.38, 84.38, 70.12], full: false },
   'jaqueta-rock': { box: [37.70, 88.48, 123.83, 87.11], full: false },
-  'gorro-gatinho': { box: [30.08, -40.62, 136.52, 80.47], full: false },
-  'chapeu-cogumelo': { box: [2.34, -41.99, 193.16, 99.80], full: false },
-  'boina-pintor': { box: [69.53, -16.41, 117.58, 65.43], full: false },
-  'chapeu-palha': { box: [7.81, -21.29, 193.75, 94.92], full: false },
-  'coroa-flores': { box: [25.00, -11.13, 147.66, 49.41], full: false },
-  'oculos-dourados': { box: [41.80, 42.38, 112.50, 39.84], full: false },
+  'gorro-gatinho': { box: [30.27, -40.62, 136.13, 101.37], full: false },
+  'chapeu-cogumelo': { box: [2.54, -42.19, 192.77, 102.73], full: false },
+  'boina-pintor': { box: [65.23, -16.21, 121.48, 64.65], full: false },
+  'chapeu-palha': { box: [7.62, -21.29, 193.95, 82.03], full: false },
+  'coroa-flores': { box: [25.00, -10.94, 147.46, 71.48], full: false },
+  'oculos-dourados': { box: [43.75, 43.75, 107.42, 43.95], full: false },
   'cachecol-listrado': { box: [53.32, 95.70, 106.64, 76.95], full: false },
 };
 

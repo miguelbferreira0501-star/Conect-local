@@ -31,7 +31,8 @@ const idle = () => new Promise<void>((ok) => ((window as Window & { requestIdleC
 
 async function snap(svg: SVGSVGElement, size: number): Promise<string> {
   const clone = svg.cloneNode(true) as SVGSVGElement;
-  const k = Math.min(2, window.devicePixelRatio || 1);
+  // resolução alta: as miniaturas são ampliadas pela tela (até ~1,5×) em celulares de tela 3×
+  const k = Math.min(5, Math.max(3, window.devicePixelRatio || 1) * 1.5);
   // margem em volta (chapéus altos e laços passam do quadro do Lumbi): nada fica cortado na foto
   clone.setAttribute('viewBox', `${-PAD_X} ${-PAD_TOP} ${200 + 2 * PAD_X} ${200 + PAD_TOP}`);
   clone.setAttribute('width', String(size * BOX_W * k));
@@ -58,7 +59,7 @@ async function snap(svg: SVGSVGElement, size: number): Promise<string> {
 type Props = { fur: string; outfit: Outfit; size: number; mood?: PetMood; label?: string; growth?: number };
 
 export const StillPet = memo(function StillPet({ fur, outfit, size, mood = 'feliz', label = '', growth = 1 }: Props) {
-  const key = `v2|${fur}|${outfit.chapeu}|${outfit.oculos}|${outfit.roupa}|${outfit.acessorio}|${outfit.efeito ?? ''}|${mood}|${size}|${growth}`;
+  const key = `v3|${fur}|${outfit.chapeu}|${outfit.oculos}|${outfit.roupa}|${outfit.acessorio}|${outfit.efeito ?? ''}|${mood}|${size}|${growth}`;
   const [url, setUrl] = useState(() => cache.get(key) ?? null);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
