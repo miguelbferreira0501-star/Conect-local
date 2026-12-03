@@ -83,7 +83,6 @@ export const FLAT: Record<string, Draw> = {
       <>
         <Shadow cx={45} cy={134} rx={38} />
         {/* abajur */}
-        <ellipse cx="45" cy="22" rx="30" ry="18" fill="#FFF1B8" opacity="0.4" />
         <P d="M28 40 L34 12 H56 L62 40 Z" c={c2} r={6} />
         <rect x="30" y="34" width="30" height="6" rx="3" fill={dk(c2, 0.1)} />
         <rect x="42" y="40" width="6" height="14" rx="3" fill={dk(c2, 0.25)} />

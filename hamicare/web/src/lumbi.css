@@ -1080,17 +1080,17 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .home-room .trip { margin-top: calc(-1 * var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); }
 
 /* ===== Banners do Plus no Início: iguais aos modelos (arte fixa, sem animação) ===== */
-.pb-slide.pb-yellow, .pb-slide.pb-pink { min-height: 104px; padding: 12px 52px 16px 16px; border-radius: 26px; }
+.pb-slide.pb-yellow, .pb-slide.pb-pink { min-height: 84px; padding: 9px 46px 13px 14px; border-radius: 22px; }
 .pb-yellow { background: #fdd855 !important; color: #5a3416 !important; box-shadow: inset 0 0 0 3px #f6c64a !important; }
 .pb-pink { background: #fcaebd !important; color: #6e1f3c !important; box-shadow: inset 0 0 0 3px #f9a0b3 !important; }
-.pb-yellow .pb-chip, .pb-pink .pb-chip { background: rgba(255, 255, 255, 0.45); font-size: 11px; padding: 3px 10px; }
-.pb-yellow .pb-text b, .pb-pink .pb-text b { font-size: 17px !important; line-height: 1.12; }
+.pb-yellow .pb-chip, .pb-pink .pb-chip { background: rgba(255, 255, 255, 0.45); font-size: 10px; padding: 2px 8px; }
+.pb-yellow .pb-text b, .pb-pink .pb-text b { font-size: 15px !important; line-height: 1.12; }
 .pb-yellow .pb-go { background: #6b3a1c; color: #fff; }
 .pb-pink .pb-go { background: #fff; color: #f0558a; }
 /* arte do banner: o Lumbi em vetor, inteiro (sem corte), de pé no rodapé da faixa */
-.pb-art:has(.pb-img) { right: 44px; }
-.pb-img { display: block; height: 100%; width: auto; max-width: 52vw; object-fit: contain; object-position: right bottom; user-select: none; -webkit-user-drag: none; }
-.pb-img.is-par { height: auto; max-height: 90%; max-width: 46vw; align-self: center; }
+.pb-art:has(.pb-img) { right: 40px; }
+.pb-img { display: block; height: 100%; width: auto; max-width: min(44vw, 190px); object-fit: contain; object-position: right bottom; user-select: none; -webkit-user-drag: none; }
+.pb-img.is-par { height: auto; max-height: 90%; max-width: min(40vw, 175px); align-self: center; }
 .pb-pink .pb-text { max-width: 50%; }
 
 /* ===== Crescer: botões no estilo de cartão com volume ===== */
