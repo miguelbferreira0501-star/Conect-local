@@ -1091,17 +1091,17 @@ span.tcal-ico { background: transparent; }
 @keyframes dog-arm-l { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(4deg); } 70% { transform: rotate(-2deg); } }
 @keyframes dog-arm-r { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(-4deg); } 70% { transform: rotate(2deg); } }
 .dog-wave { animation: dog-wave 0.8s ease-in-out infinite; }
-@keyframes dog-wave { 0%, 100% { transform: rotate(52deg); } 50% { transform: rotate(84deg); } }
+@keyframes dog-wave { 0%, 100% { transform: rotate(56deg); } 50% { transform: rotate(92deg); } }
 .dog-cheer-l { animation: dog-cheer-l 0.34s ease-in-out infinite alternate; }
 .dog-cheer-r { animation: dog-cheer-r 0.34s ease-in-out 0.08s infinite alternate; }
-@keyframes dog-cheer-l { from { transform: rotate(46deg); } to { transform: rotate(84deg); } }
-@keyframes dog-cheer-r { from { transform: rotate(-46deg); } to { transform: rotate(-84deg); } }
-.dog-hold-l { transform: rotate(-40deg); }
-.dog-hold-r { transform: rotate(40deg); }
+@keyframes dog-cheer-l { from { transform: rotate(48deg); } to { transform: rotate(90deg); } }
+@keyframes dog-cheer-r { from { transform: rotate(-4deg); } to { transform: rotate(-20deg); } }
+.dog-hold-l { transform: rotate(-30deg); }
+.dog-hold-r { transform: rotate(14deg); }
 .dog-paddle-l { animation: dog-paddle-l 0.3s ease-in-out infinite alternate; }
 .dog-paddle-r { animation: dog-paddle-r 0.3s ease-in-out 0.15s infinite alternate; }
-@keyframes dog-paddle-l { from { transform: rotate(20deg); } to { transform: rotate(60deg); } }
-@keyframes dog-paddle-r { from { transform: rotate(-20deg); } to { transform: rotate(-60deg); } }
+@keyframes dog-paddle-l { from { transform: rotate(30deg); } to { transform: rotate(70deg); } }
+@keyframes dog-paddle-r { from { transform: rotate(-4deg); } to { transform: rotate(-18deg); } }
 .dog-hop { animation: dog-hop 0.62s cubic-bezier(0.3, 0, 0.4, 1) infinite; }
 @keyframes dog-hop { 0%, 100% { transform: translateY(0) scale(1.04, 0.95); } 12% { transform: translateY(0) scale(0.97, 1.04); } 45% { transform: translateY(-20px) scale(1, 1); } 78% { transform: translateY(0) scale(1, 1); } }
 .dog-hop-shadow { transform-box: fill-box; transform-origin: center; animation: dog-hop-shadow 0.62s cubic-bezier(0.3, 0, 0.4, 1) infinite; }

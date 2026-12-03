@@ -969,8 +969,8 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .ll-stretch .dog-arm-idle-l { animation: ll-stretch-l 1.5s cubic-bezier(0.45, 0, 0.55, 1) 1 !important; }
 .ll-stretch .dog-arm-idle-r { animation: ll-stretch-r 1.5s cubic-bezier(0.45, 0, 0.55, 1) 1 !important; }
 .ll-stretch .live-body { animation: ll-stretch 1.5s cubic-bezier(0.45, 0, 0.55, 1) 1; }
-@keyframes ll-stretch-l { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(150deg); } }
-@keyframes ll-stretch-r { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(-150deg); } }
+@keyframes ll-stretch-l { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(118deg); } }
+@keyframes ll-stretch-r { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(-16deg); } }
 @keyframes ll-stretch { 0%, 100% { transform: scale(1, 1); } 30%, 70% { transform: scale(0.97, 1.05); } 85% { transform: scale(1.03, 0.97); } }
 @media (prefers-reduced-motion: reduce) { .ll-on .dog-wag, .ll-on .dog-ear-l, .ll-on .dog-ear-r, .ll-on .dog-arm-idle-l, .ll-on .dog-arm-idle-r, .ll-stretch .live-body { animation: none !important; } }
 

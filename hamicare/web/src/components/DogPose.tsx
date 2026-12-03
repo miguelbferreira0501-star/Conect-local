@@ -10,7 +10,7 @@ import andaPernaF from '../assets/dog/dog-anda-pernaF.webp';
 import andaPernaT from '../assets/dog/dog-anda-pernaT.webp';
 import { SPRITES } from './dogSprites';
 import { POSE_VEC, type PoseLayer } from './dogPoseVec';
-import { DOG_INK, FabricFilter, FurFilter, PetMotion, dogColors, shadeHex } from './Hamster';
+import { DOG_DEFAULT, DOG_INK, DogShade, FabricFilter, FurFilter, PetMotion, dogColors, shadeHex } from './Hamster';
 import { Clothes, costumeOf, garmentColor, garmentShape, sleeveOf } from './Wear';
 import { furById } from '../data/fur';
 import { itemById } from '../data/items';
@@ -108,19 +108,27 @@ export function DogPose({
   const anim = !still && motion;
 
   const tail = kind === 'senta' ? { href: '', box: SPRITES.senta.rabo, piv: [150, 150] } : kind === 'anda' ? { href: andaRabo, box: SPRITES.anda.rabo, piv: SPRITES.anda.pivRabo } : null;
-  // cores do desenho vetorial (a pelagem escolhida muda o corpo, o contorno e as orelhas)
+  // cores do desenho vetorial (a pelagem escolhida muda o corpo, a sombra e as orelhas). Como o Lumbi de pé,
+  // sem contorno forte: onde o desenho tinha linha fica só a sombra macia do pelo, e as bordas ganham volume.
+  const dc = colors ?? DOG_DEFAULT;
   const col: Record<PoseLayer['c'], string> = {
-    line: colors?.line ?? '#F3AF72',
-    body: colors?.body ?? '#FDEDD2',
-    ear: colors?.ear ?? '#BF7F48',
-    ink: DOG_INK,
-    cheek: '#FEB288',
+    line: dc.rim ?? dc.line,
+    body: dc.body,
+    ear: dc.ear,
+    ink: dc.dark ? '#17110F' : DOG_INK,
+    cheek: '#FDB08E',
     white: '#FFFFFF',
   };
   const vec = (L: readonly PoseLayer[], style?: CSSProperties) => (
     <g style={style}>
       {L.map((l, i) => (
-        <path key={i} d={l.d} fill={col[l.c]} fillRule="evenodd" />
+        <path
+          key={i}
+          d={l.d}
+          fill={col[l.c]}
+          fillRule="evenodd"
+          filter={l.c === 'line' ? `url(#v${uid}b)` : l.c === 'ear' ? `url(#v${uid}e)` : undefined}
+        />
       ))}
     </g>
   );
@@ -129,6 +137,7 @@ export function DogPose({
     <svg viewBox={`0 0 ${S.w} ${S.h}`} width={width} height={height} role="img" aria-label={label ?? 'Mascote'} className="block overflow-visible">
       <defs>
         {colors && <FurFilter id={`f${uid}`} c={colors} />}
+        {kind !== 'anda' && <DogShade id={`v${uid}`} c={dc} />}
         <clipPath id={`cl${uid}`}>
           <path d={S.clothes} />
         </clipPath>

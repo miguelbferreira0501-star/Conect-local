@@ -1,7 +1,8 @@
-// O mascote: o cachorrinho creme de orelhas caramelo, desenhado em vetor (dogVec.ts) a partir da arte dele,
-// em partes (cabeça, orelhas, corpo, bracinhos e rabo). Cada parte tem o seu pivô, então ele respira, mexe a cabeça,
-// abana o rabo, balança as orelhas e acena de verdade. O rostinho é desenhado no mesmo traço da folha de
-// expressões, e as roupas vestem o contorno do corpo dele (com manga nos bracinhos).
+// O mascote: o cachorrinho creme de orelhas caramelo, desenhado em vetor (dogVec.ts) a partir da arte dele, de
+// três-quartos (virado um pouquinho para a esquerda, com o rabo aparecendo atrás). Sem contorno no corpo: o volume
+// vem de um sombreado macio nas bordas de cada parte; só as patinhas e os pés têm tracinho. Em partes (cabeça,
+// orelhas, corpo, bracinhos e rabo), cada uma com o seu pivô: ele respira, mexe a cabeça, abana o rabo, balança
+// as orelhas e acena de verdade. O rostinho é o da folha de expressões, girado para o rosto de três-quartos.
 import { roupaSprite } from './art/roupas';
 import {
   createContext,
@@ -40,8 +41,9 @@ import type { Outfit, PetMood } from "../types";
 import type { Condition, HamiProp } from "../lib/hamiDay";
 
 /** Tinta do rostinho (olhos, focinho e boca), tirada do desenho. */
-export const DOG_INK = "#5B3D2F";
-const BLUSH = "#FEB587";
+export const DOG_INK = "#523328";
+const INK_BASE = DOG_INK;
+const BLUSH = "#FDB08E";
 
 /** Escurece uma cor #rrggbb (para punhos, bainhas e dobras). */
 export function shadeHex(hex: string, t: number) {
@@ -117,9 +119,23 @@ export interface HamsterProps {
 }
 
 // ---------- Geometria (quadro 0–200; pezinhos em y≈192) ----------
-/** Olhos e rosto no desenho. */
-const EYE = { l: 69.2, r: 126.2, y: 62.6, rx: 6.25, ry: 8.65 };
+/** Olhos no quadro do rostinho (o rosto é desenhado de frente e depois girado para o de três-quartos). */
+const EYE = { l: 69.2, r: 126.2, y: 62.6, rx: 7, ry: 9.8 };
+/** Tamanho de cada olho: o da esquerda (o mais longe) é um pouco mais estreito, como na arte. */
+const EYE_SZ = [
+  { rx: 6.3, ry: 9.8 },
+  { rx: 7.9, ry: 9.9 },
+] as const;
 const FACE_CX = 97.7;
+/** Leva o rostinho (desenhado de frente) para o rosto de três-quartos da arte: menor, inclinado e mais à esquerda. */
+export const FACE_3Q =
+  "translate(83.85 64.7) rotate(9.5) scale(0.856) translate(-97.7 -62.6)";
+/** Leva chapéus e capuzes (feitos para a cabeça antiga) para a cabeça nova. */
+const HEAD_3Q = "translate(40.1 12.4) scale(0.96) translate(-39.7 -11.7)";
+/** Leva as roupas (feitas para o corpo antigo, mais à esquerda) para o corpo novo. */
+const BODY_3Q = "translate(63.2 0) scale(0.952 1) translate(-55.4 0)";
+/** Focinho e boca ficam um pouco mais para o lado da virada (três-quartos). */
+const MOUTH_T = "translate(-5 3.4)";
 /** Quadro do rosto para chapéus, óculos, fones e capuz: olhos em 100 ± 25 na altura 80. */
 const FACE = {
   cx: FACE_CX,
@@ -133,15 +149,15 @@ const FACE_T = `translate(${FACE.cx} ${FACE.cy}) scale(${FACE.k}) translate(-100
 const HEAD_GEO = { top: 36, w: 50, h: 150, eyeY: 80 };
 /** Corpo (no quadro normal) para estampas das roupas, capas e efeitos: a gola fica logo abaixo do queixo. */
 const BODY_GEO = { top: 10, w: 48, h: 163, eyeY: 62 };
-const HEAD = { cx: FACE_CX, cy: 58, rx: 58, top: 12 };
+const HEAD = { cx: 95.5, cy: 58, rx: 55, top: 12 };
 /** Pivôs: pescoço, ombros, base das orelhas e do rabo. */
 const PIV = {
-  head: [100.4, 106] as const,
-  earL: [58, 27] as const,
-  earR: [143, 25] as const,
-  armL: [62.6, 111] as const,
-  armR: [134.6, 110.4] as const,
-  tail: [141, 160] as const,
+  head: [97, 104] as const,
+  earL: [63, 30] as const,
+  earR: [137, 35] as const,
+  armL: [74, 107] as const,
+  armR: [136, 126] as const,
+  tail: [145, 147] as const,
 };
 /** Barra das roupas: blusas acabam no quadril; vestidos descem mais. */
 const HEM_TOP =
@@ -150,18 +166,19 @@ const HEM_DRESS =
   "M0 0 H200 V185 C160 186 130 187 100 187 C70 187 40 186 0 185 Z";
 /** Saia do vestido: abre um pouco para os lados (as perninhas aparecem embaixo). */
 const SKIRT =
-  "M66 146 C60 160 54 172 50 183 Q100 191 150 183 C146 172 140 160 134 146 Z";
-/** Mangas: do ombro até o pulso (a patinha fica de fora). */
+  "M72 146 C66 160 60 172 56 183 Q105 191 154 183 C150 172 144 160 138 146 Z";
+/** Mangas: do ombro até o pulso (a patinha fica de fora). O bracinho da esquerda fica solto do lado do
+ *  corpo; o da direita fica apoiado na barriga. */
 const SLEEVE = {
-  l: "M20 90 L80 90 L80 126 L56 141.5 L28 128 Z",
-  r: "M120 90 L180 90 L172 128 L142.5 141.5 L118 126 Z",
+  l: "M30 88 H96 V118 L67.5 132.5 L45.5 125 Z",
+  r: "M108 104 H160 V134 L131 141 L110 137.5 Z",
 };
 const CUFF = {
-  l: "M41.5 134.5 Q49 142 58 139.8",
-  r: "M139.5 139.6 Q148.5 142 156 134",
+  l: "M47 125.6 Q57.5 131.6 67.6 132.2",
+  r: "M117.6 137.6 Q131 142 144.4 134.8",
 };
 /** Patinhas (pontas dos bracinhos), para coisas seguras na mão. */
-const PAW = { l: [46, 146.5] as const, r: [151.5, 146.5] as const };
+const PAW = { l: [57, 139.5] as const, r: [131.5, 145] as const };
 /** Roupas sem manga (o bracinho fica de fora). */
 const NO_SLEEVE = new Set([
   "regata",
@@ -176,23 +193,41 @@ const NO_SLEEVE = new Set([
 ]);
 
 // ---------- Pelagens ----------
-/** Cores do cachorro em cada pelagem: corpo, contorno, orelhas/rabo e manchas. A 'caramelo' é o desenho original. */
-export function dogColors(
-  fur: Fur,
-): { body: string; line: string; ear: string; patch?: string } | null {
+/** Cores do cachorro em cada pelagem: corpo, sombra do pelo, orelhas/rabo, tracinhos das patas e manchas. */
+export interface DogColors {
+  body: string;
+  /** Tracinho das patinhas e dos pés (e o contorno das poses antigas). */
+  line: string;
+  ear: string;
+  /** Sombra macia nas bordas do corpo e das orelhas (dá o volume). */
+  rim?: string;
+  earRim?: string;
+  patch?: string;
+  belly?: string;
+  /** Pelagem escura: o rostinho ganha brilho e contorno claro para aparecer. */
+  dark?: boolean;
+}
+const lum = (hex: string) => {
+  const [r, g, b] = rgb(hex);
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+};
+function colorsOf(fur: Fur): DogColors {
+  const dark = lum(fur.body) < 0.4;
+  return {
+    body: fur.body,
+    rim: fur.shade,
+    ear: fur.ear,
+    earRim: shadeHex(fur.ear, 0.24),
+    line: dark ? mix(fur.body, "#FFFFFF", 0.3) : shadeHex(mix(fur.ear, fur.shade, 0.3), 0.06),
+    patch: fur.patch,
+    belly: fur.belly,
+    dark,
+  };
+}
+/** Cores de cada pelagem. A 'caramelo' (a creme de orelhas caramelo) é o desenho original: devolve null. */
+export function dogColors(fur: Fur): DogColors | null {
   if (fur.id === "caramelo") return null;
-  const body = fur.body;
-  const line = shadeHex(fur.shade, 0.06);
-  let ear = shadeHex(fur.shade, 0.3);
-  if (fur.pattern === "panda" || fur.id === "vaquinha" || fur.id === "cookies")
-    ear = fur.patch ?? ear;
-  else if (fur.pattern === "manchas") ear = fur.patch ?? ear;
-  else if (fur.id === "creme") ear = "#C98A55";
-  else if (fur.id === "mel") ear = "#A8622C";
-  else if (fur.id === "dourado") ear = "#C9862A";
-  else if (fur.id === "neve") ear = "#E8C9A8";
-  else if (fur.plus) ear = fur.ear;
-  return { body, line, ear, patch: fur.patch };
+  return colorsOf(fur);
 }
 
 /** Filtro que repinta o desenho pela luz de cada pixel: o creme vira a cor do corpo, o contorno vira o tom
@@ -240,14 +275,47 @@ export function FurFilter({
 }
 
 /** Cores do desenho original (pelagem caramelo). */
-export const DOG_DEFAULT = { body: "#FDEDD2", line: "#F3AF72", ear: "#BF7F48" };
-/** Uma parte do Lumbi desenhada em vetor: preenchimento e contorno (só onde a arte tem linha). */
-export function DogPartShape({ k, c, style }: { k: keyof typeof DOG_VEC; c: { body: string; line: string; ear: string }; style?: CSSProperties }) {
+export const DOG_DEFAULT: DogColors = colorsOf(furById("caramelo"));
+
+/** O volume do pelo (como um bichinho de pelúcia): sombra macia nas bordas de baixo e da direita de cada parte
+ *  e um brilho leve em cima à esquerda, de onde vem a luz. Um filtro para o pelo e outro para as orelhas. */
+export function DogShade({ id, c }: { id: string; c: DogColors }) {
+  const f = (fid: string, rim: string, glow: number) => (
+    <filter id={fid} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="b" />
+      <feOffset in="b" dx="-1.6" dy="-2.2" result="bo" />
+      <feComposite in="SourceAlpha" in2="bo" operator="arithmetic" k2="1" k3="-1" result="rim" />
+      <feFlood floodColor={rim} />
+      <feComposite in2="rim" operator="in" result="rc" />
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="b2" />
+      <feOffset in="b2" dx="2.4" dy="3" result="bo2" />
+      <feComposite in="SourceAlpha" in2="bo2" operator="arithmetic" k2={glow} k3={-glow} result="hi" />
+      <feFlood floodColor="#FFFFFF" floodOpacity="0.6" />
+      <feComposite in2="hi" operator="in" result="hc" />
+      <feMerge>
+        <feMergeNode in="SourceGraphic" />
+        <feMergeNode in="rc" />
+        <feMergeNode in="hc" />
+      </feMerge>
+    </filter>
+  );
+  return (
+    <>
+      {f(`${id}b`, c.rim ?? shadeHex(c.body, 0.1), c.dark ? 0.25 : 0.5)}
+      {f(`${id}e`, c.earRim ?? shadeHex(c.ear, 0.24), c.dark ? 0.08 : 0.12)}
+    </>
+  );
+}
+
+/** Uma parte do Lumbi desenhada em vetor: o pelo com volume (filtro `shade`, de DogShade) e, nas patinhas,
+ *  os tracinhos. */
+export function DogPartShape({ k, c, shade, style, lineOnly }: { k: keyof typeof DOG_VEC; c: DogColors; shade?: string; style?: CSSProperties; lineOnly?: boolean }) {
   const p = DOG_VEC[k];
+  const ear = p.tone === "ear";
   return (
     <g style={style}>
-      <path d={p.fill} fill={p.stroke ? c.body : c.ear} />
-      {p.stroke && <path d={p.stroke} fill="none" stroke={c.line} strokeWidth={p.t} strokeLinecap="round" strokeLinejoin="round" />}
+      {!lineOnly && <path d={p.fill} fill={ear ? c.ear : c.body} filter={shade ? `url(#${shade}${ear ? "e" : "b"})` : undefined} />}
+      {p.line && <path d={p.line} fill={c.line} />}
     </g>
   );
 }
@@ -318,7 +386,10 @@ export function Hamster({
       : null;
   const seam = garment ? shadeHex(garment, 0.16) : null;
   const dogC = colors ?? DOG_DEFAULT;
-  const part = (k: keyof typeof DOG_VEC, style?: CSSProperties) => <DogPartShape k={k} c={dogC} style={style} />;
+  // o bracinho apoiado na barriga é só o tracinho da patinha: sem sombra própria, para não marcar a barriga
+  const part = (k: keyof typeof DOG_VEC, style?: CSSProperties) => (
+    <DogPartShape k={k} c={dogC} shade={`v${uid}`} lineOnly={k === "bracoD"} style={style} />
+  );
   const wetStyle: CSSProperties | undefined = wet
     ? { filter: "saturate(0.88) brightness(0.94)" }
     : undefined;
@@ -386,6 +457,37 @@ export function Hamster({
               ? "hami-sleep"
               : "";
 
+  // o bracinho levantado (acenando, festa, pulando) fica na frente da cabeça para aparecer
+  const armUp = pose === "tchau" || pose === "festa" || pose === "pular";
+  const arm = (s: "l" | "r") => (
+            <g
+              key={s}
+              className={armCls(s)}
+              style={pivot(s === "l" ? PIV.armL : PIV.armR)}
+            >
+              {part(s === "l" ? "bracoE" : "bracoD", wetStyle)}
+              {sleeve && (
+                <g clipPath={`url(#a${s}${uid})`}>
+                  <g clipPath={`url(#sl${s}${uid})`} filter={`url(#t${uid})`}>
+                    <rect x="20" y="90" width="160" height="70" fill={sleeve} />
+                    <path
+                      d={s === "l" ? PATH_BRACOE : PATH_BRACOD}
+                      fill="none"
+                      stroke={shadeHex(sleeve, 0.16)}
+                      strokeWidth="4.4"
+                    />
+                  </g>
+                  <path
+                    d={CUFF[s]}
+                    fill="none"
+                    stroke={shadeHex(sleeve, 0.2)}
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                  />
+                </g>
+              )}
+            </g>
+  );
   const clothFill = (children: ReactNode) => (
     <g clipPath={`url(#cb${uid})`}>
       <g clipPath={costume ? undefined : `url(#ch${uid})`}>{children}</g>
@@ -437,6 +539,20 @@ export function Hamster({
           <stop offset="100%" stopColor="#FFE07A" stopOpacity="0" />
         </radialGradient>
         <FabricFilter id={`t${uid}`} />
+        <DogShade id={`v${uid}`} c={dogC} />
+        {/* bracinho levantado na frente da cabeça: a raiz (no ombro) some aos pouquinhos, sem marcar costura */}
+        <radialGradient id={`ag${uid}`} gradientUnits="userSpaceOnUse" cx="76" cy="106" r="14">
+          <stop offset="0.4" stopColor="#000" />
+          <stop offset="1" stopColor="#fff" />
+        </radialGradient>
+        <mask id={`am${uid}`} maskUnits="userSpaceOnUse" x="-20" y="-20" width="240" height="240">
+          <rect x="-20" y="-20" width="240" height="240" fill={`url(#ag${uid})`} />
+        </mask>
+        {/* sombrinha macia que a cabeça faz no peito */}
+        <radialGradient id={`q${uid}`}>
+          <stop offset="0" stopColor={dogC.rim ?? dogC.line} stopOpacity="0.75" />
+          <stop offset="1" stopColor={dogC.rim ?? dogC.line} stopOpacity="0" />
+        </radialGradient>
       </defs>
       <g
         transform={
@@ -469,8 +585,10 @@ export function Hamster({
         <g className={idle && !asleep && !pose ? "lb-sway" : undefined} style={{ transformOrigin: "100px 192px" }}>
         <g className={bodyCls} style={{ transformOrigin: "100px 192px" }}>
           <g filter={`url(#t${uid})`}>
-            <Cape id={outfit.roupa} geo={BODY_GEO} />
-            <AccessoryBack id={outfit.acessorio} geo={BODY_GEO} />
+            <g transform={BODY_3Q}>
+              <Cape id={outfit.roupa} geo={BODY_GEO} />
+              <AccessoryBack id={outfit.acessorio} geo={BODY_GEO} />
+            </g>
           </g>
 
           {/* rabo (atrás do corpo) */}
@@ -480,17 +598,10 @@ export function Hamster({
 
           {/* corpo */}
           {!spr?.full && part("corpo", wetStyle)}
-          {!spr?.full && fur.pattern === "manchas" && fur.patch && (
-            <g clipPath={`url(#cb${uid})`} fill={fur.patch} opacity="0.9">
-              <ellipse
-                cx="80"
-                cy="150"
-                rx="9"
-                ry="7.5"
-                transform="rotate(-20 80 150)"
-              />
-              <ellipse cx="121" cy="133" rx="7" ry="6" />
-              <ellipse cx="112" cy="176" rx="6" ry="4.5" />
+          {!spr?.full && (
+            <g clipPath={`url(#cb${uid})`}>
+              <BodyPattern fur={fur} />
+              <ellipse cx="99" cy="108.5" rx="36" ry="8" fill={`url(#q${uid})`} />
             </g>
           )}
 
@@ -508,6 +619,7 @@ export function Hamster({
                       fill={garment}
                     />
                   )}
+                  <g transform={BODY_3Q}>
                   <Clothes
                     id={outfit.roupa}
                     geo={
@@ -522,6 +634,7 @@ export function Hamster({
                         : BODY_GEO
                     }
                   />
+                  </g>
                   <rect
                     x="0"
                     y="80"
@@ -585,97 +698,46 @@ export function Hamster({
           )}
           <PropInHands prop={pose === "segurar" ? undefined : prop} />
 
-          {/* bracinhos (com manga, se a roupa tiver) */}
-          {!spr?.full && (["l", "r"] as const).map((s) => (
-            <g
-              key={s}
-              className={armCls(s)}
-              style={pivot(s === "l" ? PIV.armL : PIV.armR)}
-            >
-              {part(s === "l" ? "bracoE" : "bracoD", wetStyle)}
-              {sleeve && (
-                <g clipPath={`url(#a${s}${uid})`}>
-                  <g clipPath={`url(#sl${s}${uid})`} filter={`url(#t${uid})`}>
-                    <rect x="20" y="90" width="160" height="70" fill={sleeve} />
-                    <path
-                      d={s === "l" ? PATH_BRACOE : PATH_BRACOD}
-                      fill="none"
-                      stroke={shadeHex(sleeve, 0.16)}
-                      strokeWidth="4.4"
-                    />
-                  </g>
-                  <path
-                    d={CUFF[s]}
-                    fill="none"
-                    stroke={shadeHex(sleeve, 0.2)}
-                    strokeWidth="3.2"
-                    strokeLinecap="round"
-                  />
-                </g>
-              )}
-            </g>
-          ))}
+          {/* bracinhos (com manga, se a roupa tiver); acenando ou na festa, o da esquerda sobe na frente da orelha */}
+          {!spr?.full && (["l", "r"] as const).filter((sd) => !(sd === "l" && armUp)).map(arm)}
 
           {/* roupa pintada por cima do corpo e dos bracinhos */}
-          {spr && <image href={spr.url} x={spr.x} y={spr.y} width={spr.w} height={spr.h} preserveAspectRatio="none" />}
+          {spr && <image href={spr.url} x={spr.x} y={spr.y} width={spr.w} height={spr.h} preserveAspectRatio="none" transform={BODY_3Q} />}
 
           {/* cabeça: rostinho, orelhas, chapéu e óculos acompanham */}
           <g className={headCls} style={pivot(PIV.head)}>
+            {/* a orelha de lá fica atrás da cabeça; a de cá, na frente (três-quartos) */}
+            {!costume && (
+              <g className={earCls("l")} style={pivot(PIV.earL)}>
+                {part("orelhaE", wetStyle)}
+              </g>
+            )}
             {part("cabeca", wetStyle)}
-            {fur.pattern === "manchas" && fur.patch && (
-              <g clipPath={`url(#hd${uid})`} fill={fur.patch} opacity="0.9">
-                <ellipse
-                  cx="131"
-                  cy="56"
-                  rx="17"
-                  ry="15"
-                  transform="rotate(18 131 56)"
-                />
-              </g>
-            )}
-            {fur.pattern === "panda" && fur.patch && (
-              <g fill={fur.patch} opacity="0.92">
-                <ellipse
-                  cx={EYE.l}
-                  cy={EYE.y + 1}
-                  rx="12"
-                  ry="14"
-                  transform={`rotate(20 ${EYE.l} ${EYE.y})`}
-                />
-                <ellipse
-                  cx={EYE.r}
-                  cy={EYE.y + 1}
-                  rx="12"
-                  ry="14"
-                  transform={`rotate(-20 ${EYE.r} ${EYE.y})`}
-                />
-              </g>
-            )}
-            {wet && <path d={PATH_CABECA} fill="#5B8FD6" opacity="0.07" />}
-            {/* o rostinho desliza mais que a cabeça quando ela vira: dá a sensação de cabeça redonda (3D) */}
-            <g className={headCls.includes("idle") ? "dog-face-turn" : undefined}>
-              <DogFace
-                mood={mood}
-                cond={faceCond}
-                young={young}
-                light={fur.pattern === "panda"}
-              />
-            </g>
-            {/* orelhas (por cima da cabeça, escondidas no capuz da fantasia) */}
-            {!costume &&
-              (["l", "r"] as const).map((s) => (
-                <g
-                  key={s}
-                  className={earCls(s)}
-                  style={pivot(s === "l" ? PIV.earL : PIV.earR)}
-                >
-                  {part(s === "l" ? "orelhaE" : "orelhaD", wetStyle)}
+            <g clipPath={`url(#hd${uid})`}>
+              <HeadPattern fur={fur} />
+              {wet && <path d={PATH_CABECA} fill="#5B8FD6" opacity="0.07" />}
+              {/* o rostinho desliza mais que a cabeça quando ela vira: dá a sensação de cabeça redonda (3D) */}
+              <g className={headCls.includes("idle") ? "dog-face-turn" : undefined}>
+                <g transform={FACE_3Q}>
+                  <DogFace
+                    mood={mood}
+                    cond={faceCond}
+                    young={young}
+                    light={!!dogC.dark}
+                    muzzle={fur.pattern === "peito" ? fur.patch : undefined}
+                  />
                 </g>
-              ))}
+              </g>
+            </g>
+            {!costume && (
+              <g className={earCls("r")} style={pivot(PIV.earR)}>
+                {part("orelhaD", wetStyle)}
+              </g>
+            )}
             {cond === "gripado" && condFace && <SickProps />}
             <g filter={`url(#t${uid})`}>
               {costume && <path d={PATH_CABECA} fill={costume.c1} />}
-              <g transform={FACE_T}>
+              <g transform={`${HEAD_3Q} ${FACE_T}`}>
                 {costume && (
                   <CostumeBack
                     id={outfit.roupa}
@@ -688,18 +750,21 @@ export function Hamster({
               <g>
                 {/* abertura do capuz: o rostinho aparece */}
                 <clipPath id={`fh${uid}`}>
-                  <ellipse cx={FACE_CX} cy="70" rx="46" ry="29" />
+                  <ellipse cx={FACE_CX} cy="70" rx="46" ry="29" transform={FACE_3Q} />
                 </clipPath>
                 <g clipPath={`url(#fh${uid})`}>
                   {part("cabeca", wetStyle)}
-                  <DogFace
-                    mood={mood}
-                    cond={faceCond}
-                    young={young}
-                    light={false}
-                  />
+                  <g transform={FACE_3Q}>
+                    <DogFace
+                      mood={mood}
+                      cond={faceCond}
+                      young={young}
+                      light={!!dogC.dark}
+                    />
+                  </g>
                 </g>
                 <ellipse
+                  transform={FACE_3Q}
                   cx={FACE_CX}
                   cy="70"
                   rx="46"
@@ -711,9 +776,11 @@ export function Hamster({
               </g>
             )}
             <g filter={`url(#t${uid})`}>
-              <g transform={FACE_T}>
-                <CostumeFront id={outfit.roupa} geo={HEAD_GEO} />
+              <g transform={`${FACE_3Q} ${FACE_T}`}>
                 {!sprO && <Glasses id={outfit.oculos} eyeY={FACE.eyeY} ex={FACE.ex} />}
+              </g>
+              <g transform={`${HEAD_3Q} ${FACE_T}`}>
+                <CostumeFront id={outfit.roupa} geo={HEAD_GEO} />
                 {!sprH && <Hat id={outfit.chapeu} geo={HEAD_GEO} />}
                 {prop === "fones" && (
                   <g>
@@ -750,8 +817,8 @@ export function Hamster({
               </g>
             </g>
             {/* óculos e chapéu pintados acompanham a cabeça */}
-            {sprO && <image href={sprO.url} x={sprO.x} y={sprO.y} width={sprO.w} height={sprO.h} preserveAspectRatio="none" />}
-            {sprH && <image href={sprH.url} x={sprH.x} y={sprH.y} width={sprH.w} height={sprH.h} preserveAspectRatio="none" />}
+            {sprO && <image href={sprO.url} x={sprO.x} y={sprO.y} width={sprO.w} height={sprO.h} preserveAspectRatio="none" transform={FACE_3Q} />}
+            {sprH && <image href={sprH.url} x={sprH.x} y={sprH.y} width={sprH.w} height={sprH.h} preserveAspectRatio="none" transform={HEAD_3Q} />}
             {cond === "calor" &&
               [
                 [-1, 0.2, 0],
@@ -787,6 +854,8 @@ export function Hamster({
                 />
               ))}
           </g>
+
+          {!spr?.full && armUp && <g mask={`url(#am${uid})`}>{arm("l")}</g>}
 
           {/* colares no pescoço e coisinhas na patinha */}
           <g filter={`url(#t${uid})`}>
@@ -894,8 +963,55 @@ export function FabricFilter({ id }: { id: string }) {
   );
 }
 
+// ---------- Desenhos da pelagem ----------
+/** Manchas do corpo: malhado (duas manchas grandes), dálmata (pintinhas) ou o peito branco do cinza. */
+function BodyPattern({ fur }: { fur: Fur }) {
+  if (!fur.patch) return null;
+  if (fur.pattern === "malhado")
+    return (
+      <g fill={fur.patch}>
+        <path d="M118 148 C124 138 141 139 147 150 C152 160 146 174 134 175 C122 176 112 160 118 148 Z" />
+        <ellipse cx="86" cy="128" rx="8" ry="6.5" transform="rotate(-24 86 128)" />
+      </g>
+    );
+  if (fur.pattern === "dalmata")
+    return (
+      <g fill={fur.patch}>
+        {[
+          [84, 124, 3.4], [101, 117, 2.6], [118, 125, 3], [93, 140, 2.8], [132, 158, 3.4], [111, 150, 2.4],
+          [80, 158, 3.2], [99, 166, 2.6], [122, 172, 2.8], [140, 140, 2.4], [86, 182, 2.2], [130, 186, 2.4],
+        ].map(([x, y, r], i) => (
+          <ellipse key={i} cx={x} cy={y} rx={r} ry={r * 0.86} transform={`rotate(${(i * 37) % 60} ${x} ${y})`} />
+        ))}
+      </g>
+    );
+  if (fur.pattern === "peito")
+    return <path d="M84 112 C80 132 84 160 101 170 C118 160 122 132 117 112 C108 118 93 118 84 112 Z" fill={fur.patch} />;
+  return null;
+}
+/** Manchas da cabeça (fora do rostinho). */
+function HeadPattern({ fur }: { fur: Fur }) {
+  if (!fur.patch) return null;
+  if (fur.pattern === "malhado")
+    return <path d="M112 16 C128 14 146 26 150 44 C142 52 126 50 118 40 C112 32 108 22 112 16 Z" fill={fur.patch} />;
+  if (fur.pattern === "dalmata")
+    return (
+      <g fill={fur.patch}>
+        {[
+          [82, 24, 2.6], [101, 20, 2.2], [120, 30, 2.8], [137, 48, 2.4], [62, 36, 2.2], [139, 84, 2.2], [52, 84, 2], [92, 34, 1.8],
+        ].map(([x, y, r], i) => (
+          <circle key={i} cx={x} cy={y} r={r} />
+        ))}
+      </g>
+    );
+  if (fur.pattern === "peito")
+    // listrinha branca no meio da testa até o focinho
+    return <path d="M84 30 C80 44 76 58 74 70 L94 70 C92 58 90 44 88 30 Z" fill={fur.patch} opacity="0.9" />;
+  return null;
+}
+
 // ---------- Rostinho ----------
-const SW = 3.7;
+const SW = 4.5;
 export const NOSE =
   "M94.7 69.6 C92.6 68.8 91.6 67.6 91.6 66.2 C91.6 63.9 94.3 62.8 97.4 62.8 C100.5 62.8 102.3 64 102.3 65.9 C102.3 67.4 101.2 68.8 99.2 69.5 C98.1 69.9 95.8 70 94.7 69.6 Z";
 const OMEGA =
@@ -907,15 +1023,21 @@ function DotEye({
   x,
   k = 1,
   y = EYE.y,
+  rx = EYE.rx,
+  ry = EYE.ry,
+  ink = DOG_INK,
 }: {
   x: number;
   k?: number;
   y?: number;
+  rx?: number;
+  ry?: number;
+  ink?: string;
 }) {
   return (
     <g>
-      <ellipse cx={x} cy={y} rx={EYE.rx * k} ry={EYE.ry * k} fill={DOG_INK} />
-      <circle cx={x + 0.3 * k} cy={y + 4.4 * k} r={1.95 * k} fill="#FFFFFF" />
+      <ellipse cx={x} cy={y} rx={rx * k} ry={ry * k} fill={ink} />
+      <circle cx={x - 1.1 * k} cy={y + 4.6 * k} r={2.15 * k} fill="#FFFFFF" />
     </g>
   );
 }
@@ -927,12 +1049,17 @@ function DogFace({
   cond,
   young,
   light,
+  muzzle,
 }: {
   mood: PetMood;
   cond?: Condition;
   young: number;
+  /** Pelagem escura: olhos com contorninho claro e tinta mais escura. */
   light: boolean;
+  /** Focinho de outra cor (o branquinho do cinza). */
+  muzzle?: string;
 }) {
+  const DOG_INK = light ? "#17110F" : INK_BASE;
   const sleepy = mood === "sono" || mood === "dormindo";
   const cry = mood === "choro";
   const sad = mood === "manha";
@@ -1013,8 +1140,8 @@ function DogFace({
         <g className="pet-eyes">
           {xs.map((x) => (
             <g key={x}>
-              <ellipse cx={x} cy={y} rx={5.6} ry={6.6} fill={DOG_INK} />
-              <circle cx={x + 1.3} cy={y - 2.3} r="1.9" fill="#FFFFFF" />
+              <ellipse cx={x} cy={y} rx={6.6} ry={7.8} fill={DOG_INK} />
+              <circle cx={x + 1.5} cy={y - 2.7} r="2.2" fill="#FFFFFF" />
             </g>
           ))}
         </g>
@@ -1083,8 +1210,8 @@ function DogFace({
           transformBox: "view-box",
         }}
       >
-        {xs.map((x) => (
-          <DotEye key={x} x={x} k={k} />
+        {xs.map((x, i) => (
+          <DotEye key={x} x={x} k={k} rx={EYE_SZ[i].rx} ry={EYE_SZ[i].ry} ink={DOG_INK} />
         ))}
       </g>
     );
@@ -1175,33 +1302,36 @@ function DogFace({
         : BLUSH;
   return (
     <g>
+      {/* focinho de outra cor (peito branco) */}
+      {muzzle && <ellipse cx="97" cy="72" rx="19" ry="13.5" fill={muzzle} transform={MOUTH_T} />}
       {/* bochechas */}
       <ellipse
-        cx="58"
-        cy="75.2"
-        rx="11.6"
-        ry="13"
+        cx="55"
+        cy="77.2"
+        rx="12.6"
+        ry="13.6"
         fill={cheek}
-        opacity={face === "frio" ? 0.75 : 1}
+        opacity={face === "frio" ? 0.75 : light ? 0.85 : 1}
       />
       <ellipse
-        cx="137.3"
-        cy="74.7"
-        rx="11.6"
-        ry="13.1"
+        cx="140.8"
+        cy="77.2"
+        rx="14.2"
+        ry="14.6"
         fill={cheek}
-        opacity={face === "frio" ? 0.75 : 1}
+        opacity={face === "frio" ? 0.75 : light ? 0.85 : 1}
       />
       {light ? (
         <g>
-          {xs.map((x) => (
+          {xs.map((x, i) => (
             <ellipse
               key={x}
               cx={x}
               cy={y}
-              rx={EYE.rx + 1.6}
-              ry={EYE.ry + 1.6}
+              rx={EYE_SZ[i].rx + 1.4}
+              ry={EYE_SZ[i].ry + 1.4}
               fill="#FFFFFF"
+              opacity="0.22"
             />
           ))}
           {eyes()}
@@ -1209,9 +1339,11 @@ function DogFace({
       ) : (
         eyes()
       )}
-      {/* focinho */}
-      <path d={NOSE} fill={face === "gripado" ? "#E0605E" : DOG_INK} />
-      {mouth()}
+      {/* focinho e boca (um pouco para o lado da virada) */}
+      <g transform={MOUTH_T}>
+        <path d={NOSE} fill={face === "gripado" ? "#E0605E" : DOG_INK} />
+        {mouth()}
+      </g>
       {cry &&
         [-1, 1].map((s) => {
           const x = s < 0 ? EYE.l + 1 : EYE.r - 1;
