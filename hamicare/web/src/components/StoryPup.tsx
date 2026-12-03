@@ -5,9 +5,9 @@
 // respira, treme de frio em "ondas", funga, pisca devagar, a lágrima enche no cantinho do olho e escorre
 // pela bochecha, pinga água da orelha. Quando a pessoa chega perto ele levanta o olhar (com medo);
 // com carinho ele relaxa: sobrancelhas sobem, as orelhas soltam, a cabeça encosta na mão. Depois ele para
-// de tremer e fica esperando, com a cabecinha inclinada e o rabinho abanando tímido atrás da caixa; só
+// de tremer e fica esperando, com a cabecinha inclinada; só
 // quando a pessoa leva ele para casa ele explode de alegria: olhos brilhando, boca aberta, orelhas para cima,
-// pulinhos e o rabo abanando tão rápido que a caixa inteira balança.
+// o corpinho rebolando de felicidade e as patinhas batendo na borda da caixa.
 import { useEffect, useId, useRef } from 'react';
 import gsap from 'gsap';
 import cabeca from '../assets/dog/dog-cabeca.webp';
@@ -22,7 +22,6 @@ export type PupState = 'triste' | 'medo' | 'confia' | 'espera' | 'feliz';
 
 const SKIN = '#FDEDD2';
 const LINE = '#F2AE6E';
-const EAR = '#BF7F47';
 const EYES = [
   { x: 69.5, y: 63, s: -1 },
   { x: 126, y: 63, s: 1 },
@@ -222,7 +221,7 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
       // cabeça baixa e afundada (triste), levantando o olhar (medo), encostando na mão (confia),
       // inclinada esperando (espera), bem para fora da caixa (feliz)
       gsap.to(q('.cxp-lift'), {
-        y: pick({ triste: 3, medo: 0, confia: -3, espera: -5, feliz: -8 }),
+        y: pick({ triste: 3, medo: 0, confia: -3, espera: -5, feliz: -6 }),
         rotation: pick({ triste: 0, medo: 0, confia: 5, espera: -6, feliz: 0 }),
         svgOrigin: '100 106',
         duration: d,
@@ -308,11 +307,6 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
         duration: d,
       });
       // rabinho aparece atrás da caixa quando ele para de ter medo
-      gsap.to(q('.cxp-tail'), {
-        y: state === 'espera' || happy ? 0 : 54,
-        duration: 0.7,
-        ease: 'back.out(1.7)',
-      });
       if (still) return;
 
       if (sad || scared) {
@@ -409,25 +403,6 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
       gsap.to(q('.cxp-trail-0, .cxp-trail-1'), { opacity: 0, duration: 1.2 });
 
       if (state === 'espera') {
-        // rabinho tímido: abana devagar, para um pouco, abana de novo
-        const wag = () => {
-          if (!alive) return;
-          const n = Math.round(rnd(2, 4));
-          gsap
-            .timeline({
-              onComplete: () => void gsap.delayedCall(rnd(0.5, 1.6), wag),
-            })
-            .to(q('.cxp-tail-wag'), {
-              rotation: 14,
-              svgOrigin: '222 72',
-              duration: 0.22,
-              ease: 'sine.inOut',
-              yoyo: true,
-              repeat: n * 2 - 1,
-            })
-            .to(q('.cxp-tail-wag'), { rotation: 0, duration: 0.2 });
-        };
-        gsap.delayedCall(0.6, wag);
         // de vez em quando inclina a cabeça para o outro lado (curioso, esperando)
         gsap.to(q('.cxp-head-jolt'), {
           rotation: 7,
@@ -442,67 +417,11 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
       }
 
       if (happy) {
-        // rabo abanando muito rápido, a caixa inteira balança junto
-        gsap.fromTo(
-          q('.cxp-tail-wag'),
-          { rotation: -18 },
-          {
-            rotation: 22,
-            svgOrigin: '222 72',
-            duration: 0.11,
-            ease: 'sine.inOut',
-            yoyo: true,
-            repeat: -1,
-          },
-        );
-        gsap.fromTo(
-          q('.cxp-all'),
-          { rotation: -2.2 },
-          {
-            rotation: 2.2,
-            svgOrigin: '130 184',
-            duration: 0.22,
-            ease: 'sine.inOut',
-            yoyo: true,
-            repeat: -1,
-          },
-        );
-        // pulinhos de alegria com amassa-e-estica
-        gsap
-          .timeline({ repeat: -1, repeatDelay: 0.08 })
-          .to(q('.cxp-pet'), {
-            scaleY: 0.9,
-            scaleX: 1.06,
-            svgOrigin: '100 110',
-            duration: 0.1,
-            ease: 'power2.out',
-          })
-          .to(q('.cxp-pet'), {
-            y: -18,
-            scaleY: 1.08,
-            scaleX: 0.95,
-            duration: 0.24,
-            ease: 'power2.out',
-          })
-          .to(q('.cxp-pet'), {
-            y: 0,
-            scaleY: 1,
-            scaleX: 1,
-            duration: 0.22,
-            ease: 'power2.in',
-          })
-          .to(q('.cxp-pet'), {
-            scaleY: 0.93,
-            scaleX: 1.04,
-            duration: 0.08,
-            ease: 'power1.out',
-          })
-          .to(q('.cxp-pet'), {
-            scaleY: 1,
-            scaleX: 1,
-            duration: 0.14,
-            ease: 'power1.out',
-          });
+        // alegria sem sair do lugar: o corpinho balança de um lado para o outro (rebolando de felicidade),
+        // as patinhas batem na borda da caixa e a caixa balança junto
+        gsap.fromTo(q('.cxp-all'), { rotation: -1.6 }, { rotation: 1.6, svgOrigin: '130 184', duration: 0.26, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+        gsap.fromTo(q('.cxp-pet'), { rotation: -5 }, { rotation: 5, svgOrigin: '100 150', duration: 0.26, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+        gsap.to(q('.cxp-paw'), { y: -5, duration: 0.13, ease: 'power1.out', yoyo: true, repeat: -1, stagger: 0.13 });
         // olhinhos brilhando
         gsap.to(q('.cxp-sparkle'), {
           scale: 1,
@@ -563,19 +482,13 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
       <defs>{colors && <FurFilter id={`sp${uid}`} c={colors} />}</defs>
       <g className="cxp-all">
         <BoxBack />
-        {/* rabinho (atrás da caixa, aparece quando ele perde o medo) */}
-        <g className="cxp-tail" transform="translate(0 54)">
-          <g className="cxp-tail-wag" filter={furF}>
-            <path d="M218 74 C214 56 226 38 246 30" stroke="#9C6436" strokeWidth="13" strokeLinecap="round" fill="none" />
-            <path d="M218 74 C214 56 226 38 246 30" stroke={EAR} strokeWidth="9" strokeLinecap="round" fill="none" />
-            <path d="M240 33 L246 30" stroke={SKIN} strokeWidth="7" strokeLinecap="round" />
-          </g>
-        </g>
         <g transform={T}>
           <g className="cxp-shiver">
             <g className="cxp-breath">
               <g className="cxp-lift">
                 <g className="cxp-pet">
+                  {/* pescoço e peitinho (atrás da cabeça, entram na caixa): a cabeça nunca fica "solta" */}
+                  <path d="M58 170 C56 122 72 96 100 96 C128 96 144 122 142 170Z" fill={SKIN} stroke={LINE} strokeWidth="3" filter={furF} />
                   <g className="cxp-head-jolt">
                     <g className="cxp-head">
                       {img(cabeca, 'cabeca', furF)}
@@ -698,7 +611,7 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
         {/* patinhas segurando a borda da caixa (por cima da frente) */}
         <g className="cxp-shiver">
           {[100, 160].map((x) => (
-            <g key={x} filter={furF}>
+            <g key={x} className="cxp-paw" filter={furF}>
               <path
                 d={`M${x - 15} 84 Q${x - 16} 70 ${x} 69 Q${x + 16} 70 ${x + 15} 84 Q${x} 89 ${x - 15} 84Z`}
                 fill={SKIN}
