@@ -111,7 +111,7 @@ function BoxFront() {
   );
 }
 
-export function StoryIntro({ fur, onDone }: { fur: string; onDone: () => void }) {
+export function StoryIntro({ fur, onDone, onLogin }: { fur: string; onDone: () => void; onLogin?: () => void }) {
   const [scene, setScene] = useState<Scene>('rua');
   const [hearts, setHearts] = useState(0);
   const typed = useTyped(LINES[scene]);
@@ -196,6 +196,11 @@ export function StoryIntro({ fur, onDone }: { fur: string; onDone: () => void })
         <span className="sx-caret" aria-hidden="true" />
       </p>
 
+      {onLogin && (
+        <button className="sx-login" onClick={onLogin}>
+          Já tenho conta
+        </button>
+      )}
       <button className="sx-skip" onClick={onDone}>
         Pular
       </button>

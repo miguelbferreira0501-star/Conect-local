@@ -14,8 +14,10 @@ import { LIFE_AREAS, LIFE_ORDER } from '../data/tasks';
 import { AreaArt } from '../components/Areas';
 import { Glyph } from '../components/art';
 import { AREA_GOAL, AREAS, areaOf, areasFor } from '../logic/areas';
+import { AccountGate } from '../components/AccountGate';
+import { isPreview, useAccount } from '../lib/account';
 
-type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'pet' | 'name' | 'you' | 'plan' | 'plus';
+type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'pet' | 'name' | 'you' | 'plan' | 'conta' | 'plus';
 
 export function Onboarding() {
   const s = useApp();
@@ -28,6 +30,12 @@ export function Onboarding() {
   const [guardianOk, setGuardianOk] = useState(false);
   const [consent, setConsent] = useState(false);
   const [i, setI] = useState(0);
+  // Conta: obrigatória no app instalado (backup, amigos e o Plus ficam nela). Pula se já entrou, se é a
+  // página de teste (sem servidor) ou se o servidor está fora do ar.
+  const acc = useAccount();
+  const [skipAccount, setSkipAccount] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const askAccount = !isPreview() && !acc.user && !skipAccount && (!acc.ready || acc.online);
   const up = (patch: Partial<OnboardingAnswers>) => setA((x) => ({ ...x, ...patch }));
   const minor = isMinor(a.ageGroup);
   const dir = directionOf(a.goal, minor);
@@ -38,9 +46,11 @@ export function Onboarding() {
     // Primeiro o Lumbi (menino ou menina, nome, jeitinho), depois você, as áreas e a nossa jornada.
     const list: StepId[] = ['intro', 'gender', 'name', 'pet', 'you', 'age'];
     if (weightJourney) list.push('body-data', 'journey');
-    list.push('focus', 'minutes', 'feeling', 'j1', 'j2', 'j3', 'plan', 'plus');
+    list.push('focus', 'minutes', 'feeling', 'j1', 'j2', 'j3', 'plan');
+    if (askAccount) list.push('conta');
+    list.push('plus');
     return list;
-  }, [weightJourney]);
+  }, [weightJourney, askAccount]);
   const step = steps[Math.min(i, steps.length - 1)];
   const next = () => setI((n) => Math.min(n + 1, steps.length - 1));
   const back = () => setI((n) => Math.max(0, n - 1));
@@ -60,8 +70,23 @@ export function Onboarding() {
   const section = ['gender', 'name', 'pet'].includes(step) ? 'Sobre mim' : ['j1', 'j2', 'j3', 'plan'].includes(step) ? 'A nossa jornada' : 'Sobre você';
   const showPet = !['plus', 'focus', 'j1', 'j2', 'j3', 'pet'].includes(step);
 
+  // "Já tenho conta" (celular novo): entra e traz o Lumbi da nuvem; se a conta ainda não tem Lumbi salvo,
+  // continua o começo normalmente (já logado).
+  if (loginOpen) return <AccountGate initialMode="entrar" fur={a.fur} petName={petName} gender={a.petGender} name={a.userName} ageGroup={a.ageGroup} onBack={() => setLoginOpen(false)} onDone={() => setLoginOpen(false)} />;
   // Quem chega pela primeira vez conhece o Lumbi numa pequena história antes das perguntas.
-  if (step === 'intro' && !migrated) return <StoryIntro fur={a.fur} onDone={next} />;
+  if (step === 'intro' && !migrated) return <StoryIntro fur={a.fur} onDone={next} onLogin={!isPreview() && !acc.user && (!acc.ready || acc.online) ? () => setLoginOpen(true) : undefined} />;
+  if (step === 'conta')
+    return (
+      <AccountGate
+        fur={a.fur}
+        petName={petName} gender={a.petGender}
+        name={a.userName}
+        ageGroup={a.ageGroup}
+        onBack={back}
+        onDone={(r) => r !== 'nuvem' && next()}
+        onSkip={() => setSkipAccount(true)}
+      />
+    );
 
   return (
     <div className="shell obx grid content-start gap-4 !pb-10">
