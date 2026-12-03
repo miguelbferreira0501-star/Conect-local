@@ -8,10 +8,10 @@ import { useGaze } from './useGaze';
 import type { Outfit } from '../types';
 
 type Beat = 'glance-l' | 'glance-r' | 'tilt' | 'tilt-r' | 'wag' | 'think' | 'love' | 'up' | 'blink2' | 'hop' | 'sleepy';
-const BEATS: [Beat, number][] = [['glance-l', 5], ['glance-r', 5], ['tilt', 3], ['tilt-r', 2], ['wag', 3], ['up', 2], ['blink2', 2.5], ['think', 1.3], ['love', 1.1]];
+const BEATS: [Beat, number][] = [['glance-l', 5], ['glance-r', 5], ['tilt', 3], ['tilt-r', 2], ['wag', 3], ['up', 2], ['blink2', 2.5], ['love', 1.1]];
 const MS: Record<Beat, number> = { 'glance-l': 1600, 'glance-r': 1600, tilt: 1800, 'tilt-r': 1800, wag: 1400, up: 1400, blink2: 900, think: 2100, love: 2000, hop: 800, sleepy: 1700 };
 /** Abertura (como um bichinho que acabou de acordar): pisca devagar, olha para um lado e outro, "?" e sorriso. */
-const INTRO: Beat[] = ['sleepy', 'glance-l', 'glance-r', 'think', 'tilt-r'];
+const INTRO: Beat[] = ['sleepy', 'glance-l', 'glance-r', 'tilt-r'];
 let introDone = false;
 
 const pick = (): Beat => {

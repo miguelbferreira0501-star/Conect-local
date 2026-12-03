@@ -75,11 +75,11 @@ interface Props {
 let seq = 0;
 
 type Beat = 'glance-l' | 'glance-r' | 'ear' | 'tilt' | 'wag' | 'think' | 'love' | 'happy' | 'up' | 'sleepy' | 'stretch';
-/** Peso de cada gesto: olhar para os lados é o mais comum; coraçõezinhos e "?" são raros (ficam especiais). */
-const BEATS: [Beat, number][] = [['glance-l', 5], ['glance-r', 5], ['ear', 4], ['tilt', 3], ['wag', 3], ['up', 2], ['think', 1.4], ['love', 1.2], ['happy', 1.4]];
+/** Peso de cada gesto: olhar para os lados é o mais comum; coraçõezinhos são raros (ficam especiais). Sem "?". */
+const BEATS: [Beat, number][] = [['glance-l', 5], ['glance-r', 5], ['ear', 4], ['tilt', 3], ['wag', 3], ['up', 2], ['love', 1.2], ['happy', 1.4]];
 const BEAT_MS: Record<Beat, number> = { 'glance-l': 1500, 'glance-r': 1500, ear: 900, tilt: 1700, wag: 1300, up: 1400, think: 2000, love: 1900, happy: 1400, sleepy: 1500, stretch: 1500 };
 /** Ao abrir o app, ele "acorda" (como um bichinho de verdade): sonolento, espreguiça, olha em volta curioso e sorri. */
-const INTRO: Beat[] = ['sleepy', 'stretch', 'glance-l', 'glance-r', 'think', 'happy'];
+const INTRO: Beat[] = ['sleepy', 'stretch', 'glance-l', 'glance-r', 'happy'];
 let introDone = false;
 function pickBeat(): Beat {
   const total = BEATS.reduce((n, [, w]) => n + w, 0);
