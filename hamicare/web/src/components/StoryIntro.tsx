@@ -1,20 +1,20 @@
 // História do começo: o filhotinho da caixa de papelão. Numa esquina fria, à noite, embaixo de um
 // poste, alguém deixou uma caixinha com um bilhete "me leva?". Dentro está um filhote bem pequeno,
 // tremendo e triste. A pessoa chega perto, faz carinho devagar (ele tem medo no começo), ele confia,
-// abana o rabo e pula da caixa. Ilustração plana própria; o texto aparece letra por letra.
+// a chuva para e ele fica esperando, abanando o rabinho tímido. Só quando a pessoa leva ele para casa
+// ele explode de alegria. É o mesmo filhote do começo ao fim. Ilustração plana própria; o texto aparece
+// letra por letra.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Hamster } from './Hamster';
-import { StoryPup } from './StoryPup';
+import { StoryPup, type PupState } from './StoryPup';
 import { Leaf } from './StoryArt';
 import { play, startLoop } from '../lib/sound';
 import { rain } from '../lib/particles';
 import { StormClouds } from './StormClouds';
 import { prefersReducedMotion } from '../lib/util';
-import type { PetMood } from '../types';
 
-type Scene = 'rua' | 'caixa' | 'medo' | 'confia' | 'feliz';
-const NO_OUTFIT = { chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null };
+type Scene = 'rua' | 'caixa' | 'medo' | 'confia' | 'espera' | 'casa';
+const PUP: Record<Scene, PupState> = { rua: 'triste', caixa: 'triste', medo: 'medo', confia: 'confia', espera: 'espera', casa: 'feliz' };
 
 /** Texto que aparece letra por letra. */
 function useTyped(text: string, speed = 34) {
@@ -33,7 +33,8 @@ const LINES: Record<Scene, string> = {
   caixa: 'Dentro dela, um filhotinho. Sozinho, com frio e com fome. Faz dias que ninguém para.',
   medo: 'Ele está com medo… Faça carinho bem devagar.',
   confia: 'Mais um pouquinho…',
-  feliz: 'Ele confiou em você. Agora ele tem alguém.',
+  espera: 'A chuva parou. Ele não tira os olhinhos de você… como quem pergunta: você vai me levar?',
+  casa: 'Vai sim! Agora ele tem uma casa. E tem você.',
 };
 
 /** A rua de noite: muro de tijolinho, janelas acesas ao longe, calçada e o poste com a luz amarela. */
@@ -83,37 +84,6 @@ function Street({ lit }: { lit: boolean }) {
   );
 }
 
-/** Caixa de papelão aberta, com a fita e o bilhete "me leva?". Duas camadas: o fundo (atrás do filhote) e a frente. */
-function BoxBack() {
-  return (
-    <svg className="sb-box-back" viewBox="0 0 260 190" aria-hidden="true">
-      <path d="M30 70 L60 40 H210 L232 70Z" fill="#8E5E36" />
-      <path d="M60 40 L28 6 L22 44 L30 70Z" fill="#C48A55" />
-      <path d="M210 40 L246 12 L250 48 L232 70Z" fill="#B67D4A" />
-    </svg>
-  );
-}
-function BoxFront() {
-  return (
-    <svg className="sb-box-front" viewBox="0 0 260 190" aria-hidden="true">
-      <path d="M22 72 H238 L230 184 H30Z" fill="#D49B62" />
-      <path d="M22 72 H238 L236 86 H24Z" fill="#B98049" />
-      <path d="M22 72 L-4 104 L14 112 L30 84Z" fill="#E2AC72" />
-      <path d="M238 72 L264 100 L248 110 L232 84Z" fill="#C8905A" />
-      <rect x="112" y="86" width="36" height="98" fill="#E9D3A8" opacity="0.8" />
-      <path d="M40 150 q10 4 20 0 M190 120 q12 6 22 0" stroke="#B98049" strokeWidth="3" fill="none" strokeLinecap="round" />
-      {/* bilhete escrito à mão */}
-      <g transform="rotate(-6 70 128)">
-        <rect x="34" y="104" width="74" height="44" rx="4" fill="#F4E6C6" />
-        <text x="71" y="122" textAnchor="middle" fontFamily="'Comic Sans MS', 'Baloo 2', cursive" fontWeight="700" fontSize="13" fill="#4A3A40">
-          me leva?
-        </text>
-        <path d="M58 132 q4 -6 8 0 q4 -6 8 0 l-8 8z" fill="#E86A7A" />
-      </g>
-    </svg>
-  );
-}
-
 export function StoryIntro({ fur, onDone, onLogin, entrance }: { fur: string; onDone: () => void; onLogin?: () => void; entrance?: boolean }) {
   const [scene, setScene] = useState<Scene>('rua');
   const [hearts, setHearts] = useState(0);
@@ -134,7 +104,7 @@ export function StoryIntro({ fur, onDone, onLogin, entrance }: { fur: string; on
     };
   }, [still]);
   useEffect(() => {
-    rainFx.current?.setLevel(scene === 'feliz' ? 0 : scene === 'confia' ? 0.35 : 1);
+    rainFx.current?.setLevel(scene === 'espera' || scene === 'casa' ? 0 : scene === 'confia' ? 0.35 : 1);
   }, [scene]);
 
   // A rua aparece e a câmera "chega" na caixinha sozinha.
@@ -146,23 +116,45 @@ export function StoryIntro({ fur, onDone, onLogin, entrance }: { fur: string; on
 
   const [petting, setPetting] = useState(0);
   const tapPup = () => {
-    if (scene === 'medo' || scene === 'confia') setPetting((n) => n + 1);
+    if (scene === 'medo' || scene === 'confia' || scene === 'espera') setPetting((n) => n + 1);
     if (scene === 'medo') {
       play('choro');
       setScene('confia');
     } else if (scene === 'confia') {
-      play('latido');
-      setHearts(1);
-      setScene('feliz');
-    } else if (scene === 'feliz') {
       play('coracao');
       setHearts((h) => h + 1);
+      setScene('espera');
+    } else if (scene === 'espera') {
+      play('coracao');
+      setHearts((h) => h + 1);
+    } else if (scene === 'casa') {
+      play('latido');
+      setHearts((h) => h + 3);
     }
   };
 
-  const mood: PetMood = hearts > 1 ? 'amor' : 'animado';
+  // Levar para casa: aí sim ele explode de alegria (latidos, chuva de coraçõezinhos) e a tela esquenta.
+  const [leaving, setLeaving] = useState(false);
+  const done = useRef(onDone);
+  done.current = onDone;
+  const takeHome = () => {
+    play('pulo');
+    setScene('casa');
+    setHearts((h) => h + 8);
+    window.setTimeout(() => play('latido'), 350);
+    window.setTimeout(() => play('latido'), 900);
+  };
+  useEffect(() => {
+    if (scene !== 'casa' || !typed.done) return;
+    const a = window.setTimeout(() => setLeaving(true), still ? 400 : 1700);
+    const b = window.setTimeout(() => done.current(), still ? 500 : 2600);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, [scene, typed.done, still]);
+
   const close = scene !== 'rua';
-  const out = scene === 'feliz';
 
   return createPortal(
     <div className={`sx sb sb-${scene}`} role="dialog" aria-modal="true" aria-label="Como tudo começou">
@@ -181,28 +173,25 @@ export function StoryIntro({ fur, onDone, onLogin, entrance }: { fur: string; on
       )}
 
       <div className={`sb-box ${close ? 'is-close' : ''}`}>
-        {!out ? (
-          <>
-            {/* filhote montado em partes, animado (triste → com medo → confiando) */}
-            <StoryPup fur={fur} state={scene === 'confia' ? 'confia' : scene === 'medo' ? 'medo' : 'triste'} petting={petting} />
-            <button className="sb-pup-hit" onClick={tapPup} disabled={scene === 'rua' || scene === 'caixa'} aria-label="Fazer carinho no filhote">
-              {(scene === 'medo' || scene === 'confia') && <span className="sb-tap" aria-hidden="true" />}
-            </button>
-          </>
-        ) : (
-          <>
-            <BoxBack />
-            <button className="sb-pup is-out" onClick={tapPup} aria-label="Fazer carinho no filhote">
-              <Hamster fur={fur} size={170} mood={mood} outfit={NO_OUTFIT} grams={90} growth={0.78} idle label="" />
-              {Array.from({ length: Math.min(hearts + 2, 7) }, (_, i) => (
-                <span key={`${hearts}-${i}`} className="sb-heart" style={{ left: `${24 + ((i * 19) % 56)}%`, animationDelay: `${i * 0.15}s` }}>
-                  ♥
-                </span>
-              ))}
-            </button>
-            <BoxFront />
-          </>
-        )}
+        {/* o mesmo filhote do começo ao fim, montado em partes e animado */}
+        <StoryPup fur={fur} state={PUP[scene]} petting={petting} />
+        <button className="sb-pup-hit" onClick={tapPup} disabled={scene === 'rua' || scene === 'caixa'} aria-label="Fazer carinho no filhote">
+          {(scene === 'medo' || scene === 'confia') && <span className="sb-tap" aria-hidden="true" />}
+        </button>
+        <div className="sb-hearts" aria-hidden="true">
+          {Array.from({ length: Math.min(hearts, 14) }, (_, i) => {
+            const n = hearts - i;
+            return (
+              <span
+                key={n}
+                className="sb-heart"
+                style={{ left: `${n % 2 ? 2 + ((n * 13) % 22) : 72 + ((n * 11) % 22)}%`, top: `${-28 + ((n * 23) % 36)}%`, fontSize: 18 + ((n * 7) % 16), animationDelay: `${(i % 8) * 0.09}s` }}
+              >
+                ♥
+              </span>
+            );
+          })}
+        </div>
         {/* tigelinha vazia */}
         <svg className="sb-bowl" viewBox="0 0 60 26" aria-hidden="true">
           <path d="M4 8 H56 Q54 24 30 24 Q6 24 4 8Z" fill="#9AA0BE" />
@@ -231,12 +220,13 @@ export function StoryIntro({ fur, onDone, onLogin, entrance }: { fur: string; on
             Chegar perto
           </button>
         )}
-        {scene === 'feliz' && typed.done && (
-          <button className="sx-btn" onClick={() => (play('pulo'), onDone())}>
+        {scene === 'espera' && typed.done && (
+          <button className="sx-btn sb-home-btn" onClick={takeHome}>
             Levar ele para casa
           </button>
         )}
       </div>
+      <div className={`sb-glow ${scene === 'casa' ? 'is-on' : ''} ${leaving ? 'is-full' : ''}`} aria-hidden="true" />
       {clouds && <StormClouds mode="abrir" onDone={() => setClouds(false)} />}
     </div>,
     document.body,
