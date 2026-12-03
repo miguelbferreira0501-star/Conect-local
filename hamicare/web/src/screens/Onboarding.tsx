@@ -10,6 +10,7 @@ import type { AgeGroup, Category, Incentive, Mood, PetGender, TraitId } from '..
 import { fmtNum } from '../lib/util';
 import { Paywall } from './Paywall';
 import { StoryIntro } from '../components/StoryIntro';
+import { Welcome } from '../components/Welcome';
 import { LIFE_AREAS, LIFE_ORDER } from '../data/tasks';
 import { AreaArt } from '../components/Areas';
 import { Glyph } from '../components/art';
@@ -35,6 +36,8 @@ export function Onboarding() {
   const acc = useAccount();
   const [skipAccount, setSkipAccount] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  // Primeira tela (bolha + confete). Depois dela a história começa atrás das nuvens.
+  const [welcome, setWelcome] = useState(!migrated);
   const askAccount = !isPreview() && !acc.user && !skipAccount && (!acc.ready || acc.online);
   const up = (patch: Partial<OnboardingAnswers>) => setA((x) => ({ ...x, ...patch }));
   const minor = isMinor(a.ageGroup);
@@ -74,7 +77,9 @@ export function Onboarding() {
   // continua o começo normalmente (já logado).
   if (loginOpen) return <AccountGate initialMode="entrar" fur={a.fur} petName={petName} gender={a.petGender} name={a.userName} ageGroup={a.ageGroup} onBack={() => setLoginOpen(false)} onDone={() => setLoginOpen(false)} />;
   // Quem chega pela primeira vez conhece o Lumbi numa pequena história antes das perguntas.
-  if (step === 'intro' && !migrated) return <StoryIntro fur={a.fur} onDone={next} onLogin={!isPreview() && !acc.user && (!acc.ready || acc.online) ? () => setLoginOpen(true) : undefined} />;
+  if (step === 'intro' && !migrated && welcome)
+    return <Welcome fur={a.fur} onStart={() => setWelcome(false)} onLogin={!isPreview() && !acc.user && (!acc.ready || acc.online) ? () => setLoginOpen(true) : undefined} />;
+  if (step === 'intro' && !migrated) return <StoryIntro fur={a.fur} onDone={next} entrance />;
   if (step === 'conta')
     return (
       <AccountGate
