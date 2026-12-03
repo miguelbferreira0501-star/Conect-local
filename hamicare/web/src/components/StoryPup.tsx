@@ -8,9 +8,10 @@
 // de tremer e fica esperando, com a cabecinha inclinada; só
 // quando a pessoa leva ele para casa ele explode de alegria: olhos brilhando, boca aberta, orelhas para cima,
 // o corpinho rebolando de felicidade e as patinhas batendo na borda da caixa.
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import gsap from 'gsap';
-import { DOG_DEFAULT, DOG_INK, DogPartShape, NOSE, dogColors } from './Hamster';
+import { DOG_DEFAULT, DOG_INK, DogShade, NOSE, dogColors } from './Hamster';
+import { PUP_VEC } from './storyPupVec';
 import { furById } from '../data/fur';
 import { prefersReducedMotion } from '../lib/util';
 
@@ -66,6 +67,7 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
   const root = useRef<SVGSVGElement>(null);
   const colors = dogColors(furById(fur));
   const c = colors ?? DOG_DEFAULT;
+  const sid = `pv${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   // ---------- movimentos que nunca param (respirar, piscar, tremer, fungar, lágrimas) ----------
   useEffect(() => {
@@ -467,6 +469,9 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
 
   return (
     <svg ref={root} className="cxp" viewBox="-10 -70 280 260" role="img" aria-label="Filhote dentro da caixa">
+      <defs>
+        <DogShade id={sid} c={c} />
+      </defs>
       <g className="cxp-all">
         <BoxBack />
         <g transform={T}>
@@ -475,10 +480,10 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
               <g className="cxp-lift">
                 <g className="cxp-pet">
                   {/* pescoço e peitinho (atrás da cabeça, entram na caixa): a cabeça nunca fica "solta" */}
-                  <path d="M58 170 C56 122 72 96 100 96 C128 96 144 122 142 170Z" fill={c.body} stroke={c.line} strokeWidth="2.8" />
+                  <path d="M58 170 C56 122 72 96 100 96 C128 96 144 122 142 170Z" fill={c.body} filter={`url(#${sid}b)`} />
                   <g className="cxp-head-jolt">
                     <g className="cxp-head">
-                      <DogPartShape k="cabeca" c={c} />
+                      <path d={PUP_VEC.cabeca} fill={c.body} filter={`url(#${sid}b)`} />
                       {/* rostinho */}
                       <ellipse className="cxp-cheek" cx="56" cy="78" rx="11" ry="10" fill="#FEB587" opacity="0.55" />
                       <ellipse className="cxp-cheek" cx="139" cy="78" rx="11" ry="10" fill="#FEB587" opacity="0.55" />
@@ -577,10 +582,10 @@ export function StoryPup({ fur, state, petting }: { fur: string; state: PupState
                   </g>
                   {/* orelhas (por cima da cabeça, como no desenho), com o pingo de água na ponta */}
                   <g className="cxp-earpose-l">
-                    <g className="cxp-ear-l"><DogPartShape k="orelhaE" c={c} /></g>
+                    <g className="cxp-ear-l"><path d={PUP_VEC.orelhaE} fill={c.ear} filter={`url(#${sid}e)`} /></g>
                   </g>
                   <g className="cxp-earpose-r">
-                    <g className="cxp-ear-r"><DogPartShape k="orelhaD" c={c} /></g>
+                    <g className="cxp-ear-r"><path d={PUP_VEC.orelhaD} fill={c.ear} filter={`url(#${sid}e)`} /></g>
                   </g>
                   <g className="cxp-drip-l" opacity="0">
                     <path d={DROP} fill="#B9E2FF" stroke="#7CBCEB" strokeWidth="0.8" />

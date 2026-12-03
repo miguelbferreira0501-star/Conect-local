@@ -34,7 +34,7 @@ export function CurledHami({ fur: furId, eyes, wet = true, leaf = true, size = 1
       <circle cx="170" cy="112" r="9" fill={f.body} stroke={line} strokeWidth="2.5" />
       <path d="M28 124 C22 78 56 44 102 44 C148 44 178 78 172 124 Q170 136 156 136 H44 Q30 136 28 124Z" fill={f.body} stroke={line} strokeWidth="2.8" strokeLinejoin="round" />
       <path d="M150 64 Q168 86 166 116" stroke="#fff" strokeOpacity="0.25" strokeWidth="6" fill="none" strokeLinecap="round" />
-      {f.pattern === 'manchas' && <ellipse cx="140" cy="84" rx="20" ry="15" fill={f.patch} opacity="0.85" />}
+      {f.pattern === 'malhado' && <ellipse cx="140" cy="84" rx="20" ry="15" fill={f.patch} opacity="0.85" />}
       {/* orelhinhas (baixinhas, de quem está com frio) */}
       <g transform={`translate(0 ${lift})`}>
         <ellipse cx="64" cy="58" rx="15" ry="12" fill={f.body} stroke={line} strokeWidth="2.5" transform="rotate(-28 64 58)" />
