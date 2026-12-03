@@ -2,11 +2,13 @@
 // poste, alguém deixou uma caixinha com um bilhete "me leva?". Dentro está um filhote bem pequeno,
 // tremendo e triste. A pessoa chega perto, faz carinho devagar (ele tem medo no começo), ele confia,
 // abana o rabo e pula da caixa. Ilustração plana própria; o texto aparece letra por letra.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Hamster } from './Hamster';
 import { Leaf } from './StoryArt';
-import { play } from '../lib/sound';
+import { play, startLoop } from '../lib/sound';
+import { rain } from '../lib/particles';
+import { StormClouds } from './StormClouds';
 import { prefersReducedMotion } from '../lib/util';
 import type { PetMood } from '../types';
 
@@ -111,18 +113,35 @@ function BoxFront() {
   );
 }
 
-export function StoryIntro({ fur, onDone, onLogin }: { fur: string; onDone: () => void; onLogin?: () => void }) {
+export function StoryIntro({ fur, onDone, onLogin, entrance }: { fur: string; onDone: () => void; onLogin?: () => void; entrance?: boolean }) {
   const [scene, setScene] = useState<Scene>('rua');
   const [hearts, setHearts] = useState(0);
   const typed = useTyped(LINES[scene]);
   const still = prefersReducedMotion();
+  // Chegando da tela de boas-vindas: as nuvens que fecharam a tela se abrem mostrando a rua.
+  const [clouds, setClouds] = useState(!!entrance);
+  // Chuva de verdade (canvas): forte no começo, fraquinha quando ele começa a confiar e para quando ele pula.
+  const rainCv = useRef<HTMLCanvasElement>(null);
+  const rainFx = useRef<ReturnType<typeof rain> | null>(null);
+  useEffect(() => {
+    if (still || !rainCv.current) return;
+    rainFx.current = rain(rainCv.current, { ground: 0.8 });
+    const stopSound = startLoop('chuva');
+    return () => {
+      rainFx.current?.stop();
+      stopSound();
+    };
+  }, [still]);
+  useEffect(() => {
+    rainFx.current?.setLevel(scene === 'feliz' ? 0 : scene === 'confia' ? 0.35 : 1);
+  }, [scene]);
 
   // A rua aparece e a câmera "chega" na caixinha sozinha.
   useEffect(() => {
     if (scene !== 'rua') return;
-    const t = window.setTimeout(() => setScene('caixa'), still ? 0 : 4600);
+    const t = window.setTimeout(() => setScene('caixa'), still ? 0 : entrance ? 6000 : 4600);
     return () => clearTimeout(t);
-  }, [scene, still]);
+  }, [scene, still, entrance]);
 
   const tapPup = () => {
     if (scene === 'medo') {
@@ -147,6 +166,7 @@ export function StoryIntro({ fur, onDone, onLogin }: { fur: string; onDone: () =
       <div className={`sb-world ${close ? 'is-close' : ''}`} aria-hidden="true">
         <Street lit />
       </div>
+      <canvas ref={rainCv} className="sb-rain" aria-hidden="true" />
       {!still && (
         <div className="sb-wind" aria-hidden="true">
           {[46, 62, 52, 70, 58].map((y, i) => (
@@ -217,6 +237,7 @@ export function StoryIntro({ fur, onDone, onLogin }: { fur: string; onDone: () =
           </button>
         )}
       </div>
+      {clouds && <StormClouds mode="abrir" onDone={() => setClouds(false)} />}
     </div>,
     document.body,
   );

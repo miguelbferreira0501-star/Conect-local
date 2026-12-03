@@ -19,12 +19,14 @@ export type SoundId =
   | 'nhac' | 'gole' | 'escova' | 'brilho' | 'iii' | 'squeak' | 'latido' | 'risada' | 'choro' | 'ronrom' | 'coracao' | 'pulo' | 'bocejo' | 'ronco' | 'espreguicar'
   // Brincadeiras
   | 'pega' | 'jogar' | 'quica' | 'tique' | 'fim-jogo'
+  // Abertura (confete, tempestade)
+  | 'estouro' | 'trovao' | 'vento'
   // Quarto e casa
   | 'interruptor' | 'cortina' | 'coberta' | 'cancao' | 'foto' | 'cozinhar' | 'vestir' | 'colocar'
   // Calma
   | 'inspira' | 'expira';
 
-export type LoopId = 'chuveiro' | 'secador';
+export type LoopId = 'chuveiro' | 'secador' | 'chuva';
 
 export interface PlayOpts {
   /** Nota/altura (por exemplo, combo da chuva de estrelinhas ou estrofe da canção). */
@@ -244,6 +246,23 @@ const jitter = (x: number, amt = 0.04) => x * (1 + (Math.random() * 2 - 1) * amt
 // ---------- Os sons ----------
 
 const SOUNDS: Record<SoundId, (o: PlayOpts) => void> = {
+  // Abertura: a bolha estoura soltando confete; as nuvens chegam com vento e um trovão.
+  estouro: () => {
+    tone({ f: 520, to: 140, d: 0.07, v: 0.2, a: 0.002 });
+    noise({ f: 2400, q: 0.8, d: 0.08, v: 0.16, a: 0.002 });
+    noise({ f: 5200, type: 'highpass', d: 0.5, v: 0.03, a: 0.02, t: 0.05, wet: 0.4 });
+    sparkles(10, 0.08, 0.7, 0.026);
+  },
+  trovao: () => {
+    noise({ f: 2600, type: 'highpass', d: 0.12, v: 0.08, a: 0.002 });
+    noise({ f: 180, to: 60, type: 'lowpass', d: 2.2, v: 0.32, a: 0.03, wet: 0.5 });
+    noise({ f: 90, type: 'lowpass', d: 1.6, v: 0.22, a: 0.25, t: 0.35, wet: 0.5 });
+    tone({ f: 48, to: 34, d: 1.4, v: 0.14, a: 0.05, t: 0.1 });
+  },
+  vento: () => {
+    noise({ f: 400, to: 1400, q: 0.9, d: 1.1, v: 0.07, a: 0.45, wet: 0.3, pan: -0.3 });
+    noise({ f: 300, to: 900, q: 0.9, d: 1.2, v: 0.05, a: 0.5, t: 0.15, wet: 0.3, pan: 0.3 });
+  },
   // Interface
   // Toques de botão: um "tec" seco e curtinho (estalo + batidinha grave), sem eco e sem nota que escorrega.
   toque: () => {
@@ -675,7 +694,19 @@ export function startLoop(id: LoopId): () => void {
   let drops: ReturnType<typeof setInterval> | undefined;
   let motor: OscillatorNode | null = null;
 
-  if (id === 'chuveiro') {
+  if (id === 'chuva') {
+    // Chuva lá fora: chiado macio e longe + pinguinhos espalhados.
+    const hi = src(noiseBuf!);
+    const bp = filter('bandpass', 1500, 0.4);
+    const lp = filter('lowpass', 4200);
+    hi.connect(bp);
+    bp.connect(lp);
+    lp.connect(g);
+    g.gain.exponentialRampToValueAtTime(0.06, t0 + 1.2);
+    drops = setInterval(() => {
+      if (ac === c && Math.random() < 0.45) tone({ f: 1800 + Math.random() * 2600, to: 1100, d: 0.03, v: 0.008, pan: Math.random() * 1.6 - 0.8 });
+    }, 90);
+  } else if (id === 'chuveiro') {
     // Água: chiado agudo + corpo mais grave + gotinhas soltas.
     const hi = src(noiseBuf!);
     const hp = filter('highpass', 900);
