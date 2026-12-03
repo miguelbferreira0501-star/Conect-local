@@ -266,7 +266,7 @@ export function Skate({ end }: { end: End }) {
       <Hud
         items={[
           { icon: '🛹', text: `${Math.floor(dist.current / 40)} m`, label: 'Distância' },
-          { icon: '🌻', text: got.current, label: 'Estrelinhas' },
+          { icon: "💎", text: got.current, label: "Diamantes" },
         ]}
       />
       <div ref={ref} className="arc-stage arc-city" onPointerDown={jump}>
@@ -281,7 +281,7 @@ export function Skate({ end }: { end: End }) {
         <span className="arc-street" style={{ backgroundPositionX: -(dist.current % 60) }} />
         {seeds.current.map((s) => (
           <div key={s.id} className="arc-obj" style={{ transform: `translate(${s.x - 18}px, ${s.y - 18}px)` }}>
-            <Glyph e="🌻" size={36} />
+            <Glyph e="💎" size={36} />
           </div>
         ))}
         {blocks.current.map((o) => (
@@ -391,7 +391,7 @@ export function Clouds({ end }: { end: End }) {
       <Hud
         items={[
           { icon: '☁️', text: `${height()} m`, label: 'Altura' },
-          { icon: '🌻', text: got.current, label: 'Estrelinhas' },
+          { icon: "💎", text: got.current, label: "Diamantes" },
         ]}
       />
       <div
@@ -408,7 +408,7 @@ export function Clouds({ end }: { end: End }) {
             {c.spring && <span className="arc-spring">⭐</span>}
             {c.seed && (
               <span className="arc-cloud-seed" style={{ left: c.w / 2 - 16 }}>
-                <Glyph e="🌻" size={32} />
+                <Glyph e="💎" size={32} />
               </span>
             )}
           </div>

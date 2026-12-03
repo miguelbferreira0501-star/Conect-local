@@ -16,6 +16,12 @@ import { furById } from '../data/fur';
 import { itemById } from '../data/items';
 import type { Outfit } from '../types';
 
+
+// rosto sentado separado: bochechas, focinho e boca ficam parados; os olhos (2º e 3º traço do 'ink') se mexem sozinhos
+const SIT_INK = POSE_VEC.senta.rosto.find((l) => l.c === 'ink')!.d.split(' M');
+const SIT_FACE: PoseLayer[] = [...POSE_VEC.senta.rosto.filter((l) => l.c !== 'ink'), { c: 'ink', d: SIT_INK[0] }];
+const SIT_EYES: PoseLayer[] = [{ c: 'ink', d: SIT_INK.slice(1).map((p) => 'M' + p).join(' ') }];
+
 export type DogPoseKind = 'dorme' | 'senta' | 'anda';
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -223,9 +229,10 @@ export function DogPose({
               {im(andaRosto, S.face)}
             </g>
           ) : kind === 'senta' && anim ? (
-            // sentado: o rostinho se move um pouquinho (olhar para os lados) e pisca de verdade
-            <g className="dogp-face" style={{ transformOrigin: `${S.w / 2}px ${S.h * 0.4}px`, transformBox: 'view-box' }}>
-              {vec(POSE_VEC.senta.rosto)}
+            // sentado: o rosto fica de frente; só os olhinhos passeiam (olhar para os lados) e piscam de verdade
+            <g className="dogp-face">
+              {vec(SIT_FACE)}
+              <g className="dogp-eyes">{vec(SIT_EYES)}</g>
               <g className="dogp-lids" aria-hidden="true">
                 {[
                   [65.7, 60],

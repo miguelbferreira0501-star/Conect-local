@@ -1,5 +1,6 @@
 // Ilustrações do Mundo (lugares e achados das aventuras), dos cuidados e dos selos.
 import { C, Face, Hi, Sh, drop, heart, sparkle, star, type Draw } from './kit';
+import { DiamondShapes } from './diamond';
 
 const animalEye = (x: number, y: number, r = 2.2) => (
   <g>
@@ -176,15 +177,7 @@ export const WORLD: Record<string, Draw> = {
       <ellipse cx="22" cy="40" rx="6" ry="4" fill="#fff" opacity="0.5" />
     </g>
   ),
-  '💎': () => (
-    <g>
-      <path d="M8 24 L20 8 H44 L56 24 L32 58Z" fill={C.sky} />
-      <path d="M8 24 H56 L32 58Z" fill={C.blue} />
-      <path d="M20 8 L26 24 L32 8 L38 24 L44 8" stroke="#fff" strokeWidth="1.6" fill="none" opacity="0.8" />
-      <path d="M26 24 L32 58 L38 24" stroke="#fff" strokeWidth="1.4" fill="none" opacity="0.4" />
-      <path d={sparkle(52, 8, 5)} fill={C.yellow} />
-    </g>
-  ),
+  '💎': () => <DiamondShapes />,
   '🌼': () => (
     <g>
       {Array.from({ length: 10 }).map((_, i) => (

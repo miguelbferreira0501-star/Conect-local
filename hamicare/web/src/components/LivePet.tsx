@@ -29,7 +29,7 @@ export const TRICKS: Record<Trick, TrickInfo> = {
   musica: { mood: 'calmo', sound: 'cancao', ms: 3800, prop: 'fones', fx: 'lb-act-groove' },
   travesseiro: { mood: 'sono', sound: 'bocejo', ms: 3200, prop: 'travesseiro', fx: 'lb-act-cuddle' },
   estrela: { mood: 'animado', sound: 'brilho', ms: 2600, prop: 'estrela', fx: 'lb-act-proud' },
-  comemora: { mood: 'risada', sound: 'pulo', ms: 1900, pose: 'pular' },
+  comemora: { mood: 'risada', sound: 'festa', ms: 1900, pose: 'festa' },
   rola: { mood: 'risada', sound: 'risada', ms: 2200, pose: 'rolar' },
   late: { mood: 'boca', sound: 'latido', ms: 1300, fx: 'lb-act-bark' },
   curioso: { mood: 'surpreso', sound: 'squeak', ms: 2200, fx: 'lb-act-tilt' },

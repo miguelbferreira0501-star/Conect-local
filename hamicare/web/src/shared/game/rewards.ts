@@ -1,4 +1,4 @@
-// Ganhos de XP e estrelinhas: quanto cada coisa vale e os limites do dia.
+// Ganhos de XP e diamantes: quanto cada coisa vale e os limites do dia.
 // Cada ganho tem uma referência única (`ref`): a mesma coisa nunca paga duas vezes,
 // e desmarcar devolve exatamente o que foi pago.
 import type { GameConfig, TaskCat } from './config';
@@ -30,18 +30,18 @@ export type Source =
 /** Missões rápidas: renovam a cada 8 horas (3 turnos por dia). */
 export type QuickId = 'emocao' | 'reflexao' | 'meta';
 export const QUICK_IDS: QuickId[] = ['emocao', 'reflexao', 'meta'];
-/** Reflexão mais longa vale mais estrelinhas (até 12). */
+/** Reflexão mais longa vale mais diamantes (até 12). */
 export const reflectionCoins = (chars: number) => (chars >= 400 ? 12 : chars >= 150 ? 8 : 4);
 /** Prêmio por amigo novo: cada um vale mais que o anterior (até o 5º). */
 export const FRIEND_LADDER = [40, 60, 80, 100, 150];
-/** Lumbi+: mesada de estrelinhas toda semana (cerca de 2.000 por mês). */
+/** Lumbi+: mesada de diamantes toda semana (cerca de 2.000 por mês). */
 export const PLUS_WEEKLY = 500;
 
 /** Parque de jogos: os três últimos são só do Lumbi+. */
 export const GAMES = ['embaixadinha', 'carrinho', 'penalti', 'memoria', 'chuva', 'bolinha', 'volei', 'skate', 'nuvens'] as const;
 export type GameId = (typeof GAMES)[number];
 export const PLUS_GAMES: readonly GameId[] = ['volei', 'skate', 'nuvens'];
-/** Partidas premiadas por dia (as outras valem só a diversão) e estrelinhas por estrela (1 a 3). */
+/** Partidas premiadas por dia (as outras valem só a diversão) e diamantes por estrela (1 a 3). */
 export const JOGO = { perDay: 8, coins: [4, 7, 10], plusCoins: [6, 10, 15], xp: 2 };
 export const gameCoins = (game: GameId, stars: number) => (PLUS_GAMES.includes(game) ? JOGO.plusCoins : JOGO.coins)[Math.max(1, Math.min(3, Math.floor(stars))) - 1];
 /** Viagem do dia: o Lumbi sai para explorar depois de algumas missões e volta com um presente. */
@@ -64,7 +64,7 @@ export const SEASON_PLUS: SeasonPlusTier[] = [
   { item: 'fantasia-unicornio' },
   { coins: 2000, chest: 'lendario' },
 ];
-/** Martelinho que conserta a ofensiva (estrelinhas). */
+/** Martelinho que conserta a ofensiva (diamantes). */
 export const HAMMER_PRICE = 80;
 
 export interface Grant {
@@ -207,7 +207,7 @@ export function addUsage(usage: DayUsage, g: Grant, paid: { xp: number; coins: n
   return next;
 }
 
-/** Linha da carteira: de onde veio ou para onde foi cada estrelinha. */
+/** Linha da carteira: de onde veio ou para onde foi cada diamante. */
 export interface LedgerEntry {
   at: number;
   ref: string;

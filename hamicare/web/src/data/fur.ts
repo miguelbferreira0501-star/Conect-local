@@ -14,7 +14,7 @@ export interface Fur {
   pattern?: 'malhado' | 'dalmata' | 'peito';
   patch?: string;
   plus?: boolean;
-  /** Pelagem especial: comprada com estrelinhas no Armário. */
+  /** Pelagem especial: comprada com diamantes no Armário. */
   price?: number;
   /** Só para a namorada (ou namorado) do Lumbi. */
   partner?: boolean;

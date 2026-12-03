@@ -1,5 +1,5 @@
 // Área de Interações: o cachorrinho no quintal dele (grama, cerca branca, casinha com o nome dele, árvore com
-// balanço, flores e borboletas). Tocar faz ele rolar, pular, acenar ou dar festa, com corações voando para o
+// balanço, flores e borboletas). Tocar faz ele rolar, acenar ou dar festa, com corações voando para o
 // contador; arrastar um petisco da cesta até ele faz ele comer (olhinhos de coração). Se ele já estiver no meio de
 // uma brincadeira, ele avisa num balãozinho. De vez em quando ele anda pelo quintal ou senta.
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPE } from 'react';
@@ -24,7 +24,6 @@ type Act = {
 };
 const TRICKS: Act[] = [
   { pose: 'rolar', mood: 'risada', ms: 2900 },
-  { pose: 'pular', mood: 'animado', ms: 1700 },
   { pose: 'festa', mood: 'risada', ms: 1500 },
   { pose: 'tchau', mood: 'feliz', ms: 1700 },
   { mood: 'amor', ms: 1600 },

@@ -36,9 +36,9 @@ function tierCard(id: 'aliado' | 'protetor' | 'heroi', color: string, ring: stri
   const price = t.seats ? brl(t.seats * SEAT_CENTS.mes) : 'Você escolhe';
   const who = t.seats ? `${t.seats} ${t.seats === 1 ? 'PESSOA' : 'PESSOAS'}` : 'QUANTAS QUISER';
   const perks = id === 'aliado'
-    ? ['1 mês de Lumbi+ para alguém que não pode pagar', 'Seu nome no mural dos Guardiões', 'Estrelinhas de agradecimento no app']
+    ? ['1 mês de Lumbi+ para alguém que não pode pagar', 'Seu nome no mural dos Guardiões', 'Diamantes de agradecimento no app']
     : id === 'protetor'
-      ? ['1 mês de Lumbi+ para 3 pessoas', 'Seu nome em destaque no mural', 'Mais estrelinhas de agradecimento']
+      ? ['1 mês de Lumbi+ para 3 pessoas', 'Seu nome em destaque no mural', 'Mais diamantes de agradecimento']
       : ['Você define o valor', 'Cada R$ 9,90 vira 1 mês de Lumbi+ para alguém', 'Mural com selo de Super-herói'];
   return `<article class="tier">
     <div class="tier-pic" style="--ring:${ring}"><img src="/site/${img}.webp" alt="" loading="lazy"></div>

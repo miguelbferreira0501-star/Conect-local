@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { play, playSoft } from '../lib/sound';
+import { DiamondShapes } from './art/diamond';
 
 /** Som de abrir e fechar janelas (não toca ao montar já fechada). */
 function useOpenSound(open: boolean) {
@@ -86,29 +87,19 @@ export function Bar({ value, max = 100, tone = 'leaf', label, thin }: { value: n
   );
 }
 
-/** Estrelinha: a moeda do Lumbi (um cristal em forma de estrela, rosado e dourado, com brilho). */
-let starN = 0;
+/** Diamante: a moeda do Lumbi (o nome Seed ficou do começo do app). */
 export function Seed({ size = 14 }: { size?: number }) {
-  const [id] = useState(() => `st${++starN}`);
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FFE27A" />
-          <stop offset="0.55" stopColor="#FFB36B" />
-          <stop offset="1" stopColor="#FF7FA8" />
-        </linearGradient>
-      </defs>
-      <path d="M12 1.6c.7 0 1.2.4 1.5 1l2.3 4.7 5.1.8c1.4.2 1.9 1.9.9 2.8l-3.7 3.6.9 5.1c.2 1.4-1.2 2.4-2.4 1.8L12 19l-4.6 2.4c-1.2.6-2.6-.4-2.4-1.8l.9-5.1-3.7-3.6c-1-.9-.5-2.6.9-2.8l5.1-.8 2.3-4.7c.3-.6.8-1 1.5-1Z" fill={`url(#${id})`} stroke="#E06A8C" strokeWidth="1.2" strokeLinejoin="round" />
-      <path d="M12 5.2 10.4 9l-3.9.6" fill="none" stroke="#FFF7D6" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
-      <circle cx="15.4" cy="12.8" r="1.1" fill="#FFF7D6" opacity="0.85" />
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0" style={{ overflow: 'visible' }}>
+      <DiamondShapes />
     </svg>
   );
 }
+export const Diamond = Seed;
 
 export function Coins({ value }: { value: number }) {
   return (
-    <span className="chip chip-gold tabular-nums" aria-label={`${value} estrelinhas`}>
+    <span className="chip chip-gem tabular-nums" aria-label={`${value} diamantes`}>
       <Seed /> {value}
     </span>
   );

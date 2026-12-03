@@ -1,5 +1,5 @@
 // Coleção: o inventário (com raridade, origem e o selo "Novo"), o Álbum de Coleções com prêmios,
-// a Oficina (fragmentos viram o item que falta) e a Carteira (histórico de estrelinhas e XP).
+// a Oficina (fragmentos viram o item que falta) e a Carteira (histórico de diamantes e XP).
 import { memo, useEffect, useMemo, useState } from 'react';
 import { Check, Hammer } from 'lucide-react';
 import { ItemIcon } from '../components/ItemIcon';
@@ -182,7 +182,7 @@ export function AlbumView({ onWorkshop }: { onWorkshop: () => void }) {
                     <Check size={14} /> Recebido
                   </span>
                 ) : p.done ? (
-                  <button className="btn btn-primary btn-sm" onClick={() => claimCollection(c.id) && toast(`Coleção ${c.name} completa! +${c.reward.coins} estrelinhas`)}>
+                  <button className="btn btn-primary btn-sm" onClick={() => claimCollection(c.id) && toast(`Coleção ${c.name} completa! +${c.reward.coins} diamantes`)}>
                     Pegar prêmio
                   </button>
                 ) : (
@@ -300,7 +300,7 @@ function CraftTile({ item, s, cost, onClick }: { item: Item; s: State; cost: num
         <ItemIcon item={item} size={46} fur={s.pet.fur} />
       </span>
       <span className="inv-cost">
-        <Glyph e="💎" size={12} /> {cost}
+        <Glyph e="🧩" size={12} /> {cost}
       </span>
     </button>
   );
@@ -327,10 +327,10 @@ export function WalletSheet({ open, onClose }: { open: boolean; onClose: () => v
           <div className="wallet-box">
             <Seed size={22} />
             <b className="tabular-nums">{s.coins}</b>
-            <span>estrelinhas</span>
+            <span>diamantes</span>
           </div>
           <div className="wallet-box">
-            <Glyph e="💎" size={22} />
+            <Glyph e="🧩" size={22} />
             <b className="tabular-nums">{s.game.fragments}</b>
             <span>fragmentos</span>
           </div>
@@ -362,9 +362,9 @@ export function WalletSheet({ open, onClose }: { open: boolean; onClose: () => v
             ))}
           </ul>
         ) : (
-          <p className="text-muted">Ainda sem movimentos. Faça uma missão para ganhar as primeiras estrelinhas!</p>
+          <p className="text-muted">Ainda sem movimentos. Faça uma missão para ganhar as primeiros diamantes!</p>
         )}
-        <p className="text-[13px] text-muted">Estrelinhas só se ganham cuidando de você no app. Não existe compra de estrelinhas com dinheiro.{data?.fromServer ? ' Este histórico vem da sua conta.' : ''}</p>
+        <p className="text-[13px] text-muted">Diamantes só se ganham cuidando de você no app. Não existe compra de diamantes com dinheiro.{data?.fromServer ? ' Este histórico vem da sua conta.' : ''}</p>
       </div>
     </Sheet>
   );

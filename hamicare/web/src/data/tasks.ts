@@ -120,7 +120,7 @@ export const LIBRARY: LibTask[] = [
 
 export const libById = (id: string) => LIBRARY.find((t) => t.id === id);
 
-/** Estrelinhas por atividade: o pequeno também vale. */
+/** Diamantes por atividade: o pequeno também vale. */
 export const rewardFor = (energy: 1 | 2 | 3) => (energy === 1 ? 3 : energy === 2 ? 5 : 8);
 
 export const TASK_EMOJIS = ['⭐', '💧', '📚', '🧘', '🎨', '🐶', '🏃', '🍎', '💊', '🧹', '🎵', '💼', '🚲', '🧴', '🌱', '💌'];

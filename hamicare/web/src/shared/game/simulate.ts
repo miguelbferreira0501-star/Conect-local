@@ -165,7 +165,7 @@ export function simulate(p: Persona, cfg: GameConfig, pool: PoolItem[], days = 3
   };
 }
 
-/** Média de várias rodadas (estrelinhas diferentes) para tirar a sorte da conta. */
+/** Média de várias rodadas (diamantes diferentes) para tirar a sorte da conta. */
 export function simulateMany(p: Persona, cfg: GameConfig, pool: PoolItem[], days = 365, runs = 20): SimResult {
   const all = Array.from({ length: runs }, (_, i) => simulate(p, cfg, pool, days, i + 1));
   const med = (xs: (number | null)[]) => {

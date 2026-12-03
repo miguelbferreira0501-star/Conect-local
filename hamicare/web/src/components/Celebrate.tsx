@@ -283,7 +283,7 @@ export function CelebrationModal({ c, onClose }: { c: Celebration | undefined; o
       : c.type === 'phase'
       ? { title: `Fase ${PHASES[c.phase]}!`, text: `O ${s.pet.name} evoluiu junto com você. Constância é tudo!`, tone: 'leaf' }
       : c.type === 'achievement'
-        ? { title: c.title, icon: c.emoji, text: `Conquista nova! +${c.coins} estrelinhas.`, tone: 'accent' }
+        ? { title: c.title, icon: c.emoji, text: `Conquista nova! +${c.coins} diamantes.`, tone: 'accent' }
         : c.type === 'goal'
           ? { title: 'Meta alcançada!', icon: '🏆', text: `Vocês conseguiram! O ${s.pet.name} chegou na meta dele junto com você. Escolha a próxima missão em Nossa evolução: manter o peso também é uma vitória.`, tone: 'gold' }
           : {

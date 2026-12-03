@@ -98,7 +98,7 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
             <b>
               Lumbi <em>PLUS</em>
             </b>
-            <small>{isPremium(s) ? 'Sua mesada, fantasias e turma maior' : `Estrelinhas toda semana e mimos pro ${s.pet.name}`}</small>
+            <small>{isPremium(s) ? 'Sua mesada, fantasias e turma maior' : `Diamantes toda semana e mimos pro ${s.pet.name}`}</small>
           </span>
           <span className="menu-pill">{isPremium(s) ? 'Ver' : 'Testar grátis'}</span>
         </button>

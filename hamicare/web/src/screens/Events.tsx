@@ -42,14 +42,14 @@ export function EventsBanner() {
                 const r = await http<{ reward: { coins: number; itemId: string | null } }>('POST', `/events/${ev.id}/claim`);
                 addCoins(r.reward.coins, ev.id);
                 if (r.reward.itemId) receiveGift(r.reward.itemId);
-                toast(`+${r.reward.coins} estrelinhas!`);
+                toast(`+${r.reward.coins} diamantes!`);
                 setEvents((list) => list.map((x) => (x.id === ev.id ? { ...x, claimed: true } : x)));
               } catch (e) {
                 toast(e instanceof ApiError ? e.message : 'Não deu certo agora.');
               }
             }}
           >
-            <Glyph e="🌻" size={18} /> {ev.rewardCoins}
+            <Glyph e="💎" size={18} /> {ev.rewardCoins}
           </button>
         </div>
       ))}

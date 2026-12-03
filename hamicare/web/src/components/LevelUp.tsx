@@ -97,7 +97,7 @@ export function LevelUpScreen({ c, onClose }: { c: LevelC; onClose: () => void }
           <p className="max-w-[300px] text-[16px] font-bold text-white/95">Cada cuidado seu fez isso acontecer. O {s.pet.name} está radiante!</p>
           {(c.coins ?? 0) > 0 && (
             <p className="lvl-reward">
-              <Seed size={22} /> +{c.coins} estrelinhas
+              <Seed size={22} /> +{c.coins} diamantes
             </p>
           )}
           <button className="btn welcome-btn mt-3 w-full" onClick={() => (arena ? setStage('evolui') : onClose())}>

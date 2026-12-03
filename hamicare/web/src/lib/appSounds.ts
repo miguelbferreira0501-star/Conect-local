@@ -1,5 +1,5 @@
 // Liga os efeitos sonoros ao app: opção dos Ajustes, toques de botão e os sons que vêm das mudanças
-// do estado (missão feita ou desfeita, estrelinhas ganhas, compra, roupa nova, casa arrumada, foto).
+// do estado (missão feita ou desfeita, diamantes ganhos, compra, roupa nova, casa arrumada, foto).
 import { configureSound, installSound, play, type SoundId } from './sound';
 import { getState, todayKey, watchState } from './store';
 import type { State } from '../types';

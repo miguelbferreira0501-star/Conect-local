@@ -9,7 +9,7 @@ import { useEffect } from 'react';
 export type SoundId =
   // Interface
   | 'toque' | 'aba' | 'abrir' | 'fechar' | 'ligar' | 'desligar' | 'erro' | 'aviso' | 'enviar'
-  // Estrelinhas, missões e comemorações
+  // Diamantes, missões e comemorações
   | 'semente' | 'compra' | 'tarefa' | 'acerto' | 'desfazer' | 'nivel' | 'conquista' | 'ofensiva' | 'bomdia' | 'festa' | 'magia' | 'pronto'
   // Baús
   | 'bau-treme' | 'bau-abre'
@@ -29,7 +29,7 @@ export type SoundId =
 export type LoopId = 'chuveiro' | 'secador' | 'chuva';
 
 export interface PlayOpts {
-  /** Nota/altura (por exemplo, combo da chuva de estrelinhas ou estrofe da canção). */
+  /** Nota/altura (por exemplo, combo da chuva de diamantes ou estrofe da canção). */
   step?: number;
   /** Raridade do item do baú. */
   rarity?: 'comum' | 'incomum' | 'raro' | 'epico' | 'lendario';
@@ -300,7 +300,7 @@ const SOUNDS: Record<SoundId, (o: PlayOpts) => void> = {
     bell(E6, 0.16, 0.08, 0.45);
   },
 
-  // Estrelinhas, missões e comemorações
+  // Diamantes, missões e comemorações
   semente: () => {
     bell(B5, 0, 0.11, 0.16, 0.2);
     bell(E6, 0.07, 0.13, 0.5, 0.25);

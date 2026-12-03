@@ -897,9 +897,9 @@ span.tcal-ico { background: transparent; }
 .hami-wave { animation: hami-wave 0.9s ease-in-out infinite; }
 @keyframes hami-wave { 0%, 100% { transform: rotate(150deg); } 50% { transform: rotate(174deg); } }
 @media (prefers-reduced-motion: reduce) { .hami-breathe, .hami-sleep, .hami-blink, .hami-arm-idle-l, .hami-arm-idle-r, .hami-wave { animation: none; } }
-/* toque: pulinho macio (amassa, sobe e pousa) */
+/* toque: amassadinho macio (sem pular) */
 .gest-oi { display: inline-block; transform-origin: 50% 100%; animation: gest-oi 0.62s cubic-bezier(0.3, 0.7, 0.3, 1); }
-@keyframes gest-oi { 0% { transform: scale(1, 1); } 18% { transform: scale(1.06, 0.92); } 45% { transform: translateY(-8%) scale(0.97, 1.04); } 75% { transform: translateY(0) scale(1.04, 0.96); } 100% { transform: scale(1, 1); } }
+@keyframes gest-oi { 0% { transform: scale(1, 1); } 18% { transform: scale(1.06, 0.92); } 45% { transform: scale(0.98, 1.03) rotate(-2deg); } 75% { transform: scale(1.03, 0.97) rotate(1deg); } 100% { transform: scale(1, 1); } }
 @media (prefers-reduced-motion: reduce) { .gest-oi { animation: none; } }
 /* Lumbi dormindo: respiração lenta, coberta subindo e descendo e os "z" flutuando */
 .sleep-hami { position: relative; display: inline-flex; align-items: flex-end; justify-content: center; }
@@ -928,13 +928,13 @@ span.tcal-ico { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .photo-bubbles i { animation: none; } }
 .room-use > .sleep-photo, .room-use > .bath-photo { display: block; }
 
-/* Carinho (toque): amassa de leve, dá um pulinho, balança feliz, bate os bracinhos e solta coraçõezinhos */
+/* Carinho (toque): amassa de leve, balança feliz, bate os bracinhos e solta coraçõezinhos */
 .gest-carinho { display: inline-block; transform-origin: 50% 100%; animation: gest-carinho 1.35s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
 @keyframes gest-carinho {
   0% { transform: scale(1, 1); }
   11% { transform: scale(1.07, 0.91); }
-  25% { transform: translateY(-5%) scale(0.97, 1.05); }
-  37% { transform: translateY(0) scale(1.03, 0.97); }
+  25% { transform: scale(0.98, 1.03); }
+  37% { transform: scale(1.02, 0.98); }
   47% { transform: rotate(-3.5deg); }
   60% { transform: rotate(3.5deg); }
   73% { transform: rotate(-2deg); }
@@ -1103,9 +1103,9 @@ span.tcal-ico { background: transparent; }
 @keyframes dog-paddle-l { from { transform: rotate(30deg); } to { transform: rotate(70deg); } }
 @keyframes dog-paddle-r { from { transform: rotate(-4deg); } to { transform: rotate(-18deg); } }
 .dog-hop { animation: dog-hop 0.62s cubic-bezier(0.3, 0, 0.4, 1) infinite; }
-@keyframes dog-hop { 0%, 100% { transform: translateY(0) scale(1.04, 0.95); } 12% { transform: translateY(0) scale(0.97, 1.04); } 45% { transform: translateY(-20px) scale(1, 1); } 78% { transform: translateY(0) scale(1, 1); } }
+@keyframes dog-hop { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
 .dog-hop-shadow { transform-box: fill-box; transform-origin: center; animation: dog-hop-shadow 0.62s cubic-bezier(0.3, 0, 0.4, 1) infinite; }
-@keyframes dog-hop-shadow { 45% { transform: scale(0.7); opacity: 0.6; } }
+@keyframes dog-hop-shadow { 50% { transform: scale(1); } }
 .dog-roll { animation: dog-roll 2.8s linear both; transform-origin: 100px 100px !important; }
 /* cambalhota de lado: agacha, rola pelo chão (uma volta inteira, sempre encostado no chão) e volta rolando */
 @keyframes dog-roll {
@@ -1302,20 +1302,11 @@ span.tcal-ico { background: transparent; }
   100% { transform: translateY(0) scale(1.06, 0.93); }
 }
 @media (prefers-reduced-motion: reduce) { .gest-pat, .fx-moonhop { animation: none; } }
-/* Lua: só o corpo pula (a sombra fica no chão e diminui quando ele está lá em cima) */
-.dog-moonhop { animation: dog-moonhop 2.6s linear infinite; }
-/* pulo contínuo de gravidade baixa: sobe desacelerando, flutua e desce acelerando, já emendando o próximo (sem parar) */
-@keyframes dog-moonhop {
-  0% { transform: translateY(0) rotate(-2.5deg); animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
-  50% { transform: translateY(-82px) rotate(2.5deg); animation-timing-function: cubic-bezier(0.64, 0, 0.78, 0.39); }
-  100% { transform: translateY(0) rotate(-2.5deg); }
-}
+/* Lua: o corpo balança devagar de um lado pro outro (sem pular) */
+.dog-moonhop { animation: dog-moonhop 2.6s ease-in-out infinite; }
+@keyframes dog-moonhop { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
 .dog-moon-shadow { transform-box: fill-box; transform-origin: center; animation: dog-moon-shadow 2.6s linear infinite; }
-@keyframes dog-moon-shadow {
-  0% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
-  50% { transform: scale(0.5); opacity: 0.45; animation-timing-function: cubic-bezier(0.64, 0, 0.78, 0.39); }
-  100% { transform: scale(1); opacity: 1; }
-}
+@keyframes dog-moon-shadow { 0%, 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .dog-moonhop, .dog-moon-shadow { animation: none; } }
 
 /* Loja: coleções temáticas (quarto do tema + roupinha combinando) */
@@ -1361,8 +1352,8 @@ span.tcal-ico { background: transparent; }
 .fw-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14); }
 .fw-rays { position: absolute; left: 50%; top: 30%; width: 1400px; height: 1400px; margin: -700px 0 0 -700px; background: repeating-conic-gradient(rgba(255, 255, 255, 0.09) 0 7deg, transparent 7deg 18deg); border-radius: 50%; animation: fw-spin 60s linear infinite; pointer-events: none; mask-image: radial-gradient(circle, #000 20%, transparent 62%); -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 62%); }
 @keyframes fw-spin { to { transform: rotate(360deg); } }
-.fw-pet { position: relative; margin-top: 12vh; animation: fw-hop 1.6s ease-in-out infinite; }
-@keyframes fw-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.fw-pet { position: relative; margin-top: 12vh; transform-origin: 50% 100%; animation: fw-hop 1.6s ease-in-out infinite; }
+@keyframes fw-hop { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 .fw-num { position: relative; margin-top: 10px; font-family: var(--font-display, inherit); font-size: 96px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 5px 0 rgba(0, 0, 0, 0.12); animation: fw-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
 @keyframes fw-pop { from { transform: scale(0.6); } to { transform: scale(1); } }
 .fw-label { position: relative; font-size: 32px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.01em; }
@@ -1397,11 +1388,11 @@ span.tcal-ico { background: transparent; }
 .sb-pup.is-shiver > :first-child { animation: sb-shiver 0.16s linear infinite; }
 @keyframes sb-shiver { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.4px); } 75% { transform: translateX(1.4px); } }
 .sb-pup.is-calm > :first-child { animation: sb-sniff 1.4s ease-in-out infinite; }
-@keyframes sb-sniff { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px) rotate(-3deg); } }
+@keyframes sb-sniff { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-3deg); } }
 .sb-pup.is-out { z-index: 4; bottom: -70px; left: 30%; animation: sb-hop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 .sb-paws { position: absolute; left: 50%; bottom: 100px; width: 74px; margin-left: -37px; z-index: 3; }
 .sb-bowl { position: absolute; right: -54px; bottom: 2px; width: 56px; z-index: 2; }
-@keyframes sb-hop { 0% { transform: translateX(-10%) translateY(-120px) scale(0.9); } 55% { transform: translateX(-35%) translateY(-170px) scale(1.05); } 100% { transform: translateX(-50%) translateY(0) scale(1); } }
+@keyframes sb-hop { 0% { transform: translateX(-10%) translateY(-120px) scale(0.9); } 100% { transform: translateX(-50%) translateY(0) scale(1); } }
 .sb-tap { position: absolute; left: 50%; top: 32%; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.85); animation: sy-ring 1.6s ease-out 0.8s infinite; opacity: 0; pointer-events: none; }
 @keyframes sy-ring { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
 .sb-breath { position: absolute; left: 58%; top: 18%; z-index: 3; width: 18px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); filter: blur(2px); animation: sb-breath 2.6s ease-out infinite; pointer-events: none; }

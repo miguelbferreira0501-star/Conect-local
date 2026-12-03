@@ -1,4 +1,6 @@
 // Ícones ilustrados e coloridos da barra de abas (desenho próprio).
+import { LUMBI_HEAD_BOX, LumbiHeadArt } from './Hamster';
+
 export type TabId = 'inicio' | 'crescer' | 'cuidar' | 'loja' | 'bolsa' | 'mundo' | 'atividades' | 'bem-estar' | 'amigos';
 
 export function TabIcon({ id }: { id: TabId }) {
@@ -7,7 +9,7 @@ export function TabIcon({ id }: { id: TabId }) {
       <svg viewBox="-3 -3 38 38" width="34" height="34">
         {/* contorno branco de adesivo: o mesmo desenho por trás, branco e mais grosso */}
         <g className="ti-out">
-          <Art id={id} />
+          <Art id={id} out />
         </g>
         <Art id={id} />
       </svg>
@@ -15,7 +17,7 @@ export function TabIcon({ id }: { id: TabId }) {
   );
 }
 
-function Art({ id }: { id: TabId }) {
+function Art({ id, out }: { id: TabId; out?: boolean }) {
   return (
     <>
         {id === 'inicio' && (
@@ -87,21 +89,10 @@ function Art({ id }: { id: TabId }) {
           </g>
         )}
         {id === 'amigos' && (
-          // carinha do Lumbi (a aba se chama "Lumbi"): orelhas caídas, bochechas e brilho nos olhos
-          <g>
-            <path d="M8.6 7.4 C4.2 7.6 1.6 12.6 2.4 18.4 C2.9 21.6 5.4 22.6 7.2 20.6 C8.6 19 9 15.6 10.6 12.6 Z" fill="#C98A52" stroke="#9E6536" strokeWidth="1.3" strokeLinejoin="round" />
-            <path d="M23.4 7.4 C27.8 7.6 30.4 12.6 29.6 18.4 C29.1 21.6 26.6 22.6 24.8 20.6 C23.4 19 23 15.6 21.4 12.6 Z" fill="#C98A52" stroke="#9E6536" strokeWidth="1.3" strokeLinejoin="round" />
-            <path d="M16 5.6 C22.6 5.6 26.4 10.4 26.4 16.6 C26.4 23.2 21.8 27.6 16 27.6 C10.2 27.6 5.6 23.2 5.6 16.6 C5.6 10.4 9.4 5.6 16 5.6 Z" fill="#FFF0DA" stroke="#E0B07E" strokeWidth="1.3" />
-            <ellipse cx="11.2" cy="20.4" rx="2.4" ry="1.7" fill="#FFAE9A" opacity="0.85" />
-            <ellipse cx="20.8" cy="20.4" rx="2.4" ry="1.7" fill="#FFAE9A" opacity="0.85" />
-            <ellipse cx="12.3" cy="16.6" rx="1.75" ry="2.2" fill="#4A2C1D" />
-            <ellipse cx="19.7" cy="16.6" rx="1.75" ry="2.2" fill="#4A2C1D" />
-            <circle cx="12.8" cy="15.8" r="0.65" fill="#FFFFFF" />
-            <circle cx="20.2" cy="15.8" r="0.65" fill="#FFFFFF" />
-            <path d="M14.7 19.3 Q16 18.5 17.3 19.3 Q17.2 20.6 16 20.9 Q14.8 20.6 14.7 19.3 Z" fill="#4A2C1D" />
-            <path d="M13.6 21.2 Q14.8 22.8 16 21.4 Q17.2 22.8 18.4 21.2" stroke="#4A2C1D" strokeWidth="1.1" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            <ellipse cx="12.6" cy="9.4" rx="2.6" ry="1.3" fill="#FFFFFF" opacity="0.7" transform="rotate(-18 12.6 9.4)" />
-          </g>
+          // a cabecinha do Lumbi (a aba se chama "Lumbi"): o mesmo desenho do mascote, em miniatura
+          <svg x="-1" y="-0.5" width="34" height="34" viewBox={LUMBI_HEAD_BOX} overflow="visible">
+            <LumbiHeadArt silhouette={out} />
+          </svg>
         )}
     </>
   );

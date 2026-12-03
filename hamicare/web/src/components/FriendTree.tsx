@@ -183,7 +183,7 @@ export function AddFriendMenu({ open, me, server, onClose, onCode }: { open: boo
           >
             <Gift size={34} className="text-[#d9443f]" />
             <b>Convide seus amigos</b>
-            <small>Ganhe estrelinhas quando eles entrarem!</small>
+            <small>Ganhe diamantes quando eles entrarem!</small>
           </button>
           <div className="grid grid-cols-2 gap-3">
             <button className="am-card" onClick={onCode}>

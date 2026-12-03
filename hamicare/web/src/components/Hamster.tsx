@@ -324,6 +324,50 @@ const pivot = (p: readonly [number, number]): CSSProperties => ({
   transformBox: "view-box",
 });
 
+/** Só a cabecinha do Lumbi (orelhas, rosto e bochechas) na pelagem escolhida, para ícones e botões.
+ *  `silhouette` desenha só o contorno das partes (para o adesivo branco por trás do ícone). */
+export function LumbiHeadArt({ fur, mood = "feliz", silhouette }: { fur?: string; mood?: PetMood; silhouette?: boolean }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const f = furById(fur ?? "caramelo");
+  const c = colorsOf(f);
+  if (silhouette)
+    return (
+      <g className="lh-sil">
+        <path d={DOG_VEC.orelhaE.fill} />
+        <path d={DOG_VEC.cabeca.fill} />
+        <path d={DOG_VEC.orelhaD.fill} />
+      </g>
+    );
+  return (
+    <g>
+      <defs>
+        <DogShade id={`v${uid}`} c={c} />
+        <clipPath id={`hd${uid}`}>
+          <path d={DOG_VEC.cabeca.fill} />
+        </clipPath>
+      </defs>
+      <DogPartShape k="orelhaE" c={c} shade={`v${uid}`} />
+      <DogPartShape k="cabeca" c={c} shade={`v${uid}`} />
+      <g clipPath={`url(#hd${uid})`}>
+        <HeadPattern fur={f} />
+        <g transform={FACE_3Q}>
+          <DogFace mood={mood} young={0} light={!!c.dark} muzzle={f.pattern === "peito" ? f.patch : undefined} />
+        </g>
+      </g>
+      <DogPartShape k="orelhaD" c={c} shade={`v${uid}`} />
+    </g>
+  );
+}
+/** Quadro (viewBox) que enquadra a cabecinha, com as orelhas. */
+export const LUMBI_HEAD_BOX = "21 -20 160 160";
+export function LumbiHead({ fur, mood, size = 32 }: { fur?: string; mood?: PetMood; size?: number }) {
+  return (
+    <svg className="lumbi-head" viewBox={LUMBI_HEAD_BOX} width={size} height={size} aria-hidden="true" style={{ overflow: "visible" }}>
+      <LumbiHeadArt fur={fur} mood={mood} />
+    </svg>
+  );
+}
+
 /**
  * O cachorrinho (mascote do app). As expressões vêm da folha de expressões dele; as roupas vestem o corpo e
  * os bracinhos; chapéus, óculos e fantasias acompanham a cabeça quando ela mexe.
@@ -1334,10 +1378,10 @@ function DogFace({
               opacity="0.22"
             />
           ))}
-          {eyes()}
+          <g className="dog-eyes-look">{eyes()}</g>
         </g>
       ) : (
-        eyes()
+        <g className="dog-eyes-look">{eyes()}</g>
       )}
       {/* focinho e boca (um pouco para o lado da virada) */}
       <g transform={MOUTH_T}>
