@@ -196,6 +196,86 @@ interface DogGeo {
 const NO_T = "translate(0 0)";
 /** Com o capuz de dino (de frente), a raiz das orelhas entra por baixo da aba do capuz, como na arte do conjunto. */
 const EAR_CLIP_DINO = "M151.8 17.8 L152.5 22.5 L148.5 23.5 L145.5 25.9 L144.4 28.4 L144.4 31.4 L148.9 43.7 L151.2 52.3 L156.3 81.6 L158.6 87.0 L161.7 90.6 L159.5 95.1 L163.7 97.6 L168.3 99.1 L174.4 99.4 L180.7 98.2 L188.6 93.8 L192.8 89.7 L196.2 84.1 L197.8 78.9 L198.4 74.4 L198.2 69.9 L196.9 63.8 L193.5 55.7 L186.8 44.9 L180.6 36.7 L173.7 29.1 L168.7 24.4 L163.5 20.8 L158.1 18.5 Z M50.2 18.3 L46.8 17.8 L41.4 18.3 L35.6 20.8 L30.4 24.8 L23.2 32.3 L15.9 42.1 L9.0 53.0 L5.6 60.0 L3.8 65.3 L2.5 72.1 L2.7 77.8 L3.6 82.2 L5.8 87.2 L8.3 90.8 L13.0 95.1 L18.0 97.8 L26.1 99.6 L31.9 99.2 L37.8 97.3 L38.0 96.4 L35.6 92.9 L38.0 91.3 L41.2 87.7 L42.6 84.7 L43.5 80.9 L45.9 86.6 L46.6 86.6 L46.6 60.2 L45.9 60.0 L46.6 59.9 L46.6 59.0 L46.1 58.4 L48.8 46.2 L54.1 31.1 L54.1 28.6 L53.3 26.1 L51.1 24.1 L46.4 22.5 L50.2 19.0 Z";
+
+const HOOD3Q_C = { x: 95.5, y: 60, s: 1.1 };
+/* Capuz de dino de lado (três-quartos), desenhado sob medida para a cabeça virada:
+   envolve a cabeça toda, a abertura abraça o rostinho e as orelhas saem por baixo dele. */
+/** Abertura do capuz: um pouco acima dos olhos até o queixo, mais larga para o lado do rosto. */
+export const HOOD3Q_HOLE = "M44 70 C44 41 62 25 91 25 C121 25 142 41 142 70 C142 96 121 106 92 106 C62 106 44 97 44 70 Z";
+/** Por cima desta linha a orelha some dentro do capuz. */
+/** Casca do capuz (a cabeça um pouco maior), usada também para esconder a raiz das orelhas. */
+export const HOOD3Q_SHELL = `translate(${HOOD3Q_C.x + 1.5} ${HOOD3Q_C.y - 1}) scale(${HOOD3Q_C.s + 0.04} ${HOOD3Q_C.s}) translate(${-HOOD3Q_C.x} ${-HOOD3Q_C.y})`;
+/** Com capuz, de lado, as orelhas descem um pouco e saem pelas laterais. */
+/** Com capuz, de lado, as orelhas caem como gotinhas para fora das laterais do capuz. */
+export const HOOD3Q_EARS = {
+  l: "M63.4 41.5C62.2 39.2 51.3 46.0 46.1 49.3C40.9 52.6 35.8 57.1 32.2 61.4C28.6 65.7 25.5 70.7 24.4 75.3C23.2 79.9 24.0 85.7 25.3 89.2C26.6 92.7 29.2 94.6 32.2 96.1C35.2 97.5 40.5 98.2 43.5 97.9C46.5 97.6 49.4 97.3 50.4 94.4C51.4 91.5 49.1 85.7 49.5 80.5C49.9 75.3 50.7 69.7 53.0 63.2C55.3 56.7 64.5 43.8 63.4 41.5Z",
+  r: "M130.0 44.7C132.3 42.4 141.7 42.8 146.5 43.8C151.3 44.8 154.9 47.8 158.7 50.7C162.5 53.6 166.2 57.4 169.1 61.2C172.0 65.0 174.4 69.0 176.0 73.3C177.6 77.6 178.6 82.9 178.6 87.2C178.6 91.5 177.6 95.8 176.0 99.3C174.4 102.8 172.0 106.1 169.1 108.0C166.2 109.9 162.2 110.6 158.7 110.6C155.2 110.6 151.1 109.6 148.3 108.0C145.6 106.4 143.6 104.3 142.2 101.1C140.8 97.9 140.5 93.6 139.6 89.0C138.7 84.4 138.2 78.5 137.0 73.3C135.8 68.1 133.8 62.5 132.6 57.7C131.4 52.9 127.7 47.0 130.0 44.7Z",
+};
+const HOOD3Q_SPIKES: [number, number][] = [[86, 9], [103, 7.5], [119, 11], [133, 18.5], [144, 29], [151.5, 42]];
+const HOOD3Q_TEETH = [[66, 30.2], [80, 26.4], [94, 25.2], [108, 26.4], [122, 30.6]];
+
+function DinoHood3Q({ head, uid, fabric }: { head: string; uid: string; fabric: string }) {
+  const base = "#9CBE6C";
+  const line = "#6F9150";
+  const shell = HOOD3Q_SHELL;
+  return (
+    <g>
+      <defs>
+        <radialGradient id={`hg${uid}`} cx="0.38" cy="0.22" r="0.85">
+          <stop offset="0" stopColor="#B4D484" />
+          <stop offset="0.6" stopColor={base} />
+          <stop offset="1" stopColor="#92B663" />
+        </radialGradient>
+        <mask id={`hm${uid}`} maskUnits="userSpaceOnUse" x="-20" y="-40" width="240" height="280">
+          <rect x="-20" y="-40" width="240" height="280" fill="#fff" />
+          <path d={HOOD3Q_HOLE} fill="#000" />
+        </mask>
+      </defs>
+      {/* espinhos do dino, saindo por trás do capuz (do alto da testa até a nuca) */}
+      {HOOD3Q_SPIKES.map(([px, py], i) => {
+        const a = Math.atan2(py - 62, px - 97);
+        const nx = Math.cos(a), ny = Math.sin(a);
+        const tx = -ny, ty = nx;
+        const h = 11 - Math.abs(i - 2) * 0.8, w = 6.5;
+        const bx = px - nx * 3, by = py - ny * 3;
+        return (
+          <path
+            key={i}
+            d={`M${bx - tx * w} ${by - ty * w} Q${bx + nx * h * 0.55 - tx * w * 0.35} ${by + ny * h * 0.55 - ty * w * 0.35} ${bx + nx * h} ${by + ny * h} Q${bx + nx * h * 0.55 + tx * w * 0.35} ${by + ny * h * 0.55 + ty * w * 0.35} ${bx + tx * w} ${by + ty * w} Z`}
+            fill="#DDE772"
+            stroke="#B9C752"
+            strokeWidth="1.1"
+            strokeLinejoin="round"
+          />
+        );
+      })}
+      <g filter={fabric}>
+        <g mask={`url(#hm${uid})`}>
+          <path d={head} transform={shell} fill={`url(#hg${uid})`} stroke={line} strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
+        </g>
+        {/* olhinhos do dino no alto do capuz */}
+        <ellipse cx="74" cy="16.5" rx="5" ry="3.9" fill="#5E7D3F" transform="rotate(-14 74 16.5)" />
+        <ellipse cx="112" cy="15.5" rx="5.2" ry="4" fill="#5E7D3F" transform="rotate(12 112 15.5)" />
+        <ellipse cx="72.6" cy="15.3" rx="1.5" ry="1.1" fill="#fff" opacity="0.55" />
+        <ellipse cx="110.6" cy="14.3" rx="1.5" ry="1.1" fill="#fff" opacity="0.55" />
+      </g>
+      {/* borda da abertura: o capuz dobra para dentro em volta do rostinho */}
+      <path d={HOOD3Q_HOLE} fill="none" stroke="#A9CB7A" strokeWidth="3.4" />
+      <path d={HOOD3Q_HOLE} fill="none" stroke={line} strokeWidth="1.1" opacity="0.8" />
+      {/* dentinhos na beirada de cima */}
+      {HOOD3Q_TEETH.map(([tx, ty], i) => (
+        <path
+          key={i}
+          d={`M${tx - 3.6} ${ty - 0.8} Q${tx} ${ty + 0.2} ${tx + 3.6} ${ty - 0.8} Q${tx + 2} ${ty + 3.2} ${tx} ${ty + 4.6} Q${tx - 2} ${ty + 3.2} ${tx - 3.6} ${ty - 0.8} Z`}
+          fill="#FBFAF4"
+          stroke="#D9DCCB"
+          strokeWidth="0.7"
+          strokeLinejoin="round"
+        />
+      ))}
+    </g>
+  );
+}
 /** No três-quartos a orelha de lá (atrás da cabeça) ganha uma base escondida embaixo da cabeça, no mesmo
  *  desenho da orelha: quando ela balança, não abre um vão nem aparece corte entre a orelha e a cabeça. */
 const DOG_VEC_3Q: typeof DOG_VEC = {
@@ -700,22 +780,12 @@ export function Hamster({
         <clipPath id={`w1${uid}`}>
           <rect x={WARP_3Q[1].x0 - 14} y="-20" width={240 - WARP_3Q[1].x0 + 14} height="240" />
         </clipPath>
-        {/* de lado: a aba de cima do capuz (até a altura dos olhinhos do dino) fica por cima da raiz da orelha */}
-        {sprH && outfit.chapeu === "capuz-dino" && (
-          <>
-            <filter id={`ek${uid}`}>
-              <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
-            </filter>
-            <clipPath id={`et${uid}`}>
-              <path d="M-20 -40 H240 V30 Q190 24 150 33 Q100 40 -20 30 Z" />
-            </clipPath>
-            <mask id={`eb${uid}`} maskUnits="userSpaceOnUse" x="-20" y="-40" width="240" height="280">
-              <rect x="-20" y="-40" width="240" height="280" fill="#fff" />
-              <g clipPath={`url(#et${uid})`}>
-                <image href={sprH.url} x={sprH.x} y={sprH.y} width={sprH.w} height={sprH.h} preserveAspectRatio="none" transform={G.head} filter={`url(#ek${uid})`} />
-              </g>
-            </mask>
-          </>
+        {/* de lado: as orelhas saem de baixo do capuz (somem dentro dele e não cobrem o rostinho) */}
+        {hood && G.is3q && (
+          <mask id={`eb${uid}`} maskUnits="userSpaceOnUse" x="-20" y="-40" width="240" height="280">
+            <rect x="-20" y="-40" width="240" height="280" fill="#fff" />
+            <path d={HOOD3Q_HOLE} fill="#000" />
+          </mask>
         )}
         <clipPath id={`ed${uid}`}>
           <path d={EAR_CLIP_DINO} />
@@ -910,7 +980,7 @@ export function Hamster({
           {/* cabeça: rostinho, orelhas, chapéu e óculos acompanham */}
           <g className={headCls} style={pivot(G.piv.head)}>
             {/* a orelha de lá fica atrás da cabeça; a de cá, na frente (três-quartos) */}
-            {!costume && G.is3q && earL}
+            {!costume && G.is3q && !hood && earL}
             {part("cabeca", wetStyle)}
             <g clipPath={`url(#hd${uid})`}>
               <HeadPattern fur={fur} front={!G.is3q} />
@@ -1014,10 +1084,21 @@ export function Hamster({
             </g>
             {/* óculos e chapéu pintados acompanham a cabeça */}
             {sprO && <image href={sprO.url} x={sprO.x} y={sprO.y} width={sprO.w} height={sprO.h} preserveAspectRatio="none" transform={G.face} />}
-            {sprH && <image href={sprH.url} x={sprH.x} y={sprH.y} width={sprH.w} height={sprH.h} preserveAspectRatio="none" transform={G.head} />}
+            {sprH && hood && G.is3q && <DinoHood3Q head={G.vec.cabeca.fill} uid={uid} fabric={`url(#t${uid})`} />}
+            {sprH && !(hood && G.is3q) && <image href={sprH.url} x={sprH.x} y={sprH.y} width={sprH.w} height={sprH.h} preserveAspectRatio="none" transform={G.head} />}
+            {/* de lado, com capuz: as orelhas caem para fora das laterais do capuz, por cima dele */}
+            {!costume && hood && G.is3q && (
+              <g mask={`url(#eb${uid})`}>
+                {(["l", "r"] as const).map((sd) => (
+                  <g key={sd} className={earCls(sd)} style={pivot(sd === "l" ? [56, 44] : [140, 45])}>
+                    <path d={HOOD3Q_EARS[sd]} fill={dogC.ear} filter={`url(#v${uid}e)`} />
+                    <path d={HOOD3Q_EARS[sd]} fill="none" stroke={dogC.earRim} strokeWidth="0.9" opacity="0.55" />
+                  </g>
+                ))}
+              </g>
+            )}
             {/* com capuz, as orelhas saem de dentro dele, por cima (de lado, só a de cá) */}
             {!costume && hood && !G.is3q && <g clipPath={`url(#ed${uid})`}>{earL}{earR}</g>}
-            {!costume && hood && G.is3q && <g mask={`url(#eb${uid})`}>{earR}</g>}
             {cond === "calor" &&
               [
                 [-1, 0.2, 0],
