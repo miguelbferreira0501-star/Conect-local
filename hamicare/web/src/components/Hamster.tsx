@@ -197,6 +197,12 @@ const NO_T = "translate(0 0)";
 /** Com o capuz de dino (de frente), a raiz das orelhas entra por baixo da aba do capuz, como na arte do conjunto. */
 const EAR_CLIP_DINO = "M151.8 17.8 L152.5 22.5 L148.5 23.5 L145.5 25.9 L144.4 28.4 L144.4 31.4 L148.9 43.7 L151.2 52.3 L156.3 81.6 L158.6 87.0 L161.7 90.6 L159.5 95.1 L163.7 97.6 L168.3 99.1 L174.4 99.4 L180.7 98.2 L188.6 93.8 L192.8 89.7 L196.2 84.1 L197.8 78.9 L198.4 74.4 L198.2 69.9 L196.9 63.8 L193.5 55.7 L186.8 44.9 L180.6 36.7 L173.7 29.1 L168.7 24.4 L163.5 20.8 L158.1 18.5 Z M50.2 18.3 L46.8 17.8 L41.4 18.3 L35.6 20.8 L30.4 24.8 L23.2 32.3 L15.9 42.1 L9.0 53.0 L5.6 60.0 L3.8 65.3 L2.5 72.1 L2.7 77.8 L3.6 82.2 L5.8 87.2 L8.3 90.8 L13.0 95.1 L18.0 97.8 L26.1 99.6 L31.9 99.2 L37.8 97.3 L38.0 96.4 L35.6 92.9 L38.0 91.3 L41.2 87.7 L42.6 84.7 L43.5 80.9 L45.9 86.6 L46.6 86.6 L46.6 60.2 L45.9 60.0 L46.6 59.9 L46.6 59.0 L46.1 58.4 L48.8 46.2 L54.1 31.1 L54.1 28.6 L53.3 26.1 L51.1 24.1 L46.4 22.5 L50.2 19.0 Z";
 
+/** Contornos das patinhas (mãos e pés), como no desenho do Lumbi: a beirada de baixo e os dedinhos. */
+const PAW_LINE = {
+  l: "M38.8 141.9 C39.6 146.2 43.2 150.6 47.5 152.4 C51.5 153.4 55.4 151.2 58.1 147.0 C59.2 145.4 60 143.6 60.5 141.9 M50.2 152.6 C50.6 151 50.6 149.6 50.2 148.4",
+  r: "M128.4 128.2 C129.5 132.6 131.7 137.6 133.0 142.3 C134.6 146.6 138.2 150.6 141.9 152.7 C146 154 150.6 151.8 153.8 147.3 C155.2 145.6 156.4 144 156.9 142.5 M145.2 152.9 C145.6 151.3 145.6 149.9 145.2 148.7",
+  feet: "M63.9 183.3 C64.6 188.6 69 191.3 77 191.8 C83.9 192.3 91.6 191.2 94.4 187.6 C95.6 186 96.1 184.8 96.2 183.6 M103.9 183.6 C104.6 189 109 191.8 117 192.3 C124 192.5 131.5 191.5 134.4 187.7 C135.8 186 136.5 184.8 136.6 183.8 M75.6 191.6 C75.9 190 75.9 188.6 75.5 187.4 M85.6 191.6 C85.9 190 85.9 188.6 85.5 187.4 M115.7 192.1 C116 190.5 116 189.1 115.6 187.9 M125.6 191.9 C125.9 190.3 125.9 188.9 125.5 187.7",
+};
 const HOOD3Q_C = { x: 95.5, y: 60, s: 1.1 };
 /* Capuz de dino de lado (três-quartos), desenhado sob medida para a cabeça virada:
    envolve a cabeça toda, a abertura abraça o rostinho e as orelhas saem por baixo dele. */
@@ -709,6 +715,7 @@ export function Hamster({
               style={pivot(s === "l" ? B.piv.armL : B.piv.armR)}
             >
               {part(s === "l" ? "bracoE" : "bracoD", wetStyle)}
+              <path d={PAW_LINE[s]} fill="none" stroke={shadeHex(dogC.ear, 0.08)} strokeWidth="1.15" strokeLinecap="round" opacity="0.9" />
               {sleeve && (
                 <g clipPath={`url(#a${s}${uid})`}>
                   <g clipPath={`url(#sl${s}${uid})`} filter={`url(#t${uid})`}>
@@ -850,6 +857,7 @@ export function Hamster({
 
           {/* corpo */}
           {!spr?.full && part("corpo", wetStyle)}
+          {!spr?.full && <path d={PAW_LINE.feet} fill="none" stroke={shadeHex(dogC.ear, 0.08)} strokeWidth="1.15" strokeLinecap="round" opacity="0.9" />}
           {!spr?.full && (
             <g clipPath={`url(#cb${uid})`}>
               <BodyPattern fur={fur} />
@@ -1308,7 +1316,9 @@ function DotEye({
   rx = EYE.rx,
   ry = EYE.ry,
   ink = DOG_INK,
+  up,
 }: {
+  up?: boolean;
   x: number;
   k?: number;
   y?: number;
@@ -1319,7 +1329,14 @@ function DotEye({
   return (
     <g>
       <ellipse cx={x} cy={y} rx={rx * k} ry={ry * k} fill={ink} />
-      <circle cx={x - 1.1 * k} cy={y + 4.6 * k} r={2.15 * k} fill="#FFFFFF" />
+      {up ? (
+        <>
+          <circle cx={x + 1.5 * k} cy={y - 3.6 * k} r={2.3 * k} fill="#FFFFFF" />
+          <circle cx={x - 1.6 * k} cy={y + 4.4 * k} r={0.95 * k} fill="#FFFFFF" opacity="0.85" />
+        </>
+      ) : (
+        <circle cx={x - 1.1 * k} cy={y + 4.6 * k} r={2.15 * k} fill="#FFFFFF" />
+      )}
     </g>
   );
 }
@@ -1494,7 +1511,7 @@ function DogFace({
         }}
       >
         {xs.map((x, i) => (
-          <DotEye key={x} x={x} k={k} rx={G.eyes[i].rx} ry={G.eyes[i].ry} ink={DOG_INK} />
+          <DotEye key={x} x={x} k={k} rx={G.eyes[i].rx} ry={G.eyes[i].ry} ink={DOG_INK} up={G.is3q} />
         ))}
       </g>
     );
