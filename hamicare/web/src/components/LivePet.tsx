@@ -98,6 +98,9 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
     auto = false;
     cryEvery = 0;
   }
+  // parado ele só pisca: sem gestos sozinho (braço, olhinho fechado balançando…). Toques continuam respondendo.
+  life = false;
+  auto = false;
   const [trick, setTrick] = useState<{ t: Trick; id: number } | null>(null);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);

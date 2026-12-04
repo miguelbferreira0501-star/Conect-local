@@ -48,7 +48,7 @@ import { AddTaskSheet } from '../components/AddTask';
 import { useFurniturePlay } from '../components/FurniturePlay';
 import { TaskCalendar, byPart } from '../components/TaskCalendar';
 import { petMoodOf } from '../lib/petState';
-import { ACTIVITIES, activityForVisit, askText, conditionNeed, conditionOf, CONDITIONS, cryEvery, type Activity } from '../lib/hamiDay';
+import { ACTIVITIES, askText, currentVisit, markVisitAwake, conditionNeed, conditionOf, CONDITIONS, cryEvery, type Activity } from '../lib/hamiDay';
 import { seeMemory, setBattery } from '../lib/store';
 import { memoryOf } from '../lib/memory';
 import { PanRoom } from '../components/PanRoom';
@@ -66,7 +66,7 @@ export function useNow(ms: number) {
 /** Altura do cenário do Início: mais baixo, para as tarefas aparecerem sem precisar rolar (como no app do gatinho). */
 const ROOM_H = 330;
 /** Largura do Lumbi sentado (adulto): a cabeça fica do mesmo tamanho de quando ele está em pé (LivePet 140). */
-const SIT_W = 136;
+const SIT_W = 152;
 
 export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, onWorld, onBag, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onArenas: () => void; onPlus: () => void; onTeam: () => void; onWorld?: (tab?: 'arenas' | 'casa' | 'mapa') => void; onBag?: () => void; onInvite?: () => void }) {
   const [areaOpen, setAreaOpen] = useState(false);
@@ -178,13 +178,23 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
     }
     wasOn.current = condOn;
   }, [condOn]);
-  // O que ele está fazendo nesta visita (muda a cada vez que a pessoa abre o app).
-  const [activity] = useState<Activity>(() => activityForVisit(new Date().getHours()));
+  // O que ele está fazendo agora: fica igual por 15 a 25 minutos (mesmo trocando de aba) e só então muda sozinho.
+  const [visit, setVisit] = useState(() => currentVisit(new Date().getHours()));
+  const activity: Activity = visit.a;
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setVisit(currentVisit(new Date().getHours()));
+      setAwakeRaw(false);
+    }, Math.max(1000, visit.until - Date.now() + 500));
+    return () => clearTimeout(t);
+  }, [visit]);
   const act = ACTIVITIES[activity];
   const busy = condOn || justFixed;
   const hardDay = day.battery === 1;
   // Ao abrir o app ele pode estar dormindo: na caminha (se tiver cama na casa) ou cochilando no chão. Um toque acorda.
-  const [awake, setAwake] = useState(false);
+  const [awake, setAwakeRaw] = useState(() => !!visit.awake);
+  // acordou/levantou: continua assim ao voltar para o Início, até a próxima mudança
+  const setAwake = (v: boolean) => (v && markVisitAwake(), setAwakeRaw(v));
   const napping = !awake && !busy && !hardDay && !adv && !s.trek && (activity === 'soneca' || activity === 'cama');
   const bed = s.house.items.find((h) => useKindOf(h.itemId, itemById(h.itemId)?.svg) === 'deitar');
   const inBed = napping && activity === 'cama' && !!bed && !outside;
@@ -232,11 +242,11 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
     </div>
   ) : s.pet.sleeping ? (
     <button className="sleep-spot" onClick={() => toast(`${s.pet.name} está dormindo. Shhh…`)} aria-label={`${s.pet.name} dormindo`} data-sound="none">
-      <SleepingHami fur={s.pet.fur} size={136} place="chao" outfit={s.pet.outfit} />
+      <SleepingHami fur={s.pet.fur} size={152} place="chao" outfit={s.pet.outfit} />
     </button>
   ) : napping && !inBed ? (
     <button className="sleep-spot" onClick={wake} aria-label={`${s.pet.name} cochilando. Toque para acordar`} data-sound="none">
-      <SleepingHami fur={s.pet.fur} size={136} place="chao" outfit={s.pet.outfit} />
+      <SleepingHami fur={s.pet.fur} size={152} place="chao" outfit={s.pet.outfit} />
     </button>
   ) : sittingNow ? (
     <button className="sleep-spot sit-spot" onClick={() => (setAwake(true), play('latido'))} aria-label={`${s.pet.name} sentadinho. Toque para ele levantar`} data-sound="none">
@@ -246,7 +256,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
     <div className="relative">
       <div ref={petRef} style={{ transformOrigin: '50% 100%' }}>
         <LivePet
-          size={140}
+          size={158}
           mood={moonHop ? 'surpreso' : showMemo && memo ? (memoAnswer ? 'risada' : memo.mood) : petMood}
           cond={condOn ? cond : null}
           wear={condOn ? CONDITIONS[cond].wear : undefined}

@@ -105,20 +105,56 @@ export function pickActivity(last: Activity | null, hour: number, rnd: number): 
 }
 
 const KEY = 'hamicare:atividade';
-/** A atividade desta visita (lembra a anterior neste aparelho para não repetir). */
+/** Quanto tempo ele fica na mesma posição antes de mudar sozinho (sorteado a cada vez: 15 a 25 minutos). */
+export const HOLD_MIN_MS = 15 * 60_000;
+export const HOLD_MAX_MS = 25 * 60_000;
+interface Visit {
+  a: Activity;
+  /** Até quando ele fica assim. */
+  until: number;
+  /** A pessoa acordou/levantou ele (continua de pé ao voltar para o Início). */
+  awake?: boolean;
+}
+function readVisit(): Visit | null {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    if (raw in ACTIVITIES) return { a: raw as Activity, until: 0 };
+    const v = JSON.parse(raw) as Visit;
+    return v && v.a in ACTIVITIES && typeof v.until === 'number' ? v : null;
+  } catch {
+    return null;
+  }
+}
+function writeVisit(v: Visit) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(v));
+  } catch {
+    /* sem armazenamento */
+  }
+}
+let memo: Visit | null = null;
+
+/**
+ * O que ele está fazendo agora. Fica igual por um tempo (15 a 25 minutos), mesmo trocando de aba ou fechando o app:
+ * só depois disso ele muda sozinho de posição (sem repetir a anterior).
+ */
+export function currentVisit(hour: number, now = Date.now()): Visit {
+  const v = memo ?? readVisit();
+  if (v && now < v.until) return (memo = v);
+  const a = pickActivity(v?.a ?? null, hour, Math.random());
+  const next: Visit = { a, until: now + HOLD_MIN_MS + Math.random() * (HOLD_MAX_MS - HOLD_MIN_MS) };
+  writeVisit(next);
+  return (memo = next);
+}
+/** A pessoa acordou/levantou ele: fica de pé até a próxima mudança. */
+export function markVisitAwake() {
+  const v = memo ?? readVisit();
+  if (!v || v.awake) return;
+  memo = { ...v, awake: true };
+  writeVisit(memo);
+}
+/** A atividade desta visita (compatível com o uso antigo). */
 export function activityForVisit(hour: number): Activity {
-  let last: Activity | null = null;
-  try {
-    const v = localStorage.getItem(KEY) as Activity | null;
-    if (v && v in ACTIVITIES) last = v;
-  } catch {
-    /* sem armazenamento */
-  }
-  const a = pickActivity(last, hour, Math.random());
-  try {
-    localStorage.setItem(KEY, a);
-  } catch {
-    /* sem armazenamento */
-  }
-  return a;
+  return currentVisit(hour).a;
 }
