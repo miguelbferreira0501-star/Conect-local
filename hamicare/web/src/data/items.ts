@@ -534,7 +534,6 @@ export const ITEMS: Item[] = [
   W('chef', 'Chapéu de chef', 'chapeu', 45, { level: 3 }),
   W('cartola', 'Cartola', 'chapeu', 60, { plus: true }),
   // saiu da loja (quem já tem continua com ele)
-  W('capacete', 'Capacete espacial', 'chapeu', 80, { plus: true, souvenir: true }),
   W('palha', 'Chapéu de palha', 'chapeu', 30, { season: 'junina' }),
   W('gorro-natal', 'Gorro de Natal', 'chapeu', 30, { season: 'natal' }),
   // Óculos
@@ -919,7 +918,6 @@ export const ITEMS: Item[] = [
     ['f-real', 'Piso real', 'piso', {}],
   ]),
   ...arenaItems(11, 'epico', [
-    ['capacete-estelar', 'Capacete estelar', 'chapeu', { base: 'capacete', c1: '#E9EEF8', c2: '#A57CF0' }],
     ['traje-estelar', 'Traje espacial estelar', 'roupa', { base: 'astronauta', c1: '#F4F6FA', c2: '#A57CF0', rarity: 'lendario' }],
     ['cama-estrelas', 'Cama de estrelas', 'movel', { art: 'art:cama-estrelas', size: 42, rarity: 'lendario' }],
     ['luminaria-estrelas', 'Luminária de estrelas', 'decor', { art: 'art:luminaria-estrelas', size: 13 }],
@@ -1082,6 +1080,9 @@ export const PAINTED_ROUPAS = new Set(['moletom-urso', 'jardineira', 'sueter-tra
 for (const i of ITEMS) if (i.kind === 'roupa' && !PAINTED_ROUPAS.has(i.id) && !i.souvenir && !i.chestOnly) i.souvenir = true;
 /** Peça que saiu da loja (ainda vale para quem já tem). */
 export const retired = (id: string) => { const i = ITEMS.find((x) => x.id === id); return !!i && i.kind === 'roupa' && !PAINTED_ROUPAS.has(i.id) && !i.chestOnly && !i.arena; };
+
+/** Peças tiradas do app: somem do guarda-roupa e dos looks de quem tinha. */
+export const REMOVED_WEAR = new Set(['capacete', 'capacete-estelar']);
 
 export const itemById = (id: string | null | undefined) => ITEMS.find((i) => i.id === id);
 

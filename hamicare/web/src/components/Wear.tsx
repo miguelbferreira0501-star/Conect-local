@@ -112,14 +112,6 @@ export function Hat({ id, geo }: { id: string | null; geo: Geo }) {
           <rect x={100 - w * 0.38} y={top - 2} width={w * 0.76} height="7" fill="#D1495B" />
         </g>
       );
-    case 'capacete':
-      // bolha de astronauta envolvendo a cabeça inteira, com um brilho
-      return (
-        <g>
-          <ellipse cx="100" cy={top + 34} rx={w * 1.34} ry={w * 1.24} fill="#BFE3FF" fillOpacity="0.22" stroke="#FFFFFF" strokeWidth="4" />
-          <path d={`M${100 - w * 1.06} ${top + 14} Q${100 - w * 0.86} ${top - 12} ${100 - w * 0.4} ${top - 18}`} stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.85" />
-        </g>
-      );
     case 'palha':
       return (
         <g>

@@ -5,7 +5,7 @@ import { AREA_GOAL, AREA_PLAN, areaOf, isWeightArea, type Area } from '../logic/
 import type { AgeGroup, Battery, BodyStart, CareId, Category, DayLog, DayPart, PetGender, Direction, Freq, GoalId, Incentive, Journey, MealEntry, Mood, Outfit, PetMood, Photo, QuestPlan, State, Task, TraitId, WearSlot } from '../types';
 import { LIBRARY, LIFE_AREAS, libById, rewardFor, type LifeArea } from '../data/tasks';
 import { destById } from '../data/destinations';
-import { ITEMS, LOOKS, RECIPES, STYLES, WEARABLE_KINDS, itemById, stylePrice, styleIds } from '../data/items';
+import { ITEMS, LOOKS, RECIPES, STYLES, WEARABLE_KINDS, itemById, REMOVED_WEAR, stylePrice, styleIds } from '../data/items';
 import { PLACES, placeById } from '../data/world';
 import { FACTS } from '../data/lines';
 import { FURS } from '../data/fur';
@@ -207,6 +207,12 @@ function normalizeRest(s: State, raw: State): State {
     const dir = directionOf(goal, isMinor(s.profile.ageGroup));
     s.journey = buildJourney(dir, latestKg(s), s.body.goalKg, todayKey(), s.pet.grams);
   }
+  // Peças que saíram do app (ex.: capacete espacial): tira do Lumbi, dos looks e do inventário.
+  const gone = (id: string | null | undefined) => !!id && REMOVED_WEAR.has(id);
+  const clean = (o: Outfit): Outfit => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, gone(v as string) ? null : v])) as unknown as Outfit;
+  if (Object.values(s.pet.outfit).some((v) => gone(v as string))) s.pet = { ...s.pet, outfit: clean(s.pet.outfit) };
+  if (s.myLooks?.some((l) => Object.values(l.outfit).some((v) => gone(v as string)))) s.myLooks = s.myLooks.map((l) => ({ ...l, outfit: clean(l.outfit) }));
+  if (Object.keys(s.inventory).some(gone)) s.inventory = Object.fromEntries(Object.entries(s.inventory).filter(([k]) => !gone(k)));
   return s;
 }
 
