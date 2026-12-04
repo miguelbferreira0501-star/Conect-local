@@ -194,6 +194,8 @@ interface DogGeo {
   cheeks: readonly { cx: number; cy: number; rx: number; ry: number }[];
 }
 const NO_T = "translate(0 0)";
+/** Com o capuz de dino (de frente), a raiz das orelhas entra por baixo da aba do capuz, como na arte do conjunto. */
+const EAR_CLIP_DINO = "M151.8 17.8 L152.5 22.5 L148.5 23.5 L145.5 25.9 L144.4 28.4 L144.4 31.4 L148.9 43.7 L151.2 52.3 L156.3 81.6 L158.6 87.0 L161.7 90.6 L159.5 95.1 L163.7 97.6 L168.3 99.1 L174.4 99.4 L180.7 98.2 L188.6 93.8 L192.8 89.7 L196.2 84.1 L197.8 78.9 L198.4 74.4 L198.2 69.9 L196.9 63.8 L193.5 55.7 L186.8 44.9 L180.6 36.7 L173.7 29.1 L168.7 24.4 L163.5 20.8 L158.1 18.5 Z M50.2 18.3 L46.8 17.8 L41.4 18.3 L35.6 20.8 L30.4 24.8 L23.2 32.3 L15.9 42.1 L9.0 53.0 L5.6 60.0 L3.8 65.3 L2.5 72.1 L2.7 77.8 L3.6 82.2 L5.8 87.2 L8.3 90.8 L13.0 95.1 L18.0 97.8 L26.1 99.6 L31.9 99.2 L37.8 97.3 L38.0 96.4 L35.6 92.9 L38.0 91.3 L41.2 87.7 L42.6 84.7 L43.5 80.9 L45.9 86.6 L46.6 86.6 L46.6 60.2 L45.9 60.0 L46.6 59.9 L46.6 59.0 L46.1 58.4 L48.8 46.2 L54.1 31.1 L54.1 28.6 L53.3 26.1 L51.1 24.1 L46.4 22.5 L50.2 19.0 Z";
 /** No três-quartos a orelha de lá (atrás da cabeça) ganha uma base escondida embaixo da cabeça, no mesmo
  *  desenho da orelha: quando ela balança, não abre um vão nem aparece corte entre a orelha e a cabeça. */
 const DOG_VEC_3Q: typeof DOG_VEC = {
@@ -698,6 +700,26 @@ export function Hamster({
         <clipPath id={`w1${uid}`}>
           <rect x={WARP_3Q[1].x0 - 14} y="-20" width={240 - WARP_3Q[1].x0 + 14} height="240" />
         </clipPath>
+        {/* de lado: a aba de cima do capuz (até a altura dos olhinhos do dino) fica por cima da raiz da orelha */}
+        {sprH && outfit.chapeu === "capuz-dino" && (
+          <>
+            <filter id={`ek${uid}`}>
+              <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
+            </filter>
+            <clipPath id={`et${uid}`}>
+              <path d="M-20 -40 H240 V30 Q190 24 150 33 Q100 40 -20 30 Z" />
+            </clipPath>
+            <mask id={`eb${uid}`} maskUnits="userSpaceOnUse" x="-20" y="-40" width="240" height="280">
+              <rect x="-20" y="-40" width="240" height="280" fill="#fff" />
+              <g clipPath={`url(#et${uid})`}>
+                <image href={sprH.url} x={sprH.x} y={sprH.y} width={sprH.w} height={sprH.h} preserveAspectRatio="none" transform={G.head} filter={`url(#ek${uid})`} />
+              </g>
+            </mask>
+          </>
+        )}
+        <clipPath id={`ed${uid}`}>
+          <path d={EAR_CLIP_DINO} />
+        </clipPath>
         {/* tudo abaixo do queixo: os colares saem de trás da cabeça */}
         <clipPath id={`n${uid}`}>
           <path d="M0 200 V100 H40 Q100 116 160 100 H200 V200 Z" />
@@ -994,8 +1016,8 @@ export function Hamster({
             {sprO && <image href={sprO.url} x={sprO.x} y={sprO.y} width={sprO.w} height={sprO.h} preserveAspectRatio="none" transform={G.face} />}
             {sprH && <image href={sprH.url} x={sprH.x} y={sprH.y} width={sprH.w} height={sprH.h} preserveAspectRatio="none" transform={G.head} />}
             {/* com capuz, as orelhas saem de dentro dele, por cima (de lado, só a de cá) */}
-            {!costume && hood && !G.is3q && earL}
-            {!costume && hood && earR}
+            {!costume && hood && !G.is3q && <g clipPath={`url(#ed${uid})`}>{earL}{earR}</g>}
+            {!costume && hood && G.is3q && <g mask={`url(#eb${uid})`}>{earR}</g>}
             {cond === "calor" &&
               [
                 [-1, 0.2, 0],
