@@ -257,7 +257,7 @@ const GeoCtx = createContext<DogGeo>(GEO_FRONT);
 /** Roupa pintada (de frente) levada para o corpo de três-quartos: duas metades esticadas de jeitos diferentes.
  *  Esquerda: braço (38.5) até o meio do peito (99.3) vão para 46–97; direita: 99.3–157.4 vão para 97–152. */
 const WARP_3Q = (() => {
-  const C0 = 99.3, C1 = 97;
+  const C0 = 99.3, C1 = 91;
   const half = (x0: number, x1: number, y0: number, y1: number, clip0: number, clip1: number) => {
     const a = (y1 - y0) / (x1 - x0);
     return { a: +a.toFixed(4), b: +(y0 - a * x0).toFixed(3), x0: clip0, x1: clip1 };
@@ -520,9 +520,22 @@ export function Hamster({
       : null;
   const seam = garment ? shadeHex(garment, 0.16) : null;
   const dogC = colors ?? DOG_DEFAULT;
-  // o bracinho apoiado na barriga é só o tracinho da patinha: sem sombra própria, para não marcar a barriga
+  // Corpo, bracinhos, rabo e roupa usam sempre o corpo de frente (as roupas são feitas sob medida para ele).
+  // No três-quartos esse corpo inteiro (com a roupa junto) é "virado" de uma vez só (WARP_3Q): a roupa nunca sai do lugar.
+  const B: DogGeo = G.is3q ? GEO_FRONT : G;
+  // de três-quartos o corpo inteiro (com roupa, braços, rabo) é o de frente, "virado" junto: a roupa
+  // fica sob medida exatamente como de frente
+  const warpBody = (n: ReactNode) =>
+    G.is3q
+      ? [...WARP_3Q.entries()].reverse().map(([i, w]) => (
+          <g key={i} clipPath={i ? `url(#w1${uid})` : undefined} mask={i ? undefined : `url(#w0${uid})`}>
+            <g transform={`matrix(${w.a} 0 0 1 ${w.b} 0)`}>{n}</g>
+          </g>
+        ))
+      : n;
+  const HEAD_PART = new Set<keyof typeof DOG_VEC>(["cabeca", "orelhaE", "orelhaD"]);
   const part = (k: keyof typeof DOG_VEC, style?: CSSProperties) => (
-    <DogPartShape k={k} c={dogC} shade={`v${uid}`} lineOnly={G.is3q && k === "bracoD"} style={style} vec={G.vec} />
+    <DogPartShape k={k} c={dogC} shade={`v${uid}`} style={style} vec={HEAD_PART.has(k) ? G.vec : B.vec} />
   );
   const wetStyle: CSSProperties | undefined = wet
     ? { filter: "saturate(0.88) brightness(0.94)" }
@@ -592,12 +605,12 @@ export function Hamster({
               : "";
 
   // o bracinho levantado (acenando, festa, pulando) fica na frente da cabeça para aparecer
-  const armUp = G.is3q && (pose === "tchau" || pose === "festa" || pose === "pular");
+  const armUp = B.is3q && (pose === "tchau" || pose === "festa" || pose === "pular");
   const arm = (s: "l" | "r") => (
             <g
               key={s}
               className={armCls(s)}
-              style={pivot(s === "l" ? G.piv.armL : G.piv.armR)}
+              style={pivot(s === "l" ? B.piv.armL : B.piv.armR)}
             >
               {part(s === "l" ? "bracoE" : "bracoD", wetStyle)}
               {sleeve && (
@@ -605,14 +618,14 @@ export function Hamster({
                   <g clipPath={`url(#sl${s}${uid})`} filter={`url(#t${uid})`}>
                     <rect x="20" y="90" width="160" height="70" fill={sleeve} />
                     <path
-                      d={s === "l" ? G.vec.bracoE.fill : G.vec.bracoD.fill}
+                      d={s === "l" ? B.vec.bracoE.fill : B.vec.bracoD.fill}
                       fill="none"
                       stroke={shadeHex(sleeve, 0.16)}
                       strokeWidth="4.4"
                     />
                   </g>
                   <path
-                    d={G.cuff[s]}
+                    d={B.cuff[s]}
                     fill="none"
                     stroke={shadeHex(sleeve, 0.2)}
                     strokeWidth="3.2"
@@ -636,12 +649,12 @@ export function Hamster({
       height={size}
       role="img"
       aria-label={label ?? "Mascote"}
-      className={`block overflow-visible ${G.is3q ? "dog-3q" : "dog-front"}${motion ? "" : " pet-frozen"}`}
+      className={`block overflow-visible ${G.is3q ? "dog-3q " : ""}dog-front${motion ? "" : " pet-frozen"}`}
     >
       <defs>
         <clipPath id={`cb${uid}`}>
-          <path d={G.vec.corpo.fill} />
-          {dress && <path d={G.skirt} />}
+          <path d={B.vec.corpo.fill} />
+          {dress && <path d={B.skirt} />}
         </clipPath>
         <clipPath id={`ch${uid}`}>
           <path d={dress ? HEM_DRESS : HEM_TOP} />
@@ -651,19 +664,26 @@ export function Hamster({
         </clipPath>
         {(["l", "r"] as const).map((s) => (
           <clipPath key={s} id={`a${s}${uid}`}>
-            <path d={s === "l" ? G.vec.bracoE.fill : G.vec.bracoD.fill} />
+            <path d={s === "l" ? B.vec.bracoE.fill : B.vec.bracoD.fill} />
           </clipPath>
         ))}
         {(["l", "r"] as const).map((s) => (
           <clipPath key={`s${s}`} id={`sl${s}${uid}`}>
-            <path d={G.sleeve[s]} />
+            <path d={B.sleeve[s]} />
           </clipPath>
         ))}
-        {WARP_3Q.map((w, i) => (
-          <clipPath key={`w${i}`} id={`w${i}${uid}`}>
-            <rect x={w.x0} y="-20" width={w.x1 - w.x0} height="240" />
-          </clipPath>
-        ))}
+        {/* as duas metades do corpo virado se sobrepõem bem e a de cá some aos pouquinhos por cima da de lá:
+            sem emenda (o brilho do tecido marca qualquer borda cortada) */}
+        <linearGradient id={`wf${uid}`} gradientUnits="userSpaceOnUse" x1={WARP_3Q[0].x1} x2={WARP_3Q[0].x1 + 3.5} y1="0" y2="0">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <mask id={`w0${uid}`} maskUnits="userSpaceOnUse" x="-40" y="-20" width={WARP_3Q[0].x1 + 54} height="240">
+          <rect x="-40" y="-20" width={WARP_3Q[0].x1 + 54} height="240" fill={`url(#wf${uid})`} />
+        </mask>
+        <clipPath id={`w1${uid}`}>
+          <rect x={WARP_3Q[1].x0 - 14} y="-20" width={240 - WARP_3Q[1].x0 + 14} height="240" />
+        </clipPath>
         {/* tudo abaixo do queixo: os colares saem de trás da cabeça */}
         <clipPath id={`n${uid}`}>
           <path d="M0 200 V100 H40 Q100 116 160 100 H200 V200 Z" />
@@ -709,15 +729,16 @@ export function Hamster({
         {/* balanço de peso de um pé pro outro (bem lento), por fora da respiração */}
         <g className={idle && !asleep && !pose ? "lb-sway" : undefined} style={{ transformOrigin: "100px 192px" }}>
         <g className={bodyCls} style={{ transformOrigin: "100px 192px" }}>
+          {warpBody(<>
           <g filter={`url(#t${uid})`}>
-            <g transform={G.body}>
+            <g transform={B.body}>
               <Cape id={outfit.roupa} geo={BODY_GEO} />
               <AccessoryBack id={outfit.acessorio} geo={BODY_GEO} />
             </g>
           </g>
 
           {/* rabo (atrás do corpo) */}
-          {!spr?.full && <g className={tailCls} style={pivot(G.piv.tail)}>
+          {!spr?.full && <g className={tailCls} style={pivot(B.piv.tail)}>
             {part("rabo", wetStyle)}
           </g>}
 
@@ -744,7 +765,7 @@ export function Hamster({
                       fill={garment}
                     />
                   )}
-                  <g transform={G.body}>
+                  <g transform={B.body}>
                   <Clothes
                     id={outfit.roupa}
                     geo={
@@ -776,14 +797,14 @@ export function Hamster({
               {/* contorno e bainha da roupa, um tom mais escuro */}
               <g clipPath={costume ? undefined : `url(#ch${uid})`}>
                 <path
-                  d={G.vec.corpo.fill}
+                  d={B.vec.corpo.fill}
                   fill="none"
                   stroke={seam ?? garment}
                   strokeWidth="4.4"
                 />
                 {dress && (
                   <path
-                    d={G.skirt}
+                    d={B.skirt}
                     fill="none"
                     stroke={seam ?? garment}
                     strokeWidth="4.4"
@@ -827,18 +848,10 @@ export function Hamster({
           {!spr?.full && (["l", "r"] as const).filter((sd) => !(sd === "l" && armUp)).map(arm)}
 
           {/* roupa pintada por cima do corpo e dos bracinhos */}
-          {spr &&
-            (G.is3q ? (
-              // de três-quartos: a roupa (pintada de frente) "vira" junto com ele: o lado de lá encolhe e o
-              // meio do peito (bolsos, botões) vai para o lado da virada
-              WARP_3Q.map((w, i) => (
-                <g key={i} clipPath={`url(#w${i}${uid})`}>
-                  <image href={spr.url} x={spr.x} y={spr.y} width={spr.w} height={spr.h} preserveAspectRatio="none" transform={`matrix(${w.a} 0 0 1 ${w.b} 0)`} />
-                </g>
-              ))
-            ) : (
-              <image href={spr.url} x={spr.x} y={spr.y} width={spr.w} height={spr.h} preserveAspectRatio="none" />
-            ))}
+          {spr && (
+            <image href={spr.url} x={spr.x} y={spr.y} width={spr.w} height={spr.h} preserveAspectRatio="none" />
+          )}
+          </>)}
 
           {/* cabeça: rostinho, orelhas, chapéu e óculos acompanham */}
           <g className={headCls} style={pivot(G.piv.head)}>

@@ -1247,3 +1247,7 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .fx-shiver, .fx-sob, .lb-act-bark { animation: none !important; }
 .hfx-shiver { display: none !important; }
 .sx-curled.is-shiver { animation: sx-in 900ms ease both !important; }
+
+/* Parado, o Lumbi só pisca: sem respirar, balançar, mexer braço, orelha, cabeça ou rabo sozinho. */
+.ll-on .hami-breathe, .ll-on .dog-wag, .ll-on .dog-ear-l, .ll-on .dog-ear-r, .ll-on .dog-arm-idle-l, .ll-on .dog-arm-idle-r, .ll-on .dog-head-idle, .ll-on .dog-face-turn,
+.sit-pet > svg, .sit-pet .dog-wag { animation: none !important; }

@@ -13,6 +13,8 @@ const MS: Record<Beat, number> = { 'glance-l': 1600, 'glance-r': 1600, tilt: 180
 /** Abertura (como um bichinho que acabou de acordar): pisca devagar, olha para um lado e outro, "?" e sorriso. */
 const INTRO: Beat[] = ['sleepy', 'glance-l', 'glance-r', 'tilt-r'];
 let introDone = false;
+/** Sentadinho ele fica quietinho: só pisca. */
+const STILL = true;
 
 const pick = (): Beat => {
   let r = Math.random() * BEATS.reduce((n, [, w]) => n + w, 0);
@@ -29,7 +31,8 @@ export function SitPet({ fur, outfit, width }: { fur: string; outfit?: Outfit; w
   const ref = useRef<HTMLSpanElement>(null);
   const looking = useGaze(ref, true);
   useEffect(() => {
-    if (reduce()) return;
+    // parado: só pisca (sem gestos sozinho)
+    if (STILL || reduce()) return;
     let id = 0;
     let last: Beat | null = null;
     // a abertura só conta como vista quando começa de verdade (no modo estrito o efeito roda duas vezes)
