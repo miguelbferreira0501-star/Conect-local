@@ -113,7 +113,13 @@ export function Hat({ id, geo }: { id: string | null; geo: Geo }) {
         </g>
       );
     case 'capacete':
-      return <circle cx="100" cy={top + h * 0.42} r={w * 1.02} fill="#BFE3FF" fillOpacity="0.25" stroke="#FFFFFF" strokeWidth="4" />;
+      // bolha de astronauta envolvendo a cabeça inteira, com um brilho
+      return (
+        <g>
+          <ellipse cx="100" cy={top + 34} rx={w * 1.34} ry={w * 1.24} fill="#BFE3FF" fillOpacity="0.22" stroke="#FFFFFF" strokeWidth="4" />
+          <path d={`M${100 - w * 1.06} ${top + 14} Q${100 - w * 0.86} ${top - 12} ${100 - w * 0.4} ${top - 18}`} stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.85" />
+        </g>
+      );
     case 'palha':
       return (
         <g>
@@ -289,8 +295,6 @@ export function Hat({ id, geo }: { id: string | null; geo: Geo }) {
         <g>
           <path d={`M92 ${top + 4} L100 ${top - 32} L108 ${top + 4} Z`} fill={c1} stroke="#E8B020" strokeWidth="1.5" strokeLinejoin="round" />
           <path d={`M94 ${top - 4} L106 ${top - 8} M95.5 ${top - 14} L104.5 ${top - 18}`} stroke={c2} strokeWidth="2.5" strokeLinecap="round" />
-          <circle cx={100 - w * 0.45} cy={top + 8} r="5" fill={c2} />
-          <circle cx={100 + w * 0.45} cy={top + 8} r="5" fill="#B9A6F2" />
         </g>
       );
     case 'pirata': {

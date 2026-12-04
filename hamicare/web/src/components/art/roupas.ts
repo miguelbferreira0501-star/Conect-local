@@ -34,6 +34,14 @@ const PLACE: Record<string, { box: [number, number, number, number]; full: boole
   'cachecol-listrado': { box: [53.32, 95.70, 106.64, 76.95], full: false },
 };
 
+/** Cor do tecido nos ombros: um forro por baixo da roupa pintada, para o corpo não aparecer entre a gola e a manga. */
+const BASE: Record<string, string> = {
+  'camisa-havaiana': '#FC9345', 'capa-chuva': '#FED358', 'cardiga-perolas': '#D9B4D7', 'jaleco-chef': '#EDDFDA',
+  'jaqueta-college': '#567A51', 'jaqueta-rock': '#392E2F', 'jardineira': '#FBF7F2', 'macacao-dino': '#A0C470',
+  'marinheiro-roupa': '#FCFAF8', 'moletom-urso': '#BF6C3F', 'pijama-lua': '#98BDF4', 'sueter-natal': '#CA3322',
+  'sueter-trancas': '#FDE9CD', 'vestido-flores': '#FDD0C8',
+};
+
 export interface RoupaSprite {
   url: string;
   x: number;
@@ -41,10 +49,11 @@ export interface RoupaSprite {
   w: number;
   h: number;
   full: boolean;
+  base?: string;
 }
 
 export function roupaSprite(id: string | null | undefined): RoupaSprite | null {
   if (!id || !PLACE[id] || !URL_OF[id]) return null;
   const [x, y, w, h] = PLACE[id].box;
-  return { url: URL_OF[id], x, y, w, h, full: PLACE[id].full };
+  return { url: URL_OF[id], x, y, w, h, full: PLACE[id].full, base: BASE[id] };
 }
