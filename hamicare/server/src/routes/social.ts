@@ -128,7 +128,7 @@ social.post('/friends/:id/request', (c) =>
     const result = (await db.query('SELECT app.request_friend($1) AS r', [target])).rows[0].r;
     if (result === 'ok') {
       const name = await myName(db);
-      later(() => notifyFriend(target, `${name} quer ser seu amigo no Lumbi 🐹`));
+      later(() => notifyFriend(target, `${name} quer ser seu amigo no Lumbi 🐶`));
     }
     return c.json({ result });
   }),
@@ -360,7 +360,7 @@ social.post('/team', (c) =>
       teamError(e);
     }
     const team = await loadTeam(db, await teamDay(db, c.req.query('day')));
-    for (const m of team!.memberIds) if (m !== me.id) later(() => notifyFriend(m, `Você entrou na turma ${team!.name}! Façam as missões juntos 🐹`));
+    for (const m of team!.memberIds) if (m !== me.id) later(() => notifyFriend(m, `Você entrou na turma ${team!.name}! Façam as missões juntos 🐶`));
     return c.json({ team }, 201);
   }),
 );
@@ -391,7 +391,7 @@ social.post('/team/members', (c) =>
       teamError(e);
     }
     const team = await loadTeam(db, await teamDay(db, c.req.query('day')));
-    later(() => notifyFriend(body.data.userId, `Você entrou na turma ${team!.name}! Façam as missões juntos 🐹`));
+    later(() => notifyFriend(body.data.userId, `Você entrou na turma ${team!.name}! Façam as missões juntos 🐶`));
     return c.json({ team });
   }),
 );

@@ -1,4 +1,5 @@
 // Ilustrações das missões (hábitos) e do bem-estar.
+import { LumbiFace } from './world';
 import { C, Face, Hi, Sh, drop, heart, sparkle, star, type Draw } from './kit';
 
 const shoe = (body: string, sole: string, lace = C.white): Draw => () => (
@@ -496,23 +497,8 @@ export const HABITS: Record<string, Draw> = {
       <Sh d="M6 44 H58 V47 Q58 52 53 52 H11 Q6 52 6 47Z" o={0.06} />
     </g>
   ),
-  '🐹': () => (
-    <g>
-      <circle cx="16" cy="18" r="7" fill="#E9A15E" />
-      <circle cx="48" cy="18" r="7" fill="#E9A15E" />
-      <circle cx="16" cy="18" r="3.6" fill="#FFB7A8" />
-      <circle cx="48" cy="18" r="3.6" fill="#FFB7A8" />
-      <ellipse cx="32" cy="36" rx="23" ry="21" fill="#F4B26C" />
-      <ellipse cx="32" cy="44" rx="15" ry="11" fill={C.cream} />
-      <circle cx="24" cy="33" r="3" fill={C.dark} />
-      <circle cx="40" cy="33" r="3" fill={C.dark} />
-      <circle cx="25" cy="32" r="1" fill="#fff" />
-      <circle cx="41" cy="32" r="1" fill="#fff" />
-      <ellipse cx="32" cy="38.5" rx="2.4" ry="1.7" fill="#E5737F" />
-      <ellipse cx="17" cy="41" rx="4" ry="2.6" fill="#FF9FB5" opacity="0.8" />
-      <ellipse cx="47" cy="41" rx="4" ry="2.6" fill="#FF9FB5" opacity="0.8" />
-    </g>
-  ),
+  // O mascote: a cabecinha do Lumbi (o emoji ficou o mesmo para não mudar o que já foi salvo).
+  '🐹': () => <LumbiFace x={32} y={32} size={58} fur="caramelo" />,
 
   // ---------- Bem-estar ----------
   '🖐️': () => (
