@@ -1,6 +1,6 @@
 // Viagem do dia (estilo Finch): o Lumbi passeia de mochilinha, com o cenário da arena
 // onde mora (ou da Lua) passando atrás. Barra de progresso até o "?" e presente na volta.
-import { WalkingHami } from './WalkingHami';
+import { WalkLumbi } from './WalkLumbi';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Zap } from 'lucide-react';
 import { furById } from '../data/fur';
@@ -15,8 +15,6 @@ import { SouvenirCard } from './SouvenirCard';
 import { TripScene } from './TripScene';
 import type { State } from '../types';
 
-// O Lumbi passeando de mochilinha (WalkingHami.tsx).
-export { WalkingHami };
 
 // ---------- Cenários de viagem: um por arena, mais a Lua ----------
 
@@ -461,7 +459,7 @@ export function TrekCard({ onStarted }: { onStarted: () => void }) {
   return (
     <section className={`trek-card ${ready ? 'is-ready' : ''}`} aria-label="Viagem do dia">
       <span className="trek-card-pet" aria-hidden="true">
-        <WalkingHami fur={s.pet.fur} outfit={s.pet.outfit} size={64} still={!ready} />
+        <WalkLumbi fur={s.pet.fur} width={42} walking={ready} />
       </span>
       <span className="min-w-0 flex-1">
         <b>{ready ? `${s.pet.name} está pronto para explorar!` : `Viagem do ${s.pet.name}`}</b>
@@ -498,7 +496,7 @@ export function TrekStart({ open, onClose }: { open: boolean; onClose: () => voi
   return (
     <div className="trek-start" role="dialog" aria-modal="true" aria-label="Nova aventura começou" style={{ background: t.ground, color: inkOn(t.ground) }}>
       <TrekScene theme={theme} height={Math.round(window.innerHeight * 0.48)}>
-        <WalkingHami fur={s.pet.fur} outfit={s.pet.outfit} size={130} />
+        <WalkLumbi fur={s.pet.fur} width={84} />
       </TrekScene>
       <div className="trek-start-body">
         <h2>Nova aventura começou!</h2>

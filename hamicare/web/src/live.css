@@ -4260,11 +4260,6 @@
   .trip-go-car { animation: none; left: 50%; }
   .trip-go-clouds span, .trip-go-trees span, .trip-go-lines, .trip-go-bounce, .trip-go-wheel, .trip-go-puff { animation: none; }
 }
-.goal-done { position: fixed; inset: 0; z-index: 86; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 50% 40%, #fff6b0, #7cd389 60%, #3e9c55); animation: fade-in 260ms var(--ease-out); }
-.goal-done-card { position: relative; display: grid; justify-items: center; gap: 8px; width: min(100%, 360px); text-align: center; color: #ffffff; }
-.goal-done-pet { animation: hatch-pop 700ms cubic-bezier(0.2, 1.6, 0.4, 1); }
-.goal-done-title { font-family: var(--font-display, inherit); font-size: 30px; font-weight: 800; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.15); }
-.goal-done-text { font-size: 16px; font-weight: 700; opacity: 0.95; margin-bottom: 8px; }
 
 /* ================= Identidade Catzy: Início ================= */
 :root[data-screen='inicio']:not([data-theme='dark']) { --page: var(--home-page, #5a71b7); }

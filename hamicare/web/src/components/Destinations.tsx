@@ -5,7 +5,8 @@ import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronRight, Lock, X } from 'lucide-react';
 import { Glyph } from './art';
 import { Seed, toast } from './ui';
-import { TrekScene, TREK_THEMES, WalkingHami, inkOn } from './Trek';
+import { TrekScene, TREK_THEMES, inkOn } from './Trek';
+import { WalkLumbi } from './WalkLumbi';
 import { CARDS_GOAL, DESTINATIONS, SOUVENIR_GOAL, destById, souvenirPieces, type Destination } from '../data/destinations';
 import { buyDestination, chooseDestination, destinationOwned, isPremium, trekPlaceOf, useApp } from '../lib/store';
 import { play } from '../lib/sound';
@@ -142,7 +143,7 @@ export function DestinationSheet({ open, onClose }: { open: boolean; onClose: ()
   );
 }
 
-/** Antes de sair: o Lumbi com a sacolinha, a fala do destino, o cartão e o botão "Ir". */
+/** Antes de sair: o Lumbi de lado (o mesmo da caminhada), a fala do destino, o cartão e o botão "Ir". */
 export function TrekGo({ open, onClose, onGo }: { open: boolean; onClose: () => void; onGo: () => void }) {
   const s = useApp();
   const [pick, setPick] = useState(false);
@@ -162,7 +163,7 @@ export function TrekGo({ open, onClose, onGo }: { open: boolean; onClose: () => 
       </div>
       <p className="tgo-say">{d.line}</p>
       <div className="tgo-pet">
-        <WalkingHami fur={s.pet.fur} outfit={s.pet.outfit} size={140} still />
+        <WalkLumbi fur={s.pet.fur} width={96} walking={false} />
       </div>
       <h2 className="tgo-title">Ir para {d.name}</h2>
       <div className="tgo-card">

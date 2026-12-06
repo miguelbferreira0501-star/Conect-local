@@ -137,14 +137,30 @@ export function WalkLumbi({ width = 160, walking = true, speed = 1, className = 
     <svg viewBox="230 60 780 1140" width={width} height={(width * 1140) / 780} className={`block overflow-visible ${className}`} role="img" aria-label="Lumbi andando">
       <defs>
         {colors && <FurFilter id={fid} c={colors} />}
+        {/* a ponta de baixo do rabo vinha cortada reta (o recorte do desenho): arredonda para ela entrar na
+            barriga em curva, sem a "quina" em cima da perninha */}
+        <clipPath id={`${fid}t`}>
+          <path d="M290 740 H560 V992 L492 990 C440 1000 380 985 352 955 L290 900 Z" />
+        </clipPath>
+        {/* engorda o rabo 3 unidades para não sobrar um fiozinho claro entre ele e a barriga */}
+        <filter id={`${fid}d`} x="-5%" y="-5%" width="110%" height="110%">
+          <feMorphology operator="dilate" radius="3" />
+        </filter>
       </defs>
       <ellipse ref={set('shadow')} cx={HIP.x} cy={1176} rx={230} ry={22} fill="#2A2040" opacity={0.13} />
       {/* perninhas atrás do corpo */}
       <g ref={set('legB')}>{leg(true)}</g>
       <g ref={set('legF')}>{leg(false)}</g>
       <g ref={set('body')}>
-        <g ref={set('tail')}>{img('rabo', rabo)}</g>
+        <g ref={set('tail')}>
+          <g clipPath={`url(#${fid}t)`}>
+            <g filter={`url(#${fid}d)`}>{img('rabo', rabo)}</g>
+          </g>
+        </g>
         {img('corpo', corpo)}
+        {/* embaixo, a borda grossa da barriga terminava reta em cima da perninha de trás: afina até a linha
+            da perna, para o contorno descer contínuo da barriga para o pé */}
+        <path d="M489 1007 C489 992 497 981 507 971 L545 971 L545 1007 Z" fill={CREAM} filter={filter} />
         <g ref={set('arm')}>{img('braco', braco)}</g>
         <g ref={set('head')}>
           {img('cabeca', cabeca)}

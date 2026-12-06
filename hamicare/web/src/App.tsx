@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { DuoSync } from './components/Duo';
 import { RecapScreen } from './components/Recap';
 import { recapDue, recapPick } from './lib/recap';
-import { GoalDone } from './components/GoalDone';
 import { MoodCheckinHost } from './components/MoodCheckin';
 import { Sheet, Toaster, toast } from './components/ui';
 import { CelebrationModal, DailyWelcome, StreakScreen } from './components/Celebrate';
@@ -282,7 +281,6 @@ export default function App() {
         <SyncChoiceModal />
       </div>
       <LegalHost />
-      <GoalDone />
       {!showWelcome && !needAccount && <MoodCheckinHost />}
       <GuardianHost />
       <DuoSync />
