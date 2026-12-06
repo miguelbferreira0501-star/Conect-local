@@ -112,12 +112,12 @@ export function resetMail(to: string, name: string, link: string, minutes: numbe
     'Se não foi você, é só ignorar este e-mail: sua senha continua a mesma.',
     '',
     'Com carinho,',
-    'Lumbi 🐹',
+    'Lumbi 🐶',
   ].join('\n');
   const html = `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#E9F6F1;font-family:Arial,Helvetica,sans-serif;color:#24323A">
 <div style="max-width:480px;margin:0 auto;padding:28px 18px">
   <div style="background:#ffffff;border-radius:24px;padding:26px 22px;border:2px solid #CBE9DF">
-    <p style="font-size:34px;margin:0 0 6px">🐹</p>
+    <p style="font-size:34px;margin:0 0 6px">🐶</p>
     <h1 style="font-size:22px;margin:0 0 12px">Trocar a senha do Lumbi</h1>
     <p style="font-size:16px;line-height:1.5;margin:0 0 18px">${esc(first)}, recebemos um pedido para trocar a senha da sua conta. Toque no botão para criar uma senha nova.</p>
     <p style="margin:0 0 18px"><a href="${esc(link)}" style="display:inline-block;background:#2F9E83;color:#ffffff;text-decoration:none;font-weight:bold;font-size:17px;padding:14px 22px;border-radius:16px;border-bottom:4px solid #1F7461">Criar senha nova</a></p>

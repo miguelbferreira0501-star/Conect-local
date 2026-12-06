@@ -39,7 +39,7 @@ export const DECAY_PER_HOUR = { felicidade: 1.5, saciedade: 2.5, limpeza: 1, ene
 
 const MSG: Record<Exclude<ReminderKind, 'amigos'>, string[]> = {
   agua: ['💧 Hora de um copo d’água! O {pet} já pegou o copinho dele.', 'Um gole de água agora? O {pet} brinda com você 💧', 'Pausa pra hidratar: o {pet} lembrou de você 💧', 'Água fresquinha faz bem. Bora, junto com o {pet}?'],
-  hami: ['O {pet} está com saudade. Que tal um carinho? 🐹', 'O {pet} está com fome! Passa lá pra dar um lanchinho 🥕', 'O {pet} quer brincar um pouquinho com você.'],
+  hami: ['O {pet} está com saudade. Que tal um carinho? 🐶', 'O {pet} está com fome! Passa lá pra dar um lanchinho 🥕', 'O {pet} quer brincar um pouquinho com você.'],
   tarefas: ['Ainda dá tempo de uma missão leve hoje. O {pet} torce por você!', 'Uma coisinha só e pronto: o {pet} te espera nas missões.', 'Que tal um cuidado pequeno agora? Já conta para o dia.'],
   pausa: ['Pausa de 1 minuto? Respira junto com o {pet} 🧘', 'Solta os ombros e respira fundo. O {pet} faz junto.', 'Um alongamento rapidinho? O {pet} já começou 🙆'],
   dormir: ['Hora de desacelerar. O {pet} já está bocejando 🌙', 'Que tal deixar a tela de lado? O {pet} vai dormir também 🌙', 'Uma respiração calma antes de dormir? O {pet} te acompanha.'],
