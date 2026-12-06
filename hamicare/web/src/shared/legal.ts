@@ -16,7 +16,7 @@ export const LEGAL_INFO = {
   /** E-mail para dúvidas e pedidos de privacidade. */
   email: 'jessikan.borges01@gmail.com',
   /** Data desta versão (AAAA-MM-DD). */
-  atualizado: '2026-11-18',
+  atualizado: '2026-12-06',
 };
 
 export type LegalId = 'privacidade' | 'termos';
@@ -271,7 +271,7 @@ export const TERMS: LegalDoc = {
       body: [
         [
           'O Lumbi+ libera itens e recursos extras. O preço, o período e a forma de renovação aparecem antes de você confirmar.',
-          'O teste grátis dura 7 dias e pode ser usado uma vez por conta. Nada é cobrado no teste.',
+          'O teste grátis é feito pela Google Play ou pela App Store, com a sua forma de pagamento cadastrada na loja, e pode ser usado uma vez. Nada é cobrado durante o teste. Se você não cancelar até o fim dele, a assinatura começa e é cobrada no plano escolhido.',
           'Quando a assinatura for paga pela Google Play ou pela App Store, a cobrança, a renovação automática e o cancelamento seguem a conta da loja. Você pode cancelar quando quiser nas configurações da loja, e o acesso continua até o fim do período já pago.',
           'Você pode desistir da compra em até 7 dias a partir da contratação e receber o valor de volta (Código de Defesa do Consumidor, art. 49). Peça pela loja ou pelo nosso e-mail.',
         ],

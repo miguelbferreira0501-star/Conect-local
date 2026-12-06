@@ -3,6 +3,7 @@
 import { Crown, ChevronRight } from 'lucide-react';
 import { Hamster } from './Hamster';
 import { isPremium, useApp } from '../lib/store';
+import { iapAvailable } from '../lib/iap';
 import { ITEMS, STYLES } from '../data/items';
 import { FURS } from '../data/fur';
 import type { State } from '../types';
@@ -23,7 +24,8 @@ export const showPlusOffers = (s: State) => !isPremium(s) && s.profile.ageGroup 
 export function PlusCard({ onOpen, title, text, className = '' }: { onOpen: () => void; title: string; text: string; className?: string }) {
   const s = useApp();
   if (!showPlusOffers(s)) return null;
-  const trial = !s.premium.trialStart;
+  // O teste grátis é só pela loja do app (com a forma de pagamento da pessoa).
+  const trial = !s.premium.trialStart && iapAvailable();
   return (
     <button className={`plus-card ${className}`} onClick={onOpen} aria-label={`Lumbi+: ${title}. Ver planos`}>
       <span className="plus-card-pet" aria-hidden="true">

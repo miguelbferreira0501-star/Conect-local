@@ -1,6 +1,6 @@
 // Compra do Lumbi+ dentro dos apps nativos: iPhone (StoreKit 2, pela App Store) e Android (Google Play Billing).
 // A compra é confirmada no nosso servidor, que confere com a Apple ou com o Google antes de liberar o Plus.
-import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
+import { INTRO_ELIGIBILITY_STATUS, NativePurchases, PURCHASE_TYPE, type Product } from '@capgo/native-purchases';
 import { nativePlatform } from './native';
 import { http } from './social/api';
 import { grantPremium } from './store';
@@ -15,17 +15,47 @@ export const iapStore = (): 'apple' | 'google' => (android() ? 'google' : 'apple
 export interface StorePrice {
   price: string;
 }
+/** Teste grátis que a loja oferece para o plano: começa na folha de pagamento da loja, com a forma de pagamento
+ *  da pessoa, e vira assinatura no fim se ela não cancelar. Só aparece para quem ainda pode usar o teste. */
+export interface StoreTrial {
+  days: number;
+  /** Android: a oferta de teste cadastrada no plano básico. No iPhone a App Store aplica o teste sozinha. */
+  offerToken?: string;
+}
+export interface StoreOffers {
+  prices: Partial<Record<IapPlan, StorePrice>>;
+  trials: Partial<Record<IapPlan, StoreTrial>>;
+}
 
-/** Preços como a App Store mostra (na moeda e no formato da pessoa). */
-export async function loadStorePrices(): Promise<Partial<Record<IapPlan, StorePrice>>> {
-  if (!iapAvailable()) return {};
+const DAYS_PER_UNIT = { day: 1, week: 7, month: 30, year: 365 } as const;
+/** Dias do período grátis (preço 0) da oferta, ou 0 se ela não tem teste grátis. */
+function freeDays(p: Product): number {
+  const intro = p.introductoryPrice;
+  if (!intro || intro.price !== 0) return 0;
+  const per = intro.subscriptionPeriod;
+  const unit = DAYS_PER_UNIT[per?.unitString as keyof typeof DAYS_PER_UNIT] ?? 1;
+  return Math.max(1, (per?.numberOfUnits || 1) * unit * Math.max(1, intro.numberOfPeriods || 1));
+}
+
+/** Preços e testes grátis como a loja mostra (na moeda e no formato da pessoa). */
+export async function loadStoreOffers(): Promise<StoreOffers> {
+  const out: StoreOffers = { prices: {}, trials: {} };
+  if (!iapAvailable()) return out;
   const { products } = await NativePurchases.getProducts({ productIdentifiers: Object.values(IAP_PRODUCTS), productType: PURCHASE_TYPE.SUBS });
-  const out: Partial<Record<IapPlan, StorePrice>> = {};
   for (const p of products) {
-    // No Android, cada plano básico vem como um produto: identifier = id do plano (mensal/anual).
-    const id = [p.identifier, (p as { planIdentifier?: string }).planIdentifier];
-    if (id.includes(IAP_PRODUCTS.mensal) || (android() && id.includes('mensal'))) out.mensal = { price: p.priceString };
-    if (id.includes(IAP_PRODUCTS.anual) || (android() && id.includes('anual'))) out.anual = { price: p.priceString };
+    // No Android, cada oferta de cada plano básico vem como um produto: identifier = id do plano (mensal/anual).
+    const id = [p.identifier, p.planIdentifier];
+    const plans: IapPlan[] = [];
+    if (id.includes(IAP_PRODUCTS.mensal) || (android() && p.identifier === 'mensal')) plans.push('mensal');
+    if (id.includes(IAP_PRODUCTS.anual) || (android() && p.identifier === 'anual')) plans.push('anual');
+    for (const plan of plans) {
+      out.prices[plan] ??= { price: p.priceString };
+      const days = freeDays(p);
+      if (!days) continue;
+      // A Google Play só devolve a oferta de teste para quem ainda pode usar; a App Store diz se a pessoa pode.
+      if (android() ? p.offerId && p.offerToken : p.introEligibility !== INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_INELIGIBLE)
+        out.trials[plan] = { days, offerToken: android() ? p.offerToken : undefined };
+    }
   }
   return out;
 }
@@ -42,8 +72,9 @@ async function confirmGoogle(purchaseToken: string, productId: string): Promise<
   return r.pending ? 'pendente' : r.premiumUntil;
 }
 
-/** Compra o plano. Devolve até quando vai o Plus, 'pendente' (pagamento ainda não caiu) ou null se a pessoa desistiu. */
-export async function buyPlan(plan: IapPlan, userId: string): Promise<string | null> {
+/** Compra o plano, com o teste grátis da loja quando ele é passado. Devolve até quando vai o Plus, 'pendente'
+ *  (pagamento ainda não caiu) ou null se a pessoa desistiu. */
+export async function buyPlan(plan: IapPlan, userId: string, trial?: StoreTrial): Promise<string | null> {
   let tx;
   try {
     tx = await NativePurchases.purchaseProduct({
@@ -52,7 +83,7 @@ export async function buyPlan(plan: IapPlan, userId: string): Promise<string | n
       quantity: 1,
       appAccountToken: userId,
       // Android: o plano básico cadastrado na Play Console (mensal / anual).
-      ...(android() ? { planIdentifier: plan } : {}),
+      ...(android() ? { planIdentifier: plan, ...(trial?.offerToken ? { offerToken: trial.offerToken } : {}) } : {}),
     });
   } catch (e) {
     const msg = String((e as Error)?.message ?? e).toLowerCase();

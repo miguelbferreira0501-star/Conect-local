@@ -2137,14 +2137,6 @@ export function updatePrivacy(patch: Partial<State['privacy']>) {
   commit({ ...state, privacy: { ...state.privacy, ...patch } });
 }
 
-/** Teste grátis de 7 dias do Lumbi+ (uma vez por conta). */
-/** Teste grátis (sem conta): 7 dias no plano anual, 3 no mensal. Uma vez só. */
-export function startTrial(days = 7): boolean {
-  if (state.premium.trialStart) return false;
-  const today = todayKey();
-  commit({ ...state, premium: { trialStart: today, until: addDays(today, Math.min(7, Math.max(1, days))) } });
-  return true;
-}
 
 export function grantPremium(until: string | null) {
   set({ ...state, premium: { ...state.premium, until } }, { silent: true });
