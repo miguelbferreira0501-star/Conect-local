@@ -5,18 +5,18 @@ import { Hamster } from '../components/Hamster';
 import { ItemIcon } from '../components/ItemIcon';
 import { itemById } from '../data/items';
 import { Seed, toast } from '../components/ui';
-import { isPremium, startTrial, useApp } from '../lib/store';
-import { startTrialOnServer, useAccount } from '../lib/account';
+import { isPremium, useApp } from '../lib/store';
+import { useAccount } from '../lib/account';
 import { ApiError } from '../lib/social/api';
 import { formatDay } from '../lib/util';
-import { guardiansHere, storeWord } from '../lib/native';
+import { guardiansHere } from '../lib/native';
 import { openGuardian } from '../components/Guardian';
 import { canBuyHere } from '../lib/guardian';
 import { Glyph } from '../components/art';
 import { PlusWeeklyCard } from '../components/PlusWeekly';
 import { PLUS_WEEKLY } from '../lib/store';
 import { TEAM_MAX, TEAM_MAX_PLUS } from '../shared/team';
-import { buyPlan, iapAvailable, iapStore, loadStorePrices, restorePlans, type StorePrice } from '../lib/iap';
+import { buyPlan, iapAvailable, iapStore, loadStoreOffers, restorePlans, type IapPlan, type StorePrice, type StoreTrial } from '../lib/iap';
 import { buyPlayPlan, loadPlayPrices, playService, restorePlayPlans } from '../lib/playBilling';
 import { openLegal } from '../components/Legal';
 import { openUi } from '../lib/bus';
@@ -24,9 +24,7 @@ import { openUi } from '../lib/bus';
 export { PLUS_PRICE };
 
 const PARADE = ['fantasia-unicornio', 'fantasia-tubarao', 'fantasia-panda'];
-/** Dias grátis de cada plano (o servidor confere: anual 7, mensal 3). */
-export const TRIAL_DAYS = { anual: 7, mensal: 3 } as const;
-type Plan = keyof typeof TRIAL_DAYS;
+type Plan = IapPlan;
 
 type Row = [string, string | boolean, string | boolean];
 const ROWS: Row[] = [
@@ -75,7 +73,6 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
   const s = useApp();
   const { user } = useAccount();
   const premium = isPremium(s);
-  const trialFree = !s.premium.trialStart && !user?.trialUsed;
   const [step, setStep] = useState<'intro' | 'planos'>('intro');
   const [plan, setPlan] = useState<Plan>('anual');
   const [compare, setCompare] = useState(false);
@@ -86,8 +83,16 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
   // No app Android, os preços vêm da Google Play.
   const [prices, setPrices] = useState<Partial<Record<Plan, StorePrice>>>({});
   const [play, setPlay] = useState(false);
+  // Teste grátis só pela loja, confirmado com a forma de pagamento da pessoa (vira assinatura se ela não cancelar).
+  const [trials, setTrials] = useState<Partial<Record<Plan, StoreTrial>>>({});
   useEffect(() => {
-    if (iapAvailable()) loadStorePrices().then(setPrices).catch(() => {});
+    if (iapAvailable())
+      loadStoreOffers()
+        .then((o) => {
+          setPrices(o.prices);
+          setTrials(o.trials);
+        })
+        .catch(() => {});
     else
       playService().then((sv) => {
         if (!sv) return;
@@ -97,20 +102,6 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
   }, []);
   const yearPrice = prices.anual?.price ?? PLUS_PRICE.year;
   const monthPrice = prices.mensal?.price ?? PLUS_PRICE.month;
-
-  async function begin() {
-    const days = TRIAL_DAYS[plan];
-    const msg = `${days} dias de Plus liberados!`;
-    if (user) {
-      try {
-        await startTrialOnServer(plan);
-        toast(msg);
-      } catch (e) {
-        toast(e instanceof ApiError ? e.message : 'Não deu certo agora.');
-      }
-    } else if (startTrial(days)) toast(msg);
-    onClose();
-  }
 
   if (premium) {
     return (
@@ -199,7 +190,7 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
           </li>
         </ul>
         <button className="pw-cta" onClick={() => setStep('planos')}>
-          {trialFree ? 'Testar por R$ 0,00' : 'Ver planos'}
+          {trials.anual || trials.mensal ? 'Testar por R$ 0,00' : 'Ver planos'}
         </button>
         {!fromOnboarding && <GuardianLinks onClose={onClose} />}
         <button className="pw-later" onClick={onClose}>
@@ -214,7 +205,7 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
       <button className="pw-back" onClick={() => setStep('intro')} aria-label="Voltar">
         <ChevronLeft size={22} />
       </button>
-      <h2 className="pw-title">{trialFree ? 'Escolha seu plano e comece o teste grátis' : 'Escolha seu plano'}</h2>
+      <h2 className="pw-title">{trials.anual || trials.mensal ? 'Escolha seu plano e comece o teste grátis' : 'Escolha seu plano'}</h2>
       <div className="grid gap-3" role="radiogroup" aria-label="Planos">
         <button className={`pw-plan pw-plan-year ${plan === 'anual' ? 'is-on' : ''}`} role="radio" aria-checked={plan === 'anual'} onClick={() => setPlan('anual')}>
           <span className="pw-badge">MAIS ESCOLHIDO · MELHOR PREÇO</span>
@@ -226,12 +217,12 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
           <span>
             <s className="opacity-70">{PLUS_PRICE.yearFull}</s> {yearPrice} por ano
           </span>
-          <span className="text-[14px] opacity-85">{trialFree ? `${TRIAL_DAYS.anual} dias grátis · ` : ''}economize {PLUS_PRICE.saving} · um ano inteiro de cuidado</span>
+          <span className="text-[14px] opacity-85">{trials.anual ? `${trials.anual.days} dias grátis · ` : ''}economize {PLUS_PRICE.saving} · um ano inteiro de cuidado</span>
         </button>
         <button className={`pw-plan pw-plan-month ${plan === 'mensal' ? 'is-on' : ''}`} role="radio" aria-checked={plan === 'mensal'} onClick={() => setPlan('mensal')}>
           <b className="text-[19px]">Mensal</b>
           <span>{monthPrice} por mês</span>
-          {trialFree && <span className="text-[14px] opacity-85">{TRIAL_DAYS.mensal} dias grátis</span>}
+          {trials.mensal && <span className="text-[14px] opacity-85">{trials.mensal.days} dias grátis</span>}
         </button>
       </div>
       <button className="pw-link" onClick={() => setCompare(!compare)} aria-expanded={compare}>
@@ -246,19 +237,12 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
         </span>
         <Laurel flip />
       </div>
-      {trialFree ? (
-        <>
-          <p className="text-center text-[13px] opacity-90">O teste não pede cartão e não vira assinatura sozinho. Depois dele, o plano {plan} custa {plan === 'anual' ? `${yearPrice} por ano` : `${monthPrice} por mês`}. Cancele quando quiser.</p>
-          <button className="pw-cta" onClick={begin}>
-            Começar meus {TRIAL_DAYS[plan]} dias grátis
-          </button>
-        </>
-      ) : iapAvailable() ? (
-        <AppStoreBuy store={iapStore()} plan={plan} price={plan === 'anual' ? `${yearPrice} por ano` : `${monthPrice} por mês`} userId={user?.id ?? null} onClose={onClose} />
+      {iapAvailable() ? (
+        <AppStoreBuy store={iapStore()} plan={plan} trial={trials[plan]} price={plan === 'anual' ? `${yearPrice} por ano` : `${monthPrice} por mês`} userId={user?.id ?? null} onClose={onClose} />
       ) : play ? (
         <AppStoreBuy store="google" plan={plan} price={plan === 'anual' ? `${yearPrice} por ano` : `${monthPrice} por mês`} userId={user?.id ?? null} onClose={onClose} />
       ) : (
-        <p className="rounded-2xl bg-white/15 p-4 text-center text-[14px]">Seu teste grátis já foi usado. A assinatura do plano {plan} chega em breve {storeWord()}. Ela vai renovar sozinha no fim de cada período até você cancelar, e o cancelamento leva poucos toques nos ajustes da loja.</p>
+        <p className="rounded-2xl bg-white/15 p-4 text-center text-[14px]">O teste grátis e a assinatura são feitos no app do Lumbi, pela Google Play ou pela App Store, com a forma de pagamento cadastrada na loja. A assinatura renova sozinha no fim de cada período até você cancelar, e o cancelamento leva poucos toques nos ajustes da loja.</p>
       )}
       {!fromOnboarding && <GuardianLinks onClose={onClose} />}
       <button className="pw-later" onClick={onClose}>
@@ -269,7 +253,7 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
 }
 
 /** Assinar pela loja (App Store no iPhone, Google Play no Android): compra, restaurar e o aviso de renovação automática. */
-function AppStoreBuy({ plan, price, userId, onClose, store = 'apple' }: { plan: Plan; price: string; userId: string | null; onClose: () => void; store?: 'apple' | 'google' }) {
+function AppStoreBuy({ plan, price, userId, onClose, store = 'apple', trial }: { plan: Plan; price: string; userId: string | null; onClose: () => void; store?: 'apple' | 'google'; trial?: StoreTrial }) {
   const google = store === 'google';
   const [busy, setBusy] = useState(false);
   const needAccount = () => {
@@ -296,17 +280,23 @@ function AppStoreBuy({ plan, price, userId, onClose, store = 'apple' }: { plan: 
   }
   return (
     <div className="grid gap-3">
-      <button className="pw-cta" disabled={busy} onClick={() => (userId ? run(() => (google && !iapAvailable() ? buyPlayPlan(plan) : buyPlan(plan, userId)), '') : needAccount())}>
-        {busy ? (google ? 'Falando com o Google Play…' : 'Falando com a App Store…') : `Assinar por ${price}`}
+      <button className="pw-cta" disabled={busy} onClick={() => (userId ? run(() => (google && !iapAvailable() ? buyPlayPlan(plan) : buyPlan(plan, userId, trial)), '') : needAccount())}>
+        {busy ? (google ? 'Falando com o Google Play…' : 'Falando com a App Store…') : trial ? `Começar meus ${trial.days} dias grátis` : `Assinar por ${price}`}
       </button>
+      {trial && (
+        <p className="pw-legal">
+          Para começar o teste, confirme com a sua forma de pagamento {google ? 'no Google Play' : 'na App Store'}. Nada é cobrado nos {trial.days} dias grátis. Se você não cancelar até o fim do teste
+          {google ? '' : ' (até 24 horas antes)'}, a assinatura {plan} de {price} começa e é cobrada.
+        </p>
+      )}
       {google ? (
         <p className="pw-legal">
-          Assinatura {plan} de {price}, com renovação automática até você cancelar. A cobrança é feita na sua conta Google quando você confirma a compra e a cada renovação.
+          Assinatura {plan} de {price}, com renovação automática até você cancelar. A cobrança é feita na sua conta Google {trial ? 'no fim do teste' : 'quando você confirma a compra'} e a cada renovação.
           Cancele quando quiser no app Google Play (seu perfil → Pagamentos e assinaturas → Assinaturas).
         </p>
       ) : (
         <p className="pw-legal">
-          Assinatura {plan} de {price}, com renovação automática até você cancelar. A cobrança é feita na sua conta Apple quando você confirma a compra e a cada renovação.
+          Assinatura {plan} de {price}, com renovação automática até você cancelar. A cobrança é feita na sua conta Apple {trial ? 'no fim do teste' : 'quando você confirma a compra'} e a cada renovação.
           Cancele quando quiser nos Ajustes do iPhone (seu nome → Assinaturas), até 24 horas antes do fim do período.
         </p>
       )}

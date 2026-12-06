@@ -37,22 +37,10 @@ describe('conta e backup', () => {
     expect((await call('GET', '/state')).status).toBe(401);
   });
 
-  it('teste grátis do Plus só uma vez', async () => {
+  it('teste grátis sem cartão não existe mais (é pela loja)', async () => {
     const u = await newUser('Caio');
-    const r = await call('POST', '/plus/trial', {}, u.cookie);
-    expect(r.status).toBe(200);
-    expect((await call('GET', '/auth/me', undefined, u.cookie)).body.user.premiumUntil).toBe(r.body.premiumUntil);
-    expect((await call('POST', '/plus/trial', {}, u.cookie)).status).toBe(409);
-  });
-
-  it('teste grátis: 7 dias no plano anual, 3 no mensal', async () => {
-    const a = await newUser('Ema');
-    const m = await newUser('Fabi');
-    const ra = await call('POST', '/plus/trial', { plan: 'anual' }, a.cookie);
-    const rm = await call('POST', '/plus/trial', { plan: 'mensal' }, m.cookie);
-    const days = (v: unknown) => Math.round((Date.parse(String(v).slice(0, 10)) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000);
-    expect(days(ra.body.premiumUntil)).toBe(7);
-    expect(days(rm.body.premiumUntil)).toBe(3);
+    expect((await call('POST', '/plus/trial', { plan: 'anual' }, u.cookie)).status).toBe(410);
+    expect((await call('GET', '/auth/me', undefined, u.cookie)).body.user.premiumUntil).toBeNull();
   });
 
   it('exclui a conta com a senha', async () => {

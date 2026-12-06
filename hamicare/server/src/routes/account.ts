@@ -171,13 +171,10 @@ account.put('/state', requireAuth, async (c) => {
 
 // ---------- Lumbi+ ----------
 
-account.post('/plus/trial', requireAuth, async (c) => {
-  // Anual: 7 dias grátis; mensal: 3 dias (sem plano, vale o anual).
-  const body = (await c.req.json().catch(() => ({}))) as { plan?: string };
-  const days = body?.plan === 'mensal' ? 3 : 7;
-  const until = await withUser(c.get('userId'), (db) => db.query('SELECT app.start_trial($1::int) AS until', [days]).then((r) => r.rows[0]?.until));
-  if (!until) throw new AppError(409, 'teste_usado', 'O teste grátis já foi usado nesta conta.');
-  return c.json({ premiumUntil: until });
+// O teste grátis sem cartão acabou: agora ele é uma oferta da Google Play / App Store, confirmada com a forma
+// de pagamento da pessoa, e vira assinatura no fim se ela não cancelar. Versões antigas do app recebem este aviso.
+account.post('/plus/trial', requireAuth, () => {
+  throw new AppError(410, 'teste_pela_loja', 'O teste grátis agora começa pela loja do app, na tela do Lumbi+.');
 });
 
 // ---------- Eventos e missões especiais ----------
