@@ -295,7 +295,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
       <section className={`home-room ${s.trek && trekTheme ? 'is-trek' : outside ? 'is-out' : 'is-in'}`} style={{ ['--hr-top' as string]: WALLPAPER_CSS[s.house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} aria-label={`Casa do ${s.pet.name}`}>
         {s.trek && trekTheme ? (
           <TripScene theme={trekTheme} height={ROOM_H}>
-            <WalkLumbi fur={s.pet.fur} width={128} />
+            <WalkLumbi fur={s.pet.fur} width={84} />
           </TripScene>
         ) : outside ? (
           <PanRoom key={onMoon ? 'lua' : 'fora'} width={onMoon ? 1.9 : OUTDOOR_W / 390}>
