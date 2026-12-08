@@ -43,7 +43,7 @@ export function WidgetTip({ force = false }: { force?: boolean }) {
         </span>
       </span>
       <div className="wtip-text">
-        <h2>Deixe o {s.pet.name} na sua tela inicial</h2>
+        <h2>Deixe o {s.pet.name || 'Lumbi'} na sua tela inicial</h2>
         <p>Ele fica à vista e as tarefas de hoje aparecem sem abrir o app.</p>
         <button className="wtip-go" onClick={() => setGallery(true)}>
           Escolher widget

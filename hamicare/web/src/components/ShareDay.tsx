@@ -55,11 +55,12 @@ export function ShareDay({ done }: { done: number }) {
   const s = useApp();
   const [busy, setBusy] = useState(false);
   if (s.profile.ageGroup === 'ate12' || done < 1) return null;
+  const pet = s.pet.name || 'Lumbi';
   const go = async () => {
     if (busy) return;
     setBusy(true);
-    const text = `Hoje eu fiz ${done === 1 ? '1 tarefa' : `${done} tarefas`} de autocuidado e o ${s.pet.name}, meu cachorrinho virtual, ficou orgulhoso. Vem cuidar de você também:`;
-    const file = isNativeApp() ? undefined : ((await dayCard(done, s.pet.name)) ?? undefined);
+    const text = `Hoje eu fiz ${done === 1 ? '1 tarefa' : `${done} tarefas`} de autocuidado e o ${pet}, meu cachorrinho virtual, ficou orgulhoso. Vem cuidar de você também:`;
+    const file = isNativeApp() ? undefined : ((await dayCard(done, pet)) ?? undefined);
     const msg = await shareOut({ title: 'Meu dia no Lumbi', text, url: refLink('compartilhar'), file });
     if (msg) toast(msg);
     setBusy(false);
