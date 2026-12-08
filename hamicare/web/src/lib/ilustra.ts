@@ -14,9 +14,19 @@ import respiracao from '../assets/ilustra/respiracao.webp';
 import notificacoes from '../assets/ilustra/notificacoes.webp';
 import turma from '../assets/ilustra/turma.webp';
 import bolsaVazia from '../assets/ilustra/bolsa-vazia.webp';
-import loja from '../assets/ilustra/loja.webp';
 import voltaCasa from '../assets/ilustra/volta-casa.webp';
 import evolucao from '../assets/ilustra/evolucao.webp';
+import recapCapa from '../assets/ilustra/recap-capa.webp';
+import recapSequencia from '../assets/ilustra/recap-sequencia.webp';
+import recapHumor from '../assets/ilustra/recap-humor.webp';
+import recapAgua from '../assets/ilustra/recap-agua.webp';
+import espaco from '../assets/ilustra/espaco.webp';
+import foguete from '../assets/ilustra/foguete.webp';
+import luaSala from '../assets/ilustra/lua-sala.webp';
+import iconeMaca from '../assets/ilustra/icone-maca.webp';
+import iconeDiamantes from '../assets/ilustra/icone-diamantes.webp';
+import iconeBau from '../assets/ilustra/icone-bau.webp';
+import iconeCartao from '../assets/ilustra/icone-cartao.webp';
 
 export const ILUSTRA = {
   plusHero,
@@ -32,9 +42,19 @@ export const ILUSTRA = {
   notificacoes,
   turma,
   bolsaVazia,
-  loja,
   voltaCasa,
   evolucao,
+  recapCapa,
+  recapSequencia,
+  recapHumor,
+  recapAgua,
+  espaco,
+  foguete,
+  luaSala,
+  iconeMaca,
+  iconeDiamantes,
+  iconeBau,
+  iconeCartao,
 };
 
 /** A pelagem é a mesma das ilustrações? (só então elas podem fazer o papel do bichinho da pessoa) */

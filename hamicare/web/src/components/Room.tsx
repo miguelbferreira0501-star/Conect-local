@@ -8,6 +8,7 @@ import { FLOOR_TONE, Furniture, Garland, WALLPAPER_CSS } from './Furniture';
 import { Glyph } from './art';
 import { KIT_PLACE } from './room/kit';
 import { RoomWindow } from './room/RoomWindow';
+import { ILUSTRA } from '../lib/ilustra';
 import { trimOf, WALL_H } from './room/theme';
 
 interface Props {
@@ -71,6 +72,7 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
   const [drag, setDrag] = useState<{ uid: string; x: number; y: number } | null>(null);
   const grab = useRef({ dx: 0, dy: 0 });
   const trim = trimOf(house.wallpaper);
+  const lunarArt = house.wallpaper === 'p-lua' && house.floor === 'f-lua';
 
   function pos(e: React.PointerEvent) {
     const r = ref.current!.getBoundingClientRect();
@@ -91,15 +93,22 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
         if (editing && (e.target === e.currentTarget || (e.target as HTMLElement).dataset.roomBg)) onSelect?.(null);
       }}
     >
-      {/* Parede */}
-      <div data-room-bg="1" className="absolute inset-x-0 top-0" style={{ height: `${WALL_H}%`, background: WALLPAPER_CSS[house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} />
-      <div className="room-window" aria-hidden="true">
-        <RoomWindow trim={trim} period={period} lunar={house.wallpaper === 'p-lua' || house.floor === 'f-lua'} />
-      </div>
-      {/* Chão */}
-      <div className="room-floor-wrap" style={{ perspective: `${height * 1.4}px`, perspectiveOrigin: `50% ${height * 0.3}px` }}>
-        <div data-room-bg="1" className="room-floor" style={{ height: floorH, background: FLOOR_TONE[house.floor] ?? FLOOR_TONE['f-madeira'] }} />
-      </div>
+      {lunarArt ? (
+        // Casa na Lua completa (parede e chão lunares): a sala pintada, com a Terra na janela redonda.
+        <img data-room-bg="1" className="room-lua-art" src={ILUSTRA.luaSala} alt="" draggable={false} />
+      ) : (
+        <>
+          {/* Parede */}
+          <div data-room-bg="1" className="absolute inset-x-0 top-0" style={{ height: `${WALL_H}%`, background: WALLPAPER_CSS[house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} />
+          <div className="room-window" aria-hidden="true">
+            <RoomWindow trim={trim} period={period} lunar={house.wallpaper === 'p-lua' || house.floor === 'f-lua'} />
+          </div>
+          {/* Chão */}
+          <div className="room-floor-wrap" style={{ perspective: `${height * 1.4}px`, perspectiveOrigin: `50% ${height * 0.3}px` }}>
+            <div data-room-bg="1" className="room-floor" style={{ height: floorH, background: FLOOR_TONE[house.floor] ?? FLOOR_TONE['f-madeira'] }} />
+          </div>
+        </>
+      )}
 
       {/* Sombras dos móveis no chão */}
       {items.map((it) => {
