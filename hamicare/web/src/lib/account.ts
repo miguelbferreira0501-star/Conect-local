@@ -53,6 +53,20 @@ function setUser(u: User | null) {
   if (u) grantPremium(u.premiumUntil);
 }
 
+/**
+ * Retenção: o servidor marca o dia de uso quando o app pergunta "quem sou eu" (/auth/me). No celular o app
+ * costuma voltar do segundo plano sem recarregar, então, ao voltar num dia novo, pergunta de novo (uma vez por dia).
+ */
+let touchedDay = new Date().toDateString();
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    const today = new Date().toDateString();
+    if (document.visibilityState !== 'visible' || !current || today === touchedDay) return;
+    touchedDay = today;
+    void http('GET', '/auth/me').catch(() => {});
+  });
+}
+
 export function useAccount() {
   const [user, setU] = useState<User | null>(current);
   const [ready, setReady] = useState(false);
