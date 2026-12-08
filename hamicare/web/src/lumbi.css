@@ -1357,3 +1357,16 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 /* Presente do Lumbi+: os diamantes pintados pulando sobre a cena da coroa. */
 .celebrate-gems { display: block; width: 92px; height: 92px; margin-top: -6px; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 6px 10px rgba(40, 80, 200, 0.28)); animation: rc-pop 700ms cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 @media (prefers-reduced-motion: reduce) { .celebrate-gems { animation: none; } }
+
+/* Verso do cartão de lembrança: o papel pintado, com o medalhão dourado do Lumbi e a faixa em tons quentes. */
+.sv-face.is-back.is-paper { background: #fbeacb; }
+.sv-paper { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.sv-face.is-paper .sv-rays { background: repeating-conic-gradient(from 0deg, rgba(246, 176, 72, 0.32) 0 8deg, transparent 8deg 20deg); }
+.sv-face.is-paper .sv-ring { box-shadow: 0 6px 14px rgba(150, 90, 30, 0.22); }
+.sv-face.is-paper .sv-ribbon b { color: #7a3f12; }
+.sv-face.is-paper .sv-sub { color: #9a6a3e; opacity: 1; }
+.sv-face.is-paper .sv-holo { opacity: 0.5; }
+.sv-face.is-paper .sv-sparkle { background: #f6c445; }
+/* conquista: a cena do morro chega mais perto do Lumbi comemorando */
+.celebrate-art.is-near { display: block; overflow: hidden; }
+.celebrate-art.is-near img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; transform: scale(1.45) translateX(-11%); transform-origin: 62% 14%; pointer-events: none; user-select: none; -webkit-user-drag: none; }

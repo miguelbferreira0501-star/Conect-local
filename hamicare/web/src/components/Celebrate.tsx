@@ -298,11 +298,25 @@ export function CelebrationModal({ c, onClose }: { c: Celebration | undefined; o
             };
   // A evolução de fase ganha a ilustração pintada (quando a pelagem é a mesma do desenho).
   // e o presente do Lumbi+ usa a cena da coroa, com os diamantes pintados.
-  const art = c.type === 'plus' ? ILUSTRA.plusHero : c.type === 'phase' && furLikeArt(s.pet.fur) ? ILUSTRA.evolucao : null;
+  // Cresceu e conquista também ganham a cena pintada (o Lumbi comemorando), com a mesma regra da pelagem.
+  const furArt = furLikeArt(s.pet.fur);
+  const art =
+    c.type === 'plus' ? ILUSTRA.plusHero
+    : (c.type === 'phase' || c.type === 'grow') && furArt ? ILUSTRA.evolucao
+    : c.type === 'achievement' && furArt ? ILUSTRA.missoesFeitas
+    : null;
   return (
     <Modal open onClose={onClose} label={content.title}>
       <div className={`celebrate celebrate-${content.tone} ${art ? 'has-art' : ''}`}>
-        {art ? <img className="celebrate-art" src={art} alt="" draggable={false} /> : <CelebrateScene tone={content.tone} />}
+        {art === ILUSTRA.missoesFeitas ? (
+          <span className="celebrate-art is-near">
+            <img src={art} alt="" draggable={false} />
+          </span>
+        ) : art ? (
+          <img className="celebrate-art" src={art} alt="" draggable={false} />
+        ) : (
+          <CelebrateScene tone={content.tone} />
+        )}
         <div className="relative grid justify-items-center gap-2 p-6 text-center">
           {!art && (
             <div className="evolve-pop">
