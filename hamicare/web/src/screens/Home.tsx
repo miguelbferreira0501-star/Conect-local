@@ -6,6 +6,7 @@ import { ChevronRight, Flame, Mail, Plus } from 'lucide-react';
 import { StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
 import { FriendsBanner } from '../components/FriendsBanner';
+import { WidgetTip } from '../components/WidgetTip';
 import { MOON_N } from '../data/arenas';
 import { MoonOutdoors, OUTDOOR_W, Outdoors, outdoorGround, type YardTheme } from '../components/Outdoors';
 import { gameCfg } from '../lib/game';
@@ -503,6 +504,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
         )}
         <AddTaskSheet open={addOpen} onClose={() => setAddOpen(false)} />
       </section>
+      <WidgetTip />
       <FriendsBanner onInvite={onInvite} />
 
       <details className="hc-more" open={moreOpen} onToggle={(e) => setMoreOpen((e.target as HTMLDetailsElement).open)}>

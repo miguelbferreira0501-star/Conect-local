@@ -9,6 +9,7 @@ import { isNativeApp, nativePlatform } from '../lib/native';
 import { isPremium, useApp } from '../lib/store';
 import { openWidgetPermissions, pinWidget, takePinned, widgetData, type PinResult, type WidgetData } from '../lib/widget';
 import { Sheet } from './ui';
+import { closeWidgetTip } from './WidgetTip';
 import { burstConfetti } from '../lib/confetti';
 import { play } from '../lib/sound';
 
@@ -104,6 +105,7 @@ export function WidgetGallery({ open, onClose }: { open: boolean; onClose: () =>
     if (!open) return;
     const check = async () => {
       if (await takePinned()) {
+        closeWidgetTip();
         setDone(true);
         play('conquista');
         burstConfetti(document.querySelector('.wg-head'), 30);
