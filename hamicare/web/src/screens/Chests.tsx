@@ -12,6 +12,7 @@ import { play } from '../lib/sound';
 import { loadChestShop, openChestNow, type ChestShop, type ChestView, type OpenError } from '../lib/chests';
 import { useApp, type ChestOutcome } from '../lib/store';
 import { prefersReducedMotion } from '../lib/util';
+import { ILUSTRA } from '../lib/ilustra';
 import { RARITY_ORDER, type ChestId, type Rarity } from '../shared/game';
 
 export const rarityLabel = (r: Rarity) => gameCfg().rarities[r].label;
@@ -67,7 +68,7 @@ export function ChestShopView() {
     <div className="grid gap-4">
       <section className="chest-hero" aria-label="Baús">
         <div className="flex items-center gap-3">
-          <Chest kind="ouro" size={74} />
+          <img className="chest-hero-art" src={ILUSTRA.iconeBau} alt="" draggable={false} />
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-[22px] font-bold leading-tight">Baús do Lumbi</h2>
             <p className="text-[14px] font-semibold leading-snug opacity-90">Abra com os diamantes que você ganha se cuidando. Cada baú traz um item para vestir ou decorar.</p>

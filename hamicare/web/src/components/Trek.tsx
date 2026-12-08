@@ -9,7 +9,6 @@ import { gameCfg } from '../lib/game';
 import { finishTrek, startTrek, trekMissing, trekPlaceOf, trekReady, useApp, TREK, TREK_TALES, type TrekResult } from '../lib/store';
 import { shade } from './Furniture';
 import { Glyph } from './art';
-import { Seed } from './ui';
 import { PetAct } from './LivePet';
 import { SouvenirCard } from './SouvenirCard';
 import { TripScene } from './TripScene';
@@ -660,13 +659,13 @@ export function TrekUnpack({ result, onClose }: { result: TrekResult | null; onC
           <p className="unp-sub">Que viagem boa em {placeName(result.place)}. Olha o que veio na mala:</p>
           <div className="unp-gifts">
             <span className="unp-gift" style={{ animationDelay: '0.15s' }}>
-              <i>{food ? <Glyph e={food.art ?? food.emoji} size={40} /> : <Glyph e="🍪" size={40} />}</i>
+              <i>{food && food.id !== 'maca' ? <Glyph e={food.art ?? food.emoji} size={40} /> : <img className="unp-gift-img" src={ILUSTRA.iconeMaca} alt="" draggable={false} />}</i>
               <b>{food?.name ?? 'Comidinha'}</b>
               <small>+1</small>
             </span>
             <span className="unp-gift" style={{ animationDelay: '0.35s' }}>
               <i>
-                <Seed size={34} />
+                <img className="unp-gift-img" src={ILUSTRA.iconeDiamantes} alt="" draggable={false} />
               </i>
               <b>Diamantes</b>
               <small>+{result.coins}</small>
@@ -680,7 +679,7 @@ export function TrekUnpack({ result, onClose }: { result: TrekResult | null; onC
             </span>
             <span className="unp-gift" style={{ animationDelay: '0.75s' }}>
               <i>
-                <Glyph e="🎴" size={36} />
+                <img className="unp-gift-img" src={ILUSTRA.iconeCartao} alt="" draggable={false} />
               </i>
               <b>Cartão</b>
               <small>{result.cards} de {placeName(result.place)}</small>

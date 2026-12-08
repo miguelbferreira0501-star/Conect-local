@@ -1267,8 +1267,7 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .fw-pet-art,
 .sk-pet-art,
 .celebrate-art,
-.unp-volta-art,
-.shop-door-pic { display: block; max-width: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.unp-volta-art { display: block; max-width: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }
 
 /* Lumbi+: a cena do céu com a coroa no topo da janela, esmaecendo para o roxo da tela. */
 .pw-hero { width: calc(100% + 32px); margin: -18px -16px -6px; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 78%; border-radius: 28px 28px 0 0; -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent); mask-image: linear-gradient(180deg, #000 72%, transparent); }
@@ -1324,9 +1323,19 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .unp-volta.has-art h2 { position: relative; color: #5a3a22; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6); }
 .unp-volta.has-art .unp-sub { position: relative; color: #7a5a3e; }
 
-/* Loja: a porta da Vendinha com o Lumbi no balcão. */
-.shop-door-pic { position: absolute; inset: 62px 0 0; width: 100%; height: calc(100% - 62px); object-fit: cover; object-position: 74% 40%; -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%); mask-image: linear-gradient(180deg, transparent, #000 22%); }
-
 @media (prefers-reduced-motion: reduce) {
   .fw-pet:has(.fw-pet-art) { animation: none; }
 }
+
+/* Retrospectiva: a cena pintada ocupa a tela; os números ficam na metade de baixo, que é lisa. */
+.rc-art { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; pointer-events: none; user-select: none; -webkit-user-drag: none; animation: rc-fade 600ms ease both; }
+.rc.has-art .rc-tap { place-items: end center; padding-bottom: 6vh; }
+.rc.has-art .rc-in { gap: 6px; }
+.rc.has-art .rc-x { background: rgba(255, 255, 255, 0.45); }
+
+/* Ícones pintados: o que veio na mala (volta pra casa) e o baú no topo dos Baús do Lumbi. */
+.unp-gift-img { display: block; width: 50px; height: 50px; margin: -3px 0; object-fit: contain; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 2px 3px rgba(60, 40, 20, 0.18)); }
+.chest-hero-art { display: block; flex: none; width: 80px; height: 80px; object-fit: contain; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 4px 8px rgba(60, 30, 10, 0.25)); }
+
+/* Casa na Lua: a sala pintada no lugar da parede e do chão (a linha do chão dela cai nos 60% do cômodo). */
+.room-lua-art { position: absolute; left: 0; top: 0; width: 100%; height: 104%; max-width: none; object-fit: cover; object-position: 50% 0; pointer-events: auto; user-select: none; -webkit-user-drag: none; }

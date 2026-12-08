@@ -12,6 +12,7 @@ import { play } from "../lib/sound";
 import { recapOf, type Recap } from "../lib/recap";
 import { seeRecap, todayKey, useApp } from "../lib/store";
 import type { PetMood } from "../types";
+import { ILUSTRA, furLikeArt } from "../lib/ilustra";
 
 interface Slide {
   id: string;
@@ -30,12 +31,16 @@ interface Slide {
   unit?: string;
   /** Enfeites do fundo. */
   deco?: "estrelas" | "bolhas" | "coracoes" | "folhas" | "fogo";
+  /** Cena pintada de fundo (só com a pelagem das ilustrações) e a cor do texto por cima dela. */
+  art?: string;
+  artInk?: string;
 }
 
 function slidesOf(r: Recap, pet: string, current: boolean): Slide[] {
   const out: Slide[] = [
     {
       id: "oi",
+      art: ILUSTRA.recapCapa, artInk: "#fff",
       act: "acenar", deco: "estrelas",
       bg: "radial-gradient(120% 80% at 50% 0%, #ffd1f0 0%, transparent 55%), linear-gradient(165deg, #7c5cff 0%, #c86bff 45%, #ff7eb6 100%)",
       ink: "#fff",
@@ -60,6 +65,7 @@ function slidesOf(r: Recap, pet: string, current: boolean): Slide[] {
   if (r.bestRun >= 2)
     out.push({
       id: "run",
+      art: ILUSTRA.recapSequencia, artInk: "#6a2f12",
       act: "comemora", deco: "fogo", num: r.bestRun, unit: " 🔥",
       bg: "radial-gradient(100% 70% at 50% 100%, #ffd23f 0%, transparent 55%), linear-gradient(170deg, #ff6a3d 0%, #ff3d6e 60%, #c2185b 100%)",
       ink: "#fff",
@@ -72,6 +78,7 @@ function slidesOf(r: Recap, pet: string, current: boolean): Slide[] {
   if (r.waterCups > 0)
     out.push({
       id: "agua",
+      art: ILUSTRA.recapAgua, artInk: "#0f5446",
       act: "musica", deco: "bolhas", num: r.waterCups,
       bg: "radial-gradient(110% 70% at 20% 0%, #b9f3ff 0%, transparent 50%), linear-gradient(165deg, #4fd1ff 0%, #3f8cff 55%, #5a5cf0 100%)",
       ink: "#fff",
@@ -84,6 +91,7 @@ function slidesOf(r: Recap, pet: string, current: boolean): Slide[] {
   if (r.mood)
     out.push({
       id: "humor",
+      art: ILUSTRA.recapHumor, artInk: "#1d3a66",
       act: "coracao", deco: "coracoes",
       bg: "radial-gradient(110% 70% at 80% 0%, #fff 0%, transparent 50%), linear-gradient(165deg, #ffd3e6 0%, #ffa6c9 55%, #ff7fb0 100%)",
       ink: "#5a2440",
@@ -308,6 +316,7 @@ export function RecapScreen({
   const petRef = useRef<HTMLDivElement>(null);
   const sl = slides[Math.min(i, slides.length - 1)];
   const last = i >= slides.length - 1;
+  const art = sl.art && furLikeArt(s.pet.fur) ? sl.art : null;
 
   useEffect(() => {
     // Só o mês que já acabou conta como visto (ver o mês de agora pelo menu não esconde a do mês que vem).
@@ -354,13 +363,13 @@ export function RecapScreen({
 
   return createPortal(
     <div
-      className="rc"
+      className={`rc ${art ? "has-art" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-label={`Retrospectiva de ${r.monthName}`}
-      style={{ background: sl.bg, color: sl.ink }}
+      style={{ background: sl.bg, color: art ? sl.artInk : sl.ink }}
     >
-      <Deco kind={sl.deco} key={`d-${sl.id}`} />
+      {art ? <img className="rc-art" key={`a-${sl.id}`} src={art} alt="" draggable={false} /> : <Deco kind={sl.deco} key={`d-${sl.id}`} />}
       {sl.id === "fim" && <div className="rc-confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, k) => <i key={k} />)}</div>}
       <div className="rc-bars" aria-hidden="true">
         {slides.map((x, k) => (
@@ -437,9 +446,11 @@ export function RecapScreen({
             </div>
           ) : (
             <>
-              <div className="rc-pet">
-                <PetAct t={sl.act ?? "acenar"} size={sl.big || sl.num != null ? 160 : 220} every={4200} quiet />
-              </div>
+              {!art && (
+                <div className="rc-pet">
+                  <PetAct t={sl.act ?? "acenar"} size={sl.big || sl.num != null ? 160 : 220} every={4200} quiet />
+                </div>
+              )}
               {sl.num != null ? (
                 <BigNum n={sl.num} unit={sl.unit} />
               ) : (

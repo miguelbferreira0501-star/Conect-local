@@ -25,7 +25,6 @@ import { buy, buyLook, canBuy, claimDailyGift, isPremium, lookPrice, todayKey, t
 import { play } from '../lib/sound';
 import { ChestShopView } from './Chests';
 import type { House, WearSlot } from '../types';
-import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
 const ORDER: ShopId[] = ['vendinha', 'roupas', 'casa', 'comida', 'baus'];
 const AISLES: Record<'roupas' | 'casa' | 'comida', ItemKind[]> = {
@@ -64,13 +63,9 @@ export function ShopHub({ onPlus, onGift }: { onPlus: () => void; onGift: (itemI
                 <small>{DOOR_TEXT[id]}</small>
               </span>
               {badge > 0 && <span className="shop-door-badge">{id === 'baus' ? badge : '!'}</span>}
-              {id === 'vendinha' && furLikeArt(s.pet.fur) ? (
-                <img className="shop-door-pic" src={ILUSTRA.loja} alt="" draggable={false} />
-              ) : (
-                <span className="shop-door-art" aria-hidden="true">
-                  <Hamster growth={1} fur={s.pet.fur} outfit={SHOPS[id].outfit} size={id === 'vendinha' ? 120 : 84} idle={false} mood="feliz" />
-                </span>
-              )}
+              <span className="shop-door-art" aria-hidden="true">
+                <Hamster growth={1} fur={s.pet.fur} outfit={SHOPS[id].outfit} size={id === 'vendinha' ? 120 : 84} idle={false} mood="feliz" />
+              </span>
             </button>
           );
         })}
