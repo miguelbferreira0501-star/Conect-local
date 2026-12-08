@@ -1,9 +1,20 @@
 import { describe, expect, it } from 'vitest';
+import pg from 'pg';
 import { app, call, newUser, setupDatabase } from './helpers';
 import { googleVerify, type GoogleSub } from '../src/routes/googlePlay';
 import { env } from '../src/env';
 
 setupDatabase();
+
+async function withOwner<T>(fn: (c: pg.Client) => Promise<T>): Promise<T> {
+  const c = new pg.Client({ connectionString: process.env.DATABASE_OWNER_URL });
+  await c.connect();
+  try {
+    return await fn(c);
+  } finally {
+    await c.end();
+  }
+}
 
 // A API do Google é simulada: cada token aponta para um estado guardado aqui.
 const subs = new Map<string, GoogleSub>();
@@ -14,12 +25,14 @@ const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const mensal = 'com.hamicare.app.plus.mensal';
 const put = (token: string, s: Partial<GoogleSub>) => subs.set(token, { productId: mensal, state: 'ACTIVE', expiresAt: Date.now() + 30 * 864e5, linkedToken: null, acknowledged: false, test: true, ...s });
 const me = async (cookie: string) => (await call('GET', '/auth/me', undefined, cookie)).body.user.premiumUntil?.slice(0, 10) ?? null;
-const rtdn = (token: string, path = env.GOOGLE_RTDN_TOKEN) =>
+const notify = (n: object, path = env.GOOGLE_RTDN_TOKEN) =>
   app.request(`/api/google-webhook/${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ message: { data: Buffer.from(JSON.stringify({ packageName: 'com.hamicare.app', subscriptionNotification: { purchaseToken: token } })).toString('base64') } }),
+    body: JSON.stringify({ message: { data: Buffer.from(JSON.stringify({ packageName: 'com.hamicare.app', ...n })).toString('base64') } }),
   });
+// notificationType 2 = SUBSCRIPTION_RENEWED, 12 = SUBSCRIPTION_REVOKED.
+const rtdn = (token: string, path = env.GOOGLE_RTDN_TOKEN, notificationType = 2) => notify({ subscriptionNotification: { purchaseToken: token, notificationType } }, path);
 (env as { GOOGLE_RTDN_TOKEN?: string }).GOOGLE_RTDN_TOKEN = 'segredo-dos-avisos-123';
 
 describe('assinatura pela Google Play', () => {
@@ -57,10 +70,44 @@ describe('assinatura pela Google Play', () => {
     put('tok-teo-000001', { expiresAt: exp });
     await call('POST', '/billing/google', { purchaseToken: 'tok-teo-000001' }, u.cookie);
     expect(await me(u.cookie)).toBe(day(exp));
-    put('tok-teo-000001', { state: 'REVOKED', expiresAt: exp });
-    await rtdn('tok-teo-000001');
+    // Como o Google responde de verdade: depois da revogação a assinatura volta EXPIRED, vencendo agora.
+    put('tok-teo-000001', { state: 'EXPIRED', expiresAt: Date.now() - 1000, acknowledged: true });
+    await rtdn('tok-teo-000001', undefined, 12);
     const after = await me(u.cookie);
     expect(after === null || after < day(Date.now())).toBe(true);
+    // Restaurar a compra revogada não devolve o Plus.
+    await call('POST', '/billing/google', { purchaseToken: 'tok-teo-000001' }, u.cookie);
+    expect(await me(u.cookie)).toBe(after);
+  });
+
+  it('reembolso total avisado como compra anulada também tira o Plus; vencer normalmente não tira antes da hora', async () => {
+    const u = await newUser('Ivo');
+    const exp = Date.now() + 30 * 864e5;
+    put('tok-ivo-000001', { expiresAt: exp });
+    await call('POST', '/billing/google', { purchaseToken: 'tok-ivo-000001' }, u.cookie);
+    // Cancelou: continua valendo até o vencimento.
+    put('tok-ivo-000001', { state: 'CANCELED', expiresAt: exp, acknowledged: true });
+    await rtdn('tok-ivo-000001', undefined, 3);
+    expect(await me(u.cookie)).toBe(day(exp));
+    // Reembolso parcial (por quantidade) não conta; reembolso total anula.
+    put('tok-ivo-000001', { state: 'EXPIRED', expiresAt: Date.now() - 1000, acknowledged: true });
+    await notify({ voidedPurchaseNotification: { purchaseToken: 'tok-ivo-000001', orderId: 'GPA.1', productType: 1, refundType: 2 } });
+    expect(await me(u.cookie)).toBe(day(exp));
+    await notify({ voidedPurchaseNotification: { purchaseToken: 'tok-ivo-000001', orderId: 'GPA.1', productType: 1, refundType: 1 } });
+    const after = await me(u.cookie);
+    expect(after === null || after < day(Date.now())).toBe(true);
+  });
+
+  it('revogação não tira Plus mais longo que veio de outro lugar (Guardião ou teste)', async () => {
+    const u = await newUser('Noa');
+    const exp = Date.now() + 30 * 864e5;
+    put('tok-noa-000001', { expiresAt: exp });
+    await call('POST', '/billing/google', { purchaseToken: 'tok-noa-000001' }, u.cookie);
+    const longer = day(Date.now() + 200 * 864e5);
+    await withOwner((db) => db.query('UPDATE users SET premium_until = $2 WHERE id = $1', [u.id, longer]));
+    put('tok-noa-000001', { state: 'EXPIRED', expiresAt: Date.now() - 1000, acknowledged: true });
+    await rtdn('tok-noa-000001', undefined, 12);
+    expect(await me(u.cookie)).toBe(longer);
   });
 
   it('a primeira assinatura da conta dá 3.000 diamantes, uma vez só (renovar, restaurar ou trocar de plano não paga de novo)', async () => {
