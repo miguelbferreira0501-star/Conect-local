@@ -1303,11 +1303,19 @@ span.tcal-ico { background: transparent; }
 }
 @media (prefers-reduced-motion: reduce) { .gest-pat, .fx-moonhop { animation: none; } }
 /* Lua: o corpo balança devagar de um lado pro outro (sem pular) */
-.dog-moonhop { animation: dog-moonhop 2.6s ease-in-out infinite; }
-@keyframes dog-moonhop { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
-.dog-moon-shadow { transform-box: fill-box; transform-origin: center; animation: dog-moon-shadow 2.6s linear infinite; }
-@keyframes dog-moon-shadow { 0%, 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .dog-moonhop, .dog-moon-shadow { animation: none; } }
+/* Na Lua, gravidade zero: orelhas levantam um pouco e boiam, bracinhos abertos se equilibrando, rabo ondulando
+   devagar. Ritmos diferentes (3,8 / 4,6 / 5,2 s) para nada andar junto e parecer vivo. */
+.dog-zg-ear-l { animation: zg-ear-l 3.8s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate !important; }
+.dog-zg-ear-r { animation: zg-ear-r 3.8s cubic-bezier(0.45, 0, 0.55, 1) 0.4s infinite alternate !important; }
+@keyframes zg-ear-l { from { transform: rotate(7deg); } to { transform: rotate(15deg); } }
+@keyframes zg-ear-r { from { transform: rotate(-6deg); } to { transform: rotate(-13deg); } }
+.dog-zg-arm-l { animation: zg-arm-l 4.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate !important; }
+.dog-zg-arm-r { animation: zg-arm-r 4.6s cubic-bezier(0.45, 0, 0.55, 1) 0.3s infinite alternate !important; }
+@keyframes zg-arm-l { from { transform: rotate(12deg); } to { transform: rotate(22deg); } }
+@keyframes zg-arm-r { from { transform: rotate(-10deg); } to { transform: rotate(-20deg); } }
+.dog-zg-tail { animation: zg-tail 5.2s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate !important; }
+@keyframes zg-tail { from { transform: rotate(-10deg); } to { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .dog-zg-ear-l, .dog-zg-ear-r, .dog-zg-arm-l, .dog-zg-arm-r, .dog-zg-tail { animation: none !important; } }
 
 /* Loja: coleções temáticas (quarto do tema + roupinha combinando) */
 .st-themes { display: flex; gap: 12px; overflow-x: auto; margin: 0 -14px; padding: 2px 14px 6px; scroll-snap-type: x mandatory; scroll-padding-inline: 14px; scrollbar-width: none; }
@@ -1526,3 +1534,15 @@ span.tcal-ico { background: transparent; }
 .dog-front.ll-stretch .dog-arm-idle-r, .ll-stretch .dog-front .dog-arm-idle-r { animation-name: ll-stretch-r-f !important; }
 @keyframes ll-stretch-l-f { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(150deg); } }
 @keyframes ll-stretch-r-f { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(-150deg); } }
+
+/* Na Lua: o Lumbi flutua no ar (MoonFloat, no Início). Nunca encosta no chão: a altura vai de 38 a 54px. */
+.mf-x { position: relative; animation: mf-x 10.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes mf-x { 0%, 100% { transform: translateX(-26px); } 50% { transform: translateX(26px); } }
+.mf-y { animation: mf-y 3.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; transform: translateY(-38px); }
+@keyframes mf-y { 0%, 100% { transform: translateY(-38px); } 50% { transform: translateY(-54px); } }
+.mf-tilt { transform-origin: 50% 55%; animation: mf-tilt 10.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes mf-tilt { 0%, 50%, 100% { transform: rotate(0deg); } 25% { transform: rotate(4deg); } 75% { transform: rotate(-4deg); } }
+.mf-shadow { position: absolute; left: 50%; bottom: 0; width: 86px; height: 16px; margin-left: -43px; border-radius: 50%; background: radial-gradient(closest-side, rgba(38, 30, 90, 0.42), rgba(38, 30, 90, 0)); animation: mf-shadow 3.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes mf-shadow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.74); opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .mf-x, .mf-y, .mf-tilt, .mf-shadow { animation: none; } }
+
