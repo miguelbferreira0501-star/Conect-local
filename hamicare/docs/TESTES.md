@@ -326,7 +326,7 @@ Roteiro para testar o Lumbi+ com as lojas de verdade, sem cobrar. Cada linha da 
 
 | | Google Play (testador de licença) | TestFlight |
 |---|---|---|
-| Teste grátis | 3 minutos | 1 dia |
+| Teste grátis | 3 minutos | a Apple não informa (anotar no resultado) |
 | Mensal | renova a cada 5 min | 1 vez por dia |
 | Anual | renova a cada 30 min | 1 vez por dia |
 | Renovações | até 6, depois acaba | até 6, depois acaba |
