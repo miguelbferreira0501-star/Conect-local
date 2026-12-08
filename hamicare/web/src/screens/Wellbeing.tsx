@@ -8,7 +8,6 @@ import { LineChart, toast } from '../components/ui';
 import { AFFIRMATIONS, EMOTIONS, MOODS, REFLECTIONS } from '../data/lines';
 import { BODY_SCAN, BREATHS, MEDITATION_CUES, SLEEP_ROUTINE } from '../data/wellbeing';
 import { Quizzes } from '../components/Quizzes';
-import { LivePet } from '../components/LivePet';
 import { addJar, addJournal, dayOf, deleteJar, deleteJournal, getState, isPremium, logEvent, setEmotions, setMood, todayKey, todayTasks, toggleTask, useApp } from '../lib/store';
 import { addDays, copyText, formatDay, hashStr, prefersReducedMotion } from '../lib/util';
 import type { PetMood } from '../types';
@@ -38,8 +37,6 @@ const TILES: { id: Exclude<Tool, null>; emoji: string; title: string; desc?: str
   { id: 'aterrar', emoji: '🖐️', title: '5-4-3-2-1', color: '#6567D2' },
   { id: 'quiz', emoji: '🧩', title: 'Quizzes', color: '#4FAF73' },
 ];
-
-const PET_LINES = ['Respira comigo?', 'Tô aqui com você.', 'Um passinho de cada vez.', 'Você está indo bem.', 'Que tal um copo d’água?', 'Hoje vale ser gentil com você.'];
 
 export function Wellbeing({ onPlus }: { onPlus: () => void }) {
   const s = useApp();
@@ -79,8 +76,6 @@ export function Wellbeing({ onPlus }: { onPlus: () => void }) {
           </button>
         ))}
       </div>
-
-      <WellbeingPet />
 
       <button className="wb-help" onClick={() => setTool('ajuda')}>
         <Phone size={16} /> Precisa de ajuda agora? CVV 188
@@ -127,34 +122,6 @@ export function Wellbeing({ onPlus }: { onPlus: () => void }) {
       {tool === 'pote' && <Jar onClose={() => setTool(null)} />}
       {tool === 'quiz' && <Quizzes onClose={() => setTool(null)} />}
     </div>
-  );
-}
-
-/** O Lumbi no cantinho de baixo: tocar nele faz ele balançar, soltar coraçõezinhos e falar alguma coisa gentil. */
-function WellbeingPet() {
-  const s = useApp();
-  const [n, setN] = useState(0);
-  const line = PET_LINES[(hashStr(todayKey()) + n) % PET_LINES.length];
-  return (
-    <section className="wb-stage" aria-label={`${s.pet.name} te esperando`}>
-      <div className="wb-hill" aria-hidden="true">
-        <span className="wb-crater" style={{ left: '12%', bottom: '18%' }} />
-        <span className="wb-crater is-sm" style={{ right: '16%', bottom: '30%' }} />
-      </div>
-      <span className="wb-spark" style={{ left: '14%', top: '12%' }} aria-hidden="true" />
-      <span className="wb-spark is-sm" style={{ right: '18%', top: '22%', animationDelay: '0.8s' }} aria-hidden="true" />
-      <span className="wb-cloud" aria-hidden="true" />
-      {/* o cachorrinho de bandana com a estrela (arte enviada) e o balão de incentivo do lado */}
-      <div className="wb-pet wb-pet-art">
-        <span className="wb-art-btn">
-          <LivePet size={210} simple wear={{ roupa: 'moletom-roxo', chapeu: 'coroa', oculos: null, acessorio: null, efeito: null }} onTap={() => void setN((x) => x + 1)} label={`${s.pet.name}: toque para ele fazer alguma coisa`} />
-        </span>
-        <p className="wb-say" aria-live="polite">
-          <b>{n % 3 === 0 ? 'Você consegue!' : n % 3 === 1 ? 'Tô aqui com você!' : 'Um passo de cada vez'}</b>
-          <span>{n ? line : 'Estou aqui para caminhar com você 💙'}</span>
-        </p>
-      </div>
-    </section>
   );
 }
 
