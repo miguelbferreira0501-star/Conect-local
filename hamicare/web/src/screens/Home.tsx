@@ -18,6 +18,7 @@ import { TripScene } from '../components/TripScene';
 import { WalkLumbi } from '../components/WalkLumbi';
 import type { TrekResult } from '../lib/store';
 import { introDay, startTrek, trekPlaceOf, trekReady } from '../lib/store';
+import { isUnlocked } from '../lib/unlock';
 import { DestinationSheet, TrekGo } from '../components/Destinations';
 import { destById } from '../data/destinations';
 import { TrailCard, WeekReportCard } from '../components/Trail';
@@ -342,7 +343,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             {mailN > 0 && <span className="stk-badge">{mailN}</span>}
           </button>
           <div className="hr-rail">
-            {onWorld && (
+            {onWorld && isUnlocked(s, 'mundo') && (
               <button className="stk-btn" onClick={() => onWorld()} aria-label="Mundo: arenas, casa e passeios">
                 <span className="stk">
                   <StickerGlobe size={30} />
