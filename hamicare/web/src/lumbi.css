@@ -1251,3 +1251,82 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 /* Parado, o Lumbi só pisca: sem respirar, balançar, mexer braço, orelha, cabeça ou rabo sozinho. */
 .ll-on .hami-breathe, .ll-on .dog-wag, .ll-on .dog-ear-l, .ll-on .dog-ear-r, .ll-on .dog-arm-idle-l, .ll-on .dog-arm-idle-r, .ll-on .dog-head-idle, .ll-on .dog-face-turn,
 .sit-pet > svg, .sit-pet .dog-wag { animation: none !important; }
+
+/* ================= Ilustrações pintadas do Lumbi ================= */
+/* Imagens prontas (WebP): sempre como bloco, sem arrastar, cantos arredondados quando ficam num cartão. */
+.pw-hero,
+.mx-hero-img,
+.hc-alldone-art,
+.wb-hero-img,
+.tool-hero,
+.bag2-empty-art,
+.fr-empty-art,
+.set-notif-art,
+.obx-pic,
+.obx-full-pic,
+.fw-pet-art,
+.sk-pet-art,
+.celebrate-art,
+.unp-volta-art,
+.shop-door-pic { display: block; max-width: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }
+
+/* Lumbi+: a cena do céu com a coroa no topo da janela, esmaecendo para o roxo da tela. */
+.pw-hero { width: calc(100% + 32px); margin: -18px -16px -6px; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 78%; border-radius: 28px 28px 0 0; -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent); mask-image: linear-gradient(180deg, #000 72%, transparent); }
+
+/* Missões: faixa ilustrada com o título no céu, à esquerda. */
+.mx-hero { position: relative; display: block; min-height: 0; padding: 0; overflow: hidden; border: 3px solid #ffffff; border-radius: 26px; box-shadow: 0 4px 0 rgba(90, 58, 34, 0.14); background: #8ecafc; }
+.mx-hero-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 62%; }
+.mx-hero .mx-title { position: absolute; top: 12px; left: 16px; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.7); }
+.mx-hero .mx-streak { position: absolute; top: 58px; left: 14px; }
+
+/* Início: todas as tarefas feitas, o Lumbi descansando na nuvem. */
+.hc-alldone-art { width: 168px; height: 168px; margin: -8px auto -10px; filter: drop-shadow(0 6px 10px rgba(40, 30, 90, 0.18)); }
+
+/* Bem-estar: o topo é a cena da janela; título e "Só você vê" no céu, à esquerda. */
+.wb-hero { position: relative; overflow: hidden; border: 3px solid rgba(255, 255, 255, 0.85); border-radius: 26px; box-shadow: 0 6px 18px rgba(91, 74, 122, 0.18); background: #83bdfe; }
+.wb-hero-img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 58%; }
+.wb-hero h1 { position: absolute; top: 12px; left: 16px; color: #3b2d5c; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6); }
+.wb-hero .wb-private { position: absolute; top: 56px; left: 16px; margin: 0; }
+
+/* Respirar: a cena do lago antes de escolher o ritmo. */
+.tool-hero { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 55%; margin-bottom: 4px; border-radius: 22px; box-shadow: 0 6px 16px rgba(30, 40, 110, 0.18); }
+
+/* Estados vazios: Bolsa e Turma. */
+.bag2-empty:has(.bag2-empty-art) { gap: 8px; padding-top: 4px; }
+.bag2-empty-art { width: 116px; height: 116px; }
+.fr-empty-art { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 60%; border-radius: 22px; }
+
+/* Lembretes desligados: o Lumbi com o sininho. */
+.set-notif-art { width: 128px; height: 128px; margin: 0 auto -6px; }
+
+/* Começo (j1): a cena da mesinha; (j2) tela cheia com a porta de casa e o texto na parte clara de baixo. */
+.obx-pic { width: 100%; max-width: 340px; margin: 2px auto 0; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 0%; border-radius: 26px; box-shadow: 0 8px 20px rgba(60, 80, 40, 0.16); -webkit-mask-image: linear-gradient(180deg, #000 84%, transparent); mask-image: linear-gradient(180deg, #000 84%, transparent); }
+.obx-full.is-pic { justify-content: flex-end; padding-bottom: calc(110px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); background: linear-gradient(180deg, #fdeac5 0%, #fdd2b0 60%, #fdb89d 100%); color: #5a3a22; }
+.obx-full-pic { position: absolute; inset: 0 0 auto; width: 100%; height: 72%; object-fit: cover; object-position: 50% 0%; -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent); mask-image: linear-gradient(180deg, #000 80%, transparent); }
+.obx-full.is-pic h2 { position: relative; }
+.obx-full.is-pic .obx-full-btn { background: #ff8a5c; color: #fff; box-shadow: 0 4px 0 #d9653a; }
+
+/* Ofensiva: o Lumbi segurando a chaminha (ou soprando a brasinha para reacender). */
+.fw-pet-art { width: 210px; height: 210px; margin-bottom: -18px; }
+.sk-pet-art { position: relative; width: 210px; height: 210px; margin: 0 auto -16px; }
+.repair-ico.has-art { overflow: hidden; background: #fff5e6; }
+.repair-ico.has-art img { width: 70px; height: 70px; max-width: none; margin-top: 6px; }
+
+/* Fase nova: a cena da evolução no topo da janela. */
+.celebrate.has-art { background: #fff !important; }
+.celebrate-art { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 40%; -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent); }
+.celebrate.has-art > .relative { margin-top: -34px; padding-top: 0; }
+
+/* Volta pra casa: a ilustração ocupa o alto da tela e os presentes ficam na parte creme de baixo. */
+.unp.is-home.is-art { background: linear-gradient(180deg, #fbbc82 0%, #fef0cc 55%, #fcdbab 100%); color: #5a3a22; }
+.unp-volta-art { position: absolute; inset: 0 0 auto; width: 100%; height: auto; max-height: 68%; object-fit: cover; object-position: 50% 0%; -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent); mask-image: linear-gradient(180deg, #000 82%, transparent); }
+.unp-volta.has-art { justify-content: flex-end; }
+.unp-volta.has-art h2 { position: relative; color: #5a3a22; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6); }
+.unp-volta.has-art .unp-sub { position: relative; color: #7a5a3e; }
+
+/* Loja: a porta da Vendinha com o Lumbi no balcão. */
+.shop-door-pic { position: absolute; inset: 62px 0 0; width: 100%; height: calc(100% - 62px); object-fit: cover; object-position: 74% 40%; -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%); mask-image: linear-gradient(180deg, transparent, #000 22%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-pet:has(.fw-pet-art) { animation: none; }
+}

@@ -52,6 +52,7 @@ import { ACTIVITIES, askText, currentVisit, markVisitAwake, conditionNeed, condi
 import { seeMemory, setBattery } from '../lib/store';
 import { memoryOf } from '../lib/memory';
 import { PanRoom } from '../components/PanRoom';
+import { ILUSTRA } from '../lib/ilustra';
 
 
 export function useNow(ms: number) {
@@ -466,6 +467,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
         {tasks.length > 0 && done >= tasks.length && (
           // tudo feito: sem animação, só o "Uhuul!" e o + para adicionar mais
           <div className="hc-alldone is-done">
+            <img className="hc-alldone-art" src={ILUSTRA.tarefasFeitas} alt="" draggable={false} />
             <p>
               <b>Uhuul!</b>
             </p>

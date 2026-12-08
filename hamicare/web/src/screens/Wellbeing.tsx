@@ -13,6 +13,7 @@ import { addJar, addJournal, dayOf, deleteJar, deleteJournal, getState, isPremiu
 import { addDays, copyText, formatDay, hashStr, prefersReducedMotion } from '../lib/util';
 import type { PetMood } from '../types';
 import { Glyph } from '../components/art';
+import { ILUSTRA } from '../lib/ilustra';
 
 type Tool = 'sos' | 'respirar' | 'meditar' | 'foco' | 'relaxar' | 'sono' | 'afirmacoes' | 'aterrar' | 'pote' | 'quiz' | 'humor' | 'diario' | 'ajuda' | null;
 
@@ -56,7 +57,8 @@ export function Wellbeing({ onPlus }: { onPlus: () => void }) {
 
   return (
     <div className="wb-page grid gap-3">
-      <header className="flex items-end justify-between gap-2">
+      <header className="wb-hero">
+        <img className="wb-hero-img" src={ILUSTRA.humor} alt="" draggable={false} />
         <h1 className="font-display text-[30px] font-bold leading-tight">Bem-estar</h1>
         <span className="wb-private">
           <Lock size={12} /> Só você vê
@@ -427,6 +429,7 @@ function Breath({ onClose, auto, next }: { onClose: () => void; auto?: boolean; 
     <ToolScreen title="Respirar" sub={phase ? `Respiração ${cycle + 1} de ${pat.cycles}` : 'Respire junto com o Lumbi'} theme={theme} onClose={onClose}>
       {step < 0 && (
         <div className="grid gap-2">
+          <img className="tool-hero" src={ILUSTRA.respiracao} alt="" draggable={false} />
           {BREATHS.map((b) => (
             <button key={b.id} className="opt" aria-pressed={pat.id === b.id} onClick={() => setPat(b)}>
               <span className="tool-ico" style={{ background: b.id === 'sono' ? '#D6DBFF' : b.id === 'caixa' ? '#E6DBFF' : '#CFE8FF' }} aria-hidden="true">

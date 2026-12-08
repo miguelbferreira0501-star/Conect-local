@@ -7,6 +7,7 @@ import { buyHammer, hammersOf, streakRepair, useApp, applyHammers } from '../lib
 import { HAMMER_MAX } from '../logic/streak';
 import { HAMMER_PRICE } from '../shared/game';
 import { formatDay } from '../lib/util';
+import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
 /** Cartão que aparece só quando há uma ofensiva quebrada que ainda dá para consertar. */
 export function StreakRepairCard() {
@@ -18,8 +19,8 @@ export function StreakRepairCard() {
   const days = plan.fix.map((k) => formatDay(k, { weekday: 'long' })).join(' e ');
   return (
     <section className="repair-card" aria-label="Consertar a ofensiva">
-      <span className="repair-ico" aria-hidden="true">
-        <Glyph e="🔨" size={44} />
+      <span className={`repair-ico ${furLikeArt(s.pet.fur) ? 'has-art' : ''}`} aria-hidden="true">
+        {furLikeArt(s.pet.fur) ? <img src={ILUSTRA.ofensivaApagada} alt="" draggable={false} /> : <Glyph e="🔨" size={44} />}
       </span>
       <div className="min-w-0 flex-1">
         <p className="repair-title">Sua ofensiva de {plan.after} dias quebrou</p>
