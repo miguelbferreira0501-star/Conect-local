@@ -1,6 +1,6 @@
 import { PlusWeeklyCard } from '../components/PlusWeekly';
 import { MoonTeaser } from '../components/MoonTeaser';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PetView } from '../components/Hamster';
 import { ChevronRight, Flame, Mail, Plus } from 'lucide-react';
 import { StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
@@ -255,6 +255,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
   ) : (
     <div className="relative">
       <div ref={petRef} style={{ transformOrigin: '50% 100%' }}>
+        <MoonFloat on={moonHop}>
         <LivePet
           size={158}
           mood={moonHop ? 'surpreso' : showMemo && memo ? (memoAnswer ? 'risada' : memo.mood) : petMood}
@@ -273,6 +274,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             doCare('carinho');
           }}
         />
+        </MoonFloat>
       </div>
     </div>
   );
@@ -585,5 +587,23 @@ export function AdventureModal({ result, onClose }: { result: AdventureResult | 
         </div>
       )}
     </Modal>
+  );
+}
+
+/**
+ * Na Lua ele não encosta no chão: fica flutuando no ar, indo de um lado pro outro bem devagar, com cara de surpresa.
+ * Três movimentos separados para não parecer um vaivém mecânico: a deriva para os lados (10,4 s), um sobe e desce
+ * leve num ritmo que não bate com ela (3,8 s), e a inclinação que acompanha a direção, mais forte no meio do
+ * caminho, quando ele está mais rápido. A sombra lá no chão segue para os lados e diminui quando ele sobe.
+ */
+function MoonFloat({ on, children }: { on: boolean; children: ReactNode }) {
+  if (!on) return <>{children}</>;
+  return (
+    <div className="mf-x">
+      <span className="mf-shadow" aria-hidden="true" />
+      <div className="mf-y">
+        <div className="mf-tilt">{children}</div>
+      </div>
+    </div>
   );
 }

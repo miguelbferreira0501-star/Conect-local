@@ -4441,23 +4441,95 @@
 .hr-inner .room:not(.room-editing) { touch-action: pan-x pan-y; }
 
 /* ================= Viagem para a Lua ================= */
-.moon-go { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: linear-gradient(180deg, #0b0e2b, #2a2466 70%, #4a3a8a); animation: fade-in 300ms ease-out; }
-.moon-stars { position: absolute; inset: -50% 0 0; background: radial-gradient(circle at 20% 30%, #fff 1.5px, transparent 2px) 0 0/60px 60px, radial-gradient(circle at 70% 60%, #fff3b0 1.2px, transparent 2px) 0 0/90px 90px; animation: moon-stars 4.6s linear forwards; }
-@keyframes moon-stars { to { transform: translateY(40%); } }
-.moon-earth { position: absolute; left: 50%; bottom: -40%; width: 140vw; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #7fd389 0 18%, transparent 19%), radial-gradient(circle at 70% 45%, #5fbf77 0 14%, transparent 15%), #4a8ae8; box-shadow: 0 0 60px rgba(127, 184, 240, 0.6); animation: moon-earth 4.6s ease-in forwards; }
-@keyframes moon-earth { to { transform: translateY(70%) scale(0.35); } }
-.moon-moon { position: absolute; left: 50%; top: -30%; width: 70vw; max-width: 340px; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 30% 35%, #b7bbc9 0 9%, transparent 10%), radial-gradient(circle at 65% 60%, #b7bbc9 0 12%, transparent 13%), radial-gradient(circle at 50% 50%, #e4e6ee, #c9ccd8); box-shadow: 0 0 50px rgba(255, 255, 255, 0.35); animation: moon-moon 4.6s ease-out forwards; }
-@keyframes moon-moon { 0% { transform: scale(0.3); } 100% { transform: translateY(55%) scale(1); } }
-.moon-rocket { position: absolute; left: 50%; bottom: 8%; width: 120px; translate: -50% 0; animation: moon-rocket 4.6s cubic-bezier(0.5, 0, 0.3, 1) forwards; }
-@keyframes moon-rocket { 0% { transform: translateY(0); } 15% { transform: translateY(-4px) rotate(-1deg); } 20% { transform: translateY(0) rotate(1deg); } 70% { transform: translateY(-38vh); } 100% { transform: translateY(-46vh) scale(0.6); } }
-.moon-rocket-body { position: relative; width: 120px; height: 200px; display: block; }
-.moon-pet { position: absolute; left: 50%; top: 68px; translate: -50% 0; width: 70px; height: 70px; border-radius: 50%; overflow: hidden; }
-.moon-flame { position: absolute; left: 50%; top: 160px; width: 34px; height: 60px; translate: -50% 0; border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%; background: radial-gradient(ellipse at 50% 20%, #fff3b0, #ffb347 50%, #f0525f 90%); animation: moon-flame 0.18s ease-in-out infinite alternate; }
-@keyframes moon-flame { to { transform: scaleY(1.25); opacity: 0.85; } }
-.moon-text { position: absolute; left: 0; right: 0; bottom: calc(24px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); text-align: center; color: #ffffff; }
-.moon-text p { font-size: 15px; font-weight: 700; opacity: 0.85; }
-.moon-text b { display: block; font-family: var(--font-display, inherit); font-size: 30px; }
-.moon-text small { font-size: 12px; opacity: 0.7; }
+/* Cena da viagem (MoonTrip): uma linha do tempo só, --mt, compartilhada por todas as camadas.
+   0–8% entra · 8–24% ignição (treme, fumaça, chama acende) · 24–46% decolagem (chão e nuvens descem, céu vira espaço)
+   46–76% espaço (Terra encolhe lá embaixo, estrelas passam) · 76–94% chegada (Lua cresce, foguete vai até ela) · brilho final */
+.mt { --mt: 6.6s; position: fixed; inset: 0; z-index: 90; overflow: hidden; cursor: pointer; background: linear-gradient(180deg, #070a24 0%, #1b1c4e 55%, #3a2f7a 100%); animation: fade-in 320ms ease-out both; }
+.mt-stars { position: absolute; left: 0; right: 0; top: -100%; height: 200%; z-index: 0; }
+.mt-stars-far { background: radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.75) 0.8px, transparent 1.4px) 0 0 / 38px 46px, radial-gradient(circle at 70% 70%, rgba(255, 243, 200, 0.6) 0.8px, transparent 1.4px) 0 0 / 54px 62px; animation: mt-stars-far var(--mt) cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.mt-stars-near { background: radial-gradient(circle at 20% 30%, #ffffff 1.4px, transparent 2.2px) 0 0 / 96px 120px, radial-gradient(circle at 65% 75%, #fff3b0 1.6px, transparent 2.4px) 0 0 / 140px 170px; animation: mt-stars-near var(--mt) cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+@keyframes mt-stars-far { 0%, 30% { transform: translateY(0); } 100% { transform: translateY(18%); } }
+@keyframes mt-stars-near { 0%, 30% { transform: translateY(0); } 100% { transform: translateY(42%); } }
+.mt-day { position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, #5fb4f2 0%, #9ad3f7 55%, #d8f0ff 100%); animation: mt-day var(--mt) linear forwards; }
+@keyframes mt-day { 0%, 26% { opacity: 1; } 52%, 100% { opacity: 0; } }
+.mt-speed i { position: absolute; top: -24vh; width: 2px; height: 20vh; border-radius: 2px; opacity: 0; background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.6)); animation: mt-line 0.8s cubic-bezier(0.3, 0, 0.7, 1) 2 backwards; }
+@keyframes mt-line { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(150vh); } }
+.mt-earth { position: absolute; z-index: 1; left: 50%; bottom: 0; width: 150vw; max-width: 720px; aspect-ratio: 1; translate: -50% 0; transform-origin: 50% 0; transform: translateY(105%); animation: mt-earth var(--mt) forwards; }
+@keyframes mt-earth {
+  0%, 43% { transform: translateY(105%) scale(1); animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+  58% { transform: translateY(58%) scale(1); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  80% { transform: translateY(66%) scale(0.52); }
+  100% { transform: translateY(76%) scale(0.34); }
+}
+.mt-earth svg, .mt-moon svg { display: block; width: 100%; height: 100%; }
+.mt-moon { position: absolute; z-index: 1; left: 50%; top: 0; width: 88vw; max-width: 440px; aspect-ratio: 1; translate: -50% 0; transform-origin: 50% 0; transform: translateY(-110%) scale(0.4); animation: mt-moon var(--mt) forwards; }
+@keyframes mt-moon {
+  0%, 40% { transform: translateY(-110%) scale(0.4); animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+  56% { transform: translateY(-74%) scale(0.42); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  76% { transform: translateY(-62%) scale(0.58); animation-timing-function: cubic-bezier(0.33, 0, 0.2, 1); }
+  96%, 100% { transform: translateY(-38%) scale(1); }
+}
+.mt-cloud { position: absolute; z-index: 1; top: 0; opacity: 0; animation: mt-cloud var(--mt) linear forwards; filter: drop-shadow(0 6px 10px rgba(60, 90, 140, 0.15)); }
+.mt-cloud-1 { left: -6vw; width: 46vw; }
+.mt-cloud-2 { right: -8vw; width: 40vw; animation-delay: 0.22s; }
+.mt-cloud-3 { left: 18vw; width: 26vw; animation-delay: 0.5s; opacity: 0; }
+.mt-cloud-4 { z-index: 5; left: 34vw; width: 62vw; animation-delay: 0.34s; filter: blur(1.5px); }
+@keyframes mt-cloud {
+  0%, 25% { opacity: 0; transform: translateY(-34vh); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4); }
+  27% { opacity: 0.96; }
+  44% { opacity: 0.96; transform: translateY(125vh); }
+  100% { opacity: 0; transform: translateY(125vh); }
+}
+.mt-ground { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 30vh; animation: mt-ground var(--mt) forwards; }
+@keyframes mt-ground { 0%, 24% { transform: none; animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.45); } 44%, 100% { transform: translateY(115%); } }
+.mt-ground-svg { display: block; width: 100%; height: 100%; }
+.mt-smoke { position: absolute; left: 50%; bottom: 10vh; }
+.mt-smoke i { position: absolute; bottom: 0; left: calc(var(--sz) / -2); width: var(--sz); height: var(--sz); border-radius: 50%; opacity: 0; background: radial-gradient(circle at 35% 32%, #ffffff, #ebe8f2 58%, #cdc8dc); animation: mt-smoke 2.2s cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+@keyframes mt-smoke { 0% { opacity: 0; transform: translate(0, 0) scale(0.3); } 14% { opacity: 0.95; } 100% { opacity: 0; transform: translate(var(--dx), -22px) scale(1.7); } }
+/* o foguete: pousado na plataforma (12,5vh = topo da plataforma, 54px = do bocal até a base do desenho) */
+.mt-rocket { position: absolute; z-index: 4; left: 50%; bottom: calc(12.5vh - 54px); width: 132px; margin-left: -66px; transform-origin: 50% 70%; animation: mt-rocket var(--mt) forwards; }
+@keyframes mt-rocket {
+  0%, 24% { transform: translateY(0); animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1); }
+  46% { transform: translateY(-30vh); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  58% { transform: translateY(-31.5vh) rotate(-2.2deg); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  68% { transform: translateY(-30.4vh) rotate(1.8deg); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  76% { transform: translateY(-31vh) rotate(0deg); animation-timing-function: cubic-bezier(0.4, 0, 0.15, 1); }
+  94%, 100% { transform: translateY(-56vh) scale(0.34); }
+}
+.mt-rocket-svg { display: block; overflow: visible; filter: drop-shadow(0 10px 18px rgba(10, 10, 40, 0.28)); }
+.mt-shake { animation: mt-shake 70ms linear 0.55s 15; }
+@keyframes mt-shake { 0%, 100% { transform: none; } 25% { transform: translate(-1.4px, 0.6px); } 50% { transform: translate(1.2px, -0.5px); } 75% { transform: translate(-0.8px, 0.8px); } }
+.mt-pilot { transform-box: fill-box; transform-origin: 50% 100%; animation: mt-pilot 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+@keyframes mt-pilot { from { transform: translateY(1px) rotate(-4deg); } to { transform: translateY(-1px) rotate(4deg); } }
+.mt-flame { transform-box: fill-box; transform-origin: 50% 0; transform: scale(0); animation: mt-flame var(--mt) forwards; }
+@keyframes mt-flame {
+  0%, 8% { transform: scale(0, 0); }
+  13% { transform: scale(0.5, 0.3); }
+  22% { transform: scale(0.72, 0.55); }
+  27% { transform: scale(1, 1.15); }
+  42% { transform: scale(1.06, 1.35); }
+  76% { transform: scale(1, 1.15); }
+  90% { transform: scale(0.66, 0.5); }
+  100% { transform: scale(0.4, 0.28); }
+}
+.mt-flick { transform-box: fill-box; transform-origin: 50% 0; animation: mt-flick 110ms ease-in-out infinite alternate; }
+@keyframes mt-flick { to { transform: scale(0.9, 1.12); opacity: 0.88; } }
+.mt-flash { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.95), rgba(236, 230, 255, 0.55) 34%, rgba(236, 230, 255, 0) 70%); animation: mt-flash var(--mt) forwards; }
+@keyframes mt-flash { 0%, 88% { opacity: 0; } 97%, 100% { opacity: 1; } }
+.mt-text { position: absolute; z-index: 7; left: 0; right: 0; bottom: calc(28px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); text-align: center; color: #ffffff; text-shadow: 0 2px 14px rgba(16, 14, 60, 0.45); opacity: 0; animation: mt-text var(--mt) forwards; }
+@keyframes mt-text { 0%, 42% { opacity: 0; transform: translateY(12px); animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); } 52%, 86% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
+.mt-text p { font-size: 15px; font-weight: 700; opacity: 0.85; }
+.mt-text b { display: block; font-family: var(--font-display, inherit); font-size: 32px; line-height: 1.15; }
+.mt-text small { display: block; margin-top: 6px; font-size: 12px; opacity: 0.7; }
+@media (prefers-reduced-motion: reduce) {
+  .mt, .mt *, .mt-flame, .mt-flick, .mt-pilot { animation: none !important; }
+  .mt-day, .mt-ground, .mt-clouds, .mt-speed, .mt-flash { display: none; }
+  .mt-text { opacity: 1; }
+  .mt-rocket { transform: translateY(-30vh); }
+  .mt-flame { transform: none; }
+  .mt-earth { transform: translateY(66%) scale(0.52); }
+  .mt-moon { transform: translateY(-62%) scale(0.58); }
+}
 .moon-card { position: relative; display: grid; gap: 8px; padding: 16px; overflow: hidden; border-radius: 24px; background: linear-gradient(160deg, #141a46, #3a2f7a); color: #ffffff; box-shadow: 0 4px 0 rgba(20, 16, 60, 0.4); }
 .moon-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 15% 25%, #fff 1.3px, transparent 2px) 0 0/44px 44px, radial-gradient(circle at 70% 70%, #fff3b0 1px, transparent 2px) 0 0/60px 60px; opacity: 0.7; pointer-events: none; }
 .moon-card-ball { position: absolute; right: -24px; top: -24px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 30% 35%, #b7bbc9 0 10%, transparent 11%), radial-gradient(circle at 65% 62%, #b7bbc9 0 13%, transparent 14%), radial-gradient(circle, #eceef4, #c9ccd8); box-shadow: 0 0 40px rgba(255, 255, 255, 0.3); }
@@ -4465,7 +4537,6 @@
 .moon-card p { position: relative; max-width: 76%; font-size: 14px; font-weight: 600; opacity: 0.92; }
 .moon-card .bar { position: relative; background: rgba(255, 255, 255, 0.18); }
 .moon-card .btn { position: relative; }
-@media (prefers-reduced-motion: reduce) { .moon-stars, .moon-earth, .moon-moon, .moon-rocket, .moon-flame { animation: none; } }
 
 /* ================= Missões no estilo Catzy (creme, cartões grandes e coloridos) ================= */
 :root[data-screen='atividades']:not([data-theme='dark']) { --page: #fbecc9; }

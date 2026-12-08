@@ -644,8 +644,11 @@ export function Hamster({
       pose === "rolar");
 
   // classes de animação de cada parte
+  // na Lua (gravidade zero) orelhas, bracinhos e rabo boiam devagar, cada um no seu ritmo
   const armCls = (side: "l" | "r") =>
-    pose === "festa" || pose === "pular"
+    pose === "lua"
+      ? `dog-arm dog-zg-arm-${side}`
+      : pose === "festa" || pose === "pular"
       ? `dog-arm dog-cheer-${side}`
       : pose === "rolar"
         ? `dog-arm dog-paddle-${side}`
@@ -658,7 +661,9 @@ export function Hamster({
             : idle && !asleep && !armsBusy
               ? `dog-arm dog-arm-idle-${side}`
               : "dog-arm";
-  const tailCls = asleep
+  const tailCls = pose === "lua"
+    ? "dog-tail dog-zg-tail"
+    : asleep
     ? "dog-tail"
     : happy
       ? "dog-tail dog-wag-fast"
@@ -673,7 +678,9 @@ export function Hamster({
         ? "dog-head dog-head-idle"
         : "dog-head";
   const earCls = (side: "l" | "r") =>
-    asleep
+    pose === "lua"
+      ? `dog-ear dog-zg-ear-${side}`
+      : asleep
       ? "dog-ear"
       : pose === "pular" || pose === "festa" || pose === "rolar"
         ? `dog-ear dog-flap-${side}`
@@ -695,7 +702,7 @@ export function Hamster({
   const ownTail = outfit.roupa === "macacao-dino" || outfit.roupa === "moletom-urso";
   const bodyCls =
     pose === "lua"
-      ? "dog-moonhop"
+      ? "hami-breathe"
       : pose === "pular"
         ? "dog-hop"
         : pose === "rolar"
