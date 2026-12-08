@@ -320,13 +320,13 @@ Roteiro para testar o Lumbi+ com as lojas de verdade, sem cobrar. Cada linha da 
 - [ ] Grupo `Lumbi+` com `...plus.anual` e `...plus.mensal`, com oferta introdutória grátis (1 semana e 3 dias).
 - [ ] Notificações do servidor V2 → URL de **Sandbox** = `https://hamicare.onrender.com/api/apple-webhook`.
 - [ ] Compilação nova no TestFlight (workflow **Lumbi iOS (TestFlight)**) e instalada.
-- [ ] Testador sandbox criado e ligado no iPhone (Ajustes → App Store → Conta Sandbox). No TestFlight a assinatura renova **1 vez por dia, até 6 vezes**; para renovar em minutos, use o testador sandbox com a taxa de renovação ajustada nos Ajustes do iPhone (Desenvolvedor → Sandbox) ou no App Store Connect.
+- [ ] Testador sandbox criado e ligado no iPhone (Ajustes → App Store → Conta Sandbox). No TestFlight a assinatura renova **1 vez por dia, até 6 vezes**, seja qual for o plano: o roteiro da Apple leva uma semana.
 
 ### Ritmo do sandbox
 
 | | Google Play (testador de licença) | TestFlight |
 |---|---|---|
-| Teste grátis | 3 minutos | segue a taxa do sandbox |
+| Teste grátis | 3 minutos | 1 dia |
 | Mensal | renova a cada 5 min | 1 vez por dia |
 | Anual | renova a cada 30 min | 1 vez por dia |
 | Renovações | até 6, depois acaba | até 6, depois acaba |
