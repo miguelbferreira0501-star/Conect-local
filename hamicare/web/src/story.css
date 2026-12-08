@@ -1446,19 +1446,6 @@ span.tcal-ico { background: transparent; }
 @keyframes ki-steam { 0%, 100% { opacity: 0.4; transform: translateY(2px); } 50% { opacity: 0.95; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .ki-flame, .ki-eq, .ki-steam { animation: none; } }
 
-/* ===== Namorada do Lumbi (Plus) ===== */
-.duo { display: flex; align-items: flex-end; justify-content: center; }
-.partner { position: relative; margin-left: -26px; background: none; border: 0; padding: 0; animation: partner-sway 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
-@keyframes partner-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
-.partner-lock { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px 10px 8px; border-radius: 22px; background: linear-gradient(135deg, #ffe3ec, #f3e3ff); text-align: left; }
-.partner-lock b { display: block; font-family: var(--font-display); font-size: 17px; font-weight: 800; }
-.partner-lock small { display: block; font-size: 13px; font-weight: 700; opacity: 0.75; }
-.partner-lock-pets, .partner-preview { position: relative; display: flex; align-items: flex-end; flex: none; }
-.partner-preview { justify-content: center; padding: 6px 0 0; border-radius: 22px; background: linear-gradient(180deg, #ffeef4, #fff7fa); }
-.partner-lock-pets > :last-child, .partner-preview > :last-child { margin-left: -14px; }
-.partner-lock-heart { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); color: #ff5c7a; font-size: 18px; animation: pc2-beat 1.4s ease-in-out infinite; }
-@keyframes pc2-beat { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.2); } }
-@media (prefers-reduced-motion: reduce) { .partner, .partner-heart, .partner-lock-heart { animation: none; } }
 
 /* ---------- Nuvens de tempestade (passagem) ---------- */
 .sc { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }

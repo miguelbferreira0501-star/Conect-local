@@ -260,7 +260,7 @@ export interface ItemMeta {
   seen?: boolean;
 }
 
-/** Namorada (ou namorado) do Lumbi, do Lumbi+: aparece junto com ele no Início. */
+/** Antiga namorada (ou namorado) do Lumbi: saiu do app; o campo fica só para não quebrar dados já salvos. */
 export interface PartnerPet {
   name: string;
   fur: string;
