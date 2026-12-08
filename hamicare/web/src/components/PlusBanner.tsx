@@ -1,12 +1,10 @@
-// Faixa do Lumbi+ no Início (embaixo da Aventura), em carrossel: o Lumbi (vivo, mexendo) espiando, a namorada
-// dele e as pelagens raras. Passa sozinha a cada poucos segundos e dá para arrastar com o dedo.
+// Faixa do Lumbi+ no Início (embaixo da Aventura), em carrossel. Passa sozinha a cada poucos segundos e dá para arrastar com o dedo.
 // Não aparece para quem já é Plus nem para crianças de até 12 anos.
 import { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Crown } from 'lucide-react';
 import artMomentos from '../assets/banner-plus-momentos.webp';
-import artPar from '../assets/banner-plus-par.webp';
 import { showPlusOffers } from './PlusCard';
-import { partnerWord, useApp } from '../lib/store';
+import { useApp } from '../lib/store';
 import { prefersReducedMotion } from '../lib/util';
 
 export function PlusBanner({ onOpen }: { onOpen: () => void }) {
@@ -14,7 +12,6 @@ export function PlusBanner({ onOpen }: { onOpen: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   const ele = s.pet.gender === 'menina' ? 'ela' : 'ele';
-  const word = partnerWord(s);
   const slides = [
     {
       id: 'momentos',
@@ -22,12 +19,6 @@ export function PlusBanner({ onOpen }: { onOpen: () => void }) {
       title: `Mais pequenos momentos com ${ele}`,
       // arte do banner (fixa, igual ao modelo)
       art: <img className="pb-img is-momentos" src={artMomentos} alt="" draggable={false} />,
-    },
-    {
-      id: 'par',
-      cls: 'pb-pink',
-      title: `${word === 'namorada' ? 'Uma namorada' : 'Um namorado'} para o ${s.pet.name}`,
-      art: <img className="pb-img is-par" src={artPar} alt="" draggable={false} />,
     },
   ];
   // Passa sozinha (para quando a pessoa está arrastando).
