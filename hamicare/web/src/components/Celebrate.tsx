@@ -12,6 +12,7 @@ import { addDays, dayDiff, fmtNum, hashStr, weekStart } from '../lib/util';
 import { isActive } from '../logic/evolution';
 import type { Photo } from '../types';
 import { Glyph } from './art';
+import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
 const DAY_FULL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 /** Fundo vivo e liso de cada dia da semana. */
@@ -105,7 +106,7 @@ export function DailyWelcome({ onClose }: { onClose: () => void }) {
       {step === 1 && (
         <div className="fw-step" key="b">
           <span className="fw-rays" aria-hidden="true" />
-          <span className="fw-pet">{pet('animado', 190)}</span>
+          <span className="fw-pet">{furLikeArt(s.pet.fur) ? <img className="fw-pet-art" src={st.count > 0 ? ILUSTRA.ofensiva : ILUSTRA.ofensivaApagada} alt="" draggable={false} /> : pet('animado', 190)}</span>
           <p className="fw-num">{shown}</p>
           <p className="fw-label">{st.count === 1 ? 'Dia seguido' : 'Dias seguidos'}</p>
           <div className="fw-week" aria-label="Semana da sequência">
@@ -179,7 +180,7 @@ export function StreakScreen({ count, hammer, onClose, onShare }: { count: numbe
               <i key={i} style={{ ['--i' as string]: i }} />
             ))}
           </span>
-          <PetAct t="comemora" size={190} quiet />
+          {furLikeArt(s.pet.fur) ? <img className="sk-pet-art" src={ILUSTRA.ofensiva} alt="" draggable={false} /> : <PetAct t="comemora" size={190} quiet />}
         </div>
         <p className="sk-num" aria-hidden="true">
           {shown}
@@ -293,14 +294,18 @@ export function CelebrationModal({ c, onClose }: { c: Celebration | undefined; o
                 : `${t.sign}${fmtNum(c.kcal, 0)} kcal nesta semana. O ${s.pet.name} foi de ${fmtNum(c.before)} g para ${fmtNum(c.grams)} g. Devagar e sempre, junto com você.`,
               tone: 'accent',
             };
+  // A evolução de fase ganha a ilustração pintada (quando a pelagem é a mesma do desenho).
+  const art = c.type === 'phase' && furLikeArt(s.pet.fur);
   return (
     <Modal open onClose={onClose} label={content.title}>
-      <div className={`celebrate celebrate-${content.tone}`}>
-        <CelebrateScene tone={content.tone} />
+      <div className={`celebrate celebrate-${content.tone} ${art ? 'has-art' : ''}`}>
+        {art ? <img className="celebrate-art" src={ILUSTRA.evolucao} alt="" draggable={false} /> : <CelebrateScene tone={content.tone} />}
         <div className="relative grid justify-items-center gap-2 p-6 text-center">
-          <div className="evolve-pop">
-            <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="animado" size={170} />
-          </div>
+          {!art && (
+            <div className="evolve-pop">
+              <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="animado" size={170} />
+            </div>
+          )}
           {content.icon && <Glyph e={content.icon} size={48} />}
           <h2 className="font-display text-[27px] font-bold leading-tight">{content.title}</h2>
           <p className="text-[15px] font-semibold">{content.text}</p>

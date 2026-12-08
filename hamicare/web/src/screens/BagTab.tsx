@@ -18,6 +18,7 @@ import { rarityOf } from '../shared/game/catalog';
 import { play } from '../lib/sound';
 import { AlbumView, InventoryView, WorkshopView } from './Collection';
 import type { State, WearSlot } from '../types';
+import { ILUSTRA } from '../lib/ilustra';
 
 type Part = 'roupas' | 'casa' | 'colecao';
 type WearCat = 'tudo' | 'fav' | WearSlot | 'pelagem';
@@ -313,6 +314,7 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
         ) : (
           !loading && (
             <div className="bag2-empty">
+              <img className="bag2-empty-art" src={ILUSTRA.bolsaVazia} alt="" draggable={false} />
               <p>{cat === 'fav' ? 'Toque no coração de um item para ele aparecer aqui.' : 'Troque seus diamantes por itens na Loja.'}</p>
               {cat !== 'fav' && (
                 <button className="bag2-visit" onClick={onStore}>

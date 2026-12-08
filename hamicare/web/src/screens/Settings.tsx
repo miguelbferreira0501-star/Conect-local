@@ -23,6 +23,7 @@ import { guardiansHere } from '../lib/native';
 import { iapAvailable, manageSubscription, restorePlans } from '../lib/iap';
 import { PartnerSettings } from '../components/Partner';
 import { partnerWord } from '../lib/store';
+import { ILUSTRA } from '../lib/ilustra';
 
 const NOTIF_LABEL: Record<NotifKind, [string, string]> = {
   agua: ['Beber água', 'Nos horários do plano de água'],
@@ -133,6 +134,7 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
         </Group>
 
         <Group title="Lembretes">
+          {!s.settings.notif.enabled && <img className="set-notif-art" src={ILUSTRA.notificacoes} alt="" draggable={false} />}
           <Toggle
             id="set-notif"
             checked={s.settings.notif.enabled}

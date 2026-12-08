@@ -14,6 +14,7 @@ import { PetAct } from './LivePet';
 import { SouvenirCard } from './SouvenirCard';
 import { TripScene } from './TripScene';
 import type { State } from '../types';
+import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
 
 // ---------- Cenários de viagem: um por arena, mais a Lua ----------
@@ -570,10 +571,12 @@ export function TrekUnpack({ result, onClose }: { result: TrekResult | null; onC
   const food = itemById(result.food);
   const dark = step === 'frente' || step === 'fim';
   const home = step === 'volta';
+  // Na volta pra casa entra a ilustração pintada quando a pelagem é a mesma do desenho.
+  const art = furLikeArt(s.pet.fur);
   const card = <SouvenirCard place={result.place} count={result.cards} fur={s.pet.fur} flipped big />;
 
   return (
-    <div className={`unp ${dark ? 'is-dark' : ''} ${home ? 'is-home' : ''}`} role="dialog" aria-modal="true" aria-label="A mala da viagem">
+    <div className={`unp ${dark ? 'is-dark' : ''} ${home ? 'is-home' : ''} ${home && art ? 'is-art' : ''}`} role="dialog" aria-modal="true" aria-label="A mala da viagem">
       {!dark && !home && (
         <div className="unp-top" aria-hidden="true">
           <TripScene theme={result.place} height={120} still />
@@ -643,10 +646,16 @@ export function TrekUnpack({ result, onClose }: { result: TrekResult | null; onC
       )}
       {step === 'volta' && (
         // A volta pra casa: o Lumbi comemorando no meio de raios de sol, e o que veio na mala aparecendo um a um.
-        <div className="unp-body unp-volta">
+        <div className={`unp-body unp-volta ${art ? 'has-art' : ''}`}>
           <Confetti />
-          <span className="unp-rays" aria-hidden="true" />
-          <PetAct t="comemora" size={190} className="unp-hero" />
+          {art ? (
+            <img className="unp-volta-art" src={ILUSTRA.voltaCasa} alt="" draggable={false} />
+          ) : (
+            <>
+              <span className="unp-rays" aria-hidden="true" />
+              <PetAct t="comemora" size={190} className="unp-hero" />
+            </>
+          )}
           <h2>{s.pet.name} voltou pra casa!</h2>
           <p className="unp-sub">Que viagem boa em {placeName(result.place)}. Olha o que veio na mala:</p>
           <div className="unp-gifts">

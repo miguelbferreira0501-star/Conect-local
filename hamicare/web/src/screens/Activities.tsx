@@ -18,6 +18,7 @@ import { fmtNum } from '../lib/util';
 import { WEEKDAYS } from '../lib/util';
 import type { Category, DayPart, Freq, Task } from '../types';
 import { Glyph } from '../components/art';
+import { ILUSTRA } from '../lib/ilustra';
 
 const PERIOD_LABEL: Record<Period, string> = { dia: 'de hoje', semana: 'da semana', mes: 'do mês' };
 
@@ -41,7 +42,9 @@ export function Activities({ onShareTask, onHome }: { onShareTask: (task: Task) 
   return (
     <div className="grid gap-4 mx-page">
       {layer}
-      <header className="mx-head">
+      <header className="mx-head mx-hero">
+        {/* A cena do topo: o Lumbi com o mapa, e depois comemorando no alto do morro quando o dia está completo. */}
+        <img className="mx-hero-img" src={tasks.length && done >= tasks.length ? ILUSTRA.missoesFeitas : ILUSTRA.missoes} alt="" draggable={false} />
         <h1 className="mx-title">Missões</h1>
         <span className={`mx-streak ${streak.today ? 'is-on' : ''}`}>
           <Flame size={16} /> {streak.count} {streak.count === 1 ? 'dia' : 'dias'}

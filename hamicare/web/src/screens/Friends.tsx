@@ -21,6 +21,7 @@ import { GroupsTab } from './social/Groups';
 import { Glyph } from '../components/art';
 import { FriendLadder } from '../components/FriendLadder';
 import { AddFriendMenu, FriendTree } from '../components/FriendTree';
+import { ILUSTRA } from '../lib/ilustra';
 
 export type { ShareDraft };
 
@@ -430,7 +431,10 @@ function FriendsTab({ api, fs, me, refresh, onOpenProfile, onAdd }: { api: Socia
             </PersonRow>
           ))
         ) : (
-          <Empty>Mande seu código para alguém ou peça o código de um amigo.</Empty>
+          <>
+            <img className="fr-empty-art" src={ILUSTRA.turma} alt="" draggable={false} />
+            <Empty>Mande seu código para alguém ou peça o código de um amigo.</Empty>
+          </>
         )}
       </section>
       {fs.outgoing.length > 0 && (

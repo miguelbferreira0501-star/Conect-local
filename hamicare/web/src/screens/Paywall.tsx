@@ -20,10 +20,10 @@ import { buyPlan, iapAvailable, iapStore, loadStoreOffers, restorePlans, type Ia
 import { buyPlayPlan, loadPlayPrices, playService, restorePlayPlans } from '../lib/playBilling';
 import { openLegal } from '../components/Legal';
 import { openUi } from '../lib/bus';
+import { ILUSTRA } from '../lib/ilustra';
 
 export { PLUS_PRICE };
 
-const PARADE = ['fantasia-unicornio', 'fantasia-tubarao', 'fantasia-panda'];
 type Plan = IapPlan;
 
 type Row = [string, string | boolean, string | boolean];
@@ -106,7 +106,7 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
   if (premium) {
     return (
       <div className="pw grid gap-4">
-        <Parade fur={petFur} />
+        <img className="pw-hero" src={ILUSTRA.plusHero} alt="" draggable={false} />
         <h2 className="pw-title">O {pet} já é Plus! 💛</h2>
         <p className="rounded-2xl bg-white/15 p-4 text-center font-bold">Plus ativo até {formatDay(s.premium.until!, { day: 'numeric', month: 'long' })}.</p>
         <PlusWeeklyCard always />
@@ -122,7 +122,7 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
   if (step === 'intro') {
     return (
       <div className="pw grid gap-5">
-        <Parade fur={petFur} />
+        <img className="pw-hero" src={ILUSTRA.plusHero} alt="" draggable={false} />
         <h2 className="pw-title">
           Com o Plus, seus hábitos <span className="pw-hl">ficam de verdade</span>
         </h2>
@@ -334,16 +334,6 @@ function GuardianLinks({ onClose }: { onClose: () => void }) {
           <Glyph e="🛡️" size={24} /> Quer ajudar alguém? Seja um Guardião
         </button>
       )}
-    </div>
-  );
-}
-
-function Parade({ fur }: { fur: string }) {
-  return (
-    <div className="pw-parade" aria-label="Fantasias do Plus">
-      {PARADE.map((id, i) => (
-        <Hamster key={id} growth={1} fur={fur} outfit={{ chapeu: null, oculos: null, roupa: id, acessorio: null, efeito: null }} size={i === 1 ? 108 : 96} idle={false} mood={i === 1 ? 'surpreso' : i === 0 ? 'animado' : 'calmo'} label={itemById(id)?.name} />
-      ))}
     </div>
   );
 }

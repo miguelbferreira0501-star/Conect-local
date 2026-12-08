@@ -17,6 +17,7 @@ import { Glyph } from '../components/art';
 import { AREA_GOAL, AREAS, areaOf, areasFor } from '../logic/areas';
 import { AccountGate } from '../components/AccountGate';
 import { isPreview, useAccount } from '../lib/account';
+import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
 type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'pet' | 'name' | 'you' | 'plan' | 'conta' | 'plus';
 
@@ -141,22 +142,26 @@ export function Onboarding() {
         {step === 'j1' && (
           <>
             {say(<>Vou montar com você uma lista de autocuidado de <b>passos pequenos</b></>)}
-            <div className="obx-art obx-board">
-              <svg viewBox="0 0 300 170" aria-hidden="true">
-                <rect x="6" y="6" width="288" height="158" rx="14" fill="#C98A5A" />
-                <rect x="16" y="16" width="268" height="138" rx="8" fill="#2F4A3E" />
-                {[0, 1, 2].map((k) => (
-                  <g key={k} transform={`translate(34 ${38 + k * 38})`}>
-                    <rect width="22" height="22" rx="5" fill="none" stroke="#F4F1E8" strokeWidth="3" />
-                    {k < 2 && <path d="M5 11 l5 5 l9 -11" stroke="#9FE3B1" strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
-                    <rect x="36" y="7" width={k === 1 ? 120 : 150} height="8" rx="4" fill="#F4F1E8" opacity="0.85" />
-                  </g>
-                ))}
-              </svg>
-              <span className="obx-board-pet">
-                <Hamster fur={a.fur} size={118} idle={false} growth={1} mood="feliz" outfit={{ chapeu: null, oculos: 'redondos', roupa: null, acessorio: null }} label="" />
-              </span>
-            </div>
+            {furLikeArt(a.fur) ? (
+              <img className="obx-pic" src={ILUSTRA.boasVindas2} alt="" draggable={false} />
+            ) : (
+              <div className="obx-art obx-board">
+                <svg viewBox="0 0 300 170" aria-hidden="true">
+                  <rect x="6" y="6" width="288" height="158" rx="14" fill="#C98A5A" />
+                  <rect x="16" y="16" width="268" height="138" rx="8" fill="#2F4A3E" />
+                  {[0, 1, 2].map((k) => (
+                    <g key={k} transform={`translate(34 ${38 + k * 38})`}>
+                      <rect width="22" height="22" rx="5" fill="none" stroke="#F4F1E8" strokeWidth="3" />
+                      {k < 2 && <path d="M5 11 l5 5 l9 -11" stroke="#9FE3B1" strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+                      <rect x="36" y="7" width={k === 1 ? 120 : 150} height="8" rx="4" fill="#F4F1E8" opacity="0.85" />
+                    </g>
+                  ))}
+                </svg>
+                <span className="obx-board-pet">
+                  <Hamster fur={a.fur} size={118} idle={false} growth={1} mood="feliz" outfit={{ chapeu: null, oculos: 'redondos', roupa: null, acessorio: null }} label="" />
+                </span>
+              </div>
+            )}
             <p className="obx-note">Hábitos curtinhos, feitos quase todo dia, são mais fáceis de manter do que mudanças grandes de uma vez. A gente vai no seu ritmo.</p>
             <button className="btn btn-primary" onClick={next}>
               Continuar
@@ -165,11 +170,14 @@ export function Onboarding() {
         )}
 
         {step === 'j2' && (
-          <div className="obx-full" role="group" aria-label="Vamos juntos">
+          <div className={`obx-full ${furLikeArt(a.fur) ? 'is-pic' : ''}`} role="group" aria-label="Vamos juntos">
+            {furLikeArt(a.fur) && <img className="obx-full-pic" src={ILUSTRA.boasVindas1} alt="" draggable={false} />}
             <h2>Vamos agir juntos e trazer de volta o seu brilho!</h2>
-            <span className="obx-full-pet">
-              <Hamster fur={a.fur} size={190} growth={1} mood="animado" outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: 'medalha' }} label="" />
-            </span>
+            {!furLikeArt(a.fur) && (
+              <span className="obx-full-pet">
+                <Hamster fur={a.fur} size={190} growth={1} mood="animado" outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: 'medalha' }} label="" />
+              </span>
+            )}
             <button className="obx-full-btn" onClick={next}>
               Continuar
             </button>
