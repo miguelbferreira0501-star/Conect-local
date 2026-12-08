@@ -208,7 +208,7 @@ export default function App() {
   const head = queue[0];
   useEffect(() => {
     if (!head || !s.onboarded) return;
-    const ids: Record<Celebration['type'], SoundId> = { level: 'nivel', achievement: 'conquista', phase: 'magia', weigh: 'aviso', goal: 'conquista', streak: 'ofensiva', grow: 'magia' };
+    const ids: Record<Celebration['type'], SoundId> = { level: 'nivel', achievement: 'conquista', phase: 'magia', weigh: 'aviso', goal: 'conquista', streak: 'ofensiva', grow: 'magia', plus: 'conquista' };
     play(ids[head.type]);
   }, [head]); // eslint-disable-line react-hooks/exhaustive-deps
   const welcomeNow = s.onboarded && s.welcomed !== todayKey() && !head;

@@ -1353,3 +1353,7 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .rc-in.is-fim .rc-card-mood { font-size: 15px; }
 .rc-in.is-fim .rc-title { font-size: 24px; }
 .rc-in.is-fim .rc-text { font-size: 15px; }
+
+/* Presente do Lumbi+: os diamantes pintados pulando sobre a cena da coroa. */
+.celebrate-gems { display: block; width: 92px; height: 92px; margin-top: -6px; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 6px 10px rgba(40, 80, 200, 0.28)); animation: rc-pop 700ms cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@media (prefers-reduced-motion: reduce) { .celebrate-gems { animation: none; } }

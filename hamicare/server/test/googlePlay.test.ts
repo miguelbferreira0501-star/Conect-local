@@ -63,6 +63,22 @@ describe('assinatura pela Google Play', () => {
     expect(after === null || after < day(Date.now())).toBe(true);
   });
 
+  it('a primeira assinatura da conta dá 3.000 diamantes, uma vez só (renovar, restaurar ou trocar de plano não paga de novo)', async () => {
+    const u = await newUser('Gil');
+    const coins = async () => (await call('GET', '/game/wallet', undefined, u.cookie)).body.wallet.coins as number;
+    const before = await coins();
+    put('tok-gil-pend01', { state: 'PENDING' });
+    expect((await call('POST', '/billing/google', { purchaseToken: 'tok-gil-pend01' }, u.cookie)).body.bonus).toBe(0);
+    put('tok-gil-000001', {});
+    const r = await call('POST', '/billing/google', { purchaseToken: 'tok-gil-000001' }, u.cookie);
+    expect(r.body.bonus).toBe(3000);
+    expect(await coins()).toBe(before + 3000);
+    expect((await call('POST', '/billing/google', { purchaseToken: 'tok-gil-000001' }, u.cookie)).body.bonus).toBe(0);
+    put('tok-gil-000002', { productId: 'com.hamicare.app.plus.anual', linkedToken: 'tok-gil-000001' });
+    expect((await call('POST', '/billing/google', { purchaseToken: 'tok-gil-000002' }, u.cookie)).body.bonus).toBe(0);
+    expect(await coins()).toBe(before + 3000);
+  });
+
   it('recusa token falso, de outro produto, já ligado a outra conta, sem login e aviso sem a senha', async () => {
     const a = await newUser('Ana');
     const b = await newUser('Bel');

@@ -279,7 +279,9 @@ export function CelebrationModal({ c, onClose }: { c: Celebration | undefined; o
   const hide = minor(s) || s.body.hideNumbers;
   const t = JOURNEY_TEXT[s.journey.dir];
   const content: { title: string; text: string; tone: string; icon?: string } =
-    c.type === 'grow'
+    c.type === 'plus'
+      ? { title: 'Bem-vindo ao Lumbi+!', text: `De presente, ${c.coins.toLocaleString('pt-BR')} diamantes já estão na sua carteira. Aproveite!`, tone: 'gold' }
+      : c.type === 'grow'
       ? { title: `O ${s.pet.name} cresceu!`, text: `Agora ${c.stage >= 7 ? 'ele é um' : 'ele está na fase'} ${c.name}. Cada dia de cuidado faz ele crescer mais um pouquinho.`, tone: 'leaf' }
       : c.type === 'phase'
       ? { title: `Fase ${PHASES[c.phase]}!`, text: `O ${s.pet.name} evoluiu junto com você. Constância é tudo!`, tone: 'leaf' }
@@ -295,17 +297,19 @@ export function CelebrationModal({ c, onClose }: { c: Celebration | undefined; o
               tone: 'accent',
             };
   // A evolução de fase ganha a ilustração pintada (quando a pelagem é a mesma do desenho).
-  const art = c.type === 'phase' && furLikeArt(s.pet.fur);
+  // e o presente do Lumbi+ usa a cena da coroa, com os diamantes pintados.
+  const art = c.type === 'plus' ? ILUSTRA.plusHero : c.type === 'phase' && furLikeArt(s.pet.fur) ? ILUSTRA.evolucao : null;
   return (
     <Modal open onClose={onClose} label={content.title}>
       <div className={`celebrate celebrate-${content.tone} ${art ? 'has-art' : ''}`}>
-        {art ? <img className="celebrate-art" src={ILUSTRA.evolucao} alt="" draggable={false} /> : <CelebrateScene tone={content.tone} />}
+        {art ? <img className="celebrate-art" src={art} alt="" draggable={false} /> : <CelebrateScene tone={content.tone} />}
         <div className="relative grid justify-items-center gap-2 p-6 text-center">
           {!art && (
             <div className="evolve-pop">
               <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="animado" size={170} />
             </div>
           )}
+          {c.type === 'plus' && <img className="celebrate-gems" src={ILUSTRA.iconeDiamantes} alt="" draggable={false} />}
           {content.icon && <Glyph e={content.icon} size={48} />}
           <h2 className="font-display text-[27px] font-bold leading-tight">{content.title}</h2>
           <p className="text-[15px] font-semibold">{content.text}</p>

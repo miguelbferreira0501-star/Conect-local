@@ -3,7 +3,8 @@
 // compras já feitas) e o Payment Request API abre a folha de pagamento do Google Play. O purchase token
 // vai para o nosso servidor, que confere no Google e libera o Plus.
 import { http } from './social/api';
-import { grantPremium } from './store';
+import { celebratePlusBonus, grantPremium } from './store';
+import { refreshWallet } from './gameSync';
 import { IAP_IDS, IAP_PRODUCTS, type IapPlan } from '../shared/iap';
 
 const PLAY = 'https://play.google.com/billing';
@@ -46,8 +47,9 @@ export async function loadPlayPrices(): Promise<Partial<Record<IapPlan, { price:
 }
 
 async function confirm(purchaseToken: string, productId: string): Promise<{ premiumUntil: string | null; pending: boolean }> {
-  const r = await http<{ premiumUntil: string | null; pending?: boolean }>('POST', '/billing/google', { purchaseToken, productId });
+  const r = await http<{ premiumUntil: string | null; pending?: boolean; bonus?: number }>('POST', '/billing/google', { purchaseToken, productId });
   if (r.premiumUntil) grantPremium(r.premiumUntil);
+  if (r.bonus) void refreshWallet().then(() => celebratePlusBonus(r.bonus!));
   return { premiumUntil: r.premiumUntil, pending: !!r.pending };
 }
 

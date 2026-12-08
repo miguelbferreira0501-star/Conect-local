@@ -45,7 +45,8 @@ export type Celebration =
   | { type: 'weigh'; grams: number; before: number; kcal: number }
   | { type: 'goal' }
   | { type: 'streak'; count: number; hammer?: boolean }
-  | { type: 'grow'; stage: number; name: string };
+  | { type: 'grow'; stage: number; name: string }
+  | { type: 'plus'; coins: number };
 
 const celebrationListeners = new Set<(c: Celebration) => void>();
 export function onCelebrate(fn: (c: Celebration) => void) {
@@ -2140,6 +2141,11 @@ export function updatePrivacy(patch: Partial<State['privacy']>) {
 
 export function grantPremium(until: string | null) {
   set({ ...state, premium: { ...state.premium, until } }, { silent: true });
+}
+
+/** Presente de diamantes por assinar o Lumbi+ (o servidor já pôs na carteira; aqui só comemora). */
+export function celebratePlusBonus(coins: number) {
+  if (coins > 0) setTimeout(() => celebrate({ type: 'plus', coins }), 0);
 }
 
 // ---------- Backup por código ----------

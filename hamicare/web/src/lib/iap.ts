@@ -3,7 +3,8 @@
 import { INTRO_ELIGIBILITY_STATUS, NativePurchases, PURCHASE_TYPE, type Product } from '@capgo/native-purchases';
 import { nativePlatform } from './native';
 import { http } from './social/api';
-import { grantPremium } from './store';
+import { celebratePlusBonus, grantPremium } from './store';
+import { refreshWallet } from './gameSync';
 import { IAP_PRODUCTS, type IapPlan } from '../shared/iap';
 
 export type { IapPlan };
@@ -61,14 +62,16 @@ export async function loadStoreOffers(): Promise<StoreOffers> {
 }
 
 async function confirm(jws: string): Promise<string | null> {
-  const r = await http<{ premiumUntil: string | null }>('POST', '/billing/apple', { jws });
+  const r = await http<{ premiumUntil: string | null; bonus?: number }>('POST', '/billing/apple', { jws });
   if (r.premiumUntil) grantPremium(r.premiumUntil);
+  if (r.bonus) void refreshWallet().then(() => celebratePlusBonus(r.bonus!));
   return r.premiumUntil;
 }
 
 async function confirmGoogle(purchaseToken: string, productId: string): Promise<string | 'pendente' | null> {
-  const r = await http<{ premiumUntil: string | null; pending?: boolean }>('POST', '/billing/google', { purchaseToken, productId });
+  const r = await http<{ premiumUntil: string | null; pending?: boolean; bonus?: number }>('POST', '/billing/google', { purchaseToken, productId });
   if (r.premiumUntil) grantPremium(r.premiumUntil);
+  if (r.bonus) void refreshWallet().then(() => celebratePlusBonus(r.bonus!));
   return r.pending ? 'pendente' : r.premiumUntil;
 }
 
