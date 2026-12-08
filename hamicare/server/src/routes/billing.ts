@@ -12,6 +12,7 @@ import { withUser } from '../db';
 import { env } from '../env';
 import { AppError, invalid } from '../lib/errors';
 import { type AppEnv, requireAuth } from '../auth';
+import { grantPlusBonus, plusLive } from '../lib/plusBonus';
 import { IAP_IDS } from '../../../web/src/shared/iap';
 
 export interface AppleTx {
@@ -105,7 +106,9 @@ billing.post('/apple', requireAuth, async (c) => {
     throw new AppError(409, 'outra_conta', 'Esta compra foi feita em outra conta do Lumbi. Entre com aquela conta.');
   }
   const premiumUntil = await apply(tx, userId);
-  return c.json({ premiumUntil });
+  // Assinatura valendo: o presente de diamantes (só na primeira vez da conta).
+  const bonus = !tx.revocationDate && plusLive(premiumUntil) ? await grantPlusBonus(userId) : 0;
+  return c.json({ premiumUntil, bonus });
 });
 
 export const appleWebhook = new Hono();

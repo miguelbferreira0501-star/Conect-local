@@ -12,6 +12,7 @@ import { env } from '../env';
 import { AppError, invalid } from '../lib/errors';
 import { type AppEnv, requireAuth } from '../auth';
 import { IAP_IDS } from '../../../web/src/shared/iap';
+import { grantPlusBonus, plusLive } from '../lib/plusBonus';
 
 export interface GoogleSub {
   productId: string;
@@ -105,9 +106,12 @@ googleBilling.post('/', requireAuth, async (c) => {
   const { purchaseToken } = body.data;
   const sub = await googleVerify.subscription(purchaseToken);
   if (!sub || !IAP_IDS.includes(sub.productId)) throw new AppError(400, 'compra_invalida', 'Não conseguimos confirmar esta compra com o Google Play. Tente restaurar as compras.');
-  const premiumUntil = await apply(purchaseToken, sub, c.get('userId')!);
+  const userId = c.get('userId')!;
+  const premiumUntil = await apply(purchaseToken, sub, userId);
   if (!sub.acknowledged && sub.state !== 'PENDING') await googleVerify.acknowledge(sub.productId, purchaseToken);
-  return c.json({ premiumUntil, pending: sub.state === 'PENDING' });
+  // Assinatura valendo: o presente de diamantes (só na primeira vez da conta).
+  const bonus = sub.state !== 'PENDING' && plusLive(premiumUntil) ? await grantPlusBonus(userId) : 0;
+  return c.json({ premiumUntil, pending: sub.state === 'PENDING', bonus });
 });
 
 export const googleWebhook = new Hono();

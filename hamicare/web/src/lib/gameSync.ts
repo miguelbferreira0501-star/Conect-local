@@ -44,6 +44,17 @@ const apply = applyWallet;
 /** Com conta e sincronizando: baús, Oficina e carteira vão pelo servidor. */
 export const gameSyncOn = () => active;
 
+/** Busca o saldo no servidor de novo (depois de um presente que entrou direto lá, por exemplo). */
+export async function refreshWallet() {
+  if (!active) return;
+  try {
+    await flushNow();
+    apply((await http<{ wallet: ServerWallet }>('GET', '/game/wallet')).wallet);
+  } catch {
+    /* sem conexão: o saldo certo chega na próxima sincronização */
+  }
+}
+
 /** Manda os pedidos guardados agora (antes de abrir um baú, por exemplo). */
 export async function flushNow() {
   if (queue.length) await flush();
