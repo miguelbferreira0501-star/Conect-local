@@ -408,7 +408,7 @@ export function RecapScreen({
         }}
         onPointerLeave={() => setPaused(false)}
       >
-        <div className="rc-in" key={sl.id}>
+        <div className={`rc-in ${sl.id === "fim" ? "is-fim" : ""}`} key={sl.id}>
           <p className="rc-eyebrow">{sl.eyebrow}</p>
           {sl.id === "fim" ? (
             <div className="rc-card">
@@ -418,7 +418,7 @@ export function RecapScreen({
                   phase={s.pet.phase}
                   outfit={s.pet.outfit}
                   mood="risada"
-                  size={150}
+                  size={120}
                   idle={false}
                   neutral
                   label=""
@@ -426,16 +426,16 @@ export function RecapScreen({
               </div>
               <div className="rc-grid">
                 <span>
-                  <b>{r.daysCared}</b>dias
+                  <b>{r.daysCared}</b>{r.daysCared === 1 ? "dia" : "dias"}
                 </span>
                 <span>
-                  <b>{r.tasks}</b>tarefas
+                  <b>{r.tasks}</b>{r.tasks === 1 ? "tarefa" : "tarefas"}
                 </span>
                 <span>
-                  <b>{r.bestRun}</b>seguidos
+                  <b>{r.bestRun}</b>{r.bestRun === 1 ? "seguido" : "seguidos"}
                 </span>
                 <span>
-                  <b>{r.waterCups}</b>copos
+                  <b>{r.waterCups}</b>{r.waterCups === 1 ? "copo" : "copos"}
                 </span>
               </div>
               {r.mood && (
