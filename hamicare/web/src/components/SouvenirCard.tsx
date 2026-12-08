@@ -1,5 +1,5 @@
-// Cartão de lembrança da viagem (colecionável): verso roxo com moldura dourada, medalhão do Lumbi com raios
-// girando, padrão de patinhas e brilho holográfico passando; frente com a ilustração do lugar, faixa com o
+// Cartão de lembrança da viagem (colecionável): verso de papel pintado (selo e patinhas), medalhão do Lumbi com
+// raios girando e brilho passando; frente com a ilustração do lugar, faixa com o
 // nome, estrelas de raridade, número na coleção, carimbo de correio com a data e brilho que acompanha o dedo.
 // Vira em 3D (rotação de verdade) quando a pessoa toca em "Virar".
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
@@ -7,6 +7,7 @@ import { TripScene } from './TripScene';
 import { WalkLumbi } from './WalkLumbi';
 import { StickerDogFace } from './Stickers';
 import { gameCfg } from '../lib/game';
+import { ILUSTRA } from '../lib/ilustra';
 
 const NAMES: Record<string, string> = { lua: 'Lua' };
 const DESCS: Record<string, string> = { lua: 'Crateras, estrelinhas e a Terra pertinho.' };
@@ -19,18 +20,6 @@ const starsOf = (id: string) => {
   return n <= 3 ? 1 : n <= 6 ? 2 : n <= 9 ? 3 : 4;
 };
 const RARITY = ['', 'Comum', 'Especial', 'Raro', 'Épico', 'Lendário'];
-
-/** Cantinho dourado de enfeite (gira para cada canto). */
-function Corner({ r }: { r: number }) {
-  return (
-    <svg className="sv-corner" viewBox="0 0 40 40" style={{ transform: `rotate(${r}deg)` }} aria-hidden="true">
-      <path d="M3 37 V14 Q3 3 14 3 H37" fill="none" stroke="url(#svGold)" strokeWidth="3.4" strokeLinecap="round" />
-      <path d="M9 37 V18 Q9 9 18 9 H37" fill="none" stroke="url(#svGold)" strokeWidth="1.6" strokeLinecap="round" opacity="0.8" />
-      <circle cx="14" cy="14" r="4" fill="url(#svGold)" />
-      <path d="M20 14 q6 -6 12 0 M14 20 q-6 6 0 12" fill="none" stroke="url(#svGold)" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 function Stars({ n }: { n: number }) {
   return (
@@ -83,15 +72,9 @@ export function SouvenirCard({ place, count, fur, flipped, big = true }: { place
       </svg>
       <div className="sv-inner">
         {/* ---------- verso ---------- */}
-        <div className="sv-face is-back" aria-hidden={flipped}>
-          <span className="sv-guilloche" />
-          <span className="sv-paws" />
-          <span className="sv-frame" />
-          <Corner r={0} />
-          <Corner r={90} />
-          <Corner r={180} />
-          <Corner r={270} />
-          <span className="sv-toprow">✦ ✦ ✦</span>
+        {/* papel pintado (selo, patinhas e coraçõezinhos) com o medalhão do Lumbi no meio */}
+        <div className="sv-face is-back is-paper" aria-hidden={flipped}>
+          <img className="sv-paper" src={ILUSTRA.cartaoVerso} alt="" draggable={false} />
           <span className="sv-medal">
             <span className="sv-rays" />
             <span className="sv-ring">
@@ -106,7 +89,6 @@ export function SouvenirCard({ place, count, fur, flipped, big = true }: { place
           <small className="sv-sub">cartão de viagem</small>
           <span className="sv-holo" />
           <span className="sv-sparkle is-a" />
-          <span className="sv-sparkle is-b" />
           <span className="sv-sparkle is-c" />
         </div>
         {/* ---------- frente ---------- */}

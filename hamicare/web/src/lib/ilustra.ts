@@ -27,6 +27,7 @@ import iconeMaca from '../assets/ilustra/icone-maca.webp';
 import iconeDiamantes from '../assets/ilustra/icone-diamantes.webp';
 import iconeBau from '../assets/ilustra/icone-bau.webp';
 import iconeCartao from '../assets/ilustra/icone-cartao.webp';
+import cartaoVerso from '../assets/ilustra/cartao-verso.webp';
 
 export const ILUSTRA = {
   plusHero,
@@ -55,6 +56,7 @@ export const ILUSTRA = {
   iconeDiamantes,
   iconeBau,
   iconeCartao,
+  cartaoVerso,
 };
 
 /** A pelagem é a mesma das ilustrações? (só então elas podem fazer o papel do bichinho da pessoa) */
