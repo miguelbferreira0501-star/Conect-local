@@ -282,3 +282,64 @@ Cobrança real, push num celular de verdade (precisa do app publicado em HTTPS) 
 - **Divulgação:** textos da loja reposicionados como app de autocuidado (`docs/LOJAS.md`) e plano completo em `docs/DIVULGACAO.md` (5 roteiros de anúncio, 10 ganchos, TikTok e criadores, página de entrada, comunidade, números para acompanhar).
 - **Testes:** 164 testes do app (novos: martelinho, missões rápidas, reflexão por tamanho, prêmio por amigo, Guardiões, widget) e 75 do servidor (novos: fila, pagamento de teste, agradecimento uma vez só, mural, menores, filtro de gentileza, aviso do Mercado Pago). Script do widget do iPhone rodado numa cópia do projeto (cria o alvo, o App Group e o embutir; rodar de novo não duplica). No navegador: confete, missões rápidas, conserto da ofensiva, "Sou assim", Lumbi+ com o link dos Guardiões e o fluxo inteiro do Guardião com o servidor (pedido na fila → pagamento de teste → a pessoa ganha 1 mês de Plus → mural), mais Cuidar, mapa, Bem-estar e pets, sem erros.
 - **Não deu para testar aqui:** compilar o app Android e o do iPhone (precisam do Android SDK e de um Mac, que o Codemagic tem).
+
+## Rodada 34 (preparação do teste de notificações num celular de verdade)
+
+08/12/2026. Revisão do código e do servidor publicado, antes do teste no aparelho. Nada de código mudou nesta rodada.
+
+### Como as notificações chegam hoje
+
+| Onde o Lumbi está | Como chega | Lembretes do dia | Avisos de amigos (pedido, visita, turma, dupla) |
+|---|---|---|---|
+| App da loja (Android ou iPhone, Capacitor) | Notificações **locais**, agendadas no próprio celular para 4 dias (`web/src/lib/nativeReminders.ts`) | Sim, mesmo sem internet | **Não chegam**: o app da loja não se inscreve no push do servidor |
+| Site instalado na tela inicial (PWA) com conta | **Web Push** do servidor no Render (chaves VAPID guardadas no banco, `server/src/push.ts`) | Sim, o servidor confere a cada 30 min | Sim, na hora |
+| Site aberto no navegador, sem instalar | Aviso dentro do app ou notificação do navegador com o app aberto | Só com o app aberto | Não |
+
+### Servidor publicado (conferido em 08/12/2026)
+
+- `https://hamicare.onrender.com/api/health` responde `{"ok":true,"app":"hamicare"}`.
+- `/sw.js` publicado tem o recebimento do push e o toque que abre a tela certa.
+- `/api/push/key` exige login (esperado).
+- Não deu para conferir aqui se já existe alguma inscrição de push no banco nem os registros do Render.
+
+### Achados na revisão
+
+1. **Android 14 ou mais novo (app da loja):** o plugin de notificações locais (8.3.1) pede alarme exato por padrão. Sem a permissão "Alarmes e lembretes" (que no Android 14 vem desligada), cada agendamento abre essa tela de Configurações do sistema, e o app agenda os lembretes toda vez que abre. Conferir no teste A. Correção possível: agendar com `isExactNotification: false` (lembretes não precisam de minuto exato) e tirar a permissão `SCHEDULE_EXACT_ALARM` do app, que a Google Play só aceita para apps de alarme e agenda.
+2. **Avisos de amigos não chegam no app da loja**, só no site instalado. Para chegarem, o app precisaria de push nativo (Firebase no Android, APNs no iPhone).
+3. **iPhone guarda no máximo 64 notificações agendadas.** Com muitas tarefas com horário, as dos dias seguintes podem ficar de fora até o app abrir de novo (ele reagenda ao abrir).
+4. No site, "Testar lembrete" mostra uma notificação do próprio aparelho, não um push do servidor. Para testar o push de verdade na hora, use um pedido de amizade (teste B, passo 5).
+
+### Roteiro do teste no celular
+
+**A. App da loja (Android, depois iPhone)**
+1. Instalar o app (Android: APK do Codemagic ou teste interno da Play; iPhone: TestFlight). Anotar versão do Android/iOS.
+2. Terminar o começo. Deve aparecer o pedido de permissão de notificações uma vez. Aceitar.
+3. Android 14+: observar se abre a tela "Alarmes e lembretes" ao abrir o app (achado 1). Anotar.
+4. Ajustes › Lembretes › "Testar lembrete": a notificação chega em 5 segundos. Repetir com o app fechado (tocar e sair logo).
+5. Pôr "Horário das missões" para daqui a 5 minutos, fechar o app e bloquear a tela. Deve chegar no horário (até alguns minutos de atraso no Android é normal sem alarme exato).
+6. Tocar na notificação: o app abre.
+7. Reiniciar o celular e conferir no dia seguinte se os lembretes continuam chegando.
+8. Negar a permissão (Configurações › Apps › Lumbi › Notificações): Ajustes deve mostrar o aviso de bloqueado.
+
+**B. Site instalado com push do servidor (Android com Chrome; iPhone com iOS 16.4 ou mais novo)**
+1. Abrir `https://hamicare.onrender.com` e instalar (Android: menu › Instalar app; iPhone: Compartilhar › Adicionar à Tela de Início). Abrir pelo ícone.
+2. Criar conta ou entrar (Ajustes).
+3. Ajustes › Lembretes: ligar e aceitar a permissão.
+4. Fechar o app.
+5. De outro aparelho (ou do computador), com outra conta, mandar pedido de amizade pelo código da primeira. Deve chegar "… quer ser seu amigo no Lumbi" em segundos (fora do silêncio da noite; para menores de 18, começa mais cedo).
+6. Tocar na notificação: abre na aba Amigos.
+7. Lembretes do dia: com água ligada, esperar o próximo horário do plano; o servidor confere a cada 30 min, então pode atrasar até meia hora.
+
+### Resultados (preencher no teste)
+
+| Teste | Aparelho e sistema | Resultado | Observação |
+|---|---|---|---|
+| A2 permissão | | | |
+| A3 tela de alarmes (Android 14+) | | | |
+| A4 testar lembrete | | | |
+| A5 lembrete com app fechado | | | |
+| A6 toque abre o app | | | |
+| A7 depois de reiniciar | | | |
+| B5 push de pedido de amizade | | | |
+| B6 toque abre Amigos | | | |
+| B7 lembrete do servidor | | | |
