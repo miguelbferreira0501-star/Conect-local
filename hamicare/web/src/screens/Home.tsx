@@ -7,6 +7,7 @@ import { StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../compon
 import { PlusBanner } from '../components/PlusBanner';
 import { FriendsBanner } from '../components/FriendsBanner';
 import { WidgetTip } from '../components/WidgetTip';
+import { ShareDay } from '../components/ShareDay';
 import { MOON_N } from '../data/arenas';
 import { MoonOutdoors, OUTDOOR_W, Outdoors, outdoorGround, type YardTheme } from '../components/Outdoors';
 import { gameCfg } from '../lib/game';
@@ -491,6 +492,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             <button className="hc-alldone-add" onClick={() => setAddOpen(true)} aria-label="Tarefas de hoje concluídas. Adicionar mais tarefas">
               <Plus size={30} strokeWidth={3} />
             </button>
+            <ShareDay done={done} />
           </div>
         )}
         {!tasks.length && (

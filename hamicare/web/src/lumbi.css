@@ -1403,3 +1403,9 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .wtip-go { justify-self: start; margin-top: 2px; padding: 9px 18px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 900; font-size: 15px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15); transition: transform 120ms var(--ease-out); }
 .wtip-go:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15); }
 [data-theme='dark'] .wtip { background: var(--surface); }
+
+/* ---------- Contar como foi o dia (tarefas de hoje concluídas) ---------- */
+.hc-share-day { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 10px 18px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 900; font-size: 15px; box-shadow: 0 0 0 2px rgba(43, 34, 64, 0.08), 0 4px 0 rgba(43, 34, 64, 0.1); transition: transform 120ms var(--ease-out); }
+.hc-share-day:active { transform: translateY(3px); }
+.hc-share-day:disabled { opacity: 0.6; }
+[data-theme='dark'] .hc-share-day { background: var(--surface); }
