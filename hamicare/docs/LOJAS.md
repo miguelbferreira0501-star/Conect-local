@@ -123,8 +123,10 @@ A compra é confirmada pelo servidor do Lumbi, que libera o Plus.
      período 1 mês, preço R$ 10,00 → Ativar.
    - ID `com.hamicare.app.plus.anual`, nome "Lumbi+ Anual" → plano básico `anual`, renovação automática,
      período 1 ano, preço R$ 65,90 → Ativar.
-   - Os IDs têm que ser exatamente esses (o app e o servidor procuram por eles). Não crie oferta de teste
-     grátis: o teste grátis já é dado pelo próprio app, sem cartão.
+   - Os IDs têm que ser exatamente esses (o app e o servidor procuram por eles).
+   - **Teste grátis (oferta da Play):** em cada plano básico → Adicionar oferta → "Teste sem custo financeiro",
+     qualificação "Nova aquisição de cliente": **7 dias** no `anual` e **3 dias** no `mensal` → Ativar.
+     O teste sem cartão do próprio app acabou (6/12/2026): agora o teste é só pela loja, com forma de pagamento.
 3. **Conta de serviço (para o servidor conferir as compras):**
    - Play Console → Configuração → Acesso à API → vincular um projeto do Google Cloud (criar novo).
    - No Google Cloud (link na mesma tela): IAM → Contas de serviço → Criar → nome `lumbi-pagamentos` →
@@ -189,8 +191,8 @@ Não use documento de outra pessoa numa conta que não está no nome dela: foi o
    - **Assinatura do Plus pela compra da Apple.** A Apple exige que assinaturas vendidas no iPhone usem a
      compra dela. O adulto assina o *Contrato de apps pagos* (App Store Connect → Negócios: dados bancários e
      fiscais dele) e cria um grupo de assinaturas **Lumbi+** com dois produtos:
-     `com.hamicare.app.plus.anual` (R$ 65,90) e `com.hamicare.app.plus.mensal` (R$ 10,00), sem oferta de
-     teste da Apple (o app já dá o teste sem cartão). A compra já está ligada no app e no servidor: veja o passo
+     `com.hamicare.app.plus.anual` (R$ 65,90) e `com.hamicare.app.plus.mensal` (R$ 10,00), cada um com uma
+     **oferta introdutória grátis** (7 dias no anual, 3 dias no mensal). A compra já está ligada no app e no servidor: veja o passo
      a passo completo em `docs/APP-STORE-RAPIDO.md`.
    - **Dados de quem publica** em `web/src/shared/legal.ts` (`LEGAL_INFO`): já preenchidos (nome, cidade e e-mail).
    - **Privacidade do app** (App Store Connect → Privacidade do app): coleta *e-mail e nome* (conta),

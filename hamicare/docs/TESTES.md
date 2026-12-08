@@ -282,3 +282,82 @@ Cobrança real, push num celular de verdade (precisa do app publicado em HTTPS) 
 - **Divulgação:** textos da loja reposicionados como app de autocuidado (`docs/LOJAS.md`) e plano completo em `docs/DIVULGACAO.md` (5 roteiros de anúncio, 10 ganchos, TikTok e criadores, página de entrada, comunidade, números para acompanhar).
 - **Testes:** 164 testes do app (novos: martelinho, missões rápidas, reflexão por tamanho, prêmio por amigo, Guardiões, widget) e 75 do servidor (novos: fila, pagamento de teste, agradecimento uma vez só, mural, menores, filtro de gentileza, aviso do Mercado Pago). Script do widget do iPhone rodado numa cópia do projeto (cria o alvo, o App Group e o embutir; rodar de novo não duplica). No navegador: confete, missões rápidas, conserto da ofensiva, "Sou assim", Lumbi+ com o link dos Guardiões e o fluxo inteiro do Guardião com o servidor (pedido na fila → pagamento de teste → a pessoa ganha 1 mês de Plus → mural), mais Cuidar, mapa, Bem-estar e pets, sem erros.
 - **Não deu para testar aqui:** compilar o app Android e o do iPhone (precisam do Android SDK e de um Mac, que o Codemagic tem).
+
+## Rodada 34 (cobrança de verdade nos sandboxes: Google Play e TestFlight)
+
+Roteiro para testar o Lumbi+ com as lojas de verdade, sem cobrar. Cada linha da tabela de resultados é preenchida depois de rodar no celular. **Asaas não entra:** o Lumbi não usa Asaas (só o Pataí, na raiz do repositório). No Lumbi, o Plus é vendido só pela Google Play e pela App Store, e os Guardiões pagam pelo Mercado Pago (fora deste roteiro).
+
+### O que o servidor faz (conferido no código em 08/12/2026)
+
+- **Google Play** (`server/src/routes/googlePlay.ts`): `POST /api/billing/google` confere o token na API do Google (`subscriptionsv2`), grava o dono (`app.google_apply`), confirma a compra (acknowledge, obrigatório em 3 dias) e paga o presente. Avisos em `POST /api/google-webhook/<GOOGLE_RTDN_TOKEN>` buscam o estado de novo no Google.
+- **App Store** (`server/src/routes/billing.ts`): `POST /api/billing/apple` confere a transação assinada (JWS) com os certificados da Apple; sem `APPLE_APP_ID` só aceita Sandbox (que é o ambiente do TestFlight). Avisos V2 em `POST /api/apple-webhook`.
+- **Presente de 3.000 diamantes** (`server/src/lib/plusBonus.ts`): pago quando o Plus fica valendo, uma vez por conta (`plus:boas-vindas` no extrato). Renovar, restaurar, trocar de plano ou assinar de novo não paga outra vez. Pagamento pendente não paga.
+- **App** (`web/src/lib/iap.ts`, `@capgo/native-purchases`): Android e iPhone mandam o token/JWS ao servidor logo depois da compra e em "Restaurar compras"; quando vem `bonus`, a carteira é atualizada e a comemoração aparece.
+- **O Plus vale por dia, não por minuto:** `premium_until` é uma data. Nos sandboxes a assinatura vence em minutos, mas o Plus continua até o fim daquele dia (UTC). É esperado.
+- Testes automáticos: `npx vitest run test/billing.test.ts test/googlePlay.test.ts` (8 passando em 08/12/2026, com Google e Apple simulados).
+
+### Achados antes de testar
+
+1. **Reembolso na Google Play não tira o Plus (erro no servidor).** O Google não tem estado `REVOKED`: a assinatura revogada volta como `SUBSCRIPTION_STATE_EXPIRED` (aviso `SUBSCRIPTION_REVOKED`, tipo 12). O servidor só tira o Plus quando o estado é `REVOKED`, então a conta fica com o Plus até a data antiga. Reproduzido com o Google simulado: antes 2027-01-07, depois do aviso de revogação continua 2027-01-07. O teste automático passa porque simula um estado `REVOKED` que não existe. Correção não aplicada (precisa de aprovação).
+2. **O presente sai no começo do teste grátis.** Durante o teste grátis da loja a assinatura já está ativa, então os 3.000 diamantes entram na hora, mesmo que a pessoa cancele antes de pagar. Decidir se é isso mesmo.
+3. **Documentação velha corrigida:** `LOJAS.md` e `APP-STORE-RAPIDO.md` mandavam *não* criar oferta de teste grátis (era do tempo do teste sem cartão). Agora mandam criar: 7 dias no anual e 3 no mensal, nas duas lojas. Sem essas ofertas, o botão "Começar meus dias grátis" não aparece.
+4. **Apple sem teste de presente:** `test/billing.test.ts` não confere os 3.000 diamantes pela App Store (só o da Google tem). O caminho é o mesmo (`grantPlusBonus`), mas vale um teste.
+
+### Preparação (uma vez)
+
+**Servidor (Render → Environment):** `GOOGLE_SERVICE_ACCOUNT_JSON` colado, `GOOGLE_RTDN_TOKEN` existe, `APPLE_BUNDLE_ID` = `com.hamicare.app`. `APPLE_APP_ID` pode ficar vazio no teste (só Sandbox). Depois de mudar, Manual Deploy.
+
+**Google Play:**
+- [ ] Perfil de pagamentos ativo.
+- [ ] Assinaturas `com.hamicare.app.plus.mensal` (plano básico `mensal`) e `com.hamicare.app.plus.anual` (plano básico `anual`) ativas, com as ofertas de teste grátis (LOJAS.md 1.9).
+- [ ] Conta de serviço convidada com "Ver dados financeiros" e "Gerenciar pedidos e assinaturas" (pode levar até 24 h).
+- [ ] Pub/Sub + RTDN configurados; "Enviar notificação de teste" na Play Console chega (Render → Logs mostra `POST /api/google-webhook/...` com 200).
+- [ ] Configuração → **Teste de licença**: Gmail de teste adicionado, com resposta "LICENSED".
+- [ ] App Android gerado pelo Codemagic (workflow **Lumbi Android**) enviado ao **teste interno**; o Gmail de teste está na lista e instalou pela Play (não por arquivo solto).
+
+**App Store / TestFlight:**
+- [ ] Contrato de apps pagos aceito (sem ele, nem o sandbox vende).
+- [ ] Grupo `Lumbi+` com `...plus.anual` e `...plus.mensal`, com oferta introdutória grátis (1 semana e 3 dias).
+- [ ] Notificações do servidor V2 → URL de **Sandbox** = `https://hamicare.onrender.com/api/apple-webhook`.
+- [ ] Compilação nova no TestFlight (workflow **Lumbi iOS (TestFlight)**) e instalada.
+- [ ] Testador sandbox criado e ligado no iPhone (Ajustes → App Store → Conta Sandbox). No TestFlight a assinatura renova **1 vez por dia, até 6 vezes**; para renovar em minutos, use o testador sandbox com a taxa de renovação ajustada nos Ajustes do iPhone (Desenvolvedor → Sandbox) ou no App Store Connect.
+
+### Ritmo do sandbox
+
+| | Google Play (testador de licença) | TestFlight |
+|---|---|---|
+| Teste grátis | 3 minutos | segue a taxa do sandbox |
+| Mensal | renova a cada 5 min | 1 vez por dia |
+| Anual | renova a cada 30 min | 1 vez por dia |
+| Renovações | até 6, depois acaba | até 6, depois acaba |
+
+### Roteiro (fazer em cada loja, com uma conta nova do Lumbi para cada rodada)
+
+1. **Teste grátis, plano anual.** Criar conta no app → Plus → "Começar meus 7 dias grátis" → confirmar na folha da loja.
+   Esperado: Plus ligado, comemoração dos 3.000 diamantes, carteira +3.000, extrato com "Presente por assinar o Lumbi+".
+2. **Restaurar compras** (Ajustes) na mesma conta. Esperado: Plus continua, **nenhum** diamante a mais.
+3. **Renovação pelo aviso.** Esperar o fim do teste/uma renovação. Esperado: Render → Logs mostra o aviso (Google: `/api/google-webhook/...`; Apple: `/api/apple-webhook`) com 200 e o Plus segue; sem diamantes a mais.
+4. **Trocar de plano** (anual → mensal ou o contrário, pela tela de assinaturas da loja). Esperado: mesma conta, Plus segue, sem diamantes a mais.
+5. **Outra conta no mesmo celular.** Sair, criar conta B, "Restaurar compras". Esperado: aviso "Esta assinatura ... já está ligada a outra conta" e a conta B sem Plus.
+6. **Cancelar** na loja. Esperado: Plus continua até o vencimento (e até o fim daquele dia), depois some; ao assinar de novo, sem diamantes.
+7. **Mensal sem teste**, com outra conta nova e o testador que já usou o teste: a loja não oferece teste; o Plus liga e os 3.000 diamantes entram uma vez.
+8. **Google: pagamento pendente.** Na folha de teste, escolher "Cartão de teste, aprovação lenta". Esperado: app diz que está pendente, sem Plus e sem diamantes; quando aprovar (minutos), o aviso libera o Plus e "Restaurar compras" paga o presente.
+9. **Google: reembolso.** Play Console → Gestão de pedidos → o pedido de teste → Reembolsar → **Revogar**. Esperado hoje: **o Plus NÃO some** (achado 1). Depois da correção: Plus some na hora.
+10. **Apple: reembolso.** No TestFlight não há reembolso de teste pelo app; fica para o teste com StoreKit no Xcode ou para a revisão de produção.
+11. **Confirmação no Google** (só Android): Play Console → Gestão de pedidos → o pedido aparece como confirmado (sem isso o Google devolve o dinheiro em 3 dias).
+
+### Resultados
+
+| # | Passo | Google Play | TestFlight | Data | Observações |
+|---|---|---|---|---|---|
+| 1 | Teste grátis anual + 3.000 diamantes | | | | |
+| 2 | Restaurar sem diamantes a mais | | | | |
+| 3 | Renovação pelo aviso | | | | |
+| 4 | Trocar de plano | | | | |
+| 5 | Assinatura em outra conta recusada | | | | |
+| 6 | Cancelar e vencer | | | | |
+| 7 | Mensal sem teste + presente | | | | |
+| 8 | Pagamento pendente | | — | | |
+| 9 | Reembolso tira o Plus | | — | | Hoje falha no Google (achado 1) |
+| 10 | Reembolso Apple | — | | | Só com StoreKit/Xcode |
+| 11 | Compra confirmada na Play | | — | | |

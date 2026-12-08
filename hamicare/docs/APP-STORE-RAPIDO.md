@@ -40,7 +40,8 @@ Depois de criar, abra **Informações do app** e anote o **Apple ID** (um númer
 
    Em cada uma: nome de exibição e descrição em português (ex.: "Roupas, casas e jogos exclusivos, relatório
    da semana e sementes toda semana"), e a imagem de revisão (pode ser a captura `docs/lojas/iphone/3-volei.png`).
-   **Não crie oferta de teste grátis da Apple**: o app já dá 7 dias sem cartão.
+   **Crie a oferta de teste grátis da Apple** em cada uma (Preço da assinatura → Ofertas introdutórias → Grátis):
+   **1 semana** no anual e **3 dias** no mensal. O teste sem cartão do próprio app acabou: agora é só pela loja.
 3. Em **Informações do app → Notificações do servidor da App Store**, colocar nos dois campos (Produção e
    Sandbox), versão 2:
    `https://hamicare.onrender.com/api/apple-webhook`
@@ -91,7 +92,7 @@ UM CANTINHO SÓ SEU
 
 LUMBI+ (opcional)
 • Roupas, casas e pelagens exclusivas, relatório da semana e sementes toda semana
-• Até 7 dias grátis, sem cartão. Depois: R$ 10,00 por mês ou R$ 65,90 por ano, com renovação automática pela sua conta Apple. Cancele quando quiser nos Ajustes do iPhone.
+• Teste grátis de 7 dias no anual (3 no mensal), pela sua conta Apple; cancele antes do fim e nada é cobrado. Depois: R$ 10,00 por mês ou R$ 65,90 por ano, com renovação automática pela sua conta Apple. Cancele quando quiser nos Ajustes do iPhone.
 
 O essencial é sempre grátis e sem anúncios.
 
@@ -124,7 +125,7 @@ prêmios do jogo, comprados só com sementes ganhas no app (nunca com dinheiro).
 Conta de teste: [e-mail] / [senha]
 O Lumbi é um app de autocuidado com um bichinho virtual. As missões são hábitos simples (beber água, alongar).
 O Lumbi+ é vendido só pela compra da Apple (Plus → Ver planos → Assinar; "Restaurar compras" também fica em Ajustes).
-O teste grátis de 7 dias é do próprio app e não pede cartão.
+O teste grátis (7 dias no anual, 3 no mensal) é a oferta introdutória da própria assinatura da Apple.
 Os baús são prêmios do jogo comprados só com sementes ganhas no app; as chances aparecem antes de abrir. Para menores de 18 anos o conteúdo do baú é mostrado antes.
 Amigos e feed precisam de duas contas; comentários passam por filtro e há denúncia e bloqueio.
 Excluir conta: Ajustes → Conta e nuvem → Excluir conta.
