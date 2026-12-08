@@ -126,6 +126,33 @@ describe('assinatura pela Google Play', () => {
     expect(await coins()).toBe(before + 3000);
   });
 
+  it('teste grátis não dá os diamantes; a primeira cobrança (aviso de renovação) dá, uma vez; cancelar no teste não dá', async () => {
+    const u = await newUser('Duda');
+    const coins = async (c: string) => (await call('GET', '/game/wallet', undefined, c)).body.wallet.coins as number;
+    const before = await coins(u.cookie);
+    put('tok-duda-00001', { productId: 'com.hamicare.app.plus.anual', expiresAt: Date.now() + 7 * 864e5, trial: true });
+    const r = await call('POST', '/billing/google', { purchaseToken: 'tok-duda-00001' }, u.cookie);
+    expect(r.body.premiumUntil).toBeTruthy();
+    expect(r.body.bonus).toBe(0);
+    expect(await coins(u.cookie)).toBe(before);
+    put('tok-duda-00001', { productId: 'com.hamicare.app.plus.anual', expiresAt: Date.now() + 372 * 864e5, acknowledged: true });
+    await rtdn('tok-duda-00001');
+    expect(await coins(u.cookie)).toBe(before + 3000);
+    await rtdn('tok-duda-00001');
+    expect((await call('POST', '/billing/google', { purchaseToken: 'tok-duda-00001' }, u.cookie)).body.bonus).toBe(0);
+    expect(await coins(u.cookie)).toBe(before + 3000);
+
+    const v = await newUser('Eli');
+    const vBefore = await coins(v.cookie);
+    put('tok-eli-000001', { expiresAt: Date.now() + 3 * 864e5, trial: true });
+    await call('POST', '/billing/google', { purchaseToken: 'tok-eli-000001' }, v.cookie);
+    put('tok-eli-000001', { state: 'CANCELED', expiresAt: Date.now() + 3 * 864e5, trial: true, acknowledged: true });
+    await rtdn('tok-eli-000001', undefined, 3);
+    put('tok-eli-000001', { state: 'EXPIRED', expiresAt: Date.now() - 1000, trial: true, acknowledged: true });
+    await rtdn('tok-eli-000001', undefined, 13);
+    expect(await coins(v.cookie)).toBe(vBefore);
+  });
+
   it('recusa token falso, de outro produto, já ligado a outra conta, sem login e aviso sem a senha', async () => {
     const a = await newUser('Ana');
     const b = await newUser('Bel');

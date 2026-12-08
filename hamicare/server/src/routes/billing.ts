@@ -12,7 +12,7 @@ import { withUser } from '../db';
 import { env } from '../env';
 import { AppError, invalid } from '../lib/errors';
 import { type AppEnv, requireAuth } from '../auth';
-import { grantPlusBonus, plusLive } from '../lib/plusBonus';
+import { grantPlusBonus, iapOwner, plusLive } from '../lib/plusBonus';
 import { IAP_IDS } from '../../../web/src/shared/iap';
 
 export interface AppleTx {
@@ -23,6 +23,8 @@ export interface AppleTx {
   revocationDate?: number;
   appAccountToken?: string;
   environment: string;
+  /** Período de teste grátis (oferta introdutória de preço zero): ainda não houve pagamento. */
+  trial?: boolean;
 }
 
 let verifiers: SignedDataVerifier[] | null = null;
@@ -45,6 +47,7 @@ const asTx = (t: JWSTransactionDecodedPayload): AppleTx => ({
   revocationDate: t.revocationDate,
   appAccountToken: t.appAccountToken,
   environment: String(t.environment ?? ''),
+  trial: t.offerDiscountType === 'FREE_TRIAL' || (Number(t.offerType) === 1 && t.price === 0),
 });
 
 /** Conferência das assinaturas da Apple. Os testes trocam estas duas funções. */
@@ -106,8 +109,8 @@ billing.post('/apple', requireAuth, async (c) => {
     throw new AppError(409, 'outra_conta', 'Esta compra foi feita em outra conta do Lumbi. Entre com aquela conta.');
   }
   const premiumUntil = await apply(tx, userId);
-  // Assinatura valendo: o presente de diamantes (só na primeira vez da conta).
-  const bonus = !tx.revocationDate && plusLive(premiumUntil) ? await grantPlusBonus(userId) : 0;
+  // Assinatura paga valendo: o presente de diamantes (só na primeira vez da conta; teste grátis não paga).
+  const bonus = !tx.revocationDate && !tx.trial && plusLive(premiumUntil) ? await grantPlusBonus(userId) : 0;
   return c.json({ premiumUntil, bonus });
 });
 
@@ -117,7 +120,15 @@ appleWebhook.post('/', async (c) => {
   if (!body.success) return c.json({ ok: false }, 400);
   const n = await appleVerify.notification(body.data.signedPayload);
   if (!n) return c.json({ ok: false }, 400);
-  if (n.tx) await apply(n.tx, null, n.type === 'REFUND' || n.type === 'REVOKE');
+  if (n.tx) {
+    const revoked = n.type === 'REFUND' || n.type === 'REVOKE';
+    const premiumUntil = await apply(n.tx, null, revoked);
+    // Fim do teste grátis com a primeira cobrança (renovação): é aqui que o presente de diamantes sai.
+    if (!revoked && !n.tx.revocationDate && !n.tx.trial && plusLive(premiumUntil)) {
+      const owner = await iapOwner('apple', n.tx.originalTransactionId);
+      if (owner) await grantPlusBonus(owner);
+    }
+  }
   // A Apple só precisa saber que recebemos (200); se não houver dono ainda, a compra é ligada quando o app enviar.
   return c.json({ ok: true });
 });

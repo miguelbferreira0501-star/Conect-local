@@ -12,7 +12,7 @@ import { env } from '../env';
 import { AppError, invalid } from '../lib/errors';
 import { type AppEnv, requireAuth } from '../auth';
 import { IAP_IDS } from '../../../web/src/shared/iap';
-import { grantPlusBonus, plusLive } from '../lib/plusBonus';
+import { grantPlusBonus, iapOwner, plusLive } from '../lib/plusBonus';
 
 export interface GoogleSub {
   productId: string;
@@ -22,6 +22,8 @@ export interface GoogleSub {
   linkedToken: string | null;
   acknowledged: boolean;
   test: boolean;
+  /** Período de teste grátis da oferta: ainda não houve pagamento. */
+  trial?: boolean;
 }
 
 const API = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications';
@@ -60,10 +62,10 @@ export const googleVerify = {
       linkedPurchaseToken?: string;
       acknowledgementState?: string;
       testPurchase?: object;
-      lineItems?: { productId?: string; expiryTime?: string }[];
+      lineItems?: { productId?: string; expiryTime?: string; offerPhase?: { freeTrial?: object } }[];
     };
     const items = j.lineItems ?? [];
-    const best = items.reduce<{ productId?: string; expiryTime?: string } | undefined>((a, b) => (!a || (b.expiryTime ?? '') > (a.expiryTime ?? '') ? b : a), undefined);
+    const best = items.reduce<{ productId?: string; expiryTime?: string; offerPhase?: { freeTrial?: object } } | undefined>((a, b) => (!a || (b.expiryTime ?? '') > (a.expiryTime ?? '') ? b : a), undefined);
     return {
       productId: best?.productId ?? '',
       state: (j.subscriptionState ?? '').replace('SUBSCRIPTION_STATE_', ''),
@@ -71,6 +73,7 @@ export const googleVerify = {
       linkedToken: j.linkedPurchaseToken ?? null,
       acknowledged: j.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED',
       test: !!j.testPurchase,
+      trial: !!best?.offerPhase?.freeTrial,
     };
   },
   async acknowledge(productId: string, purchaseToken: string): Promise<void> {
@@ -116,8 +119,8 @@ googleBilling.post('/', requireAuth, async (c) => {
   const userId = c.get('userId')!;
   const premiumUntil = await apply(purchaseToken, sub, userId);
   if (!sub.acknowledged && sub.state !== 'PENDING') await googleVerify.acknowledge(sub.productId, purchaseToken);
-  // Assinatura valendo: o presente de diamantes (só na primeira vez da conta).
-  const bonus = sub.state !== 'PENDING' && plusLive(premiumUntil) ? await grantPlusBonus(userId) : 0;
+  // Assinatura paga valendo: o presente de diamantes (só na primeira vez da conta; teste grátis não paga).
+  const bonus = sub.state !== 'PENDING' && !sub.trial && plusLive(premiumUntil) ? await grantPlusBonus(userId) : 0;
   return c.json({ premiumUntil, pending: sub.state === 'PENDING', bonus });
 });
 
@@ -142,6 +145,12 @@ googleWebhook.post('/:token', async (c) => {
   if (!token || (n.packageName && n.packageName !== env.GOOGLE_PLAY_PACKAGE)) return c.json({ ok: true });
   const revoked = voidedSub || n.subscriptionNotification?.notificationType === SUBSCRIPTION_REVOKED;
   const sub = await googleVerify.subscription(token);
-  if (sub) await apply(token, sub, null, revoked);
+  if (!sub) return c.json({ ok: true });
+  const premiumUntil = await apply(token, sub, null, revoked);
+  // Fim do teste grátis com a primeira cobrança (renovação): é aqui que o presente de diamantes sai.
+  if (!revoked && LIVE.has(sub.state) && !sub.trial && plusLive(premiumUntil)) {
+    const owner = await iapOwner('google', token);
+    if (owner) await grantPlusBonus(owner);
+  }
   return c.json({ ok: true });
 });

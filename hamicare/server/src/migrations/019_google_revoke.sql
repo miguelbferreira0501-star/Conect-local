@@ -41,3 +41,15 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION app.google_apply(text, text, uuid, text, timestamptz, boolean, boolean) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.google_apply(text, text, uuid, text, timestamptz, boolean, boolean) TO {{APP_ROLE}};
+
+-- Dono de uma assinatura das lojas, para os avisos (sem login) pagarem o presente de diamantes quando o
+-- teste grátis vira o primeiro pagamento.
+CREATE OR REPLACE FUNCTION app.iap_owner(p_store text, p_id text) RETURNS uuid
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, app AS $$
+  SELECT CASE p_store
+    WHEN 'apple' THEN (SELECT user_id FROM apple_subs WHERE original_transaction_id = p_id)
+    WHEN 'google' THEN (SELECT user_id FROM google_subs WHERE purchase_token = p_id)
+  END
+$$;
+REVOKE ALL ON FUNCTION app.iap_owner(text, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.iap_owner(text, text) TO {{APP_ROLE}};

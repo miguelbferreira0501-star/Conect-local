@@ -38,6 +38,24 @@ describe('assinatura pela App Store', () => {
     expect(p === null || p < day(Date.now())).toBe(true);
   });
 
+  it('teste grátis não dá os diamantes; a primeira renovação paga dá, uma vez; compra paga direto dá na hora', async () => {
+    const u = await newUser('Duda');
+    const coins = async (c: string) => (await call('GET', '/game/wallet', undefined, c)).body.wallet.coins as number;
+    const before = await coins(u.cookie);
+    const r = await call('POST', '/billing/apple', { jws: fake({ ...base, originalTransactionId: 't-duda', expiresDate: Date.now() + 3 * 864e5, trial: true }) }, u.cookie);
+    expect(r.body.premiumUntil).toBeTruthy();
+    expect(r.body.bonus).toBe(0);
+    const renew = () => app.request('/api/apple-webhook', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ signedPayload: JSON.stringify({ type: 'DID_RENEW', jws: fake({ ...base, originalTransactionId: 't-duda', expiresDate: Date.now() + 33 * 864e5 }) }) }) });
+    await renew();
+    expect(await coins(u.cookie)).toBe(before + 3000);
+    await renew();
+    expect(await coins(u.cookie)).toBe(before + 3000);
+
+    const v = await newUser('Eli');
+    const paid = await call('POST', '/billing/apple', { jws: fake({ ...base, originalTransactionId: 't-eli', expiresDate: Date.now() + 30 * 864e5 }) }, v.cookie);
+    expect(paid.body.bonus).toBe(3000);
+  });
+
   it('recusa compra falsa, de outro app, de outra conta ou já ligada a outra pessoa', async () => {
     const a = await newUser('Ana');
     const b = await newUser('Beto');
