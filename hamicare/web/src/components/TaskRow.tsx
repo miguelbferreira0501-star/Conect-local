@@ -1,6 +1,6 @@
 // Uma missão do dia com o botão de concluir "fofo" e o selo de calorias.
 import { play } from '../lib/sound';
-import { useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Check, Pencil } from 'lucide-react';
 import { KcalChip } from './Journey';
 import { Seed } from './ui';
@@ -62,4 +62,38 @@ export function TaskRow({ task, done, kcal, dir, sub, onToggle, onEdit, classNam
       </button>
     </li>
   );
+}
+
+/** Carimbo rápido ao concluir no Início: o botão vira "feito", dá um estalinho e sobe "+N" diamantes.
+ *  Fica numa camada por cima da tela, então a tarefa continua saindo da lista na hora. */
+export function useDonePop() {
+  const [pops, setPops] = useState<{ id: number; x: number; y: number; n: number }[]>([]);
+  const pop = useCallback((el: Element | null, n: number) => {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const id = Date.now() + Math.random();
+    setPops((p) => [...p, { id, x: r.left + r.width / 2, y: r.top + r.height / 2, n }]);
+    setTimeout(() => setPops((p) => p.filter((x) => x.id !== id)), 1100);
+  }, []);
+  const layer = (
+    <div className="pointer-events-none fixed inset-0 z-[60]" aria-hidden="true">
+      {pops.map((p) => (
+        <span key={p.id} className="done-pop" style={{ left: p.x, top: p.y }}>
+          <span className="done-ring" />
+          {Array.from({ length: 6 }, (_, i) => (
+            <span key={i} className="done-dot" style={{ ['--a' as string]: `${i * 60 + 30}deg` }} />
+          ))}
+          <span className="done-check">
+            <Check size={22} strokeWidth={3.4} />
+          </span>
+          {p.n > 0 && (
+            <span className="done-gain">
+              <Seed size={13} /> +{p.n}
+            </span>
+          )}
+        </span>
+      ))}
+    </div>
+  );
+  return { pop, layer };
 }

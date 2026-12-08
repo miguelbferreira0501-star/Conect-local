@@ -18,7 +18,7 @@ import { TripScene } from '../components/TripScene';
 import { WalkLumbi } from '../components/WalkLumbi';
 import type { TrekResult } from '../lib/store';
 import { introDay, partnerOn, startTrek, trekPlaceOf, trekReady } from '../lib/store';
-import { PartnerPet } from '../components/Partner';
+import { Duo, himMood, useDuo } from '../components/Partner';
 import { DestinationSheet, TrekGo } from '../components/Destinations';
 import { destById } from '../data/destinations';
 import { TrailCard, WeekReportCard } from '../components/Trail';
@@ -30,7 +30,7 @@ import { openCheckin } from '../components/MoodCheckin';
 import { WalletSheet } from './Collection';
 import { TeamHomeCard } from './social/Team';
 import { JourneyCard, useKcalPop } from '../components/Journey';
-import { TaskRow } from '../components/TaskRow';
+import { TaskRow, useDonePop } from '../components/TaskRow';
 import { MealCard } from '../components/MealPlan';
 import { Modal, Sheet, toast } from '../components/ui';
 import { MOODS, periodOf } from '../data/lines';
@@ -151,9 +151,35 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
   const advPlace = adv ? placeById(adv.placeId) : null;
   const advLeft = adv ? Math.max(0, Math.ceil((adv.endsAt - now) / 60_000)) : 0;
 
-  // Apertou, a tarefa sai na hora: sem animação, sem esperar.
-  function onToggle(t: Task) {
-    toggleTask(t.id);
+  const donePop = useDonePop();
+  // Ele comemora (pulinho e risada) por um instante quando uma tarefa é concluída.
+  const [cheer, setCheer] = useState(0);
+  useEffect(() => {
+    if (!cheer) return;
+    const t = setTimeout(() => setCheer(0), 1300);
+    return () => clearTimeout(t);
+  }, [cheer]);
+  // Apertou, a tarefa sai da lista na hora; por cima fica um carimbo rápido (+diamantes), ele dá um pulinho
+  // e, com o Lumbi+, ela comemora junto. Fechou o dia: os dois dançam.
+  function onToggle(t: Task, el: HTMLElement | null) {
+    const r = toggleTask(t.id);
+    if (!r) return;
+    donePop.pop(el, r.reward);
+    setCheer(Date.now());
+    if (petRef.current && !prefersReducedMotion())
+      petRef.current.animate(
+        [
+          { transform: 'none' },
+          { transform: 'scale(1.06, 0.92)', offset: 0.16 },
+          { transform: 'translateY(-16px) scale(0.97, 1.05)', offset: 0.45 },
+          { transform: 'scale(1.04, 0.96)', offset: 0.78 },
+          { transform: 'none' },
+        ],
+        { duration: 560, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
+      );
+    const left = tasks.filter((x) => x.id !== t.id && !(x.id in day.done)).length;
+    duoCtl.cue('festa');
+    if (left === 0 && tasks.length > 1) window.setTimeout(() => duoCtl.cue('danca'), 1500);
   }
   // O "Hoje está difícil?" saiu do Início: se estava ligado hoje, volta ao normal para nenhuma tarefa ficar escondida.
   useEffect(() => {
@@ -202,6 +228,10 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
   // Sentadinho (um toque e ele levanta). Na Lua ele não senta: fica pulando devagarinho, com a gravidade baixa.
   const sittingNow = !awake && !busy && !hardDay && !adv && !s.trek && activity === 'sentado' && !onMoon;
   const moonHop = onMoon && !busy && !hardDay && !mood && !s.trek;
+  const duoOn = partnerOn(s) && !adv;
+  const duoAsleep = !!s.pet.sleeping || napping;
+  const duoCtl = useDuo(duoOn, { asleep: duoAsleep, seated: sittingNow, sad: !!day.mood && day.mood <= 2 });
+  const duoFace = himMood(duoCtl.moment) ?? (cheer ? 'risada' : null);
   useEffect(() => {
     if (inBed && bed) furniture.useItem(bed.uid, 'deitar', true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -259,7 +289,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
         <MoonFloat on={moonHop}>
         <LivePet
           size={158}
-          mood={moonHop ? 'surpreso' : showMemo && memo ? (memoAnswer ? 'risada' : memo.mood) : petMood}
+          mood={duoFace ?? (moonHop ? 'surpreso' : showMemo && memo ? (memoAnswer ? 'risada' : memo.mood) : petMood)}
           cond={condOn ? cond : null}
           wear={condOn ? CONDITIONS[cond].wear : undefined}
           prop={undefined}
@@ -281,11 +311,10 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
   );
 
   // Com o Lumbi+, a namorada (ou namorado) fica do lado dele.
-  const duo = partnerOn(s) && !adv ? (
-    <div className="duo">
+  const duo = duoOn ? (
+    <Duo moment={duoCtl.moment} onTapHer={duoCtl.tap} asleep={duoAsleep} size={sittingNow || duoAsleep ? 112 : 128}>
       {hami}
-      <PartnerPet size={sittingNow || napping || s.pet.sleeping ? 112 : 128} />
-    </div>
+    </Duo>
   ) : (
     hami
   );
@@ -293,6 +322,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
   return (
     <div className="grid gap-4">
       {layer}
+      {donePop.layer}
       {/* só aqui, na tela principal, o Lumbi fica de três-quartos; no resto do app ele aparece de frente */}
       <PetView.Provider value="3q">
       <section className={`home-room ${s.trek && trekTheme ? 'is-trek' : outside ? 'is-out' : 'is-in'}`} style={{ ['--hr-top' as string]: WALLPAPER_CSS[s.house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} aria-label={`Casa do ${s.pet.name}`}>
@@ -451,7 +481,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             <p className="hc-part">{label}</p>
             <ul className="grid gap-2.5">
               {items.map((t) => (
-                <TaskRow key={t.id} task={t} done={t.id in day.done} kcal={kcalOf(s, t)} dir={dir} sub={t.at} onToggle={() => onToggle(t)} quiet />
+                <TaskRow key={t.id} task={t} done={t.id in day.done} kcal={kcalOf(s, t)} dir={dir} sub={t.at} onToggle={(el) => onToggle(t, el)} quiet />
               ))}
             </ul>
           </div>
