@@ -172,9 +172,10 @@ account.put('/state', requireAuth, async (c) => {
 // ---------- Lumbi+ ----------
 
 // O teste grátis sem cartão acabou: agora ele é uma oferta da Google Play / App Store, confirmada com a forma
-// de pagamento da pessoa, e vira assinatura no fim se ela não cancelar. Versões antigas do app recebem este aviso.
+// de pagamento da pessoa, e vira assinatura no fim se ela não cancelar. Só versões antigas do app (antes de 06/12) ainda
+// chamam esta rota, pelo botão "Testar por R$ 0,00"; a versão nova nem tem esse botão. Por isso o aviso pede para atualizar.
 account.post('/plus/trial', requireAuth, () => {
-  throw new AppError(410, 'teste_pela_loja', 'O teste grátis agora começa pela loja do app, na tela do Lumbi+.');
+  throw new AppError(410, 'teste_pela_loja', 'Para começar seu teste grátis, atualize o Lumbi na Google Play ou na App Store.');
 });
 
 // ---------- Eventos e missões especiais ----------
