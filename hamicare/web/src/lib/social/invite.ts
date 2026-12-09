@@ -2,6 +2,7 @@
 // Fica guardado até a pessoa terminar o começo do app e entrar na conta.
 import { copyText } from '../util';
 import { isNativeApp, SITE_URL } from '../native';
+import { shareOut } from '../shareOut';
 
 const KEY = 'hamicare:convite';
 const WEEK = 7 * 24 * 3600 * 1000;
@@ -42,6 +43,8 @@ export const inviteLink = (code: string) => `${isNativeApp() ? SITE_URL : locati
 export async function shareInvite(code: string, withLink: boolean): Promise<string> {
   const text = `Vem cuidar do seu Lumbi comigo no Lumbi! Meu código de amigo é ${code}`;
   const url = withLink ? inviteLink(code) : undefined;
+  // No app instalado, o menu de compartilhar nativo (antes o convite só era copiado).
+  if (isNativeApp()) return shareOut({ title: 'Lumbi', text, url });
   if (typeof navigator.share === 'function') {
     try {
       await navigator.share({ title: 'Lumbi', text, url });

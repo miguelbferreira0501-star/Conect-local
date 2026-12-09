@@ -27,6 +27,7 @@ admin.get('/dashboard', (c) =>
 );
 
 admin.get('/metrics', (c) => asAdmin(c, async (db) => c.json({ metrics: (await db.query('SELECT app.admin_metrics() AS m')).rows[0].m })));
+admin.get('/cohorts', (c) => asAdmin(c, async (db) => c.json({ cohorts: (await db.query('SELECT app.admin_cohorts() AS c')).rows[0].c })));
 
 admin.get('/users', (c) =>
   asAdmin(c, async (db) => {

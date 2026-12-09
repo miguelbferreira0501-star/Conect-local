@@ -6,6 +6,8 @@ import { ChevronRight, Flame, Mail, Plus } from 'lucide-react';
 import { StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
 import { FriendsBanner } from '../components/FriendsBanner';
+import { WidgetTip } from '../components/WidgetTip';
+import { ShareDay } from '../components/ShareDay';
 import { MOON_N } from '../data/arenas';
 import { MoonOutdoors, OUTDOOR_W, Outdoors, outdoorGround, type YardTheme } from '../components/Outdoors';
 import { gameCfg } from '../lib/game';
@@ -18,6 +20,7 @@ import { TripScene } from '../components/TripScene';
 import { WalkLumbi } from '../components/WalkLumbi';
 import type { TrekResult } from '../lib/store';
 import { introDay, startTrek, trekPlaceOf, trekReady } from '../lib/store';
+import { isUnlocked } from '../lib/unlock';
 import { DestinationSheet, TrekGo } from '../components/Destinations';
 import { destById } from '../data/destinations';
 import { TrailCard, WeekReportCard } from '../components/Trail';
@@ -342,7 +345,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             {mailN > 0 && <span className="stk-badge">{mailN}</span>}
           </button>
           <div className="hr-rail">
-            {onWorld && (
+            {onWorld && isUnlocked(s, 'mundo') && (
               <button className="stk-btn" onClick={() => onWorld()} aria-label="Mundo: arenas, casa e passeios">
                 <span className="stk">
                   <StickerGlobe size={30} />
@@ -489,6 +492,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             <button className="hc-alldone-add" onClick={() => setAddOpen(true)} aria-label="Tarefas de hoje concluídas. Adicionar mais tarefas">
               <Plus size={30} strokeWidth={3} />
             </button>
+            <ShareDay done={done} />
           </div>
         )}
         {!tasks.length && (
@@ -502,6 +506,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
         )}
         <AddTaskSheet open={addOpen} onClose={() => setAddOpen(false)} />
       </section>
+      <WidgetTip />
       <FriendsBanner onInvite={onInvite} />
 
       <details className="hc-more" open={moreOpen} onToggle={(e) => setMoreOpen((e.target as HTMLDetailsElement).open)}>

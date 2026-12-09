@@ -41,6 +41,7 @@ import { MailScreen } from './components/Mail';
 import { SeasonPass } from './components/Season';
 import { WalletSheet } from './screens/Collection';
 import { play, type SoundId } from './lib/sound';
+import { isFresh, isUnlocked, markSeen, type Unlockable } from './lib/unlock';
 
 type Tab = TabId;
 
@@ -190,6 +191,7 @@ export default function App() {
     // Loja e armário saíram do Mundo: agora são abas próprias.
     if (next === 'mundo' && sub === 'loja') (next = 'loja'), (sub = undefined);
     if (next === 'mundo' && sub === 'armario') (next = 'bolsa'), (sub = undefined);
+    if (next === 'loja' || next === 'bolsa' || next === 'mundo') markSeen(next);
     setTab(next);
     setWorldTab(sub);
     setFriendsTab(friendsSub);
@@ -235,6 +237,8 @@ export default function App() {
     setEvolution(false);
     go('amigos');
   };
+  // Primeiro dia simples: Loja e Bolsa aparecem na barra a partir do 2º dia (ver lib/unlock).
+  const tabs = TABS.filter(({ id }) => !(id === 'loja' || id === 'bolsa') || isUnlocked(s, id));
   const current = queue[0];
   const showWelcome = s.welcomed !== todayKey() && !current;
 
@@ -251,10 +255,11 @@ export default function App() {
         {tab === 'amigos' && <Friends key={friendsTab ?? 'amigos'} initialTab={friendsTab} share={share} onShareDone={() => setShare(null)} giftItem={gift} onGiftDone={() => setGift(null)} account={account} />}
       </main>
       <nav className="tabbar" aria-label="Seções do app">
-        <div className="tabbar-inner">
-          {TABS.map(({ id, label }) => (
+        <div className="tabbar-inner" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+          {tabs.map(({ id, label }) => (
             <button key={id} className="tab" aria-current={(LIT[tab] ?? tab) === id ? 'page' : undefined} onClick={() => go(id)}>
               <TabIcon id={id} />
+              {(id === 'loja' || id === 'bolsa') && tab !== id && isFresh(s, id as Unlockable) && <span className="tab-dot" aria-label="Novidade" />}
               <span className="tab-label">{label}</span>
             </button>
           ))}

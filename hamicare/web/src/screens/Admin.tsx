@@ -115,6 +115,7 @@ function Metrics() {
           <b className="tabular-nums">{v}</b>
         </p>
       ))}
+      <Cohorts />
       <h4 className="mt-2 text-[14px] font-bold">De onde vieram (link com ?ref=)</h4>
       {Object.entries(m.origem).map(([k, v]) => (
         <p key={k} className="flex justify-between text-[14px]">
@@ -123,6 +124,76 @@ function Metrics() {
         </p>
       ))}
     </section>
+  );
+}
+
+interface CohortRow {
+  semana: string;
+  cadastros: number;
+  dias: Record<string, { elegiveis: number; voltaram: number }>;
+}
+
+/** Metas da fase 1 do plano de divulgação (estudo do Finch). Verde = bateu, amarelo = perto, vermelho = longe. */
+const COHORT_GOAL: Record<string, number> = { d1: 40, d7: 20, d14: 15, d30: 10 };
+
+/**
+ * Retenção por semana de cadastro: de quem entrou em cada semana, quantos % abriram o app de novo no dia 1, 7, 14
+ * e 30. É o número que diz se já vale gastar com divulgação (o Finch tinha 54% no dia 1 e 20% no dia 60).
+ */
+function Cohorts() {
+  const [rows, setRows] = useState<CohortRow[] | null>(null);
+  useEffect(() => {
+    http<{ cohorts: CohortRow[] }>('GET', '/admin/cohorts').then((r) => setRows(r.cohorts)).catch(() => setRows([]));
+  }, []);
+  if (!rows) return null;
+  const cols = ['d1', 'd7', 'd14', 'd30'];
+  const cell = (r: CohortRow, k: string) => {
+    const c = r.dias?.[k];
+    if (!c || !c.elegiveis) return <td key={k} className="px-1 text-center text-muted">·</td>;
+    const p = Math.round((c.voltaram / c.elegiveis) * 100);
+    const goal = COHORT_GOAL[k];
+    const bg = p >= goal ? 'rgba(52,168,83,.22)' : p >= goal * 0.6 ? 'rgba(251,188,5,.25)' : 'rgba(234,67,53,.18)';
+    return (
+      <td key={k} className="rounded px-1 text-center font-bold tabular-nums" style={{ background: bg }} title={`${c.voltaram} de ${c.elegiveis}`}>
+        {p}%
+      </td>
+    );
+  };
+  return (
+    <div className="mt-2 grid gap-1">
+      <h4 className="text-[14px] font-bold">Voltaram, por semana de cadastro</h4>
+      {!rows.length ? (
+        <p className="text-[13px] text-muted">Ainda não tem cadastros nas últimas 10 semanas.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-separate text-[13px]" style={{ borderSpacing: '3px' }}>
+            <thead>
+              <tr className="text-muted">
+                <th className="text-left font-semibold">Semana</th>
+                <th className="font-semibold">Pessoas</th>
+                {cols.map((k) => (
+                  <th key={k} className="font-semibold">
+                    Dia {k.slice(1)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.semana}>
+                  <td className="whitespace-nowrap">{r.semana.split('-').reverse().slice(0, 2).join('/')}</td>
+                  <td className="text-center tabular-nums">{r.cadastros}</td>
+                  {cols.map((k) => cell(r, k))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="text-[12px] text-muted">
+        Meta para começar a divulgar: {cols.map((k) => `dia ${k.slice(1)} ${COHORT_GOAL[k]}%`).join(' · ')}. Referência do Finch: 54% no dia 1 e 20% no dia 60. Ponto = a turma ainda não chegou nesse dia.
+      </p>
+    </div>
   );
 }
 

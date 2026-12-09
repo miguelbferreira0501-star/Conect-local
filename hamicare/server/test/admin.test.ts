@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import pg from 'pg';
 import { befriend, call, newUser, setupDatabase, withProfile } from './helpers';
 
 setupDatabase();
@@ -76,6 +77,25 @@ describe('métricas de produto', () => {
     expect(m.origem.tiktok).toBe(1);
     expect(m.ativosHoje).toBeGreaterThanOrEqual(1);
     expect(m.retencao.d1).toBeTruthy();
+  });
+
+  it('retenção por semana de cadastro (dias 1, 7, 14 e 30)', async () => {
+    const u = await newUser('Coorte');
+    expect((await call('GET', '/admin/cohorts', undefined, u.cookie)).status).toBe(403);
+    // Finge que a pessoa se cadastrou há 8 dias e voltou no dia 1 e no dia 7.
+    const owner = new pg.Client({ connectionString: process.env.DATABASE_OWNER_URL });
+    await owner.connect();
+    await owner.query(`UPDATE users SET created_at = now() - interval '8 days' WHERE id = $1`, [u.id]);
+    await owner.query(`INSERT INTO user_days (user_id, day) VALUES ($1, current_date - 7), ($1, current_date - 1) ON CONFLICT DO NOTHING`, [u.id]);
+    await owner.end();
+    const chefe = (await call('POST', '/auth/login', { email: 'chefe@teste.com', password: 'Senha1234' })).cookie as string;
+    const r = await call('GET', '/admin/cohorts', undefined, chefe);
+    expect(r.status).toBe(200);
+    const total = (k: string, f: 'elegiveis' | 'voltaram') => r.body.cohorts.reduce((n: number, w: { dias: Record<string, Record<string, number>> }) => n + (w.dias[k]?.[f] ?? 0), 0);
+    expect(r.body.cohorts.length).toBeGreaterThanOrEqual(1);
+    expect(total('d1', 'voltaram')).toBeGreaterThanOrEqual(1);
+    expect(total('d7', 'voltaram')).toBeGreaterThanOrEqual(1);
+    expect(total('d14', 'elegiveis')).toBe(0);
   });
 });
 
