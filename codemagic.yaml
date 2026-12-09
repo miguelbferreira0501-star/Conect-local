@@ -106,9 +106,12 @@ workflows:
         working_directory: hamicare/web
         script: npx cap sync android
       - name: Número da versão (cada envio para a Play precisa de um número maior)
+        # O número fica em app/build.gradle (versionCode/versionName). Para trocar sem mexer no código,
+        # crie APP_VERSION_CODE e APP_VERSION_NAME nas variáveis do Codemagic (elas passam por cima).
         working_directory: hamicare/web/android
         script: |
-          sed -i "s/versionCode [0-9]*/versionCode $((BUILD_NUMBER + 10))/" app/build.gradle
+          echo "versionCode: ${APP_VERSION_CODE:-$(grep -o 'APP_VERSION_CODE") ?: "[0-9]*"' app/build.gradle | grep -o '[0-9]*')}"
+          echo "versionName: ${APP_VERSION_NAME:-$(grep -o 'APP_VERSION_NAME") ?: "[0-9.]*"' app/build.gradle | grep -o '[0-9][0-9.]*')}"
       - name: Gerar o app assinado (.aab)
         working_directory: hamicare/web/android
         script: ./gradlew bundleRelease
