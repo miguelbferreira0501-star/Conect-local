@@ -1,5 +1,5 @@
-// Presente por assinar o Lumbi+: 3.000 diamantes, uma vez só por conta.
-// A referência fixa no extrato ('plus:boas-vindas') garante que renovar, restaurar a compra,
+// Presente por assinar o Lumbi+: 3.000 diamantes, uma vez só por conta, no primeiro pagamento de verdade
+// (teste grátis não conta: quem cancela o teste não leva). A referência fixa no extrato ('plus:boas-vindas') garante que renovar, restaurar a compra,
 // trocar de plano ou assinar de novo depois não paga outra vez.
 import { withUser } from '../db';
 
@@ -17,6 +17,11 @@ export async function grantPlusBonus(userId: string): Promise<number> {
     await db.query('UPDATE game_wallet SET coins = coins + $2, updated_at = now() WHERE user_id = $1', [userId, PLUS_BONUS]);
     return PLUS_BONUS;
   });
+}
+
+/** Dono da assinatura (para os avisos das lojas, que chegam sem login). */
+export async function iapOwner(store: 'apple' | 'google', id: string): Promise<string | null> {
+  return withUser(null, async (db) => ((await db.query('SELECT app.iap_owner($1, $2) AS u', [store, id])).rows[0]?.u as string | null) ?? null);
 }
 
 /** O Plus está valendo hoje (ou depois)? Só então a compra conta como assinatura feita. */

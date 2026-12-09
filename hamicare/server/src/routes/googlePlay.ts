@@ -12,7 +12,7 @@ import { env } from '../env';
 import { AppError, invalid } from '../lib/errors';
 import { type AppEnv, requireAuth } from '../auth';
 import { IAP_IDS } from '../../../web/src/shared/iap';
-import { grantPlusBonus, plusLive } from '../lib/plusBonus';
+import { grantPlusBonus, iapOwner, plusLive } from '../lib/plusBonus';
 
 export interface GoogleSub {
   productId: string;
@@ -22,6 +22,8 @@ export interface GoogleSub {
   linkedToken: string | null;
   acknowledged: boolean;
   test: boolean;
+  /** Período de teste grátis da oferta: ainda não houve pagamento. */
+  trial?: boolean;
 }
 
 const API = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications';
@@ -60,10 +62,10 @@ export const googleVerify = {
       linkedPurchaseToken?: string;
       acknowledgementState?: string;
       testPurchase?: object;
-      lineItems?: { productId?: string; expiryTime?: string }[];
+      lineItems?: { productId?: string; expiryTime?: string; offerPhase?: { freeTrial?: object } }[];
     };
     const items = j.lineItems ?? [];
-    const best = items.reduce<{ productId?: string; expiryTime?: string } | undefined>((a, b) => (!a || (b.expiryTime ?? '') > (a.expiryTime ?? '') ? b : a), undefined);
+    const best = items.reduce<{ productId?: string; expiryTime?: string; offerPhase?: { freeTrial?: object } } | undefined>((a, b) => (!a || (b.expiryTime ?? '') > (a.expiryTime ?? '') ? b : a), undefined);
     return {
       productId: best?.productId ?? '',
       state: (j.subscriptionState ?? '').replace('SUBSCRIPTION_STATE_', ''),
@@ -71,6 +73,7 @@ export const googleVerify = {
       linkedToken: j.linkedPurchaseToken ?? null,
       acknowledged: j.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED',
       test: !!j.testPurchase,
+      trial: !!best?.offerPhase?.freeTrial,
     };
   },
   async acknowledge(productId: string, purchaseToken: string): Promise<void> {
@@ -83,10 +86,17 @@ export const googleVerify = {
 /** Estados em que o Plus vale (cancelada continua valendo até o fim do período já pago). */
 const LIVE = new Set(['ACTIVE', 'IN_GRACE_PERIOD', 'CANCELED']);
 
-async function apply(token: string, sub: GoogleSub, userId: string | null): Promise<string | null> {
+/** Avisos do Google que tiram o Plus na hora: assinatura revogada (12) ou compra anulada por reembolso total. */
+const SUBSCRIPTION_REVOKED = 12;
+const PRODUCT_TYPE_SUBSCRIPTION = 1;
+const REFUND_TYPE_FULL_REFUND = 1;
+
+async function apply(token: string, sub: GoogleSub, userId: string | null, forceRevoked = false): Promise<string | null> {
   if (!IAP_IDS.includes(sub.productId)) return null;
-  if (sub.state === 'PENDING') return null; // pagamento ainda não concluído (boleto, por exemplo)
-  const revoked = sub.state === 'REVOKED';
+  if (sub.state === 'PENDING' && !forceRevoked) return null; // pagamento ainda não concluído (boleto, por exemplo)
+  // O Google não tem estado "revogada": depois do reembolso a assinatura volta como EXPIRED. Quem diz que foi
+  // revogada é o aviso (forceRevoked).
+  const revoked = forceRevoked || sub.state === 'REVOKED';
   const expires = LIVE.has(sub.state) || revoked ? sub.expiresAt : Math.min(sub.expiresAt ?? 0, Date.now());
   return withUser(userId, async (db) => {
     const r = await db.query('SELECT app.google_apply($1, $2, $3, $4, $5, $6, $7) AS p', [token, sub.linkedToken, userId, sub.productId, expires ? new Date(expires) : null, revoked, sub.test]);
@@ -109,8 +119,8 @@ googleBilling.post('/', requireAuth, async (c) => {
   const userId = c.get('userId')!;
   const premiumUntil = await apply(purchaseToken, sub, userId);
   if (!sub.acknowledged && sub.state !== 'PENDING') await googleVerify.acknowledge(sub.productId, purchaseToken);
-  // Assinatura valendo: o presente de diamantes (só na primeira vez da conta).
-  const bonus = sub.state !== 'PENDING' && plusLive(premiumUntil) ? await grantPlusBonus(userId) : 0;
+  // Assinatura paga valendo: o presente de diamantes (só na primeira vez da conta; teste grátis não paga).
+  const bonus = sub.state !== 'PENDING' && !sub.trial && plusLive(premiumUntil) ? await grantPlusBonus(userId) : 0;
   return c.json({ premiumUntil, pending: sub.state === 'PENDING', bonus });
 });
 
@@ -119,15 +129,28 @@ googleWebhook.post('/:token', async (c) => {
   if (!env.GOOGLE_RTDN_TOKEN || c.req.param('token') !== env.GOOGLE_RTDN_TOKEN) return c.json({ ok: false }, 403);
   const body = z.object({ message: z.object({ data: z.string().max(20000) }) }).safeParse(await c.req.json().catch(() => ({})));
   if (!body.success) return c.json({ ok: true }); // formato desconhecido: confirma para o Pub/Sub não reenviar
-  let n: { packageName?: string; subscriptionNotification?: { purchaseToken?: string } } = {};
+  let n: {
+    packageName?: string;
+    subscriptionNotification?: { purchaseToken?: string; notificationType?: number };
+    voidedPurchaseNotification?: { purchaseToken?: string; productType?: number; refundType?: number };
+  } = {};
   try {
     n = JSON.parse(Buffer.from(body.data.message.data, 'base64').toString('utf8'));
   } catch {
     return c.json({ ok: true });
   }
-  const token = n.subscriptionNotification?.purchaseToken;
+  const voided = n.voidedPurchaseNotification;
+  const voidedSub = voided?.productType === PRODUCT_TYPE_SUBSCRIPTION && voided.refundType === REFUND_TYPE_FULL_REFUND;
+  const token = n.subscriptionNotification?.purchaseToken ?? (voidedSub ? voided?.purchaseToken : undefined);
   if (!token || (n.packageName && n.packageName !== env.GOOGLE_PLAY_PACKAGE)) return c.json({ ok: true });
+  const revoked = voidedSub || n.subscriptionNotification?.notificationType === SUBSCRIPTION_REVOKED;
   const sub = await googleVerify.subscription(token);
-  if (sub) await apply(token, sub, null);
+  if (!sub) return c.json({ ok: true });
+  const premiumUntil = await apply(token, sub, null, revoked);
+  // Fim do teste grátis com a primeira cobrança (renovação): é aqui que o presente de diamantes sai.
+  if (!revoked && LIVE.has(sub.state) && !sub.trial && plusLive(premiumUntil)) {
+    const owner = await iapOwner('google', token);
+    if (owner) await grantPlusBonus(owner);
+  }
   return c.json({ ok: true });
 });
