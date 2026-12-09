@@ -81,19 +81,18 @@ workflows:
         submit_to_app_store: true
         release_type: MANUAL
 
-  # App Android (Capacitor) com o widget do Hami, assinado e enviado para a Google Play (teste interno).
+  # App Android (Capacitor) com o widget do Hami, assinado. O .aab fica em Artifacts e é enviado à mão na Play
+  # (não há conta de serviço da Google Play no Codemagic; sem ela, o envio automático travava o build).
   # Passo a passo (chave de assinatura e conta de serviço da Google): hamicare/docs/LOJAS.md, parte "Android com Capacitor".
   hamicare-android:
     name: Lumbi Android (Google Play)
     max_build_duration: 60
-    instance_type: linux_x2
+    # Mac M2: é a máquina que o plano grátis do Codemagic libera (linux_x2 só nos planos pagos).
+    instance_type: mac_mini_m2
     environment:
       android_signing:
         # Nome da chave (keystore) cadastrada no Codemagic (Team settings → Code signing identities → Android keystores).
         - hamicare_keystore
-      groups:
-        # Grupo com GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (conta de serviço da Google Play, em JSON).
-        - google_play
       node: 22
       java: 21
     scripts:
@@ -117,9 +116,4 @@ workflows:
         script: ./gradlew bundleRelease
     artifacts:
       - hamicare/web/android/app/build/outputs/**/*.aab
-    publishing:
-      google_play:
-        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-        track: internal
-        submit_as_draft: true
 
