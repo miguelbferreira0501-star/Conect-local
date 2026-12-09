@@ -114,6 +114,15 @@ workflows:
       - name: Gerar o app assinado (.aab)
         working_directory: hamicare/web/android
         script: ./gradlew bundleRelease
+      - name: Certificado público da chave de upload (.pem, para pedir à Google a troca da chave de upload)
+        # Só a parte pública da chave. Não tem senha nem segredo: é o arquivo que a Play pede em
+        # "Solicitar redefinição da chave de upload".
+        working_directory: hamicare/web/android
+        script: |
+          keytool -export -rfc -keystore "$CM_KEYSTORE_PATH" -storepass "$CM_KEYSTORE_PASSWORD" \
+            -alias "$CM_KEY_ALIAS" -file upload_certificate.pem
+          keytool -printcert -file upload_certificate.pem | grep -i "SHA1"
     artifacts:
       - hamicare/web/android/app/build/outputs/**/*.aab
+      - hamicare/web/android/upload_certificate.pem
 
