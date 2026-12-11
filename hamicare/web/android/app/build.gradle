@@ -9,8 +9,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Cada envio à Google Play precisa de um número maior. Último enviado: 1.6.2. Este: 1.6.3 (28).
         // APP_VERSION_CODE / APP_VERSION_NAME, se existirem no ambiente (ex.: Codemagic), passam por cima destes.
-        versionCode Integer.parseInt(System.getenv("APP_VERSION_CODE") ?: "28")
-        versionName System.getenv("APP_VERSION_NAME") ?: "1.6.3"
+        versionCode Integer.parseInt(System.getenv("APP_VERSION_CODE") ?: "29")
+        versionName System.getenv("APP_VERSION_NAME") ?: "1.6.4"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
