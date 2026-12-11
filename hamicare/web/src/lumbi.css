@@ -1471,3 +1471,9 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .qz-answers li { display: grid; gap: 3px; padding: 12px 14px; border-radius: 18px; background: #fbf8ff; box-shadow: 0 0 0 2px #e4d8ff; }
 .qz-answers span { font-size: 15.5px; font-weight: 700; line-height: 1.35; color: #2a1460; overflow-wrap: anywhere; }
 .qz-answers small { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+
+/* O X do balão (lembrança e conversa) fica dentro do balão, no canto de cima, sem vazar pela borda. */
+.home-room .hr-bubble.hr-memo { padding-top: 14px; }
+.home-room .hr-memo .hr-memo-x { top: 6px; right: 6px; left: auto; width: 26px; height: 26px; padding: 0; justify-content: center; border-radius: 50%; background: #f3eff8; color: #8a7f98; font-size: 17px; font-weight: 700; line-height: 1; box-shadow: none; transition: transform 0.12s ease-out; }
+.home-room .hr-memo .hr-memo-x:active { transform: scale(0.92); }
+.home-room .hr-memo > p { padding: 0 24px; }
