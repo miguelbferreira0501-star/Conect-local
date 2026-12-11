@@ -122,3 +122,17 @@ export function StickerLines({ size = 44 }: P) {
     </svg>
   );
 }
+
+/** Balão de conversa com patinha: "Conversar com o Lumbi". */
+export function StickerChat({ size = 44 }: P) {
+  return (
+    <svg {...box(size)}>
+      <path d="M12 12h40a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H30l-11 9v-9h-7a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6Z" fill="#7ec8ff" stroke="#4a9fe0" strokeWidth="2.5" strokeLinejoin="round" />
+      <ellipse cx="32" cy="32" rx="5.2" ry="4.4" fill="#fff" />
+      <circle cx="25.6" cy="26" r="2.4" fill="#fff" />
+      <circle cx="29.8" cy="22.4" r="2.4" fill="#fff" />
+      <circle cx="34.2" cy="22.4" r="2.4" fill="#fff" />
+      <circle cx="38.4" cy="26" r="2.4" fill="#fff" />
+    </svg>
+  );
+}

@@ -3,7 +3,7 @@ import { MoonTeaser } from '../components/MoonTeaser';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PetView } from '../components/Hamster';
 import { ChevronRight, Flame, Mail, Plus } from 'lucide-react';
-import { StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
+import { StickerChat, StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
 import { FriendsBanner } from '../components/FriendsBanner';
 import { WidgetTip } from '../components/WidgetTip';
@@ -53,6 +53,8 @@ import { petMoodOf } from '../lib/petState';
 import { ACTIVITIES, askText, currentVisit, markVisitAwake, conditionNeed, conditionOf, CONDITIONS, cryEvery, type Activity } from '../lib/hamiDay';
 import { seeMemory, setBattery } from '../lib/store';
 import { memoryOf } from '../lib/memory';
+import { autoAskDue } from '../lib/chat';
+import { LumbiChat } from '../components/LumbiChat';
 import { PanRoom } from '../components/PanRoom';
 import { ILUSTRA } from '../lib/ilustra';
 
@@ -242,7 +244,16 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
   const [memo] = useState(() => memoryOf(s, today));
   const [memoAnswer, setMemoAnswer] = useState<string | null>(null);
   const [memoGone, setMemoGone] = useState(false);
-  const showMemo = !!memo && !memoGone && !adv && !s.trek && !s.pet.sleeping;
+  // Conversa com o Lumbi: pelo botão de balão ou sozinha à noite ("Como foi o seu dia?"), uma vez.
+  const [chat, setChat] = useState(false);
+  const [chatMood, setChatMood] = useState<PetMood | null>(null);
+  const canChat = !adv && !s.trek && !s.pet.sleeping;
+  const showMemo = !!memo && !memoGone && !chat && !adv && !s.trek && !s.pet.sleeping;
+  useEffect(() => {
+    if (memo || !canChat || !autoAskDue(s, today)) return;
+    const t = setTimeout(() => setChat(true), 2500);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const closeMemo = (answer?: string) => {
     if (!memo) return;
     seeMemory(memo.id);
@@ -284,7 +295,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
         <MoonFloat on={moonHop}>
         <LivePet
           size={158}
-          mood={cheerFace ?? (moonHop ? 'surpreso' : showMemo && memo ? (memoAnswer ? 'risada' : memo.mood) : petMood)}
+          mood={cheerFace ?? (moonHop ? 'surpreso' : chat && chatMood ? chatMood : showMemo && memo ? (memoAnswer ? 'risada' : memo.mood) : petMood)}
           cond={condOn ? cond : null}
           wear={condOn ? CONDITIONS[cond].wear : undefined}
           prop={undefined}
@@ -335,8 +346,8 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             </Room>
           </PanRoom>
         )}
-        {/* Só três botões no cenário, em estilo adesivo: o menu (três tracinhos, com as cartas) e, no trilho
-            da direita, o Mundo e sair pra fora / voltar pra casa. */}
+        {/* Botões do cenário, em estilo adesivo: o menu (três tracinhos, com as cartas) e, no trilho
+            da direita, conversar com o Lumbi, o Mundo e sair pra fora / voltar pra casa. */}
         <div className="hr-top">
           <button className="stk-btn" onClick={onSettings} aria-label={`Menu${mailN ? `: ${mailN} cartas novas` : ''}`}>
             <span className="stk">
@@ -345,6 +356,21 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             {mailN > 0 && <span className="stk-badge">{mailN}</span>}
           </button>
           <div className="hr-rail">
+            {canChat && (
+              <button
+                className="stk-btn"
+                onClick={() => {
+                  if (memo && !memoGone) seeMemory(memo.id), setMemoGone(true);
+                  setChat(!chat);
+                }}
+                aria-label={chat ? `Fechar a conversa com o ${s.pet.name}` : `Conversar com o ${s.pet.name}`}
+                aria-pressed={chat}
+              >
+                <span className="stk">
+                  <StickerChat size={30} />
+                </span>
+              </button>
+            )}
             {onWorld && isUnlocked(s, 'mundo') && (
               <button className="stk-btn" onClick={() => onWorld()} aria-label="Mundo: arenas, casa e passeios">
                 <span className="stk">
@@ -393,8 +419,9 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             )}
           </div>
         )}
+        {chat && canChat && <LumbiChat onClose={() => setChat(false)} onMood={setChatMood} />}
         {/* Sem frases em cima do Lumbi: só o lembrete de quantas tarefas faltam quando ele precisa de cuidado. */}
-        {!adv && !s.trek && !showMemo && condOn && !furniture.line && !s.pet.sleeping && (
+        {!adv && !s.trek && !showMemo && !chat && condOn && !furniture.line && !s.pet.sleeping && (
           <div className="hr-bubble is-need is-pill">
             <button className="hr-need" onClick={scrollToTasks} aria-label={`${askText(cond, need)} ${Math.min(done, need)} de ${need} tarefas feitas. Ver as tarefas`}>
               <span className="hr-need-bar" aria-hidden="true">

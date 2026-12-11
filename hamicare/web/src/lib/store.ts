@@ -1042,6 +1042,22 @@ export function seeMemory(id: string, day = todayKey()) {
   commit({ ...state, memo: { day, id } });
 }
 
+/** O Lumbi fez uma pergunta da conversa hoje (não repete a mesma no dia). */
+export function talkAsked(id: string, day = todayKey()) {
+  const t = state.talk ?? {};
+  const asked = t.day === day ? t.asked ?? [] : [];
+  if (asked.includes(id)) return;
+  commit({ ...state, talk: { ...t, day, asked: [...asked, id] } });
+}
+
+/** O Lumbi guarda algo que a pessoa contou de si (comida favorita, música…) para lembrar nos outros dias. */
+export function rememberFact(key: string, text: string, day = todayKey()) {
+  const clean = text.replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (!clean) return;
+  const t = state.talk ?? {};
+  commit({ ...state, talk: { ...t, facts: { ...(t.facts ?? {}), [key]: { text: clean, date: day } } } });
+}
+
 /** A retrospectiva de um mês (AAAA-MM) já foi vista. */
 export function seeRecap(month: string) {
   if (state.recapSeen && state.recapSeen >= month) return;
