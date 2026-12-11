@@ -356,6 +356,8 @@ export interface State {
   xpV?: number;
   /** Lembrança do Lumbi já mostrada: o dia e qual (uma por dia, nunca a mesma de ontem). */
   memo?: { day: string; id: string };
+  /** Conversa com o Lumbi (lib/chat.ts): perguntas já feitas hoje e o que a pessoa contou de si (fica só com ela). */
+  talk?: { day?: string; asked?: string[]; facts?: Record<string, { text: string; date: string }> };
   /** Retrospectiva do mês já vista (AAAA-MM do mês contado). */
   recapSeen?: string;
   updatedAt: number;

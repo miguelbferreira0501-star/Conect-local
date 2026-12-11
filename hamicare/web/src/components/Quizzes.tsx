@@ -3,12 +3,14 @@
 // melhor". Durante o quiz, o Lumbi muda de pose a cada pergunta e pula quando você responde.
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react';
+import { BookHeart, ChevronLeft, ChevronRight, Pencil, RotateCcw, Send, X } from 'lucide-react';
 import { Glyph } from './art';
 import { Hamster } from './Hamster';
 import { PetAct, type Trick } from './LivePet';
-import { useApp } from '../lib/store';
-import { QUIZZES, type QuizDef } from '../data/quizzes';
+import { addJournal, rememberFact, useApp } from '../lib/store';
+import { reactTo, reactToFact, type ChatReaction } from '../lib/chat';
+import { toast } from './ui';
+import { QUIZZES, WRITE_QUIZZES, type QuizDef, type WriteQuizDef } from '../data/quizzes';
 import { play } from '../lib/sound';
 
 const QUESTION_ACTS: Trick[] = ['curioso', 'estrela', 'coracao', 'acenar', 'late', 'musica'];
@@ -33,6 +35,7 @@ function Paws() {
 export function Quizzes({ onClose }: { onClose: () => void }) {
   const s = useApp();
   const [quiz, setQuiz] = useState<QuizDef | null>(null);
+  const [wquiz, setWquiz] = useState<WriteQuizDef | null>(null);
   const [answers, setAnswers] = useState<string[]>([]);
   const [hop, setHop] = useState(0);
   useEffect(() => {
@@ -60,7 +63,8 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
       <span className="qz-cloud is-b" aria-hidden="true" />
       <span className="qz-cloud is-c" aria-hidden="true" />
       <div className="qz-in">
-        {!quiz && (
+        {wquiz && <WriteQuiz key={wquiz.id} quiz={wquiz} onBack={() => setWquiz(null)} onClose={onClose} />}
+        {!quiz && !wquiz && (
           <>
             <header className="qz-head">
               <div>
@@ -91,6 +95,24 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
               <b>♥</b>
               <i />
             </span>
+            <h2 className="qz-sec">
+              <Pencil size={18} strokeWidth={2.8} /> Para responder escrevendo
+            </h2>
+            <div className="qz-list">
+              {WRITE_QUIZZES.map((q) => (
+                <button key={q.id} className="qz-card is-write" onClick={() => setWquiz(q)}>
+                  <span className="qz-ico" style={{ background: q.color }} aria-hidden="true">
+                    <Glyph e={q.emoji} size={34} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <b>{q.title}</b>
+                    <small>{q.questions.length} perguntas · você escreve na hora</small>
+                  </span>
+                  <ChevronRight size={22} />
+                </button>
+              ))}
+            </div>
+            <h2 className="qz-sec">Para descobrir o seu jeito</h2>
             <div className="qz-list">
               {QUIZZES.map((q) => (
                 <button key={q.id} className="qz-card" onClick={() => start(q)}>
@@ -189,5 +211,160 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
       </div>
     </div>,
     document.body,
+  );
+}
+
+/** Quiz de escrever: uma pergunta por vez, a pessoa escreve, o Lumbi reage e, no fim, mostra tudo junto. */
+function WriteQuiz({ quiz, onBack, onClose }: { quiz: WriteQuizDef; onBack: () => void; onClose: () => void }) {
+  const s = useApp();
+  const [answers, setAnswers] = useState<(string | null)[]>([]);
+  const [text, setText] = useState('');
+  const [reaction, setReaction] = useState<ChatReaction | null>(null);
+  const [saved, setSaved] = useState(false);
+  const qi = answers.length;
+  const done = qi >= quiz.questions.length && !reaction;
+  const cur = quiz.questions[Math.min(qi, quiz.questions.length - 1)];
+  const askedIdx = reaction ? qi - 1 : qi;
+  useEffect(() => {
+    if (done) play('conquista');
+  }, [done]);
+
+  const send = () => {
+    const t = text.trim();
+    if (!t) return;
+    if (cur.fact) rememberFact(cur.fact, t);
+    const r = cur.fact ? reactToFact(cur.fact, t, s.pet.gender) : reactTo(t, s.pet.gender);
+    setReaction(r);
+    setAnswers([...answers, t]);
+    setText('');
+    play(r.care ? 'aviso' : 'acerto');
+  };
+  const skip = () => {
+    setAnswers([...answers, null]);
+    setText('');
+  };
+  const back = () => {
+    if (reaction) return setReaction(null), setAnswers(answers.slice(0, -1));
+    if (qi) return setAnswers(answers.slice(0, -1));
+    onBack();
+  };
+  const filled = quiz.questions.map((q, k) => ({ q: q.q, a: answers[k] })).filter((x) => x.a);
+  const save = () => {
+    addJournal(filled.map((x) => `${x.q}\n${x.a}`).join('\n\n'), quiz.title);
+    setSaved(true);
+    toast('Guardado no seu diário 📔');
+  };
+
+  if (done) {
+    return (
+      <>
+        <header className="qz-head">
+          <button className="qz-x" onClick={onBack} aria-label="Voltar para os quizzes">
+            <ChevronLeft size={22} />
+          </button>
+          <p className="qz-qtitle !m-0">Suas respostas</p>
+          <button className="qz-x" onClick={onClose} aria-label="Sair">
+            <X size={20} />
+          </button>
+        </header>
+        <div className="qz-result">
+          <span className="qz-burst" aria-hidden="true" />
+          <PetAct t="coracao" size={160} className="qz-rpose" />
+          <small>{quiz.title}</small>
+          <h2>{quiz.outro}</h2>
+          {filled.length > 0 ? (
+            <ul className="qz-answers">
+              {filled.map((x) => (
+                <li key={x.q}>
+                  <small>{x.q}</small>
+                  <span>{x.a}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>Tudo bem pular! Quando der vontade, volta aqui e escreve comigo.</p>
+          )}
+          <div className="grid w-full gap-2">
+            {filled.length > 0 && (
+              <button className="qz-btn" onClick={save} disabled={saved}>
+                <BookHeart size={18} /> {saved ? 'Guardado no diário' : 'Guardar no diário'}
+              </button>
+            )}
+            <button className={`qz-btn ${filled.length > 0 ? 'is-ghost' : ''}`} onClick={onBack}>
+              Ver outros quizzes
+            </button>
+            <button className="qz-btn is-ghost" onClick={() => (setAnswers([]), setSaved(false))}>
+              <RotateCcw size={16} /> Responder de novo
+            </button>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <header className="qz-head">
+        <button className="qz-x" onClick={back} aria-label="Voltar">
+          <ChevronLeft size={22} />
+        </button>
+        <div className="qz-bar" aria-label={`Pergunta ${askedIdx + 1} de ${quiz.questions.length}`}>
+          {quiz.questions.map((_, k) => (
+            <i key={k} className={k < askedIdx || (reaction && k === askedIdx) ? 'is-done' : k === askedIdx ? 'is-now' : ''} />
+          ))}
+        </div>
+        <button className="qz-x" onClick={onClose} aria-label="Sair">
+          <X size={20} />
+        </button>
+      </header>
+      <p className="qz-qtitle">{quiz.title}</p>
+      {qi === 0 && !reaction && <p className="qz-intro">{quiz.intro}</p>}
+      <div className="qz-ask">
+        <PetAct key={askedIdx} t={reaction ? (reaction.care ? 'coracao' : 'estrela') : QUESTION_ACTS[askedIdx % QUESTION_ACTS.length]} size={130} className="qz-pose" quiet />
+        <p className={`qz-q ${reaction ? 'is-reply' : ''}`} key={`${askedIdx}:${reaction ? 'r' : 'q'}`}>
+          {reaction ? reaction.text : quiz.questions[askedIdx].q}
+        </p>
+      </div>
+      {reaction ? (
+        <div className="qz-opts">
+          {reaction.care && (
+            <a className="qz-btn" href="tel:188">
+              Ligar 188 (CVV)
+            </a>
+          )}
+          <p className="qz-mine">
+            <small>Você escreveu</small>
+            {answers[askedIdx]}
+          </p>
+          <button className="qz-btn" onClick={() => setReaction(null)}>
+            {qi >= quiz.questions.length ? 'Ver minhas respostas' : 'Próxima pergunta'} <ChevronRight size={18} />
+          </button>
+        </div>
+      ) : (
+        <form
+          className="qz-write"
+          onSubmit={(e) => {
+            e.preventDefault();
+            send();
+          }}
+        >
+          <textarea
+            value={text}
+            maxLength={280}
+            rows={3}
+            placeholder={cur.placeholder}
+            aria-label="Sua resposta"
+            autoFocus
+            onChange={(e) => setText(e.target.value)}
+          />
+          <button type="submit" className="qz-btn" disabled={!text.trim()}>
+            <Send size={18} /> Responder
+          </button>
+          <button type="button" className="qz-skip" onClick={skip}>
+            Pular esta
+          </button>
+        </form>
+      )}
+    </>
   );
 }

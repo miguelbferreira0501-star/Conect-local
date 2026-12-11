@@ -3,6 +3,7 @@
 // Tudo é calculado no aparelho, a partir do que já está salvo. Nada disso vai para os amigos.
 import { addDays, dayDiff } from "./util";
 import { streakOf } from "../logic/streak";
+import { factMemory } from "./chat";
 import type { PetMood, State } from "../types";
 
 export interface MemoryReply {
@@ -296,6 +297,19 @@ export function memoriesFor(s: State, today: string): Memory[] {
           answer:
             "Tudo bem. Algumas coisas levam tempo. Eu continuo aqui com você.",
         },
+      ],
+    });
+  }
+
+  // 10. Algo que a pessoa contou na conversa (comida, música, sonho…) há alguns dias.
+  const fact = factMemory(s, today, dayDiff);
+  if (fact) {
+    out.push({
+      ...fact,
+      mood: "risada",
+      replies: [
+        { label: "Você lembrou! 🥹", answer: "Claro! Eu guardo tudo o que você me conta 💛" },
+        { label: "Hihi, é verdade", answer: "Gosto muito de saber das suas coisas. Me conta mais quando quiser!" },
       ],
     });
   }

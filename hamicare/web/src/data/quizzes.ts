@@ -293,3 +293,74 @@ export const QUIZZES: QuizDef[] = [
     },
   },
 ];
+
+// Quizzes para responder escrevendo, na hora: não têm resposta certa. O Lumbi lê e reage a cada resposta
+// (lib/chat.ts) e, no fim, mostra tudo o que você escreveu, com a opção de guardar no diário.
+export interface WriteQuizDef {
+  id: string;
+  title: string;
+  emoji: string;
+  color: string;
+  intro: string;
+  questions: { q: string; placeholder: string; fact?: import('../lib/chat').FactKey }[];
+  outro: string;
+}
+
+export const WRITE_QUIZZES: WriteQuizDef[] = [
+  {
+    id: 'conhecer',
+    title: 'Deixa eu te conhecer',
+    emoji: '🐶',
+    color: '#FFD6E4',
+    intro: 'Quero saber tudo sobre você! Responde do seu jeito, com as suas palavras.',
+    questions: [
+      { q: 'Qual é a sua comida favorita?', placeholder: 'Minha comida favorita é…', fact: 'comida' },
+      { q: 'Uma música que sempre te deixa feliz?', placeholder: 'Uma música ou cantor…', fact: 'musica' },
+      { q: 'Qual é o lugar onde você se sente em paz?', placeholder: 'Um lugar que te acalma…', fact: 'lugar' },
+      { q: 'O que você mais gosta de fazer no tempo livre?', placeholder: 'No meu tempo livre eu…', fact: 'hobby' },
+      { q: 'Me conta um sonho seu?', placeholder: 'Um dia eu quero…', fact: 'sonho' },
+    ],
+    outro: 'Agora eu te conheço um pouquinho mais! Vou lembrar disso nos próximos dias 💛',
+  },
+  {
+    id: 'coisas-boas',
+    title: 'Três coisas boas de hoje',
+    emoji: '🌟',
+    color: '#FFF1B8',
+    intro: 'Até nos dias difíceis tem coisa boa escondida. Vamos procurar juntos?',
+    questions: [
+      { q: 'Uma coisa boa que aconteceu hoje (pode ser bem pequenininha):', placeholder: 'Hoje foi bom quando…' },
+      { q: 'Alguém que você gostaria de agradecer, e por quê?', placeholder: 'Eu agradeço…' },
+      { q: 'Algo que você fez hoje e que merece um parabéns:', placeholder: 'Hoje eu consegui…' },
+    ],
+    outro: 'Viu só? O seu dia teve brilho. Guarda essas três coisas no coração ✨',
+  },
+  {
+    id: 'pensa-rapido',
+    title: 'Pensa rápido!',
+    emoji: '⚡',
+    color: '#CFE8FF',
+    intro: 'Responde a primeira coisa que vier na cabeça. Vale tudo, não tem resposta errada!',
+    questions: [
+      { q: 'Se você fosse um super-herói, qual seria o seu poder?', placeholder: 'Meu poder seria…' },
+      { q: 'Invente um sabor de sorvete:', placeholder: 'Sorvete de…' },
+      { q: 'Um emoji que é a sua cara:', placeholder: 'Um emoji…' },
+      { q: 'Se o Lumbi tivesse um trabalho, qual seria?', placeholder: 'Ele seria…' },
+      { q: 'O que você faria com um dia inteiro só pra você?', placeholder: 'Eu ia…' },
+    ],
+    outro: 'Hahaha, adorei as suas respostas! Que criatividade, cada uma do seu jeitinho 🎉',
+  },
+  {
+    id: 'futuro',
+    title: 'Recadinho para o futuro',
+    emoji: '💌',
+    color: '#E4D8FF',
+    intro: 'Vamos escrever um recadinho para você mesmo ler daqui a um mês. Vai ser tão bom reler!',
+    questions: [
+      { q: 'Como você quer estar se sentindo daqui a um mês?', placeholder: 'Daqui a um mês eu quero…' },
+      { q: 'Um hábito pequeno que você quer levar com você:', placeholder: 'Eu quero continuar…' },
+      { q: 'Um recado carinhoso para você ler no futuro:', placeholder: 'Oi, eu do futuro…' },
+    ],
+    outro: 'Que recado lindo! Guarda no diário para reler daqui a um mês 💌',
+  },
+];
