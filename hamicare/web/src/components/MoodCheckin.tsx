@@ -12,6 +12,17 @@ import { MoodFace, moodColor, moodOf } from './MoodSlider';
 const KEY = 'hamicare:checkin';
 
 let opener: (() => void) | null = null;
+
+/** O check-in de humor ainda vai abrir sozinho hoje? (outros avisos esperam ele passar) */
+export function moodCheckinPending(s: ReturnType<typeof useApp>): boolean {
+  if (!s.onboarded || dayOf(s, todayKey()).mood) return false;
+  try {
+    return localStorage.getItem(KEY) !== todayKey();
+  } catch {
+    return false;
+  }
+}
+export const CHECKIN_CLOSED_EVENT = 'hamicare:checkin-fechou';
 /** Abre o check-in de qualquer lugar do app. */
 export function openCheckin() {
   opener?.();
@@ -73,6 +84,7 @@ export function MoodCheckinHost() {
     }
     setOpen(false);
     setMore(false);
+    window.dispatchEvent(new Event(CHECKIN_CLOSED_EVENT));
   };
   return createPortal(
     <div className="ci-wrap" role="dialog" aria-modal="true" aria-label="Como você está se sentindo agora?">

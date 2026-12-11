@@ -28,6 +28,7 @@ import { AccountGate } from './components/AccountGate';
 import { captureRef, useAccount } from './lib/account';
 import { ResetPassword } from './screens/ResetPassword';
 import { LegalHost } from './components/Legal';
+import { UpdateNotice } from './components/UpdateNotice';
 import { getState, markWelcomed, onCelebrate, tick, todayKey, useApp, type Celebration } from './lib/store';
 import { markReminded, pickReminder, reminderDue, showNotification } from './lib/notify';
 import { syncProfile } from './lib/social';
@@ -290,6 +291,7 @@ export default function App() {
       <GuardianHost />
       <DuoSync />
       {recap && <RecapScreen month={recap} onClose={() => setRecap(null)} />}
+      <UpdateNotice blocked={showWelcome || needAccount || !!current || !!recap} />
       <Toaster />
     </GrowthContext.Provider>
   );
