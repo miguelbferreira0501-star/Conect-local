@@ -1409,3 +1409,19 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .hc-share-day:active { transform: translateY(3px); }
 .hc-share-day:disabled { opacity: 0.6; }
 [data-theme='dark'] .hc-share-day { background: var(--surface); }
+
+/* ---------- Versão nova na Google Play: cartão acima da barra de abas ---------- */
+.upd { position: fixed; z-index: 35; left: 50%; bottom: calc(84px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); translate: -50% 0; width: min(calc(100% - 24px), 456px); display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 12px; border-radius: 24px; background: #fff; color: var(--ink); box-shadow: 0 4px 0 rgba(43, 34, 64, 0.08), 0 12px 30px rgba(43, 34, 64, 0.18); animation: upd-in 380ms var(--ease-out); }
+.upd-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(43, 34, 64, 0.07); color: var(--muted); }
+.upd-pet { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: linear-gradient(180deg, #cdeeff 0%, #fff3e2 100%); }
+.upd-text { display: grid; gap: 4px; min-width: 0; padding-right: 22px; }
+.upd h2 { font-family: var(--font-display, inherit); font-size: 17px; font-weight: 900; line-height: 1.15; }
+.upd p { font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--muted); }
+.upd-actions { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.upd-go { padding: 8px 18px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 900; font-size: 15px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15); transition: transform 120ms var(--ease-out); }
+.upd-go:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15); }
+.upd-go:disabled { opacity: 0.7; }
+.upd-later { padding: 8px 10px; font-weight: 800; font-size: 14px; color: var(--muted); }
+[data-theme='dark'] .upd { background: var(--surface); }
+@keyframes upd-in { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { .upd { animation: none; } }

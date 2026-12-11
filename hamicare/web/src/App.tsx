@@ -22,6 +22,7 @@ import { Onboarding } from './screens/Onboarding';
 import { SettingsSheet } from './screens/Settings';
 import { Evolution } from './screens/Evolution';
 import { GuardianHost } from './components/Guardian';
+import { UpdateNotice } from './components/UpdateNotice';
 import { Paywall } from './screens/Paywall';
 import { AccountSection, SyncChoiceModal } from './screens/Account';
 import { AccountGate } from './components/AccountGate';
@@ -288,6 +289,7 @@ export default function App() {
       <LegalHost />
       {!showWelcome && !needAccount && <MoodCheckinHost />}
       <GuardianHost />
+      <UpdateNotice hidden={showWelcome || needAccount || !!current || !!recap} />
       <DuoSync />
       {recap && <RecapScreen month={recap} onClose={() => setRecap(null)} />}
       <Toaster />
