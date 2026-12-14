@@ -15,6 +15,8 @@ import { TEAM_MAX_PLUS, TEAM_MISSIONS_MAX, dayComplete, isTeamMission, teamStrea
 import { duoBest, duoBoth, duoStreak, duoWeek } from '../../../web/src/shared/duo';
 import { codeKey, isServerKey } from '../../../web/src/shared/friendCode';
 import { gameConfig } from './game';
+import { cupWeek } from '../lib/copa';
+import { daysLeft, prevWeek, prizesOf, weekStart } from '../../../web/src/shared/copa';
 
 export const social = new Hono<AppEnv>();
 social.use('*', requireAuth);
@@ -287,6 +289,72 @@ social.get('/ranking', (c) =>
   }),
 );
 
+// ---------- Copa dos Lumbis (liga semanal só entre amigos) ----------
+
+const cupDayParam = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/** Dia pedido pelo app, se estiver perto do dia do servidor; senão, o dia do servidor. */
+async function nearDay(db: pg.PoolClient, raw: unknown): Promise<string> {
+  const d = cupDayParam.safeParse(raw);
+  const r = (await db.query("SELECT to_char(current_date, 'YYYY-MM-DD') AS today, $1::date BETWEEN current_date - 1 AND current_date + 1 AS near", [d.success ? d.data : '2000-01-01'])).rows[0];
+  return d.success && r.near ? d.data : r.today;
+}
+
+social.get('/copa', (c) =>
+  asMe(c, async (db, me) => {
+    const day = await nearDay(db, c.req.query('day'));
+    const mine = (await db.query('SELECT ranked FROM profiles WHERE user_id = app.current_user_id()')).rows[0];
+    if (!mine) return c.json({ copa: null, optedOut: false });
+    if (!mine.ranked) return c.json({ copa: null, optedOut: true });
+    const start = weekStart(day);
+    const { rows, today } = await cupWeek(db, start, day, me.id);
+    const last = prevWeek(start);
+    const prev = await cupWeek(db, last, weekDaysEnd(last), me.id);
+    // Avisa quem você acabou de passar (um aviso de Copa por pessoa por dia; empate não conta).
+    const meRow = rows.find((r) => r.me);
+    if (meRow && rows.length > 1) {
+      const name = await myName(db);
+      for (const r of rows) {
+        if (r.me || r.total === meRow.total) continue;
+        const passed = (await db.query('SELECT app.cup_pass($1, $2::date, $3, $4::date) AS n', [r.userId, start, meRow.total > r.total, day])).rows[0]?.n;
+        if (passed) later(() => notifyFriend(r.userId, `${name} passou você na Copa dos Lumbis! Faltam ${meRow.total - r.total + 1} patinhas para virar 🐾`));
+      }
+    }
+    return c.json({
+      copa: {
+        week: start,
+        day,
+        daysLeft: daysLeft(day),
+        rows,
+        today,
+        last: { week: last, rows: prev.rows, prizes: prizesOf(prev.rows, me.id) },
+      },
+      optedOut: false,
+    });
+  }),
+);
+
+/** Dia de descanso (conta patinhas) e "hoje não" (sem avisos de competição). Só o dia de hoje (± 1). */
+social.post('/copa/dia', (c) =>
+  asMe(c, async (db, me) => {
+    const body = z.object({ day: cupDayParam, rest: z.boolean().optional(), quiet: z.boolean().optional() }).safeParse(await c.req.json().catch(() => null));
+    if (!body.success) throw invalid('Dia inválido.');
+    const day = await nearDay(db, body.data.day);
+    if (day !== body.data.day) throw invalid('Só dá para marcar o dia de hoje.');
+    await db.query(
+      `INSERT INTO cup_flags (user_id, day, rest, quiet) VALUES ($1, $2, coalesce($3, false), coalesce($4, false))
+       ON CONFLICT (user_id, day) DO UPDATE SET rest = coalesce($3, cup_flags.rest), quiet = coalesce($4, cup_flags.quiet)`,
+      [me.id, day, body.data.rest ?? null, body.data.quiet ?? null],
+    );
+    return c.json({ ok: true });
+  }),
+);
+
+const weekDaysEnd = (start: string) => {
+  const t = new Date(`${start}T12:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + 6);
+  return t.toISOString().slice(0, 10);
+};
 // ---------- Turma (até 4 amigos, missões em comum) ----------
 
 const dayParam = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);

@@ -11,6 +11,8 @@ import type { Comment, Duo, Feed, FriendState, Gift, Group, GroupChallenge, Post
 import { TEAM_MAX, TEAM_MAX_PLUS, TEAM_MISSIONS_MAX, dayComplete, isTeamMission, teamStreak } from '../../shared/team';
 import { postKey } from './types';
 import { duoBest, duoBoth, duoStreak, duoWeek } from '../../shared/duo';
+import { daysLeft, emptyDay, prevWeek, prizesOf, standings, weekDays, weekPoints, weekStart, type CopaDay } from '../../shared/copa';
+import type { CopaView } from './types';
 
 /** Regras de acesso declaradas na publicação (ver scripts/artifact.mjs). */
 export const DB_RULES = [
@@ -56,6 +58,8 @@ interface SocialDoc {
   duoDays?: Record<string, string[]>;
   /** Último dia em que cutucou o amigo. */
   duoNudged?: string;
+  /** Copa: dias marcados como descanso. */
+  copaRest?: string[];
 }
 interface TeamDoc {
   id: string;
@@ -420,6 +424,42 @@ export function createArtifactSocial(db: Db, myId: string): SocialApi {
         .filter(({ p }) => p && p.ranked !== false && p.stats)
         .map(({ id, p }) => ({ userId: id, name: p.name, pet: p.pet, me: id === myId, ...p.stats! }));
       return { rows, optedOut: false };
+    },
+    async copa(day) {
+      const [st, socialDocs] = await Promise.all([state(), all<SocialDoc>('social')]);
+      const me = st.profiles[myId];
+      if (!me) return { copa: null, optedOut: false };
+      if (me.ranked === false) return { copa: null, optedOut: true };
+      const ids = [myId, ...st.friends.filter((id) => st.profiles[id]?.ranked !== false)].slice(0, 30);
+      const daysOf = (id: string): Record<string, CopaDay> => {
+        const out: Record<string, CopaDay> = { ...(st.profiles[id]?.copa ?? {}) };
+        const doc = socialDocs[id];
+        for (const v of doc?.visits ?? []) out[v.day] = { ...(out[v.day] ?? emptyDay()), carinho: true, presenca: true };
+        for (const r of doc?.copaRest ?? []) out[r] = { ...(out[r] ?? emptyDay()), descanso: true, presenca: true };
+        return out;
+      };
+      const board = (start: string, upTo: string) =>
+        standings(ids.map((id) => ({ userId: id, name: st.profiles[id].name, pet: st.profiles[id].pet, me: id === myId, days: weekPoints(daysOf(id), start, upTo) })));
+      const start = weekStart(day);
+      const last = prevWeek(start);
+      const lastRows = board(last, weekDays(last)[6]);
+      const copa: CopaView = {
+        week: start,
+        day,
+        daysLeft: daysLeft(day),
+        rows: board(start, day),
+        today: daysOf(myId)[day] ?? emptyDay(),
+        last: { week: last, rows: lastRows, prizes: prizesOf(lastRows, myId) },
+      };
+      return { copa, optedOut: false };
+    },
+    async copaDay(day, flags) {
+      if (flags.rest === undefined) return; // a página de teste não manda avisos
+      const doc = await mySocial();
+      const rest = new Set(doc.copaRest ?? []);
+      if (flags.rest) rest.add(day);
+      else rest.delete(day);
+      await write(`social/${myId}`, { ...doc, copaRest: [...rest].sort().slice(-30) });
     },
     team: (day) => teamView(day),
     async createTeam(t, day) {

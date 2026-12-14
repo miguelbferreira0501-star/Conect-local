@@ -136,3 +136,21 @@ export function StickerChat({ size = 44 }: P) {
     </svg>
   );
 }
+
+/** Troféu da Copa dos Lumbis (com uma patinha no meio). */
+export function StickerTrophy({ size = 44 }: P) {
+  return (
+    <svg {...box(size)}>
+      <path d="M17 16h-6c0 9 4 15 11 16M47 16h6c0 9-4 15-11 16" fill="none" stroke="#f0a51c" strokeWidth="4.5" strokeLinecap="round" />
+      <path d="M16 10h32v10c0 11-7 19-16 19s-16-8-16-19Z" fill="#ffc93d" />
+      <path d="M20 13h5v9c0 6 2 10 5 13-6-1-10-7-10-15Z" fill="#ffe28a" />
+      <rect x="28" y="38" width="8" height="8" fill="#f0a51c" />
+      <rect x="19" y="45" width="26" height="9" rx="3.5" fill="#9a6440" />
+      <rect x="24" y="47.5" width="16" height="4" rx="2" fill="#c98a5a" />
+      <circle cx="32" cy="24" r="4" fill="#fff6d6" />
+      <circle cx="26.5" cy="18.5" r="2" fill="#fff6d6" />
+      <circle cx="32" cy="16.5" r="2" fill="#fff6d6" />
+      <circle cx="37.5" cy="18.5" r="2" fill="#fff6d6" />
+    </svg>
+  );
+}

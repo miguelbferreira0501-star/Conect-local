@@ -1,6 +1,8 @@
 // Economia do jogo no servidor: carteira, ganhos com limites, compras e baús.
 // O servidor nunca confia no app para XP, diamantes, itens, sorteios ou arenas:
 // recalcula tudo com o motor do jogo (web/src/shared/game) e guarda no banco.
+import { cupWeek } from '../lib/copa';
+import { prevWeek, prizesOf, weekDays, weekStart } from '../../../web/src/shared/copa';
 import { randomInt } from 'node:crypto';
 import { Hono } from 'hono';
 import type pg from 'pg';
@@ -157,6 +159,7 @@ const sourceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('viagem'), date: day }),
   z.object({ kind: z.literal('temporada-plus'), month: z.string().regex(/^\d{4}-\d{2}$/), tier: z.number().int().min(0).max(SEASON_PLUS.length - 1) }),
   z.object({ kind: z.literal('jogo'), game: z.enum(GAMES), n: z.number().int().min(1).max(JOGO.perDay), stars: z.number().int().min(1).max(3), date: day }),
+  z.object({ kind: z.literal('copa'), week: day, prize: z.enum(['ouro', 'prata', 'bronze', 'presenca']) }),
 ]);
 const opSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('grant'), src: sourceSchema }),
@@ -244,6 +247,15 @@ async function trusted(db: pg.PoolClient, userId: string, src: Source, cfg: Game
       // Jogos do Plus só pagam com Plus ativo. O teto de partidas por dia já vem do número da partida (n).
       if (PLUS_GAMES.includes(src.game) && !(await isPremium(db, userId))) return null;
       return src;
+    }
+    case 'copa': {
+      // Prêmio da Copa da semana que acabou: o servidor refaz o placar e confere o lugar ou a presença.
+      const thisWeek = weekStart(utcDay(0));
+      const ok = [prevWeek(thisWeek), prevWeek(weekStart(utcDay(-1))), prevWeek(weekStart(utcDay(1)))];
+      if (!ok.includes(src.week)) return null;
+      const end = weekDays(src.week)[6];
+      const { rows } = await cupWeek(db, src.week, end, userId);
+      return prizesOf(rows, userId).includes(src.prize) ? src : null;
     }
     case 'nivel':
     case 'arena':

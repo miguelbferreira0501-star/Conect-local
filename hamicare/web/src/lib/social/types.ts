@@ -2,6 +2,7 @@
 // armazenamento compartilhado da página publicada no Claude (link de teste).
 import type { House, Outfit, PetMood } from '../../types';
 import type { ReactionId } from '../../shared/moderation';
+import type { CopaDay, CopaPlayer, CopaPrize } from '../../shared/copa';
 
 /** O que os amigos veem do Lumbi: nunca o peso. */
 export interface PublicPet {
@@ -32,6 +33,8 @@ export interface Profile {
   ranked?: boolean;
   /** Números do ranking (só na página de teste; no servidor quem calcula é ele). Nunca peso. */
   stats?: RankStats;
+  /** Copa dos Lumbis: o que fez em cada dia (só na página de teste; no servidor quem calcula é ele). */
+  copa?: Record<string, CopaDay>;
   updatedAt: number;
 }
 
@@ -178,6 +181,19 @@ export interface Feed {
 export type ReportTarget = { type: 'post' | 'comment' | 'user'; id: string; userId: string };
 export type CommentResult = { ok: true } | { ok: false; reason: string };
 
+/** Copa dos Lumbis vista por você: placar da semana, o seu dia e o resultado da semana passada. */
+export interface CopaView {
+  /** Segunda-feira da semana. */
+  week: string;
+  day: string;
+  /** Dias até domingo (0 = hoje é a final). */
+  daysLeft: number;
+  rows: CopaPlayer<PublicPet>[];
+  /** O que você já fez hoje (para mostrar o que ainda vale patinhas). */
+  today: CopaDay;
+  last: { week: string; rows: CopaPlayer<PublicPet>[]; prizes: CopaPrize[] };
+}
+
 export const postKey = (p: Pick<Post, 'authorId' | 'id'>) => `${p.authorId}:${p.id}`;
 
 export interface SocialApi {
@@ -241,4 +257,8 @@ export interface SocialApi {
   duoCheckin(day: string, done: boolean): Promise<Duo | null>;
   /** Cutucar o amigo (uma vez por dia). */
   nudgeDuo(day: string): Promise<'ok' | 'limite' | 'ja-fez'>;
+  /** Copa dos Lumbis (null se você saiu do ranking). */
+  copa(day: string): Promise<{ copa: CopaView | null; optedOut: boolean }>;
+  /** Marca hoje como descanso (vale patinhas) ou "hoje não" (sem avisos de competição). */
+  copaDay(day: string, flags: { rest?: boolean; quiet?: boolean }): Promise<void>;
 }
