@@ -15,6 +15,7 @@ import { refLink, shareOut } from '../../lib/shareOut';
 import { COPA, PRIZE_LABEL, gapAhead, weekDays, type CopaPlayer } from '../../shared/copa';
 import type { CopaView, PublicPet, SocialApi } from '../../lib/social/types';
 import { Avatar } from './Post';
+import { BigTrophy, Confetti, NextBar, Stat, WeekPills } from './CopaArt';
 import { RankingTab } from './Ranking';
 
 type Row = CopaPlayer<PublicPet>;
@@ -329,42 +330,69 @@ export function CopaResult({ copa, open, onClose }: { copa: CopaView; open?: boo
   if (!isOpen || !me) return null;
   return (
     <Modal open={isOpen} onClose={close} label="Resultado da Copa dos Lumbis">
-      <div className="copa-result grid gap-3 text-center">
-        <p className="copa-eyebrow justify-center">
-          <Glyph e="🏆" size={18} /> Copa dos Lumbis
-        </p>
-        <h2 className="font-display text-[22px] font-black">
-          {last.rows.length < 2 ? 'Sua semana de cuidado' : me.place === 1 ? 'Você ganhou a Copa!' : me.place <= 3 ? `Você ficou em ${me.place}º lugar!` : 'A Copa da semana acabou!'}
-        </h2>
-        <p className="text-[13px] text-muted">
-          Semana de {ddmm(last.week)} a {ddmm(weekDays(last.week)[6])} · você fez {patinhas(me.total)} em {me.days.filter((n) => n > 0).length} dias
-        </p>
-        {last.rows.length > 1 && <Podium rows={last.rows} big />}
-        {last.prizes.length > 0 && (
-          <ul className="grid gap-1.5">
-            {last.prizes.map((p) => (
-              <li key={p} className="copa-prize">
-                <Glyph e={p === 'ouro' ? '🥇' : p === 'prata' ? '🥈' : p === 'bronze' ? '🥉' : '💛'} size={24} />
-                <span className="min-w-0 flex-1 text-left font-bold">{PRIZE_LABEL[p]}</span>
-                <span className="inline-flex items-center gap-1 font-black">
-                  <Seed size={13} /> {COPA.premios[p]}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {last.rows.length > 1 && me.place > 3 && <p className="text-[14px]">Toda segunda começa do zero. Esta semana o pódio pode ser seu!</p>}
-        {pending.length > 0 ? (
-          <button className="btn btn-primary" onClick={claim}>
-            Pegar prêmios
-          </button>
-        ) : null}
-        <button className="btn btn-soft" onClick={share}>
-          <Share2 size={16} /> Compartilhar e desafiar amigos
+      <div className="copa-sheet copa-result">
+        <button className="copa-x" onClick={close} aria-label="Fechar">
+          <X size={18} strokeWidth={3} />
         </button>
-        <button className="btn btn-ghost btn-sm" onClick={close}>
-          Fechar
-        </button>
+        <div className="copa-hero2 is-gray">
+          <Confetti />
+          <BigTrophy size={128} />
+        </div>
+        <div className="copa-body">
+          <h2 className="copa-title">
+            {last.rows.length < 2 ? 'Sua semana de cuidado' : me.place === 1 ? 'Você ganhou a Copa! 🎉' : me.place <= 3 ? `Você ficou em ${me.place}º lugar! 🎉` : 'A Copa da semana acabou!'}
+          </h2>
+          <p className="copa-lead">
+            {last.rows.length > 1 && me.place > 3
+              ? 'Toda segunda começa do zero. Esta semana o pódio pode ser seu!'
+              : `Você se cuidou em ${me.days.filter((n) => n > 0).length} dias da semana de ${ddmm(last.week)} a ${ddmm(weekDays(last.week)[6])}. Cada patinha contou!`}
+          </p>
+          <p className="copa-label">Detalhes da semana</p>
+          <Stat wide icon="🐾" color="#ff8a3d" label="Patinhas" value={me.total} />
+          <div className="copa-stats-2">
+            <Stat icon="📅" color="#38aee0" label="Dias" value={`${me.days.filter((n) => n > 0).length} de 7`} />
+            <Stat icon="🏆" color="#d94bd0" label="Posição" value={last.rows.length > 1 ? `${me.place}º de ${last.rows.length}` : '—'} />
+          </div>
+          {last.prizes.length > 0 && (
+            <>
+              <p className="copa-label">Seus prêmios</p>
+              {last.prizes.map((p) => (
+                <Stat
+                  key={p}
+                  wide
+                  icon={p === 'ouro' ? '🥇' : p === 'prata' ? '🥈' : p === 'bronze' ? '🥉' : '💛'}
+                  color={p === 'presenca' ? '#45be76' : '#f2b705'}
+                  label={PRIZE_LABEL[p]}
+                  value={
+                    <span className="inline-flex items-center gap-1">
+                      <Seed size={14} /> {COPA.premios[p]}
+                    </span>
+                  }
+                />
+              ))}
+            </>
+          )}
+          <div className="copa-actions">
+            {pending.length > 0 ? (
+              <button className="copa-btn-dark" onClick={claim}>
+                Pegar prêmios
+              </button>
+            ) : (
+              <button className="copa-btn-dark" onClick={share}>
+                Compartilhar <Share2 size={16} />
+              </button>
+            )}
+            {pending.length > 0 ? (
+              <button className="copa-btn-line" onClick={share}>
+                Compartilhar
+              </button>
+            ) : (
+              <button className="copa-btn-line" onClick={close}>
+                Fechar
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </Modal>
   );
@@ -455,10 +483,10 @@ export function CopaRailButton({ onOpen, onInvite }: { onOpen: () => void; onInv
           <div className="copa-pop-wrap">
             <div className="copa-pop-bg" onClick={() => setOpen(false)} />
             <div className="copa-pop" role="dialog" aria-label="Copa dos Lumbis" style={{ top: rect.top, right: Math.max(8, window.innerWidth - rect.left + 10) }}>
-              <button className="copa-pop-x" onClick={() => setOpen(false)} aria-label="Fechar">
+              <button className="copa-x" onClick={() => setOpen(false)} aria-label="Fechar">
                 <X size={18} strokeWidth={3} />
               </button>
-              <CopaHomeCard noResult view={data!.copa!} onOpen={() => (setOpen(false), onOpen())} onInvite={onInvite && (() => (setOpen(false), onInvite()))} />
+              <CopaPanel copa={data!.copa!} onOpen={() => (setOpen(false), onOpen())} onInvite={() => (setOpen(false), (onInvite ?? onOpen)())} />
             </div>
           </div>,
           document.body,
@@ -474,39 +502,97 @@ export function CopaRailButton({ onOpen, onInvite }: { onOpen: () => void; onInv
               onClick={() => (closeTip(), setOpen(true))}
               aria-hidden="true"
             />
-            <div className="copa-tip" style={{ top: rect.bottom + 16, right: Math.max(12, window.innerWidth - rect.right - 6) }}>
+            <div className="copa-tip copa-sheet" style={{ top: rect.bottom + 16, right: Math.max(12, window.innerWidth - rect.right - 6) }}>
               <span className="copa-tip-arrow" style={{ right: Math.max(18, rect.width / 2 - 4) }} aria-hidden="true" />
-              <span className="copa-tip-new">Novidade</span>
-              <div className="copa-tip-art" aria-hidden="true">
-                <span className="copa-tip-pet is-2">
-                  <Hamster fur="chocolate" size={56} idle={false} neutral label="" />
-                </span>
-                <span className="copa-tip-pet is-1">
-                  <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={70} idle={false} neutral label="" />
-                  <i>🏆</i>
-                </span>
-                <span className="copa-tip-pet is-3">
-                  <Hamster fur="cinza" size={52} idle={false} neutral label="" />
-                </span>
+              <div className="copa-hero2">
+                <Confetti />
+                <span className="copa-tip-new">Novidade</span>
+                <BigTrophy size={112} />
               </div>
-              <h2>Copa dos Lumbis</h2>
-              <p>Toda semana você e seus amigos disputam quem se cuida mais. Cada missão vale patinhas, e quem aparece todos os dias sobe no pódio.</p>
-              <ul>
-                <li>🐾 Até 100 patinhas por dia</li>
-                <li>🏆 Troféu e diamantes para o pódio</li>
-                <li>💛 Prêmio para quem aparece 5 dias</li>
-              </ul>
-              <button className="copa-tip-go" onClick={() => (closeTip(), setOpen(true))}>
-                Ver o meu pódio
-              </button>
-              <button className="copa-tip-later" onClick={closeTip}>
-                Depois
-              </button>
+              <div className="copa-body">
+                <h2 className="copa-title">Copa dos Lumbis</h2>
+                <p className="copa-lead">Toda semana você e seus amigos disputam quem se cuida mais. Quem aparece todos os dias sobe no pódio!</p>
+                <p className="copa-label">Como funciona</p>
+                <Stat wide icon="🐾" color="#ff8a3d" label="Cada missão vale patinhas" value="Até 100 por dia" />
+                <div className="copa-stats-2">
+                  <Stat icon="🏆" color="#f2b705" label="Pódio" value="Troféu + 💎" />
+                  <Stat icon="💛" color="#45be76" label="5 dias" value="Prêmio" />
+                </div>
+                <div className="copa-actions">
+                  <button className="copa-btn-dark" onClick={() => (closeTip(), setOpen(true))}>
+                    Ver meu pódio <ChevronRight size={16} strokeWidth={3} />
+                  </button>
+                  <button className="copa-btn-line" onClick={closeTip}>
+                    Depois
+                  </button>
+                </div>
+              </div>
             </div>
           </div>,
           document.body,
         )}
       {createPortal(<CopaResult copa={data!.copa!} />, document.body)}
     </>
+  );
+}
+
+/** O pódio que abre no troféu: posição grande, a semana em pílulas, a barra até o próximo e os detalhes. */
+function CopaPanel({ copa: c, onOpen, onInvite }: { copa: CopaView; onOpen: () => void; onInvite: () => void }) {
+  const me = c.rows.find((r) => r.me);
+  const todayIdx = weekDays(c.week).indexOf(c.day);
+  if (!me || c.rows.length < 2) {
+    return (
+      <div className="copa-sheet">
+        <div className="copa-hero2">
+          <Confetti />
+          <BigTrophy size={104} />
+        </div>
+        <div className="copa-body">
+          <h2 className="copa-title">Quem se cuida mais ganha!</h2>
+          <p className="copa-lead">Chame seus amigos para a Copa dos Lumbis: toda semana tem pódio, troféu e diamantes.</p>
+          {me && <WeekPills days={me.days} today={todayIdx} />}
+          <div className="copa-actions">
+            <button className="copa-btn-dark" onClick={onInvite}>
+              Desafiar amigos <ChevronRight size={16} strokeWidth={3} />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const ahead = gapAhead(c.rows, me.userId);
+  const target = ahead ? c.rows.find((r) => r.name === ahead.name && r.total > me.total) : null;
+  return (
+    <div className="copa-sheet">
+      <div className="copa-hero2 is-warm">
+        <Confetti />
+        <span className="copa-place">
+          <BigTrophy size={70} />
+          <b>{me.place}º</b>
+        </span>
+        <small className="copa-place-sub">
+          lugar entre {c.rows.length} · {endsText(c.daysLeft).toLowerCase()}
+        </small>
+      </div>
+      <div className="copa-body">
+        <WeekPills days={me.days} today={todayIdx} />
+        {target ? (
+          <NextBar mine={me.total} target={target.total} targetName={target.name} />
+        ) : (
+          <p className="copa-lead">{me.total > 0 ? 'Você está em 1º lugar! Continue aparecendo todo dia. 👑' : 'Faça uma missão para entrar no placar!'}</p>
+        )}
+        <p className="copa-label">Detalhes da semana</p>
+        <div className="copa-stats-2">
+          <Stat icon="🐾" color="#ff8a3d" label="Patinhas" value={me.total} />
+          <Stat icon="📅" color="#38aee0" label="Dias" value={`${me.days.filter((n) => n > 0).length} de 7`} />
+        </div>
+        <Podium rows={c.rows} />
+        <div className="copa-actions">
+          <button className="copa-btn-dark" onClick={onOpen}>
+            Ver placar completo <ChevronRight size={16} strokeWidth={3} />
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

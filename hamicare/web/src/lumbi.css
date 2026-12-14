@@ -1545,10 +1545,6 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .copa-pop-wrap { position: fixed; inset: 0; z-index: 70; }
 .copa-pop-bg { position: absolute; inset: 0; background: rgba(30, 22, 50, 0.28); animation: copa-fade 180ms ease-out; }
 .copa-pop { position: absolute; width: min(330px, calc(100vw - 96px)); transform-origin: 100% 0; animation: copa-pop 260ms cubic-bezier(0.23, 1, 0.32, 1); }
-.copa-pop .copa-card { box-shadow: 0 0 0 1.5px #e8a915, 0 6px 0 1.5px #d39408, 0 18px 40px rgba(40, 20, 0, 0.35); }
-.copa-pop .copa-card-head { padding-right: 30px; }
-.copa-pop .copa-card.is-invite .copa-card-top { padding-right: 24px; }
-.copa-pop-x { position: absolute; top: 10px; right: 10px; z-index: 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.75); color: #8a5a00; }
 @keyframes copa-pop { from { opacity: 0; transform: scale(0.85) translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes copa-fade { from { opacity: 0; } to { opacity: 1; } }
 
@@ -1557,22 +1553,69 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .copa-tip-ring { position: absolute; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%; cursor: pointer;
   box-shadow: 0 0 0 4px #ffc43d, 0 0 0 9999px rgba(26, 18, 48, 0.62); animation: copa-ring 1.6s ease-in-out infinite; }
 @keyframes copa-ring { 0%, 100% { box-shadow: 0 0 0 4px #ffc43d, 0 0 0 9999px rgba(26, 18, 48, 0.62); } 50% { box-shadow: 0 0 0 9px rgba(255, 196, 61, 0.55), 0 0 0 9999px rgba(26, 18, 48, 0.62); } }
-.copa-tip { position: absolute; width: min(320px, calc(100vw - 24px)); display: grid; gap: 8px; padding: 18px 18px 14px; border-radius: 28px; text-align: center; color: #4a2a00;
-  background: radial-gradient(100% 70% at 50% 0%, #fff7d1 0%, #ffffff 70%); box-shadow: 0 0 0 3px #ffc43d, 0 18px 40px rgba(0, 0, 0, 0.3); animation: copa-pop 380ms 80ms cubic-bezier(0.23, 1, 0.32, 1) both; transform-origin: 90% 0; }
-.copa-tip-arrow { position: absolute; top: -10px; width: 20px; height: 20px; border-radius: 4px; background: #fff7d1; transform: rotate(45deg); box-shadow: -3px -3px 0 0 #ffc43d; }
-.copa-tip-new { justify-self: center; padding: 3px 12px; border-radius: 999px; background: #ff6f91; color: #fff; font: 900 12px/1.4 var(--font-display, inherit); letter-spacing: 0.08em; text-transform: uppercase; box-shadow: 0 3px 0 #d94b70; }
-.copa-tip-art { display: flex; justify-content: center; align-items: flex-end; gap: 2px; height: 92px; margin: 2px 0 -4px; }
-.copa-tip-pet { position: relative; display: grid; place-items: end center; }
-.copa-tip-pet::after { content: ''; position: absolute; bottom: -4px; left: 50%; width: 70%; height: 8px; border-radius: 50%; background: rgba(160, 100, 0, 0.18); transform: translateX(-50%); }
-.copa-tip-pet.is-1 { z-index: 1; animation: copa-hop 1.4s ease-in-out infinite; }
-.copa-tip-pet.is-1 i { position: absolute; top: -10px; right: -12px; font-size: 26px; font-style: normal; transform: rotate(12deg); }
-@keyframes copa-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-.copa-tip h2 { font-family: var(--font-display, inherit); font-size: 23px; font-weight: 900; line-height: 1.1; color: #2b2240; }
-.copa-tip p { font-size: 14.5px; font-weight: 700; line-height: 1.35; color: #5d4a2a; }
-.copa-tip ul { display: grid; gap: 5px; margin: 2px 0 4px; text-align: left; }
-.copa-tip li { padding: 7px 12px; border-radius: 14px; background: #fff4cc; font-size: 13.5px; font-weight: 800; }
-.copa-tip-go { padding: 13px 18px; border-radius: 999px; background: #ffc43d; color: #4a2a00; font: 900 17px/1.2 var(--font-display, inherit); box-shadow: 0 5px 0 #d39408; transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
-.copa-tip-go:active { transform: translateY(4px); box-shadow: 0 1px 0 #d39408; }
-.copa-tip-later { padding: 6px; color: #9a7a50; font-size: 14px; font-weight: 800; }
+.copa-tip { position: absolute; width: min(330px, calc(100vw - 24px)); animation: copa-pop 380ms 80ms cubic-bezier(0.23, 1, 0.32, 1) both; transform-origin: 90% 0; }
+.copa-tip-arrow { position: absolute; top: -8px; z-index: 2; width: 20px; height: 20px; border-radius: 4px; background: #fff6d6; transform: rotate(45deg); }
+.copa-tip-new { position: absolute; top: 14px; left: 50%; z-index: 2; translate: -50% 0; padding: 3px 12px; border-radius: 999px; background: #ff6f91; color: #fff; font: 900 12px/1.4 var(--font-display, inherit); letter-spacing: 0.08em; text-transform: uppercase; box-shadow: 0 3px 0 #d94b70; }
 @media (prefers-reduced-motion: reduce) { .copa-tip-ring, .copa-tip-pet.is-1, .copa-tip, .copa-pop { animation: none; } }
-.copa-pop .copa-eyebrow { white-space: nowrap; font-size: 11.5px; letter-spacing: 0.04em; }
+
+/* Estilo "conquista" (referências do miguel): cartão branco, herói com confete e troféu brilhante,
+   título grande, blocos de detalhes com bolinha colorida e botões em pílula (escuro + contorno). */
+.copa-sheet { position: relative; overflow: hidden; border-radius: 30px; background: #fff; color: #1f1b2d; box-shadow: 0 20px 50px rgba(20, 12, 40, 0.35); text-align: left; }
+.copa-hero2 { position: relative; display: grid; place-items: center; padding: 26px 0 10px; background: linear-gradient(180deg, #fff3c4 0%, #fff9e6 70%, #fff 100%); }
+.copa-hero2.is-gray { background: linear-gradient(180deg, #f1f0f4 0%, #f7f6f9 70%, #fff 100%); padding-top: 30px; }
+.copa-hero2.is-warm { padding: 18px 0 6px; background: linear-gradient(180deg, #ffb24c 0%, #ffd27a 55%, #fff 100%); }
+.copa-trophy { position: relative; z-index: 1; filter: drop-shadow(0 8px 10px rgba(160, 100, 0, 0.25)); }
+.copa-confetti { position: absolute; inset: 0; pointer-events: none; }
+.copa-confetti i { position: absolute; border-radius: 2px; opacity: 0.9; animation: copa-sway 2.4s ease-in-out infinite alternate; }
+@keyframes copa-sway { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(5px) rotate(18deg); } }
+.copa-body { display: grid; gap: 10px; padding: 4px 18px 18px; }
+.copa-title { text-align: center; font-family: var(--font-display, inherit); font-size: 25px; font-weight: 900; line-height: 1.12; letter-spacing: -0.01em; color: #1f1b2d; }
+.copa-lead { text-align: center; font-size: 14.5px; font-weight: 600; line-height: 1.4; color: #6b6578; }
+.copa-label { margin-top: 4px; font-size: 14px; font-weight: 800; color: #1f1b2d; }
+.copa-stat { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 18px; background: #f7f5fb; }
+.copa-stat.is-wide { background: color-mix(in srgb, var(--c) 9%, #fff); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 18%, #fff); }
+.copa-stat-ico { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--c); font-size: 16px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, #fff); }
+.copa-stat small { display: block; font-size: 12px; font-weight: 700; color: #8a8496; }
+.copa-stat b { display: block; font-size: 17px; font-weight: 900; color: #1f1b2d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.copa-stats-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.copa-actions { display: flex; gap: 8px; margin-top: 6px; }
+.copa-btn-dark { flex: 1.3; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 14px 16px; border-radius: 999px; background: #1f1b2d; color: #fff; font-size: 15px; font-weight: 800; transition: transform 120ms ease-out; }
+.copa-btn-line { flex: 1; padding: 13px 14px; border-radius: 999px; background: #fff; color: #1f1b2d; font-size: 15px; font-weight: 800; box-shadow: inset 0 0 0 1.5px #e3dfea; transition: transform 120ms ease-out; }
+.copa-btn-dark:active, .copa-btn-line:active { transform: scale(0.97); }
+.copa-x { position: absolute; top: 12px; right: 12px; z-index: 3; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #1f1b2d; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+.copa-place { position: relative; z-index: 1; display: flex; align-items: center; gap: 2px; }
+.copa-place b { font-family: var(--font-display, inherit); font-size: 64px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 3px 0 #e07a10, 0 8px 18px rgba(200, 100, 0, 0.35); }
+.copa-place-sub { position: relative; z-index: 1; margin-top: 2px; font-size: 13.5px; font-weight: 800; color: #b35c00; }
+.copa-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; padding: 10px; border-radius: 20px; box-shadow: inset 0 0 0 1.5px #ffd9b0; background: #fffaf4; }
+.copa-day { display: grid; justify-items: center; gap: 4px; }
+.copa-day small { font-size: 11.5px; font-weight: 800; color: #b0a9bd; }
+.copa-day.is-today small { color: #ff7a1a; }
+.copa-day-pill { display: grid; place-items: center; width: 100%; height: 38px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px #ece8f2; font-size: 16px; }
+.copa-day-pill.is-on { background: linear-gradient(180deg, #ffb24c, #ff8a3d); box-shadow: 0 3px 0 #e06a10; }
+.copa-day-pill.is-future { opacity: 0.55; }
+.copa-day.is-today .copa-day-pill:not(.is-on) { box-shadow: inset 0 0 0 2px #ff8a3d; }
+.copa-next { display: grid; gap: 6px; }
+.copa-next-bar { position: relative; height: 16px; border-radius: 999px; background: #2b2148; }
+.copa-next-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #ff5fa2, #ff8a3d); }
+.copa-next-bar i span, .copa-next-bar em { position: absolute; top: 50%; translate: 0 -50%; font-size: 10px; font-weight: 900; font-style: normal; color: #fff; }
+.copa-next-bar i span { right: 7px; }
+.copa-next-bar em { right: 8px; color: #cfc6ef; }
+.copa-next p { text-align: center; font-size: 14px; font-weight: 700; color: #6b6578; }
+.copa-next p b { color: #ff6a1a; }
+.copa-sheet .copa-podium { padding: 2px 0 0; }
+.copa-sheet .copa-block { background: #f7f5fb; }
+.copa-sheet .copa-step.place-1 .copa-block { background: #fff4cc; }
+.copa-pop .copa-sheet { max-height: calc(100vh - 90px); overflow-y: auto; }
+.copa-result.copa-sheet { box-shadow: none; border-radius: 28px; }
+@media (prefers-reduced-motion: reduce) { .copa-confetti i { animation: none; } }
+.copa-tip.copa-sheet { position: absolute; overflow: visible; }
+.copa-tip .copa-hero2 { border-radius: 30px 30px 0 0; overflow: hidden; }
+.copa-tip .copa-tip-arrow { background: #fff3c4; }
+/* Topo da aba Copa no mesmo estilo */
+.copa-hero { color: #1f1b2d; background: linear-gradient(180deg, #ffb24c 0%, #ffd27a 40%, #fff 100%); box-shadow: 0 6px 18px rgba(40, 20, 60, 0.08); }
+.copa-hero h2 { color: #1f1b2d; font-size: 23px; }
+.copa-hero .copa-eyebrow { color: #a24f00; }
+.copa-hero .copa-sub { color: #6b6578; }
+.copa-hero .copa-block { background: #f7f5fb; }
+.copa-hero .copa-step.place-1 .copa-block { background: #fff4cc; }
+.copa-hero .copa-headline { background: #1f1b2d; color: #fff; border-radius: 999px; font-size: 14px; }
