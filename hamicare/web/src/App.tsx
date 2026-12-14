@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DuoSync } from './components/Duo';
 import { CopaSync } from './components/CopaSync';
+import { BackButton } from './components/BackButton';
 import { RecapScreen } from './components/Recap';
 import { recapDue, recapPick } from './lib/recap';
 import { MoodCheckinHost } from './components/MoodCheckin';
@@ -292,6 +293,7 @@ export default function App() {
       <GuardianHost />
       <DuoSync />
       <CopaSync />
+      <BackButton atHome={tab === 'inicio'} goHome={() => go('inicio')} />
       {recap && <RecapScreen month={recap} onClose={() => setRecap(null)} />}
       <UpdateNotice blocked={showWelcome || needAccount || !!current || !!recap} />
       <Toaster />
