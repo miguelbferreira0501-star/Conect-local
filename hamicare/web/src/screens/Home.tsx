@@ -31,7 +31,7 @@ import { WALLPAPER_CSS } from '../components/Furniture';
 import { openCheckin } from '../components/MoodCheckin';
 import { WalletSheet } from './Collection';
 import { TeamHomeCard } from './social/Team';
-import { CopaHomeCard } from './social/Copa';
+import { CopaRailButton } from './social/Copa';
 import { pawGain } from '../lib/copa';
 import { socialBlocked } from '../lib/social';
 import { JourneyCard, useKcalPop } from '../components/Journey';
@@ -361,6 +361,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             {mailN > 0 && <span className="stk-badge">{mailN}</span>}
           </button>
           <div className="hr-rail">
+            {onCopa && <CopaRailButton onOpen={onCopa} onInvite={onInvite} />}
             {canChat && (
               <button
                 className="stk-btn"
@@ -470,7 +471,6 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
           </span>
         </button>
       </section>
-      {onCopa && <CopaHomeCard onOpen={onCopa} onInvite={onInvite} />}
       <PlusBanner onOpen={onPlus} />
       <TrekGo open={trekGo && !s.trek} onClose={() => setTrekGo(false)} onGo={() => (setTrekGo(false), startTrek() && setTrekStart(true))} />
       <DestinationSheet open={destOpen} onClose={() => setDestOpen(false)} />

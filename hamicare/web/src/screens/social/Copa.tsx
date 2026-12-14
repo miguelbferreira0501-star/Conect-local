@@ -1,8 +1,10 @@
 // Copa dos Lumbis: liga semanal só entre amigos (segunda a domingo). Cada dia vale até 100 patinhas, então
 // ganha quem aparece mais vezes. Só presença e cuidado: nunca peso, calorias, humor ou diário.
 // Aqui ficam o card do Início, a aba da Copa (em Lumbi) e o resultado da semana com os prêmios.
-import { useCallback, useEffect, useState } from 'react';
-import { ChevronRight, Share2 } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ChevronRight, Share2, X } from 'lucide-react';
+import { StickerTrophy } from '../../components/Stickers';
 import { Glyph } from '../../components/art';
 import { Hamster } from '../../components/Hamster';
 import { Empty, Modal, Seed, toast } from '../../components/ui';
@@ -81,11 +83,12 @@ function headline(c: CopaView): string {
 const endsText = (n: number) => (n === 0 ? 'Final hoje, domingo!' : n === 1 ? 'Termina amanhã' : `Faltam ${n} dias`);
 
 /** Card do Início: pódio da semana e quanto falta para passar o amigo da frente. Sem amigos, vira convite. */
-export function CopaHomeCard({ onOpen, onInvite }: { onOpen: () => void; onInvite?: () => void }) {
+export function CopaHomeCard({ onOpen, onInvite, noResult, view }: { onOpen: () => void; onInvite?: () => void; noResult?: boolean; view?: CopaView }) {
   const s = useApp();
   const { api } = useSocial();
   const blocked = socialBlocked(s) || !s.onboarded || s.privacy.ranking === false;
-  const { data } = useCopa(blocked ? null : api);
+  const fetched = useCopa(blocked || view ? null : api).data;
+  const data = view ? { copa: view, optedOut: false } : fetched;
   if (blocked || !api || !data || data.optedOut || !data.copa) return null;
   const c = data.copa;
   const me = c.rows.find((r) => r.me);
@@ -103,7 +106,7 @@ export function CopaHomeCard({ onOpen, onInvite }: { onOpen: () => void; onInvit
         <button className="copa-go" onClick={onInvite ?? onOpen}>
           Desafiar amigos
         </button>
-        <CopaResult copa={c} />
+        {!noResult && <CopaResult copa={c} />}
       </section>
     );
   }
@@ -128,7 +131,7 @@ export function CopaHomeCard({ onOpen, onInvite }: { onOpen: () => void; onInvit
           <ChevronRight size={20} className="shrink-0" />
         </div>
       </button>
-      <CopaResult copa={c} />
+      {!noResult && <CopaResult copa={c} />}
     </section>
   );
 }
@@ -364,5 +367,146 @@ export function CopaResult({ copa, open, onClose }: { copa: CopaView; open?: boo
         </button>
       </div>
     </Modal>
+  );
+}
+
+const TIP_KEY = 'hamicare:copa-dica-v1';
+const tipSeen = () => {
+  try {
+    return localStorage.getItem(TIP_KEY) === '1';
+  } catch {
+    return true;
+  }
+};
+const markTip = () => {
+  try {
+    localStorage.setItem(TIP_KEY, '1');
+  } catch {
+    /* sem armazenamento: só não lembra */
+  }
+};
+/** Alguma janela aberta (boas-vindas do dia, humor, comemoração)? A dica espera ela fechar. */
+const dialogOpen = () => !!document.querySelector('[aria-modal="true"]');
+
+/** Botão do troféu no trilho do Início. O pódio só aparece quando a pessoa toca. Na primeira vez depois da
+ *  atualização, uma dica aponta para o troféu e explica a Copa. O resultado da semana abre sozinho na segunda. */
+export function CopaRailButton({ onOpen, onInvite }: { onOpen: () => void; onInvite?: () => void }) {
+  const s = useApp();
+  const { api } = useSocial();
+  const blocked = socialBlocked(s) || !s.onboarded || s.privacy.ranking === false;
+  const { data } = useCopa(blocked ? null : api);
+  const btn = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const [tip, setTip] = useState(false);
+  const [rect, setRect] = useState<DOMRect | null>(null);
+  const ready = !blocked && !!api && !!data?.copa;
+
+  // Espera um pouco (e as outras janelas fecharem) antes de mostrar a dica.
+  useEffect(() => {
+    if (!ready || tipSeen()) return;
+    let n = 0;
+    const id = setInterval(() => {
+      n++;
+      if (n >= 2 && !dialogOpen()) {
+        clearInterval(id);
+        setTip(true);
+      }
+    }, 900);
+    return () => clearInterval(id);
+  }, [ready]);
+
+  useLayoutEffect(() => {
+    if (!open && !tip) return;
+    const upd = () => btn.current && setRect(btn.current.getBoundingClientRect());
+    upd();
+    window.addEventListener('resize', upd);
+    window.addEventListener('scroll', upd, true);
+    return () => {
+      window.removeEventListener('resize', upd);
+      window.removeEventListener('scroll', upd, true);
+    };
+  }, [open, tip]);
+
+  if (!ready) return null;
+  const me = data!.copa!.rows.find((r) => r.me);
+  const top = me && data!.copa!.rows.length > 1 && me.total > 0 && me.place <= 3;
+  const closeTip = () => (markTip(), setTip(false));
+
+  return (
+    <>
+      <button
+        ref={btn}
+        className={`stk-btn copa-rail ${open ? 'is-open' : ''}`}
+        onClick={() => {
+          if (tip) closeTip();
+          setOpen(!open);
+        }}
+        aria-label={`Copa dos Lumbis${me ? `: você está em ${me.place}º` : ''}`}
+        aria-expanded={open}
+      >
+        <span className="stk">
+          <StickerTrophy size={30} />
+        </span>
+        {top && <span className="copa-rail-badge">{me!.place}º</span>}
+      </button>
+      {open &&
+        rect &&
+        createPortal(
+          <div className="copa-pop-wrap">
+            <div className="copa-pop-bg" onClick={() => setOpen(false)} />
+            <div className="copa-pop" role="dialog" aria-label="Copa dos Lumbis" style={{ top: rect.top, right: Math.max(8, window.innerWidth - rect.left + 10) }}>
+              <button className="copa-pop-x" onClick={() => setOpen(false)} aria-label="Fechar">
+                <X size={18} strokeWidth={3} />
+              </button>
+              <CopaHomeCard noResult view={data!.copa!} onOpen={() => (setOpen(false), onOpen())} onInvite={onInvite && (() => (setOpen(false), onInvite()))} />
+            </div>
+          </div>,
+          document.body,
+        )}
+      {tip &&
+        rect &&
+        createPortal(
+          <div className="copa-tip-wrap" role="dialog" aria-modal="true" aria-label="Novidade: Copa dos Lumbis">
+            <div className="copa-tip-bg" onClick={closeTip} />
+            <span
+              className="copa-tip-ring"
+              style={{ left: rect.left + rect.width / 2, top: rect.top + rect.height / 2 }}
+              onClick={() => (closeTip(), setOpen(true))}
+              aria-hidden="true"
+            />
+            <div className="copa-tip" style={{ top: rect.bottom + 16, right: Math.max(12, window.innerWidth - rect.right - 6) }}>
+              <span className="copa-tip-arrow" style={{ right: Math.max(18, rect.width / 2 - 4) }} aria-hidden="true" />
+              <span className="copa-tip-new">Novidade</span>
+              <div className="copa-tip-art" aria-hidden="true">
+                <span className="copa-tip-pet is-2">
+                  <Hamster fur="chocolate" size={56} idle={false} neutral label="" />
+                </span>
+                <span className="copa-tip-pet is-1">
+                  <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={70} idle={false} neutral label="" />
+                  <i>🏆</i>
+                </span>
+                <span className="copa-tip-pet is-3">
+                  <Hamster fur="cinza" size={52} idle={false} neutral label="" />
+                </span>
+              </div>
+              <h2>Copa dos Lumbis</h2>
+              <p>Toda semana você e seus amigos disputam quem se cuida mais. Cada missão vale patinhas, e quem aparece todos os dias sobe no pódio.</p>
+              <ul>
+                <li>🐾 Até 100 patinhas por dia</li>
+                <li>🏆 Troféu e diamantes para o pódio</li>
+                <li>💛 Prêmio para quem aparece 5 dias</li>
+              </ul>
+              <button className="copa-tip-go" onClick={() => (closeTip(), setOpen(true))}>
+                Ver o meu pódio
+              </button>
+              <button className="copa-tip-later" onClick={closeTip}>
+                Depois
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
+      {createPortal(<CopaResult copa={data!.copa!} />, document.body)}
+    </>
   );
 }
