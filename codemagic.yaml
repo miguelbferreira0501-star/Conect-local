@@ -105,12 +105,22 @@ workflows:
         working_directory: hamicare/web
         script: npx cap sync android
       - name: Número da versão (cada envio para a Play precisa de um número maior)
-        # O número fica em app/build.gradle (versionCode/versionName). Para trocar sem mexer no código,
-        # crie APP_VERSION_CODE e APP_VERSION_NAME nas variáveis do Codemagic (elas passam por cima).
+        # O número fica em app/build.gradle (versionCode/versionName). APP_VERSION_CODE/APP_VERSION_NAME nas
+        # variáveis do Codemagic só valem se forem MAIORES que o do código: uma variável esquecida com um número
+        # velho não pode mais gerar um .aab que a Play recusa ("código de versão já foi usado").
         working_directory: hamicare/web/android
         script: |
-          echo "versionCode: ${APP_VERSION_CODE:-$(grep -o 'APP_VERSION_CODE") ?: "[0-9]*"' app/build.gradle | grep -o '[0-9]*')}"
-          echo "versionName: ${APP_VERSION_NAME:-$(grep -o 'APP_VERSION_NAME") ?: "[0-9.]*"' app/build.gradle | grep -o '[0-9][0-9.]*')}"
+          CODE_GRADLE=$(grep -o 'APP_VERSION_CODE") ?: "[0-9]*"' app/build.gradle | grep -o '[0-9][0-9]*')
+          NAME_GRADLE=$(grep -o 'APP_VERSION_NAME") ?: "[0-9.]*"' app/build.gradle | grep -o '[0-9][0-9.]*')
+          CODE="$CODE_GRADLE"; NAME="$NAME_GRADLE"
+          if [ -n "$APP_VERSION_CODE" ] && [ "$APP_VERSION_CODE" -gt "$CODE_GRADLE" ]; then
+            CODE="$APP_VERSION_CODE"; NAME="${APP_VERSION_NAME:-$NAME_GRADLE}"
+          elif [ -n "$APP_VERSION_CODE" ]; then
+            echo "Ignorando APP_VERSION_CODE=$APP_VERSION_CODE do Codemagic (menor ou igual ao do código, $CODE_GRADLE)."
+          fi
+          echo "APP_VERSION_CODE=$CODE" >> "$CM_ENV"
+          echo "APP_VERSION_NAME=$NAME" >> "$CM_ENV"
+          echo "Commit: $(git rev-parse --short HEAD) | versionCode: $CODE | versionName: $NAME"
       - name: Gerar o app assinado (.aab)
         working_directory: hamicare/web/android
         script: ./gradlew bundleRelease
