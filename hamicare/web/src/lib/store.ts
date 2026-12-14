@@ -1,4 +1,5 @@
 // Estado do Lumbi: salvo no aparelho (localStorage) e, com conta, no backup privado do servidor.
+import type { CopaPrize } from '../shared/copa';
 import { careDays, growthOf } from '../logic/growth';
 import { useSyncExternalStore } from 'react';
 import { AREA_GOAL, AREA_PLAN, areaOf, isWeightArea, type Area } from '../logic/areas';
@@ -1963,6 +1964,14 @@ export const teamRewardClaimed = (s: State, teamId: string, date: string) => !!s
 export function claimTeamReward(teamId: string, date: string): boolean {
   if (teamRewardClaimed(state, teamId, date)) return false;
   commit(grant(state, { kind: 'turma', id: teamId, date }));
+  return true;
+}
+
+/** Copa dos Lumbis: prêmio da semana que acabou (o servidor confere o lugar e a presença). */
+export const copaPrizeClaimed = (s: State, week: string, prize: CopaPrize) => !!s.game.paid[`copa:${week}:${prize}`];
+export function claimCopaPrize(week: string, prize: CopaPrize): boolean {
+  if (copaPrizeClaimed(state, week, prize)) return false;
+  commit(grant(state, { kind: 'copa', week, prize }));
   return true;
 }
 

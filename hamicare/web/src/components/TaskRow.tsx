@@ -67,13 +67,14 @@ export function TaskRow({ task, done, kcal, dir, sub, onToggle, onEdit, classNam
 /** Carimbo rápido ao concluir no Início: o botão vira "feito", dá um estalinho e sobe "+N" diamantes.
  *  Fica numa camada por cima da tela, então a tarefa continua saindo da lista na hora. */
 export function useDonePop() {
-  const [pops, setPops] = useState<{ id: number; x: number; y: number; n: number }[]>([]);
-  const pop = useCallback((el: Element | null, n: number) => {
+  const [pops, setPops] = useState<{ id: number; x: number; y: number; n: number; paw: number }[]>([]);
+  /** `paw`: patinhas da Copa dos Lumbis que a missão rendeu (0 = não mostra). */
+  const pop = useCallback((el: Element | null, n: number, paw = 0) => {
     if (!el) return;
     const r = el.getBoundingClientRect();
     const id = Date.now() + Math.random();
-    setPops((p) => [...p, { id, x: r.left + r.width / 2, y: r.top + r.height / 2, n }]);
-    setTimeout(() => setPops((p) => p.filter((x) => x.id !== id)), 1100);
+    setPops((p) => [...p, { id, x: r.left + r.width / 2, y: r.top + r.height / 2, n, paw }]);
+    setTimeout(() => setPops((p) => p.filter((x) => x.id !== id)), paw ? 1500 : 1100);
   }, []);
   const layer = (
     <div className="pointer-events-none fixed inset-0 z-[60]" aria-hidden="true">
@@ -91,6 +92,7 @@ export function useDonePop() {
               <Seed size={13} /> +{p.n}
             </span>
           )}
+          {p.paw > 0 && <span className="done-paw">🐾 +{p.paw} na Copa</span>}
         </span>
       ))}
     </div>

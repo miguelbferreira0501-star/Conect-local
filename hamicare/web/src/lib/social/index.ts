@@ -6,6 +6,7 @@ import { isMinor } from '../../logic/evolution';
 import { streakOf } from '../../logic/streak';
 import { addDays, dayKey } from '../util';
 import { currentArena, homeArenaOf } from '../store';
+import { copaDaysOf } from '../copa';
 import type { State } from '../../types';
 import { createArtifactSocial } from './artifact';
 import { createApiSocial, serverAvailable } from './api';
@@ -77,6 +78,7 @@ export function publicProfileOf(s: State): Omit<Profile, 'id' | 'code' | 'update
     arena: homeArenaOf(s),
     ranked: s.privacy.ranking !== false,
     stats: rankStatsOf(s),
+    copa: copaDaysOf(s, dayKey(new Date())),
   };
 }
 

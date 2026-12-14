@@ -3,6 +3,7 @@
 // e desmarcar devolve exatamente o que foi pago.
 import type { GameConfig, TaskCat } from './config';
 import { levelOf, levelUpCoins, arenaOf } from './levels';
+import { COPA, PRIZE_LABEL, type CopaPrize } from '../copa';
 
 export type Source =
   | { kind: 'tarefa'; id: string; energy: 1 | 2 | 3; cat: TaskCat; date: string }
@@ -25,7 +26,8 @@ export type Source =
   | { kind: 'plus'; week: string }
   | { kind: 'viagem'; date: string }
   | { kind: 'temporada-plus'; month: string; tier: number }
-  | { kind: 'jogo'; game: GameId; n: number; stars: number; date: string };
+  | { kind: 'jogo'; game: GameId; n: number; stars: number; date: string }
+  | { kind: 'copa'; week: string; prize: CopaPrize };
 
 /** Missões rápidas: renovam a cada 8 horas (3 turnos por dia). */
 export type QuickId = 'emocao' | 'reflexao' | 'meta';
@@ -143,6 +145,8 @@ export function baseGrant(src: Source, cfg: GameConfig): Grant {
       const n = Math.max(1, Math.min(FRIEND_LADDER.length, Math.floor(src.n)));
       return { ref: `amigo:${n}`, label: `Prêmio do ${n}º amigo`, xp: 0, coins: FRIEND_LADDER[n - 1], routine: false };
     }
+    case 'copa':
+      return { ref: `copa:${src.week}:${src.prize}`, label: `Copa dos Lumbis: ${PRIZE_LABEL[src.prize].toLowerCase()}`, xp: 0, coins: COPA.premios[src.prize] ?? 0, routine: false };
     case 'viagem':
       return { ref: `viagem:${src.date}`, label: 'Viagem do dia', xp: TREK.xp, coins: TREK.coins, routine: false, date: src.date };
     case 'temporada-plus': {
