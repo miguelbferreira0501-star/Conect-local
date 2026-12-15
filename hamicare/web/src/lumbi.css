@@ -220,8 +220,8 @@
 .wb-stage { height: 272px !important; }
 
 /* Quizzes (tela desenhada pela dona do app). */
-.qz { position: fixed; inset: 0; z-index: 95; overflow-y: auto; background: linear-gradient(180deg, #ecdfff 0%, #e4d4ff 55%, #cdb8ff 100%); color: #2a1a52; animation: ci-up 300ms cubic-bezier(0.2, 0.9, 0.3, 1); }
-.qz-in { position: relative; z-index: 1; display: grid; gap: 14px; max-width: 480px; min-height: 100%; margin: 0 auto; padding: calc(16px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 18px calc(26px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); align-content: start; }
+.qz { position: fixed; inset: 0; z-index: 95; overflow-x: hidden; overflow-y: auto; background: linear-gradient(180deg, #ecdfff 0%, #e4d4ff 55%, #cdb8ff 100%); color: #2a1a52; animation: ci-up 300ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+.qz-in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 480px; min-height: 100%; margin: 0 auto; padding: calc(16px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 18px calc(26px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); align-content: start; }
 .qz-cloud { position: absolute; z-index: 0; width: 150px; height: 56px; border-radius: 40px; background: rgba(255, 255, 255, 0.7); }
 .qz-cloud::before { content: ''; position: absolute; left: 30px; top: -26px; width: 70px; height: 60px; border-radius: 50%; background: inherit; }
 .qz-cloud.is-a { right: -30px; top: 40px; }
