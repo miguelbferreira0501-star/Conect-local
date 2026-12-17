@@ -110,7 +110,7 @@ describe('assinatura pela Google Play', () => {
     expect(await me(u.cookie)).toBe(longer);
   });
 
-  it('a primeira assinatura da conta dá 3.000 diamantes, uma vez só (renovar, restaurar ou trocar de plano não paga de novo)', async () => {
+  it('a primeira assinatura da conta dá 3.000 lumis, uma vez só (renovar, restaurar ou trocar de plano não paga de novo)', async () => {
     const u = await newUser('Gil');
     const coins = async () => (await call('GET', '/game/wallet', undefined, u.cookie)).body.wallet.coins as number;
     const before = await coins();
@@ -126,7 +126,7 @@ describe('assinatura pela Google Play', () => {
     expect(await coins()).toBe(before + 3000);
   });
 
-  it('teste grátis não dá os diamantes; a primeira cobrança (aviso de renovação) dá, uma vez; cancelar no teste não dá', async () => {
+  it('teste grátis não dá os lumis; a primeira cobrança (aviso de renovação) dá, uma vez; cancelar no teste não dá', async () => {
     const u = await newUser('Duda');
     const coins = async (c: string) => (await call('GET', '/game/wallet', undefined, c)).body.wallet.coins as number;
     const before = await coins(u.cookie);

@@ -38,7 +38,7 @@ describe('assinatura pela App Store', () => {
     expect(p === null || p < day(Date.now())).toBe(true);
   });
 
-  it('teste grátis não dá os diamantes; a primeira renovação paga dá, uma vez; compra paga direto dá na hora', async () => {
+  it('teste grátis não dá os lumis; a primeira renovação paga dá, uma vez; compra paga direto dá na hora', async () => {
     const u = await newUser('Duda');
     const coins = async (c: string) => (await call('GET', '/game/wallet', undefined, c)).body.wallet.coins as number;
     const before = await coins(u.cookie);

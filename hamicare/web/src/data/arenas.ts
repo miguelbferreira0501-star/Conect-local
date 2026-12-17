@@ -16,11 +16,11 @@ export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; item
       // de um lado da janela e a planta com o guarda-roupa do outro; o tapete embaixo do Lumbi, e a banheira e o
       // ursinho nas pontas do cômodo (aparecem ao arrastar para os lados)
       { itemId: 'k-tapete-rosa', x: 50, y: 95 },
-      { itemId: 'k-cama-rosa', x: 31.5, y: 69 },
-      { itemId: 'k-criado-branco', x: 45, y: 64 },
+      { itemId: 'k-cama-rosa', x: 30, y: 69 },
+      { itemId: 'k-criado-branco', x: 46.5, y: 64 },
       { itemId: 'k-planta-grande-terracota', x: 59.5, y: 64 },
       { itemId: 'k-guarda-roupa-rosa', x: 72.5, y: 64 },
-      { itemId: 'k-relogio-madeira', x: 31.5, y: 31 },
+      { itemId: 'k-relogio-madeira', x: 30, y: 31 },
       { itemId: 'k-banheira-madeira', x: 6, y: 90 },
       { itemId: 'k-ursinho-caramelo', x: 92, y: 92 },
     ],

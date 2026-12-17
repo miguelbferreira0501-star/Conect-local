@@ -148,6 +148,58 @@ export function Hat({ id, geo }: { id: string | null; geo: Geo }) {
           ))}
         </g>
       );
+    case 'marinheiro': {
+      // chapéu de marinheiro: copa redondinha branca, aba virada para cima e a faixa azul
+      const navy = c2 ?? '#3B5BA8';
+      return (
+        <g>
+          <path d={`M${100 - w * 0.6} ${top + 14} C${100 - w * 0.58} ${top - 20} ${100 + w * 0.58} ${top - 20} ${100 + w * 0.6} ${top + 14} Z`} fill={c1} />
+          <path d={`M${100 + w * 0.1} ${top - 9} C${100 + w * 0.4} ${top - 6} ${100 + w * 0.56} ${top + 2} ${100 + w * 0.6} ${top + 14} H${100 + w * 0.36} C${100 + w * 0.34} ${top + 2} ${100 + w * 0.24} ${top - 5} ${100 + w * 0.1} ${top - 9} Z`} fill="#000000" opacity="0.06" />
+          <rect x={100 - w * 0.76} y={top + 8} width={w * 1.52} height="13" rx="6.5" fill={c1} />
+          <rect x={100 - w * 0.76} y={top + 16} width={w * 1.52} height="5" rx="2.5" fill="#000000" opacity="0.07" />
+          <rect x={100 - w * 0.6} y={top + 3} width={w * 1.2} height="5" rx="2" fill={navy} />
+          <circle cx="100" cy={top - 9} r="3.2" fill={navy} />
+        </g>
+      );
+    }
+    case 'gorro-gato': {
+      // gorro de tricô com orelhinhas de gato
+      const band = c2;
+      const ear = (sd: number) => `M${100 + sd * w * 0.62} ${top - 2} L${100 + sd * w * 0.7} ${top - 30} L${100 + sd * w * 0.24} ${top - 14} Z`;
+      return (
+        <g>
+          <path d={ear(-1)} fill={c1} stroke={c1} strokeWidth="4" strokeLinejoin="round" />
+          <path d={ear(1)} fill={c1} stroke={c1} strokeWidth="4" strokeLinejoin="round" />
+          <path d={`M${100 - w * 0.58} ${top - 6} L${100 - w * 0.62} ${top - 22} L${100 - w * 0.36} ${top - 12} Z M${100 + w * 0.58} ${top - 6} L${100 + w * 0.62} ${top - 22} L${100 + w * 0.36} ${top - 12} Z`} fill="#FFB3CF" />
+          <path d={`M${100 - w * 0.7} ${top + 18} C${100 - w * 0.68} ${top - 22} ${100 + w * 0.68} ${top - 22} ${100 + w * 0.7} ${top + 18} Z`} fill={c1} />
+          <rect x={100 - w * 0.75} y={top + 9} width={w * 1.5} height="13" rx="6.5" fill={band} />
+          {Array.from({ length: 9 }, (_, i) => (
+            <rect key={i} x={100 - w * 0.66 + (i * w * 1.32) / 8 - 1} y={top + 11.5} width="2" height="8" rx="1" fill="#FFFFFF" opacity="0.35" />
+          ))}
+        </g>
+      );
+    }
+    case 'coroa-flores': {
+      // coroa de florzinhas em volta da cabeça, com folhinhas entre elas
+      const pts = [-0.78, -0.48, -0.16, 0.16, 0.48, 0.78].map((t) => [100 + t * w * 0.9, top + 12 - Math.cos(t * 1.4) * 10] as const);
+      const cols = [c1, c2, '#FFFFFF', c1, c2, '#FFFFFF'];
+      return (
+        <g>
+          <path d={`M${100 - w * 0.86} ${top + 16} Q100 ${top - 8} ${100 + w * 0.86} ${top + 16}`} stroke="#5FAE6B" strokeWidth="4" fill="none" strokeLinecap="round" />
+          {pts.map(([x, y], i) => (
+            <ellipse key={`f${i}`} cx={x + 6} cy={y + 2} rx="5" ry="2.6" transform={`rotate(-25 ${x + 6} ${y + 2})`} fill="#7CC77A" />
+          ))}
+          {pts.map(([x, y], i) => (
+            <g key={i}>
+              {[0, 72, 144, 216, 288].map((a) => (
+                <circle key={a} cx={x + Math.cos((a * Math.PI) / 180) * 4.4} cy={y + Math.sin((a * Math.PI) / 180) * 4.4} r="4.3" fill={cols[i]} />
+              ))}
+              <circle cx={x} cy={y} r="2.8" fill={cols[i] === c2 ? '#FF9A4D' : '#FFD34D'} />
+            </g>
+          ))}
+        </g>
+      );
+    }
     case 'flor': {
       const cx = 100 - w * 0.55;
       const cy = top + 10;
@@ -785,6 +837,21 @@ export function Clothes({ id, geo }: { id: string | null; geo: Geo }) {
           <rect x="94" y={y + 30} width="12" height="9" rx="1.5" fill="none" stroke={gold} strokeWidth="2.2" />
           {[[80, 12], [80, 22], [120, 12], [120, 22]].map(([x, dy]) => <circle key={`${x}-${dy}`} cx={x} cy={y + dy} r="2.6" fill={gold} />)}
           <rect x="0" y={y + 42} width="200" height="3.5" fill={gold} />
+        </g>
+      );
+    }
+    case 'marinheiro': {
+      // roupa de marinheiro: blusa branca, golão azul quadrado com listras brancas e laço vermelho
+      const navy = c2 ?? '#3B5BA8';
+      return (
+        <g>
+          {full(c1 ?? '#F7F8FC')}
+          <path d={`M66 ${y - 4} H134 L114 ${y + 26} L100 ${y + 34} L86 ${y + 26} Z`} fill={navy} />
+          <path d={`M72 ${y} H128 M78 ${y + 6} H122`} stroke="#FFFFFF" strokeWidth="2" opacity="0.9" />
+          <path d={`M86 ${y + 4} L100 ${y + 26} L114 ${y + 4} Z`} fill={c1 ?? '#F7F8FC'} />
+          <path d={`M100 ${y + 24} L90 ${y + 18} L90 ${y + 31} Z M100 ${y + 24} L110 ${y + 18} L110 ${y + 31} Z`} fill="#E5484D" />
+          <circle cx="100" cy={y + 24.5} r="3" fill="#C93A47" />
+          <rect x="0" y={y + 50} width="200" height="5" fill={navy} opacity="0.85" />
         </g>
       );
     }
@@ -1802,7 +1869,7 @@ const COSTUMES = new Set(['fantasia-coelho', 'fantasia-urso', 'fantasia-gato', '
 
 /** A roupa é uma fantasia de corpo inteiro? Então o Lumbi fica de capuz (sem as orelhinhas dele) e com patinhas da cor da fantasia. */
 /** Roupas de cima com manga: o bracinho do Lumbi fica da cor da roupa (com a patinha aparecendo). */
-const SLEEVED = new Set(['pijama-patos', 'camisa-praia', 'blusa-jardim', 'moletom', 'camiseta', 'listrada', 'jaqueta', 'kimono', 'florida', 'futebol', 'dolma', 'casaco-capitao', 'sueter', 'xadrez', 'smoking', 'astronauta', 'pijama', 'jardineira', 'vestido', 'princesa', 'babado', 'estrelado', 'manto-mago', 'pijama-nuvem']);
+const SLEEVED = new Set(['marinheiro', 'pijama-patos', 'camisa-praia', 'blusa-jardim', 'moletom', 'camiseta', 'listrada', 'jaqueta', 'kimono', 'florida', 'futebol', 'dolma', 'casaco-capitao', 'sueter', 'xadrez', 'smoking', 'astronauta', 'pijama', 'jardineira', 'vestido', 'princesa', 'babado', 'estrelado', 'manto-mago', 'pijama-nuvem']);
 export function sleeveOf(roupa: string | null | undefined): string | null {
   if (!roupa) return null;
   const it = itemById(roupa);
@@ -1824,7 +1891,7 @@ export function garmentColor(roupa: string | null | undefined): string | null {
   return it?.c1 ?? GARMENT_DEFAULT[base] ?? null;
 }
 
-const TOPS = new Set(['pijama-patos', 'camisa-praia', 'blusa-jardim', 'moletom', 'camiseta', 'listrada', 'jaqueta', 'kimono', 'florida', 'futebol', 'dolma', 'casaco-capitao', 'sueter', 'xadrez', 'smoking', 'astronauta', 'pijama', 'pijama-nuvem', 'regata', 'abelha', 'abobora', 'colete-obra']);
+const TOPS = new Set(['marinheiro', 'pijama-patos', 'camisa-praia', 'blusa-jardim', 'moletom', 'camiseta', 'listrada', 'jaqueta', 'kimono', 'florida', 'futebol', 'dolma', 'casaco-capitao', 'sueter', 'xadrez', 'smoking', 'astronauta', 'pijama', 'pijama-nuvem', 'regata', 'abelha', 'abobora', 'colete-obra']);
 const DRESSES = new Set(['vestido', 'princesa', 'babado', 'estrelado', 'arco-iris', 'sereia', 'manto-mago']);
 /**
  * Formato da peça por cima do corpo: 'top' (blusa/moletom, termina acima das perninhas) ou
@@ -1900,11 +1967,27 @@ export function CostumeBack({ id, geo }: { id: string | null | undefined; geo: G
         </g>
       );
     case 'fantasia-dino':
+      // espinhos de dino: pontas arredondadas em fila no alto do capuz, a do meio maior
       return (
         <g>
-          {[-0.5, -0.2, 0.12, 0.42].map((t, i) => (
-            <circle key={i} cx={100 + t * w * 1.4} cy={top + 2 + Math.abs(t) * 13} r="9" fill={c2} />
-          ))}
+          {[-0.56, -0.28, 0, 0.28, 0.56].map((t, i) => {
+            const cx = 100 + t * w * 1.4;
+            const cy = top + 6 + t * t * 34;
+            const hh = 15 - Math.abs(t) * 8;
+            const ww = 9 - Math.abs(t) * 2;
+            const ang = t * 55;
+            return (
+              <path
+                key={i}
+                transform={`rotate(${ang} ${cx} ${cy + 6})`}
+                d={`M${cx - ww} ${cy + 6} Q${cx - ww * 0.4} ${cy - hh * 0.6} ${cx} ${cy - hh} Q${cx + ww * 0.4} ${cy - hh * 0.6} ${cx + ww} ${cy + 6} Z`}
+                fill={c2}
+                stroke={c2}
+                strokeWidth="3"
+                strokeLinejoin="round"
+              />
+            );
+          })}
         </g>
       );
     case 'fantasia-unicornio':

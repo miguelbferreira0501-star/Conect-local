@@ -828,28 +828,29 @@ export const ITEMS: Item[] = [
   W('dado', 'Dadão', 'brinquedo', 15, { emoji: '🎲', size: 9 }),
   W('bolinha-praia', 'Bola de praia', 'brinquedo', 20, { emoji: '🏐', size: 10 }),
   W('alvo', 'Alvo de dardos', 'brinquedo', 20, { emoji: '🎯', size: 10 }),
-  // Roupas pintadas (arte nova): o desenho fica em assets/roupas; c1 é a cor usada quando ele senta ou anda.
-  W('moletom-urso', 'Moletom de ursinho', 'roupa', 70, { c1: '#B8693F' }),
-  W('sueter-trancas', 'Suéter de tricô', 'roupa', 60, { c1: '#F6EBD8' }),
-  W('capa-chuva', 'Capa de chuva', 'roupa', 55, { c1: '#FFD54F' }),
-  W('pijama-lua', 'Pijama de lua e estrelas', 'roupa', 50, { c1: '#8DB4F2' }),
-  W('vestido-flores', 'Vestido de florzinhas', 'roupa', 60, { c1: '#F9C6D3' }),
-  W('jaqueta-college', 'Jaqueta college', 'roupa', 70, { c1: '#4F7F52' }),
-  W('camisa-havaiana', 'Camisa havaiana', 'roupa', 50, { c1: '#F29A45' }),
-  W('colete-explorador', 'Colete de explorador', 'roupa', 55, { c1: '#E8CFA0' }),
-  W('cardiga-perolas', 'Cardigã de pérolas', 'roupa', 60, { c1: '#D7B6E6' }),
-  W('macacao-dino', 'Macacão de dinossauro', 'roupa', 80, { c1: '#8FC46A' }),
-  W('jaleco-chef', 'Dólmã de chef com lenço', 'roupa', 55, { c1: '#FAF7F2' }),
-  W('marinheiro-roupa', 'Roupa de marinheiro', 'roupa', 60, { c1: '#F7F8FC' }),
-  W('jaqueta-rock', 'Jaqueta rockeira', 'roupa', 80, { c1: '#2E2A30', level: 2 }),
-  W('capuz-dino', 'Capuz de dinossauro', 'chapeu', 45),
-  W('chapeu-marinheiro', 'Chapéu de marinheiro', 'chapeu', 30),
-  W('gorro-gatinho', 'Gorro de gatinho', 'chapeu', 40),
-  W('boina-pintor', 'Boina de pintor', 'chapeu', 30),
-  W('chapeu-palha', 'Chapéu de palha com flor', 'chapeu', 40),
-  W('coroa-flores', 'Coroa de flores', 'chapeu', 35),
-  W('oculos-dourados', 'Óculos redondos dourados', 'oculos', 35),
-  W('cachecol-listrado', 'Cachecol listrado', 'acessorio', 30),
+  // Coleção de roupas da loja: desenhadas em vetor no próprio corpo do Lumbi (vestem igual em pé, de lado, sentado,
+  // dormindo e andando). `base` é o molde e c1/c2 as cores.
+  W('moletom-urso', 'Moletom de ursinho', 'roupa', 70, { base: 'moletom', c1: '#B8693F', c2: '#8E4E2C' }),
+  W('sueter-trancas', 'Suéter de tricô', 'roupa', 60, { base: 'sueter', c1: '#F3DDB8', c2: '#D9B07C' }),
+  W('capa-chuva', 'Capa de chuva', 'roupa', 55, { base: 'jaqueta', c1: '#FFD54F', c2: '#E8A91C' }),
+  W('pijama-lua', 'Pijama de lua e estrelas', 'roupa', 50, { base: 'pijama', c1: '#6F93E0', c2: '#FFE27A' }),
+  W('vestido-flores', 'Vestido de florzinhas', 'roupa', 60, { base: 'vestido', c1: '#F7A8C0', c2: '#FFFFFF' }),
+  W('jaqueta-college', 'Jaqueta college', 'roupa', 70, { base: 'jaqueta', c1: '#4F8A57', c2: '#F6EBD8' }),
+  W('camisa-havaiana', 'Camisa havaiana', 'roupa', 50, { base: 'camisa-praia', c1: '#F29A45', c2: '#FFE27A' }),
+  W('colete-explorador', 'Colete de explorador', 'roupa', 55, { base: 'colete-obra', c1: '#C9A56B', c2: '#6E8F55' }),
+  W('cardiga-perolas', 'Cardigã de pérolas', 'roupa', 60, { base: 'sueter', c1: '#D7B6E6', c2: '#FFFFFF' }),
+  W('macacao-dino', 'Macacão de dinossauro', 'roupa', 80, { base: 'fantasia-dino', c1: '#8FC46A', c2: '#F6E7A8' }),
+  W('jaleco-chef', 'Dólmã de chef com lenço', 'roupa', 55, { base: 'dolma', c1: '#FAF7F2', c2: '#F0525F' }),
+  W('marinheiro-roupa', 'Roupa de marinheiro', 'roupa', 60, { base: 'marinheiro', c1: '#F7F8FC', c2: '#3B5BA8' }),
+  W('jaqueta-rock', 'Jaqueta rockeira', 'roupa', 80, { base: 'jaqueta', c1: '#2E2A30', c2: '#C9CED8', level: 2 }),
+  W('capuz-dino', 'Capuz de dinossauro', 'chapeu', 45, { base: 'capuz-dino', c1: '#8FC46A', c2: '#F6E7A8' }),
+  W('chapeu-marinheiro', 'Chapéu de marinheiro', 'chapeu', 30, { base: 'marinheiro', c1: '#FFFFFF', c2: '#3B5BA8' }),
+  W('gorro-gatinho', 'Gorro de gatinho', 'chapeu', 40, { base: 'gorro-gato', c1: '#B9A3F0', c2: '#9479DB' }),
+  W('boina-pintor', 'Boina de pintor', 'chapeu', 30, { base: 'boina', c1: '#B9A3F0', c2: '#9479DB' }),
+  W('chapeu-palha', 'Chapéu de palha com flor', 'chapeu', 40, { base: 'palha', c1: '#F2CD7A', c2: '#F0525F' }),
+  W('coroa-flores', 'Coroa de flores', 'chapeu', 35, { base: 'coroa-flores', c1: '#FF8FB4', c2: '#FFD34D' }),
+  W('oculos-dourados', 'Óculos redondos dourados', 'oculos', 35, { base: 'redondos', c1: '#D9A93A', c2: '#B8862A' }),
+  W('cachecol-listrado', 'Cachecol listrado', 'acessorio', 30, { base: 'cachecol', c1: '#E5484D', c2: '#FFFFFF' }),
   // Exclusivos das arenas (vêm de presente ao abrir cada arena; não estão à venda)
   ...arenaItems(2, 'raro', [
     ['flor-encantada', 'Flor encantada', 'chapeu', { base: 'flor', c1: '#FF8FC7', c2: '#FFD34D' }],
@@ -1075,7 +1076,7 @@ export const ITEMS: Item[] = [
   W('f-ladrilho', 'Coral', 'piso', 50, { level: 4 }),
 ];
 
-/** Roupas com o desenho novo (pintado). As roupas antigas saem da loja; quem já tem continua usando. */
+/** Roupas da coleção da loja (as antigas saíram da loja; quem já tem continua usando). */
 export const PAINTED_ROUPAS = new Set(['moletom-urso', 'jardineira', 'sueter-trancas', 'capa-chuva', 'pijama-lua', 'vestido-flores', 'jaqueta-college', 'camisa-havaiana', 'colete-explorador', 'sueter-natal', 'cardiga-perolas', 'macacao-dino', 'jaleco-chef', 'marinheiro-roupa', 'jaqueta-rock']);
 for (const i of ITEMS) if (i.kind === 'roupa' && !PAINTED_ROUPAS.has(i.id) && !i.souvenir && !i.chestOnly) i.souvenir = true;
 /** Peça que saiu da loja (ainda vale para quem já tem). */

@@ -11,7 +11,7 @@ import andaPernaT from '../assets/dog/dog-anda-pernaT.webp';
 import { SPRITES } from './dogSprites';
 import { POSE_VEC, type PoseLayer } from './dogPoseVec';
 import { DOG_DEFAULT, DOG_INK, DogShade, FabricFilter, FurFilter, PetMotion, dogColors, shadeHex } from './Hamster';
-import { Clothes, costumeOf, garmentColor, garmentShape, sleeveOf } from './Wear';
+import { Accessory, Clothes, CostumeBack, CostumeFront, Glasses, Hat, NECK_ITEMS, costumeOf, garmentColor, garmentShape, sleeveOf } from './Wear';
 import { furById } from '../data/fur';
 import { itemById } from '../data/items';
 import type { Outfit } from '../types';
@@ -20,9 +20,30 @@ import type { Outfit } from '../types';
 // rosto sentado separado: bochechas, focinho e boca ficam parados; os olhos (2º e 3º traço do 'ink') se mexem sozinhos
 const SIT_INK = POSE_VEC.senta.rosto.find((l) => l.c === 'ink')!.d.split(' M');
 const SIT_FACE: PoseLayer[] = [...POSE_VEC.senta.rosto.filter((l) => l.c !== 'ink'), { c: 'ink', d: SIT_INK[0] }];
+/** Capuz visto de frente, no quadro do rosto: a borda da cabeça com a abertura oval onde o rostinho aparece. */
+const HOOD_RING =
+  'M100 28 C140 28 164 48 164 76 C164 104 140 124 100 124 C60 124 36 104 36 76 C36 48 60 28 100 28 Z M100 58 C125 58 143 68 143 88 C143 106 125 117 100 117 C75 117 57 106 57 88 C57 68 75 58 100 58 Z';
+/** Capuz andando (cabeça de perfil, no quadro do desenho andando): cobre a cabeça e deixa o rostinho de fora. */
+const HOOD_SIDE =
+  'M64 3 C100 3 124 26 124 54 C124 82 102 100 66 100 C30 100 4 84 4 56 C4 26 30 3 64 3 Z M40 44 C60 44 76 54 76 68 C76 82 60 90 40 90 C20 90 6 82 6 68 C6 54 20 44 40 44 Z';
 const SIT_EYES: PoseLayer[] = [{ c: 'ink', d: SIT_INK.slice(1).map((p) => 'M' + p).join(' ') }];
 
 export type DogPoseKind = 'dorme' | 'senta' | 'anda';
+
+/**
+ * Quadro do rostinho em cada pose (o mesmo quadro que o Lumbi em pé usa para chapéu, óculos e capuz: olhos em
+ * 100 ± 25 na altura 80). Medido nos olhos de cada desenho: sentado olha de frente; dormindo a cabeça deita um
+ * pouco para o lado; andando a cabeça está de perfil (só o chapéu acompanha, sem óculos).
+ */
+const FACE_FRAME: Record<DogPoseKind, string> = {
+  senta: 'translate(93.3 59.6) rotate(-2) scale(1.12) translate(-100 -80)',
+  dorme: 'translate(76.3 72.3) rotate(-15) scale(0.96) translate(-100 -80)',
+  anda: 'translate(52 64) rotate(-4) scale(1.02) translate(-100 -80)',
+};
+/** Cabeça no quadro do rosto (igual ao Lumbi em pé). */
+const HEAD_GEO = { top: 36, w: 50, h: 150, eyeY: 80 };
+/** Pescoço sentado: colares, cachecóis e gravatas no quadro do corpo de pé, levados para o corpo sentado. */
+const NECK_SIT = 'translate(-6.5 6) scale(0.94)';
 
 type Box = { x: number; y: number; w: number; h: number };
 const im = (href: string, b: Box, filter?: string, style?: CSSProperties) => <image href={href} x={b.x} y={b.y} width={b.w} height={b.h} preserveAspectRatio="none" filter={filter} style={style} />;
@@ -142,6 +163,29 @@ export function DogPose({
     </g>
   );
 
+  /** Capuz (fantasia ou capuz de dino): orelhinhas/espinhos da fantasia atrás, o capuz em volta do rosto e, sentado
+   *  e dormindo, as orelhas dele saindo pelos lados por cima do capuz. */
+  const hoodOf = (id: string, c: string) =>
+    kind === 'anda' ? (
+      <g>
+        <g transform={FACE_FRAME.anda}>
+          <CostumeBack id={id} geo={{ ...HEAD_GEO, top: 33, w: 60 }} />
+        </g>
+        <path d={HOOD_SIDE} fill={c} fillRule="evenodd" />
+        <path d={HOOD_SIDE} fill="none" stroke={shadeHex(c, 0.18)} strokeWidth="2.6" />
+      </g>
+    ) : (
+      <g>
+        <g transform={FACE_FRAME[kind]}>
+          <CostumeBack id={id} geo={{ ...HEAD_GEO, top: 33, w: 60 }} />
+          <path d={HOOD_RING} fill={c} fillRule="evenodd" />
+          <path d={HOOD_RING} fill="none" stroke={shadeHex(c, 0.18)} strokeWidth="2.6" />
+          <CostumeFront id={id} geo={HEAD_GEO} />
+        </g>
+        {vec(POSE_VEC[kind].base.filter((l) => l.c === 'ear'), wetStyle)}
+      </g>
+    );
+
   return (
     <svg viewBox={`0 0 ${S.w} ${S.h}`} width={width} height={height} role="img" aria-label={label ?? 'Mascote'} className="block overflow-visible">
       <defs>
@@ -193,7 +237,7 @@ export function DogPose({
             <g clipPath={costume ? undefined : `url(#hm${uid})`}>
               <g clipPath={`url(#cl${uid})`} filter={flip ? undefined : `url(#t${uid})`}>
                 <rect x="0" y="0" width={S.w} height={S.h} fill={garment} />
-                {kind === 'anda' && !costume ? (
+                {(kind === 'anda' || kind === 'dorme') && !costume ? (
                   <SideDetails base={itemById(roupa)?.base ?? roupa ?? ''} c1={itemById(roupa)?.c1} c2={itemById(roupa)?.c2} seam={seam ?? garment} />
                 ) : (
                   <g transform={`translate(${print.dx} 0)`}>
@@ -254,6 +298,22 @@ export function DogPose({
             </g>
           ) : (
             kind === 'anda' ? im(andaRosto, S.face) : vec(POSE_VEC[kind].rosto)
+          )}
+          {/* fantasia de corpo inteiro: capuz em volta do rostinho, como em pé */}
+          {costume && hoodOf(roupa!, costume.c1)}
+          {/* colar, cachecol e gravata no pescoço (sentado) */}
+          {kind === 'senta' && outfit?.acessorio && NECK_ITEMS.has(itemById(outfit.acessorio)?.base ?? outfit.acessorio) && (
+            <g transform={NECK_SIT}>
+              <Accessory id={outfit.acessorio} geo={{ top: 93.5, h: 64, w: 44, eyeY: 62 }} paw="none" head={{ cx: 99, cy: 62, rx: 50, ry: 43 }} />
+            </g>
+          )}
+          {outfit?.chapeu === 'capuz-dino' && !costume && hoodOf('macacao-dino', '#8FC46A')}
+          {/* óculos e chapéu acompanham a cabeça em toda pose */}
+          {(outfit?.chapeu || outfit?.oculos) && (
+            <g transform={FACE_FRAME[kind]}>
+              {kind !== 'anda' && <Glasses id={outfit?.oculos ?? null} eyeY={80} ex={25} />}
+              {outfit?.chapeu !== 'capuz-dino' && <Hat id={outfit?.chapeu ?? null} geo={HEAD_GEO} />}
+            </g>
           )}
           {kind === 'anda' && carry && (
             <g transform="translate(-22 66) rotate(-6)">

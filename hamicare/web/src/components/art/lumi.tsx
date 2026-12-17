@@ -23,7 +23,7 @@ export function LumiShapes() {
   );
 }
 
-/** O lumi sozinho, num SVG (para telas que mostravam a imagem pintada dos diamantes). */
+/** O lumi sozinho, num SVG (ícone grande da moeda). */
 export function LumiIcon({ size = 64, className }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className={className} style={{ overflow: 'visible' }}>
