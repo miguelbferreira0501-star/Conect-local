@@ -15,7 +15,7 @@ import { Accessory, Clothes, CostumeBack, CostumeFront, Glasses, Hat, NECK_ITEMS
 import { furById } from '../data/fur';
 import { itemById } from '../data/items';
 import type { Outfit } from '../types';
-import { NOVO_CHAPEU, NOVO_PESCOCO, NovaCapuz, NovaCorpo, NovaGlassesSide, NovaHatSide, NovaPescocoSide, NovaRabo, costumeLook, novaOf, novaSleeve, pantsOf } from './novo/roupas';
+import { NOVO_CHAPEU, NOVO_PESCOCO, NovaCapuz, NovaCorpo, NovaHatSide, NovaPescocoSide, NovaRabo, costumeLook, novaOf, novaSleeve, pantsOf } from './novo/roupas';
 
 
 // rosto sentado separado: bochechas, focinho e boca ficam parados; os olhos (2º e 3º traço do 'ink') se mexem sozinhos
@@ -354,7 +354,7 @@ export function DogPose({
           {(outfit?.chapeu || outfit?.oculos) && (
             <>
               <g transform={FACE_FRAME[kind]}>{kind !== 'anda' && <Glasses id={outfit?.oculos ?? null} eyeY={80} ex={25} />}</g>
-              {kind === 'anda' && <NovaGlassesSide id={outfit?.oculos ?? null} />}
+              {/* correndo/andando de lado ele tira os óculos */}
               {kind === 'anda' && NOVO_CHAPEU.has(itemById(outfit?.chapeu)?.base ?? '') ? (
                 <NovaHatSide id={outfit?.chapeu ?? null} />
               ) : (

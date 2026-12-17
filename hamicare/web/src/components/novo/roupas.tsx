@@ -903,17 +903,17 @@ export function NovaHatSide({ id }: { id: string | null }) {
         </g>
       );
     case 'n-rena':
-      // tiara de rena: o arco no alto da cabeça e os dois chifres (o de lá um pouco atrás)
+      // tiara de rena de lado: o arco passa por cima da cabeça e desce na frente da orelha (visto de quina),
+      // com os dois chifres em pé no alto (o de lá um pouco atrás e mais escuro)
       return (
         <g>
-          <g stroke={dk(c1, 0.12)} strokeWidth="5" strokeLinecap="round" fill="none">
-            <path d="M88 12 L96 -14 M93 -4 L106 -10 M95 -10 L90 -22" />
+          <g stroke={dk(c1, 0.14)} strokeWidth="5" strokeLinecap="round" fill="none">
+            <path d="M80 7 L86 -20 M84 -10 L96 -16 M85 -16 L80 -27" />
           </g>
-          <path d="M30 32 Q60 4 118 20" fill="none" stroke={c2} strokeWidth="5" strokeLinecap="round" />
+          <path d="M70 7.5 Q82 12 84 26 Q85 34 83 42" fill="none" stroke={c2} strokeWidth="5" strokeLinecap="round" />
           <g stroke={c1} strokeWidth="5.5" strokeLinecap="round" fill="none">
-            <path d="M62 10 L56 -18 M58 -6 L44 -14 M57 -12 L64 -26" />
+            <path d="M73 8 L66 -20 M68 -10 L55 -17 M67 -15 L72 -28" />
           </g>
-          <ellipse cx="80" cy="14" rx="5" ry="8" fill={c1} transform="rotate(40 80 14)" />
         </g>
       );
     default:
