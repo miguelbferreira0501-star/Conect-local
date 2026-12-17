@@ -15,7 +15,7 @@ import { Accessory, Clothes, CostumeBack, CostumeFront, Glasses, Hat, NECK_ITEMS
 import { furById } from '../data/fur';
 import { itemById } from '../data/items';
 import type { Outfit } from '../types';
-import { NovaCapuz, NovaCorpo, NovaRabo, costumeLook, novaOf, novaSleeve, pantsOf } from './novo/roupas';
+import { NOVO_PESCOCO, NovaCapuz, NovaCorpo, NovaGlassesSide, NovaRabo, costumeLook, novaOf, novaSleeve, pantsOf } from './novo/roupas';
 
 
 // rosto sentado separado: bochechas, focinho e boca ficam parados; os olhos (2º e 3º traço do 'ink') se mexem sozinhos
@@ -41,6 +41,18 @@ const FACE_FRAME: Record<DogPoseKind, string> = {
   dorme: 'translate(76.3 72.3) rotate(-15) scale(0.96) translate(-100 -80)',
   anda: 'translate(52 64) rotate(-4) scale(1.02) translate(-100 -80)',
 };
+/**
+ * Quadro do alto da cabeça (chapéus e tiras das fantasias). Sentado e dormindo é o mesmo do rosto; andando a
+ * cabeça está de perfil e o alto dela fica mais para trás do rosto (em cima, entre o focinho e a orelha), então
+ * o chapéu vai para lá e fica de lado, junto com a cabeça.
+ */
+const HAT_FRAME: Record<DogPoseKind, string> = {
+  senta: FACE_FRAME.senta,
+  dorme: FACE_FRAME.dorme,
+  anda: 'translate(64 6) rotate(-6) scale(1.08 1.02) translate(-100 -36)',
+};
+/** Pescoço andando: as peças de pescoço (feitas de frente) vistas de lado, no pescoço do desenho andando. */
+const NECK_WALK = 'translate(60 100) scale(0.62 0.9) translate(-100 -108)';
 /** Cabeça no quadro do rosto (igual ao Lumbi em pé). */
 const HEAD_GEO = { top: 36, w: 50, h: 150, eyeY: 80 };
 /** Pescoço sentado: colares, cachecóis e gravatas no quadro do corpo de pé, levados para o corpo sentado. */
@@ -332,19 +344,27 @@ export function DogPose({
           )}
           {/* fantasia de corpo inteiro: capuz em volta do rostinho, como em pé */}
           {costume && hoodOf(roupa!, costume.c1)}
-          {nova && novaCl && <g transform={FACE_FRAME[kind]}><NovaCapuz n={nova} /></g>}
+          {nova && novaCl && <g transform={HAT_FRAME[kind]}><NovaCapuz n={nova} /></g>}
           {/* colar, cachecol e gravata no pescoço (sentado) */}
           {kind === 'senta' && outfit?.acessorio && NECK_ITEMS.has(itemById(outfit.acessorio)?.base ?? outfit.acessorio) && (
-            <g transform={`${NECK_SIT}${(itemById(outfit.acessorio)?.base ?? '').startsWith('n-') ? ' translate(0 -11)' : ''}`}>
+            <g transform={`${NECK_SIT}${(itemById(outfit.acessorio)?.base ?? '').startsWith('n-') ? ' translate(0 2)' : ''}`}>
               <Accessory id={outfit.acessorio} geo={{ top: 93.5, h: 64, w: 44, eyeY: 62 }} paw="none" head={{ cx: 99, cy: 62, rx: 50, ry: 43 }} />
             </g>
           )}
           {outfit?.chapeu === 'capuz-dino' && !costume && hoodOf('macacao-dino', '#8FC46A')}
           {/* óculos e chapéu acompanham a cabeça em toda pose */}
           {(outfit?.chapeu || outfit?.oculos) && (
-            <g transform={FACE_FRAME[kind]}>
-              {kind !== 'anda' && <Glasses id={outfit?.oculos ?? null} eyeY={80} ex={25} />}
-              {outfit?.chapeu !== 'capuz-dino' && <Hat id={outfit?.chapeu ?? null} geo={HEAD_GEO} />}
+            <>
+              <g transform={FACE_FRAME[kind]}>{kind !== 'anda' && <Glasses id={outfit?.oculos ?? null} eyeY={80} ex={25} />}</g>
+              {kind === 'anda' && <NovaGlassesSide id={outfit?.oculos ?? null} />}
+              <g transform={(itemById(outfit?.chapeu)?.base ?? '').startsWith('n-') ? HAT_FRAME[kind] : FACE_FRAME[kind]}>
+                {outfit?.chapeu !== 'capuz-dino' && <Hat id={outfit?.chapeu ?? null} geo={HEAD_GEO} />}
+              </g>
+            </>
+          )}
+          {kind === 'anda' && outfit?.acessorio && NOVO_PESCOCO.has(itemById(outfit.acessorio)?.base ?? '') && (
+            <g transform={NECK_WALK}>
+              <Accessory id={outfit.acessorio} geo={{ top: 93.5, h: 64, w: 44, eyeY: 62 }} paw="none" />
             </g>
           )}
           {kind === 'anda' && carry && (

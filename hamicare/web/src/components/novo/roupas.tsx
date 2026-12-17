@@ -637,3 +637,46 @@ function GarmentFlat({ n }: { n: NonNullable<ReturnType<typeof novaOf>> }) {
     </svg>
   );
 }
+
+/** Óculos de perfil (andando): uma lente só, no olho de perfil, e a haste indo para trás até a orelha.
+ *  Desenhado no quadro do desenho andando (dogSprites anda). Óculos antigos não aparecem de perfil. */
+const SIDE_EYE = { x: 54, y: 58 };
+export function NovaGlassesSide({ id }: { id: string | null }) {
+  const it = id ? itemById(id) : undefined;
+  const base = it?.base;
+  if (!base || !NOVO_OCULOS.has(base)) return null;
+  const c1 = it?.c1 ?? '#2B2224';
+  const c2 = it?.c2 ?? '#FFFFFF';
+  const { x, y } = SIDE_EYE;
+  const haste = <path d={`M${x + 9} ${y - 1} L${x + 27} ${y - 3}`} stroke={c1} strokeWidth="3" fill="none" strokeLinecap="round" />;
+  const ponte = <path d={`M${x - 9} ${y - 1} L${x - 13} ${y}`} stroke={c1} strokeWidth="3" fill="none" strokeLinecap="round" />;
+  let lente: ReactNode;
+  switch (base) {
+    case 'n-sol':
+      lente = <rect x={x - 10} y={y - 9} width="20" height="18" rx="8" fill={c2} stroke={c1} strokeWidth="2.6" />;
+      break;
+    case 'n-coracao': {
+      const h = `M${x} ${y + 10} C${x - 14} ${y + 2} ${x - 11} ${y - 10} ${x - 5} ${y - 9} C${x - 2} ${y - 8} ${x} ${y - 6} ${x} ${y - 4} C${x} ${y - 6} ${x + 2} ${y - 8} ${x + 5} ${y - 9} C${x + 11} ${y - 10} ${x + 14} ${y + 2} ${x} ${y + 10} Z`;
+      lente = <path d={h} fill={c2} fillOpacity="0.75" stroke={c1} strokeWidth="2.4" strokeLinejoin="round" />;
+      break;
+    }
+    case 'n-estrela': {
+      const pts = Array.from({ length: 10 }, (_, i) => {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        const r = i % 2 ? 5 : 11;
+        return `${(x + Math.cos(a) * r * 0.85).toFixed(1)},${(y + 1 + Math.sin(a) * r).toFixed(1)}`;
+      }).join(' ');
+      lente = <polygon points={pts} fill={c2} fillOpacity="0.8" stroke={c1} strokeWidth="2.4" strokeLinejoin="round" />;
+      break;
+    }
+    default:
+      lente = <ellipse cx={x} cy={y} rx="8.5" ry="10" fill="#FFFFFF" fillOpacity="0.18" stroke={c1} strokeWidth="2.8" />;
+  }
+  return (
+    <g>
+      {haste}
+      {ponte}
+      {lente}
+    </g>
+  );
+}
