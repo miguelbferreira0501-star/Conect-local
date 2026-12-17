@@ -608,7 +608,7 @@ export function Hamster({
   const hood = outfit.chapeu === "capuz-dino";
   // o capuz de dino veste a cabeça igual ao capuz da fantasia de dino (rostinho na abertura, orelhas guardadas
   // dentro): fica do mesmo jeito de frente, de três-quartos e em toda animação.
-  const headCostume = novaCl ? { c1: novaCl.body } : (costume ?? (hood ? costumeOf("macacao-dino") : null));
+  const headCostume = costume ?? (hood ? costumeOf("macacao-dino") : null);
   const headCostumeId = nova ? null : costume ? outfit.roupa : "macacao-dino";
   const earL = (
     <g className={earCls("l")} style={pivot(G.piv.earL)}>
@@ -918,7 +918,6 @@ export function Hamster({
             <g filter={`url(#t${uid})`}>
               {headCostume && <path d={G.vec.cabeca.fill} fill={headCostume.c1} />}
               <g transform={`${G.head} ${FACE_T}`}>
-                {nova && novaCl && <NovaCapuz n={nova} />}
                 {headCostume && !nova && (
                   <CostumeBack
                     id={headCostumeId}
@@ -962,6 +961,7 @@ export function Hamster({
               </g>
               <g transform={`${G.head} ${FACE_T}`}>
                 <CostumeFront id={headCostumeId} geo={HEAD_GEO} />
+                {nova && novaCl && <NovaCapuz n={nova} />}
                 {<Hat id={outfit.chapeu} geo={HEAD_GEO} />}
                 {prop === "fones" && (
                   <g>

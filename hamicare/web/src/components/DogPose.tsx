@@ -251,7 +251,7 @@ export function DogPose({
               {legPants(andaPernaT, SPRITES.anda.pernaT, `lt${uid}`)}
             </g>
           )}
-          {kind === 'anda' ? im(anda, S.base, furF, wetStyle) : vec(novaCl ? POSE_VEC[kind].base.filter((l) => l.c !== 'ear') : POSE_VEC[kind].base, wetStyle)}
+          {kind === 'anda' ? im(anda, S.base, furF, wetStyle) : vec(POSE_VEC[kind].base, wetStyle)}
           {nova && (
             <g clipPath={`url(#cl${uid})`}>
               <NovaCorpo n={nova} pose={kind} w={S.w} h={S.h} uid={uid} />
@@ -332,7 +332,7 @@ export function DogPose({
           )}
           {/* fantasia de corpo inteiro: capuz em volta do rostinho, como em pé */}
           {costume && hoodOf(roupa!, costume.c1)}
-          {nova && novaCl && (kind === 'anda' ? <NovaCapuz n={nova} side /> : <g transform={`${FACE_FRAME[kind]} translate(100 80) scale(1.12) translate(-100 -80)`}><NovaCapuz n={nova} /></g>)}
+          {nova && novaCl && <g transform={FACE_FRAME[kind]}><NovaCapuz n={nova} /></g>}
           {/* colar, cachecol e gravata no pescoço (sentado) */}
           {kind === 'senta' && outfit?.acessorio && NECK_ITEMS.has(itemById(outfit.acessorio)?.base ?? outfit.acessorio) && (
             <g transform={`${NECK_SIT}${(itemById(outfit.acessorio)?.base ?? '').startsWith('n-') ? ' translate(0 -11)' : ''}`}>
