@@ -108,7 +108,7 @@ export const PLACES: Place[] = [
       m('acampar', 'Montar acampamento', 45, 'Montei a barraca e fiz chocolate quente. Que frio gostoso!'),
       m('pico', 'Chegar ao pico', 120, 'Cheguei ao topo! Lá de cima tudo parece pequenininho, até as preocupações.'),
     ],
-    finds: [{ id: 'cristal', name: 'Cristal', emoji: '💎' }, { id: 'edelvais', name: 'Florzinha da serra', emoji: '🌼' }, { id: 'cabrita', name: 'Cabritinha', emoji: '🐐' }],
+    finds: [{ id: 'cristal', name: 'Cristal', emoji: '🔮' }, { id: 'edelvais', name: 'Florzinha da serra', emoji: '🌼' }, { id: 'cabrita', name: 'Cabritinha', emoji: '🐐' }],
   },
   {
     id: 'vila-inverno', name: 'Vila de inverno', emoji: '❄️', level: 6, colors: ['#EAF4FF', '#9CC3E8'], pos: [82, 20],

@@ -1237,10 +1237,10 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 :root[data-theme='dark'] .fr-tab:not([aria-selected='true']) .fr-tab-ico { background: rgba(255, 255, 255, 0.1); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .fr-tab { border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.06), 0 5px 0 1.5px rgba(0, 0, 0, 0.35); } }
 
-/* saldo de diamantes: azulzinho de gema (no lugar do amarelo da moeda antiga) */
-.chip-gem { background: linear-gradient(180deg, #EAF6FF, #D3ECFF); color: #1D4F8F; }
-:root[data-theme='dark'] .chip-gem { background: rgba(110, 175, 255, 0.2); color: var(--ink); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .chip-gem { background: rgba(110, 175, 255, 0.2); color: var(--ink); } }
+/* saldo de lumis: pílula branca com o número em laranja-pôr-do-sol (a cor do lumi) */
+.chip-gem { background: #FFFFFF; color: #B4531A; box-shadow: 0 2px 0 rgba(180, 83, 26, 0.12); }
+:root[data-theme='dark'] .chip-gem { background: rgba(255, 159, 63, 0.18); color: var(--ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .chip-gem { background: rgba(255, 159, 63, 0.18); color: var(--ink); } }
 
 /* Sem o Lumbi tremendo (frio, medo, chorinho, latido): ele fica parado nessas horas. */
 .fx-shiver, .fx-sob, .lb-act-bark { animation: none !important; }
@@ -1353,8 +1353,8 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .rc-in.is-fim .rc-title { font-size: 24px; }
 .rc-in.is-fim .rc-text { font-size: 15px; }
 
-/* Presente do Lumbi+: os diamantes pintados pulando sobre a cena da coroa. */
-.celebrate-gems { display: block; width: 92px; height: 92px; margin-top: -6px; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 6px 10px rgba(40, 80, 200, 0.28)); animation: rc-pop 700ms cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+/* Presente do Lumbi+: os lumis pintados pulando sobre a cena da coroa. */
+.celebrate-gems { display: block; width: 92px; height: 92px; margin-top: -6px; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 6px 10px rgba(200, 100, 30, 0.28)); animation: rc-pop 700ms cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 @media (prefers-reduced-motion: reduce) { .celebrate-gems { animation: none; } }
 
 /* Verso do cartão de lembrança: o papel pintado, com o medalhão dourado do Lumbi e a faixa em tons quentes. */

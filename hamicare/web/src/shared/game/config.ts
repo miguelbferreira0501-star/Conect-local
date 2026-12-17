@@ -59,10 +59,10 @@ export interface GameConfig {
     first: number[];
     growth: number;
   };
-  /** Prêmio por subir de nível (diamantes = base + porNivel × nível). */
+  /** Prêmio por subir de nível (lumis = base + porNivel × nível). */
   levelUp: { base: number; perLevel: number };
   task: {
-    /** XP e diamantes por energia da missão (1 leve, 2 normal, 3 puxada). */
+    /** XP e lumis por energia da missão (1 leve, 2 normal, 3 puxada). */
     xp: [number, number, number];
     coins: [number, number, number];
     /** XP próprio de algumas missões da biblioteca. */

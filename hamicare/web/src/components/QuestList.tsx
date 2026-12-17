@@ -50,7 +50,7 @@ export function QuestList({ quests, s, today }: { quests: QuestDef[]; s: State; 
                 <span className="text-[13px] font-extrabold text-leaf">Feito ✓</span>
               ) : (
                 p >= q.target && (
-                  <button className="check3d quest-claim" onClick={() => claimQuest(q.id) && toast(`+${questReward(q).coins} diamantes e +${questReward(q).xp} XP!`)} aria-label={`Pegar prêmio: ${q.title}`}>
+                  <button className="check3d quest-claim" onClick={() => claimQuest(q.id) && toast(`+${questReward(q).coins} lumis e +${questReward(q).xp} XP!`)} aria-label={`Pegar prêmio: ${q.title}`}>
                     +{questReward(q).coins} <Seed size={18} />
                   </button>
                 )

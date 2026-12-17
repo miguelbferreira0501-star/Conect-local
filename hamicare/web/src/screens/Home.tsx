@@ -166,7 +166,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
     const t = setTimeout(() => setCheer(0), 1300);
     return () => clearTimeout(t);
   }, [cheer]);
-  // Apertou, a tarefa sai da lista na hora; por cima fica um carimbo rápido (+diamantes) e ele dá um pulinho.
+  // Apertou, a tarefa sai da lista na hora; por cima fica um carimbo rápido (+lumis) e ele dá um pulinho.
   function onToggle(t: Task, el: HTMLElement | null) {
     const before = getState();
     const r = toggleTask(t.id);
@@ -627,7 +627,7 @@ export function AdventureModal({ result, onClose }: { result: AdventureResult | 
             </p>
             <p className="font-display text-[18px] font-semibold text-muted">Com carinho, {s.pet.name}</p>
             <div className="flex flex-wrap gap-2">
-              <span className="chip chip-gem">+{result.coins} diamantes</span>
+              <span className="chip chip-gem">+{result.coins} lumis</span>
               <span className="chip chip-plain">+{result.xp} XP</span>
               {find && (
                 <span className="chip chip-leaf">

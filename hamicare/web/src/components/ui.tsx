@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { play, playSoft } from '../lib/sound';
-import { DiamondShapes } from './art/diamond';
+import { LumiShapes } from './art/lumi';
 
 /** Som de abrir e fechar janelas (não toca ao montar já fechada). */
 function useOpenSound(open: boolean) {
@@ -87,11 +87,11 @@ export function Bar({ value, max = 100, tone = 'leaf', label, thin }: { value: n
   );
 }
 
-/** Diamante: a moeda do Lumbi (o nome Seed ficou do começo do app). */
+/** Lumi: a moeda do Lumbi (o nome Seed ficou do começo do app). */
 export function Seed({ size = 14 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0" style={{ overflow: 'visible' }}>
-      <DiamondShapes />
+      <LumiShapes />
     </svg>
   );
 }
@@ -99,7 +99,7 @@ export const Diamond = Seed;
 
 export function Coins({ value }: { value: number }) {
   return (
-    <span className="chip chip-gem tabular-nums" aria-label={`${value} diamantes`}>
+    <span className="chip chip-gem tabular-nums" aria-label={`${value} lumis`}>
       <Seed /> {value}
     </span>
   );

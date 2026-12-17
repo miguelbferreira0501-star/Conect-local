@@ -72,7 +72,8 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
   const [drag, setDrag] = useState<{ uid: string; x: number; y: number } | null>(null);
   const grab = useRef({ dx: 0, dy: 0 });
   const trim = trimOf(house.wallpaper);
-  const lunarArt = house.wallpaper === 'p-lua' && house.floor === 'f-lua';
+  // parede e chão sempre lisos, de uma cor só (até na Lua: a janela redonda continua mostrando a Terra)
+  const lunarArt = false;
 
   function pos(e: React.PointerEvent) {
     const r = ref.current!.getBoundingClientRect();
@@ -121,9 +122,9 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
           return <span key={`s${it.uid}`} className={`room-foot ${ghost.ok ? 'is-ok' : 'is-bad'} ${wall ? 'is-wall' : ''}`} style={{ left: `${live.x}%`, top: `${live.y}%`, width: `${((item.size ?? 12) * (wall ? 1 : 1.05) * k) / wide}%` }} />;
         }
         if (placeOf(it.itemId, item.svg, live.y) !== 'chao') return null;
-        // os móveis desenhados já trazem a sombrinha de contato nos pés; aqui só os que são imagem
-        if (!paintedFor(item)) return null;
-        return <span key={`s${it.uid}`} className="room-shadow" style={{ left: `${live.x}%`, top: `${live.y}%`, width: `${((item.size ?? 12) * 0.86 * k) / wide}%` }} />;
+        // a mesma sombra macia para todo móvel no chão: uma elipse achatada logo embaixo, um pouco mais larga
+        // que a base (luz vindo de cima), na cor do chão só que mais escura
+        return <span key={`s${it.uid}`} className="room-shadow" style={{ left: `${live.x}%`, top: `${live.y}%`, width: `${((item.size ?? 12) * 0.94 * k) / wide}%` }} />;
       })}
 
       {items.map((it) => {

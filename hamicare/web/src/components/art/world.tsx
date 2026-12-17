@@ -1,6 +1,6 @@
 // Ilustrações do Mundo (lugares e achados das aventuras), dos cuidados e dos selos.
 import { C, Face, Hi, Sh, drop, heart, sparkle, star, type Draw } from './kit';
-import { DiamondShapes } from './diamond';
+import { LumiShapes } from './lumi';
 import { LUMBI_HEAD_BOX, LumbiHeadArt } from '../Hamster';
 
 /** Cabecinha do Lumbi centrada em (x, y), dentro do quadro 64×64 dos ícones. */
@@ -185,7 +185,7 @@ export const WORLD: Record<string, Draw> = {
       <ellipse cx="22" cy="40" rx="6" ry="4" fill="#fff" opacity="0.5" />
     </g>
   ),
-  '💎': () => <DiamondShapes />,
+  '💎': () => <LumiShapes />,
   '🌼': () => (
     <g>
       {Array.from({ length: 10 }).map((_, i) => (

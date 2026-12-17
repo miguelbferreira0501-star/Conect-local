@@ -8,20 +8,21 @@ type Spot = { itemId: string; x: number; y: number };
 export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; items: Spot[] }> = {
   // Casinha Inicial: quartinho aconchegante
   1: {
-    // parede azul clarinha e piso creme, lisinhos (como os quartos dos apps de pet)
+    // parede azul clarinha e chão turquesa, lisinhos e de cor viva (como os quartos dos apps de pet)
     wallpaper: 'p-azulzinho',
-    floor: 'f-creme',
+    floor: 'f-azul',
     items: [
-      // já arrumadinho: no fundo, cama, criado-mudo, planta e guarda-roupa lado a lado, sem um entrar no outro;
-      // na frente, o tapete embaixo do Lumbi, a banheira de um lado e o ursinho do outro
-      { itemId: 'k-tapete-rosa', x: 50, y: 94 },
-      { itemId: 'k-cama-rosa', x: 30, y: 70 },
-      { itemId: 'k-criado-branco', x: 46.5, y: 66 },
-      { itemId: 'k-planta-grande-terracota', x: 58, y: 66 },
-      { itemId: 'k-guarda-roupa-rosa', x: 74, y: 66 },
-      { itemId: 'k-relogio-madeira', x: 25, y: 36 },
-      { itemId: 'k-banheira-madeira', x: 26.5, y: 93 },
-      { itemId: 'k-ursinho-caramelo', x: 74, y: 96 },
+      // pouca coisa na tela e com espaço entre elas: no fundo, encostados na parede, a cama com o criado-mudo
+      // de um lado da janela e a planta com o guarda-roupa do outro; o tapete embaixo do Lumbi, e a banheira e o
+      // ursinho nas pontas do cômodo (aparecem ao arrastar para os lados)
+      { itemId: 'k-tapete-rosa', x: 50, y: 95 },
+      { itemId: 'k-cama-rosa', x: 31.5, y: 69 },
+      { itemId: 'k-criado-branco', x: 45, y: 64 },
+      { itemId: 'k-planta-grande-terracota', x: 59.5, y: 64 },
+      { itemId: 'k-guarda-roupa-rosa', x: 72.5, y: 64 },
+      { itemId: 'k-relogio-madeira', x: 31.5, y: 31 },
+      { itemId: 'k-banheira-madeira', x: 6, y: 90 },
+      { itemId: 'k-ursinho-caramelo', x: 92, y: 92 },
     ],
   },
   // Jardim: cantinho verde com casinha e flores
@@ -186,7 +187,7 @@ export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; item
   },
 };
 
-/** Casa na Lua (fora das arenas: comprada com 5.000 diamantes). */
+/** Casa na Lua (fora das arenas: comprada com 5.000 lumis). */
 export const MOON_N = 13;
 export const MOON_PRICE = 5000;
 export const MOON_ITEMS = [
@@ -271,6 +272,17 @@ const PREV_STARTER_POS: Record<string, [number, number]> = {
   'k-banheira-madeira': [31, 92],
   'k-ursinho-caramelo': [41, 97],
 };
+/** Onde os móveis da casa inicial ficavam até a reforma de 17/12 (no fundo, mas apertados, e a banheira na frente). */
+const PREV2_STARTER_POS: Record<string, [number, number]> = {
+  'k-tapete-rosa': [50, 94],
+  'k-cama-rosa': [30, 70],
+  'k-criado-branco': [46.5, 66],
+  'k-planta-grande-terracota': [58, 66],
+  'k-guarda-roupa-rosa': [74, 66],
+  'k-relogio-madeira': [25, 36],
+  'k-banheira-madeira': [26.5, 93],
+  'k-ursinho-caramelo': [74, 96],
+};
 /** Rodinha de exercício é coisa de hamster: saiu do jogo (das casas, da loja e das coleções). */
 export const isWheel = (itemId: string) => itemId === 'rodinha' || itemId === 'lua-rodinha' || itemId.startsWith('k-rodinha-');
 /** A casa inicial antes de ganhar a banheira. */
@@ -321,12 +333,12 @@ export function upgradeHouse(raw: House, n: number): House {
   // A casinha inicial de fábrica (a marrom antiga e a verdinha) ganha a parede azul clarinha e o piso creme;
   // quem escolheu outra parede ou piso fica como está.
   const factory = (input.wallpaper === 'p-creme' && input.floor === 'f-madeira') || (input.wallpaper === 'p-menta' && input.floor === 'f-pistache');
-  const h = n === 1 && factory ? { ...input, wallpaper: 'p-azulzinho', floor: 'f-creme' } : input;
+  const h = n === 1 && factory ? { ...input, wallpaper: 'p-azulzinho', floor: 'f-azul' } : input;
   const ids = h.items.map((i) => i.itemId);
   const old = OLD_ARENA_ITEMS[n] ?? [];
   // Casa inicial com os móveis ainda no lugar de fábrica antigo: chegam mais perto do Lumbi.
   const at = (pos: Record<string, [number, number]>) => h.items.every((i) => pos[i.itemId]?.[0] === i.x && pos[i.itemId]?.[1] === i.y);
-  if (n === 1 && h.items.length && (at(OLD_STARTER_POS) || at(PREV_STARTER_POS))) {
+  if (n === 1 && h.items.length && (at(OLD_STARTER_POS) || at(PREV_STARTER_POS) || at(PREV2_STARTER_POS))) {
     const fresh = arenaHouse(1).items;
     return {
       ...h,

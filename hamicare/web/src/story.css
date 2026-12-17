@@ -396,7 +396,7 @@ span.tcal-ico { background: transparent; }
 /* Chão de uma cor só, a mesma da página (sem bolinhas, sem degradê, sem sombra de canto) */
 .room-floor-shade, .room-light { display: none; }
 .home-room::after { display: none; }
-.room-item:not(.is-flat) > .room-item-art > svg { filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.1)); }
+/* móveis chapados: sem sombra deslocada (a sombra macia no chão é a .room-shadow) */
 /* De noite só a parede escurece: o chão continua igual à página */
 .room-night { inset: 0 0 40% 0; }
 

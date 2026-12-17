@@ -109,7 +109,7 @@ billing.post('/apple', requireAuth, async (c) => {
     throw new AppError(409, 'outra_conta', 'Esta compra foi feita em outra conta do Lumbi. Entre com aquela conta.');
   }
   const premiumUntil = await apply(tx, userId);
-  // Assinatura paga valendo: o presente de diamantes (só na primeira vez da conta; teste grátis não paga).
+  // Assinatura paga valendo: o presente de lumis (só na primeira vez da conta; teste grátis não paga).
   const bonus = !tx.revocationDate && !tx.trial && plusLive(premiumUntil) ? await grantPlusBonus(userId) : 0;
   return c.json({ premiumUntil, bonus });
 });
@@ -123,7 +123,7 @@ appleWebhook.post('/', async (c) => {
   if (n.tx) {
     const revoked = n.type === 'REFUND' || n.type === 'REVOKE';
     const premiumUntil = await apply(n.tx, null, revoked);
-    // Fim do teste grátis com a primeira cobrança (renovação): é aqui que o presente de diamantes sai.
+    // Fim do teste grátis com a primeira cobrança (renovação): é aqui que o presente de lumis sai.
     if (!revoked && !n.tx.revocationDate && !n.tx.trial && plusLive(premiumUntil)) {
       const owner = await iapOwner('apple', n.tx.originalTransactionId);
       if (owner) await grantPlusBonus(owner);

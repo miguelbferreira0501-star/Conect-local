@@ -1,5 +1,6 @@
 // Viagem do dia (estilo Finch): o Lumbi passeia de mochilinha, com o cenário da arena
 // onde mora (ou da Lua) passando atrás. Barra de progresso até o "?" e presente na volta.
+import { LumiIcon } from './art/lumi';
 import { WalkLumbi } from './WalkLumbi';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Zap } from 'lucide-react';
@@ -665,9 +666,9 @@ export function TrekUnpack({ result, onClose }: { result: TrekResult | null; onC
             </span>
             <span className="unp-gift" style={{ animationDelay: '0.35s' }}>
               <i>
-                <img className="unp-gift-img" src={ILUSTRA.iconeDiamantes} alt="" draggable={false} />
+                <LumiIcon className="unp-gift-img" size={50} />
               </i>
-              <b>Diamantes</b>
+              <b>Lumis</b>
               <small>+{result.coins}</small>
             </span>
             <span className="unp-gift" style={{ animationDelay: '0.55s' }}>

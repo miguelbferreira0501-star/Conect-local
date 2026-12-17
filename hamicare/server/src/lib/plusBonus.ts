@@ -1,11 +1,11 @@
-// Presente por assinar o Lumbi+: 3.000 diamantes, uma vez só por conta, no primeiro pagamento de verdade
+// Presente por assinar o Lumbi+: 3.000 lumis, uma vez só por conta, no primeiro pagamento de verdade
 // (teste grátis não conta: quem cancela o teste não leva). A referência fixa no extrato ('plus:boas-vindas') garante que renovar, restaurar a compra,
 // trocar de plano ou assinar de novo depois não paga outra vez.
 import { withUser } from '../db';
 
 export const PLUS_BONUS = 3000;
 
-/** Dá o presente se a conta ainda não ganhou. Devolve quantos diamantes entraram agora (0 se já tinha ganhado). */
+/** Dá o presente se a conta ainda não ganhou. Devolve quantos lumis entraram agora (0 se já tinha ganhado). */
 export async function grantPlusBonus(userId: string): Promise<number> {
   return withUser(userId, async (db) => {
     await db.query('INSERT INTO game_wallet (user_id) VALUES ($1) ON CONFLICT DO NOTHING', [userId]);

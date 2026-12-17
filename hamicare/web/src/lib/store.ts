@@ -102,6 +102,7 @@ export function fresh(): State {
     welcomed: null,
     bio: '',
     themeV: 1,
+    roomV: 1,
     missionsV: 1,
     lastGift: null,
     updatedAt: Date.now(),
@@ -145,6 +146,11 @@ function normalize(raw: State): State {
 
 function upgradeHouses(input: State): State {
   let s = input;
+  // Uma vez: a casinha inicial de fábrica (parede azul clarinha e piso creme) ganha o chão turquesa, de cor viva.
+  if (!s.roomV) {
+    if ((s.homeArena ?? 1) === 1 && s.house.wallpaper === 'p-azulzinho' && s.house.floor === 'f-creme') s = { ...s, house: { ...s.house, floor: 'f-azul' } };
+    s = { ...s, roomV: 1 };
+  }
   // Só ganha no inventário as peças que a casa não tinha (não duplica o que já estava lá).
   const onlyNew = (before: State['house'], after: State['house']) => ({ ...after, items: after.items.filter((i) => !before.items.some((o) => o.itemId === i.itemId)) });
   const home = upgradeHouse(s.house, s.homeArena ?? 1);
@@ -379,7 +385,7 @@ function prune(g: GameState, today: string): GameState {
 
 /**
  * Paga um ganho com os limites do dia, sem pagar a mesma coisa duas vezes.
- * Subir de nível paga o prêmio do nível; arena nova paga diamantes e um baú grátis.
+ * Subir de nível paga o prêmio do nível; arena nova paga lumis e um baú grátis.
  */
 function grant(s: State, src: Source): State {
   const cfg = gameCfg();
@@ -447,14 +453,14 @@ function revoke(s: State, ref: string): State {
   return { ...s, coins: Math.max(0, s.coins - p.coins), xp: Math.max(floor, s.xp - p.xp), game };
 }
 
-/** Gasta diamantes (loja, presentes) e registra na carteira. */
+/** Gasta lumis (loja, presentes) e registra na carteira. */
 function spend(s: State, coins: number, label: string, ref: string, itemId?: string): State {
   if (coins <= 0) return s;
   gameHook?.({ op: 'spend', ref, label, coins, itemId });
   return { ...s, coins: s.coins - coins, game: pushLedger(s.game, { ref, label, coins: -coins, xp: 0 }) };
 }
 
-/** Com conta: o servidor manda o saldo certo (diamantes, XP, fragmentos e proteção contra azar). */
+/** Com conta: o servidor manda o saldo certo (lumis, XP, fragmentos e proteção contra azar). */
 export function applyServerWallet(w: { coins: number; xp: number; fragments: number; pity: Pity; maxLevel: number; pending?: string[] }) {
   const s = getState();
   const pendingChests = w.pending ? (w.pending.filter((c) => c in gameCfg().chests) as ChestId[]) : s.game.pendingChests;
@@ -1107,7 +1113,7 @@ export function claimQuickMeta(): number {
   return next.game.paid[`rapida:${key}:${quickSlot()}:meta`]?.coins ?? 0;
 }
 
-/** Escreva uma reflexão: vai para o diário; reflexão mais longa vale mais diamantes. */
+/** Escreva uma reflexão: vai para o diário; reflexão mais longa vale mais lumis. */
 export function quickReflection(text: string, prompt?: string): number {
   const clean = text.trim();
   if (clean.length < 10) return 0;
@@ -1154,7 +1160,7 @@ export const plusWeek = (today = todayKey()) => weekStart(today);
 export const plusWeeklyClaimed = (s: State, today = todayKey()) => !!s.game.paid[`plus:${plusWeek(today)}`];
 
 /**
- * Pega a mesada da semana (500 diamantes) e, uma vez por mês, um martelinho grátis.
+ * Pega a mesada da semana (500 lumis) e, uma vez por mês, um martelinho grátis.
  * O servidor confere se o Plus está ativo e se a semana ainda não foi paga.
  */
 export function claimPlusWeekly(): { coins: number; hammer: boolean } | null {
@@ -1345,7 +1351,7 @@ export function toggleWish(itemId: string) {
   commit({ ...state, wishlist: has ? state.wishlist.filter((w) => w !== itemId) : [...state.wishlist, itemId] });
 }
 
-/** Presente do dia: diamantes ou uma comidinha, uma vez por dia. */
+/** Presente do dia: lumis ou uma comidinha, uma vez por dia. */
 export function claimDailyGift(): { coins: number; food?: string } | null {
   const today = todayKey();
   if (state.lastGift === today) return null;
@@ -1390,7 +1396,7 @@ export function addCoins(n: number, eventId = `evento-${Date.now()}`) {
   if (n > 0) commit(grant(state, { kind: 'evento', id: eventId, coins: n }));
 }
 
-/** Paga um presente para um amigo (desconta os diamantes). */
+/** Paga um presente para um amigo (desconta os lumis). */
 export function payGift(itemId: string): boolean {
   const item = itemById(itemId);
   if (!item || item.souvenir || state.coins < item.price) return false;
@@ -1548,7 +1554,7 @@ export function placeAt(itemId: string, x: number, y: number, flip = false): Buy
   return 'ok';
 }
 
-/** Viagem para a Lua: compra a casa lunar (5.000 diamantes) e o Lumbi se muda para lá. */
+/** Viagem para a Lua: compra a casa lunar (5.000 lumis) e o Lumbi se muda para lá. */
 export function buyMoon(): 'ok' | 'sem-sementes' | 'ja-tem' {
   if (state.moon) return 'ja-tem';
   if (state.coins < MOON_PRICE) return 'sem-sementes';
@@ -1730,7 +1736,7 @@ export function chooseDestination(id: string): boolean {
   return true;
 }
 
-/** Compra um destino com diamantes (o servidor confere o preço e o Plus). */
+/** Compra um destino com lumis (o servidor confere o preço e o Plus). */
 export function buyDestination(id: string): BuyResult | 'plus' {
   const d = destById(id);
   if (!d || !d.price || id === 'lua') return 'ja-tem';
@@ -1741,7 +1747,7 @@ export function buyDestination(id: string): BuyResult | 'plus' {
   return 'ok';
 }
 
-/** O Lumbi voltou: diamantes, XP, uma comidinha, um cartão de lembrança e uma história. */
+/** O Lumbi voltou: lumis, XP, uma comidinha, um cartão de lembrança e uma história. */
 export function finishTrek(now = Date.now()): TrekResult | null {
   const t = state.trek;
   if (!t || now < t.endsAt) return null;
@@ -1830,7 +1836,7 @@ export const introDay = (s: State, today = todayKey()) => dayDiff(s.createdAt, t
 // ---------- Trilha Plus da temporada ----------
 
 export const seasonPlusClaimed = (s: State, tier: number, month = todayKey().slice(0, 7)) => !!s.game.paid[`temporada:${month}:p${tier}`];
-/** Pega o prêmio de um degrau da trilha Plus. Devolve os diamantes ganhos (pode ser 0 quando o prêmio é baú ou roupa); -1 se não deu. */
+/** Pega o prêmio de um degrau da trilha Plus. Devolve os lumis ganhos (pode ser 0 quando o prêmio é baú ou roupa); -1 se não deu. */
 export function claimSeasonPlus(tier: number, days = seasonDays(state)): number {
   const t = gameCfg().season.tiers[tier];
   const month = todayKey().slice(0, 7);
@@ -1856,7 +1862,7 @@ export function gamePrizesLeft(s: State, today = todayKey()): number {
 export const gameLocked = (s: State, game: GameId) => PLUS_GAMES.includes(game) && !isPremium(s);
 /**
  * Fim de partida: o Lumbi fica feliz (cuidado de brincar) e, enquanto houver partidas premiadas no dia,
- * ganha diamantes conforme as estrelas. Devolve os diamantes ganhos (0 se acabaram as do dia).
+ * ganha lumis conforme as estrelas. Devolve os lumis ganhos (0 se acabaram as do dia).
  */
 export function finishGame(game: GameId, stars: number): number {
   if (gameLocked(state, game)) return 0;
@@ -2157,7 +2163,7 @@ export function grantPremium(until: string | null) {
   set({ ...state, premium: { ...state.premium, until } }, { silent: true });
 }
 
-/** Presente de diamantes por assinar o Lumbi+ (o servidor já pôs na carteira; aqui só comemora). */
+/** Presente de lumis por assinar o Lumbi+ (o servidor já pôs na carteira; aqui só comemora). */
 export function celebratePlusBonus(coins: number) {
   if (coins > 0) setTimeout(() => celebrate({ type: 'plus', coins }), 0);
 }
