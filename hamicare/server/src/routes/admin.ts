@@ -185,3 +185,45 @@ admin.post('/game-config/:version/restore', (c) =>
     return c.json({ version: next }, 201);
   }),
 );
+
+// ---------- Mural de ideias ----------
+
+/** Ideias novas (para ler e publicar) e as do mural, com votos. */
+admin.get('/ideias', (c) =>
+  asAdmin(c, async (db) => {
+    const ideas = (
+      await db.query(
+        `SELECT i.id, i.text, i.status, to_char(i.created_at, 'YYYY-MM-DD') AS "createdAt",
+           (SELECT count(*)::int FROM idea_votes v WHERE v.idea_id = i.id) AS votes,
+           u.age_group AS "ageGroup"
+         FROM ideas i LEFT JOIN users u ON u.id = i.author_id
+         WHERE i.status <> 'recusada' OR i.created_at > now() - interval '30 days'
+         ORDER BY (i.status = 'nova') DESC, (i.status = 'recusada'), votes DESC, i.created_at DESC
+         LIMIT 300`,
+      )
+    ).rows;
+    return c.json({ ideas });
+  }),
+);
+
+admin.post('/ideias/:id', (c) =>
+  asAdmin(c, async (db) => {
+    const body = z
+      .object({ status: z.enum(['publicada', 'planejada', 'feita', 'recusada', 'nova']), text: z.string().min(3).max(400).optional() })
+      .safeParse(await c.req.json().catch(() => ({})));
+    if (!body.success) throw invalid('Pedido inválido.');
+    const id = z.string().uuid().safeParse(c.req.param('id'));
+    if (!id.success) throw notFound('Ideia não encontrada.');
+    const r = await db.query(
+      `UPDATE ideas SET status = $2, text = coalesce($3, text),
+         published_at = CASE WHEN $2 IN ('publicada', 'planejada', 'feita') THEN coalesce(published_at, now()) ELSE published_at END
+       WHERE id = $1`,
+      [id.data, body.data.status, body.data.text?.replace(/\s+/g, ' ').trim() ?? null],
+    );
+    if (!r.rowCount) throw notFound('Ideia não encontrada.');
+    return c.json({ ok: true });
+  }),
+);
+
+/** Lista de espera do site (ex.: quem quer o Lumbi no iPhone). */
+admin.get('/lista-espera', (c) => asAdmin(c, async (db) => c.json({ list: (await db.query('SELECT app.admin_waitlist() AS l')).rows[0].l })));

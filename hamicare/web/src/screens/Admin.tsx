@@ -7,8 +7,10 @@ import { addDays } from '../lib/util';
 import { todayKey } from '../lib/store';
 import { AdminGame } from './AdminGame';
 import { AdminDashboard } from './AdminDashboard';
+import { copyText } from '../lib/util';
+import type { IdeaStatus } from '../shared/ideas';
 
-type Tab = 'painel' | 'resumo' | 'denuncias' | 'usuarios' | 'eventos' | 'jogo';
+type Tab = 'painel' | 'resumo' | 'denuncias' | 'ideias' | 'usuarios' | 'eventos' | 'jogo';
 
 const STAT_LABEL: Record<string, string> = {
   usuarios: 'Usuários',
@@ -37,10 +39,11 @@ export function Admin({ onClose }: { onClose: () => void }) {
             <X size={20} />
           </button>
         </div>
-        <Seg value={tab} onChange={setTab} label="Seções" options={[{ id: 'painel', label: 'Painel' }, { id: 'resumo', label: 'Resumo' }, { id: 'denuncias', label: 'Denúncias' }, { id: 'usuarios', label: 'Usuários' }, { id: 'eventos', label: 'Eventos' }, { id: 'jogo', label: 'Jogo' }]} />
+        <Seg value={tab} onChange={setTab} label="Seções" options={[{ id: 'painel', label: 'Painel' }, { id: 'resumo', label: 'Resumo' }, { id: 'denuncias', label: 'Denúncias' }, { id: 'ideias', label: 'Ideias' }, { id: 'usuarios', label: 'Usuários' }, { id: 'eventos', label: 'Eventos' }, { id: 'jogo', label: 'Jogo' }]} />
         {tab === 'painel' && <AdminDashboard />}
         {tab === 'resumo' && <Stats />}
         {tab === 'denuncias' && <Reports />}
+        {tab === 'ideias' && <Ideas />}
         {tab === 'usuarios' && <Users />}
         {tab === 'eventos' && <Events />}
         {tab === 'jogo' && <AdminGame />}
@@ -381,6 +384,103 @@ function Events() {
           </button>
         </div>
       ))}
+    </div>
+  );
+}
+
+interface IdeaRow {
+  id: string;
+  text: string;
+  status: IdeaStatus;
+  createdAt: string;
+  votes: number;
+  ageGroup: string | null;
+}
+
+const IDEA_TAG: Record<IdeaStatus, string> = { nova: 'Nova', publicada: 'No mural', planejada: 'Planejada', feita: 'Feita', recusada: 'Recusada' };
+
+/** Mural de ideias: ler as novas, ajustar o texto (sem nome nem dado pessoal), publicar, marcar planejada ou feita. */
+function Ideas() {
+  const [list, setList] = useState<IdeaRow[] | null>(null);
+  const [wait, setWait] = useState<{ email: string }[]>([]);
+  const [edit, setEdit] = useState<Record<string, string>>({});
+  const load = useCallback(() => {
+    http<{ ideas: IdeaRow[] }>('GET', '/admin/ideias').then((r) => setList(r.ideas)).catch(fail);
+    http<{ list: { email: string }[] }>('GET', '/admin/lista-espera').then((r) => setWait(r.list)).catch(() => {});
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+  if (!list) return <p className="text-muted">Carregando…</p>;
+  const set = async (i: IdeaRow, status: IdeaStatus) => {
+    try {
+      const text = edit[i.id]?.trim();
+      await http('POST', `/admin/ideias/${i.id}`, { status, ...(text && text !== i.text ? { text } : {}) });
+      toast(IDEA_TAG[status]);
+      load();
+    } catch (e) {
+      fail(e);
+    }
+  };
+  return (
+    <div className="grid gap-3">
+      <div className="card flex items-center gap-3 p-3">
+        <span className="min-w-0 flex-1 text-[14px]">
+          <b>Lista de espera do iPhone:</b> {wait.length} {wait.length === 1 ? 'e-mail' : 'e-mails'}
+        </span>
+        {!!wait.length && (
+          <button className="btn btn-ghost btn-sm" onClick={async () => toast((await copyText(wait.map((w) => w.email).join(', '))) ? 'E-mails copiados' : 'Não deu para copiar')}>
+            Copiar
+          </button>
+        )}
+      </div>
+      {!list.length ? (
+        <Empty>Nenhuma ideia ainda.</Empty>
+      ) : (
+        <ul className="grid gap-2">
+          {list.map((i) => (
+            <li key={i.id} className="card grid gap-2 p-3">
+              <p className="text-[13px] font-extrabold uppercase text-muted">
+                {IDEA_TAG[i.status]} · {i.votes} {i.votes === 1 ? 'voto' : 'votos'} · {i.createdAt}
+                {i.ageGroup === '13a17' && ' · 13 a 17 anos'}
+              </p>
+              {i.status === 'nova' ? (
+                <textarea className="field min-h-[64px] resize-none text-[15px]" maxLength={400} value={edit[i.id] ?? i.text} onChange={(e) => setEdit({ ...edit, [i.id]: e.target.value })} aria-label="Texto da ideia (pode ajustar antes de publicar)" />
+              ) : (
+                <p className="rounded-xl bg-surface2 p-2 text-[15px]">{i.text}</p>
+              )}
+              <div className="flex flex-wrap gap-2">
+                {i.status === 'nova' && (
+                  <>
+                    <button className="btn btn-primary btn-sm flex-1" onClick={() => set(i, 'publicada')}>
+                      Publicar
+                    </button>
+                    <button className="btn btn-ghost btn-sm flex-1" onClick={() => set(i, 'recusada')}>
+                      Recusar
+                    </button>
+                  </>
+                )}
+                {i.status === 'publicada' && (
+                  <button className="btn btn-primary btn-sm flex-1" onClick={() => set(i, 'planejada')}>
+                    Planejar
+                  </button>
+                )}
+                {(i.status === 'publicada' || i.status === 'planejada') && (
+                  <button className="btn btn-ghost btn-sm flex-1" onClick={() => set(i, 'feita')}>
+                    Marcar feita
+                  </button>
+                )}
+                {i.status !== 'nova' && i.status !== 'feita' && (
+                  <button className="btn btn-ghost btn-sm" onClick={() => set(i, i.status === 'recusada' ? 'publicada' : 'recusada')}>
+                    {i.status === 'recusada' ? 'Publicar' : 'Tirar do mural'}
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-[12px] text-muted">Antes de publicar, tire nomes, contatos e qualquer dado pessoal do texto. Ideias de quem tem até 12 anos não chegam aqui (eles só votam).</p>
     </div>
   );
 }

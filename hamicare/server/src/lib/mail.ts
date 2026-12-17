@@ -99,7 +99,7 @@ export function sendLater(m: Mail) {
 /** Para os testes: espera os e-mails da fila saírem. */
 export const mailIdle = () => queue;
 
-const esc = (t: string) => t.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
+export const esc = (t: string) => t.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 
 export function resetMail(to: string, name: string, link: string, minutes: number): Mail {
   const first = name.split(' ')[0] || 'Oi';

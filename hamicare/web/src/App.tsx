@@ -40,6 +40,7 @@ import { PetProfile } from './components/PetProfile';
 import { Interactions } from './components/Interactions';
 import { AreasPage } from './components/Areas';
 import { MenuScreen } from './components/Menu';
+import { IdeasSheet } from './components/Ideas';
 import { MailScreen } from './components/Mail';
 import { SeasonPass } from './components/Season';
 import { WalletSheet } from './screens/Collection';
@@ -83,6 +84,8 @@ export default function App() {
   const [tab, setTab] = useState<Tab>(initialTab);
   const [settings, setSettings] = useState(false);
   const [menu, setMenu] = useState(false);
+  // Mural de ideias (pelo menu ou pelo link #ideias dos e-mails).
+  const [ideas, setIdeas] = useState(() => location.hash === '#ideias');
   const [mail, setMail] = useState(false);
   const [petProfile, setPetProfile] = useState(false);
   const [areasOpen, setAreasOpen] = useState(false);
@@ -174,6 +177,7 @@ export default function App() {
         else if (t === 'loja') setTab('loja');
         else if (t === 'interacoes') setInter(true);
         else if (t === 'retrospectiva') setRecap(recapPick(getState(), todayKey()));
+        else if (t === 'ideias') setIdeas(true);
       }),
     [],
   );
@@ -185,7 +189,10 @@ export default function App() {
   }, [s.profile.name, s.pet.name, s.pet.fur, s.pet.phase, s.pet.outfit, s.house, s.xp, s.privacy.requests, s.privacy.ranking, s.homeArena, s.game.maxLevel, s.bio, s.days, s.achievements]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    const onHash = () => setTab(initialTab());
+    const onHash = () => {
+      if (location.hash === '#ideias') setIdeas(true);
+      setTab(initialTab());
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -270,6 +277,7 @@ export default function App() {
       </nav>
       {evolution && <Evolution onClose={() => setEvolution(false)} onShare={(photo) => shareTo({ kind: 'foto', photo })} onPlus={() => setPlus(true)} />}
       <MenuScreen open={menu} onClose={() => setMenu(false)} />
+      <IdeasSheet open={ideas} onClose={() => (setIdeas(false), location.hash === '#ideias' && history.replaceState(null, '', location.pathname + location.search))} />
       <MailScreen open={mail} onClose={() => setMail(false)} />
       <PetProfile open={petProfile} onClose={() => setPetProfile(false)} />
       <AreasPage open={areasOpen ? 'todas' : null} onClose={() => setAreasOpen(false)} />
