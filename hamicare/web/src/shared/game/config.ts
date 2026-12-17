@@ -142,7 +142,7 @@ export const DEFAULT_GAME: GameConfig = {
     { n: 12, level: 12, id: 'celeste', name: 'Ilha Celestial', desc: 'Uma ilha flutuando acima das nuvens. O topo da jornada.', colors: ['#FFF3C9', '#BFE6FF'], reward: { coins: 250, chest: 'lendario' } },
   ],
   collections: [
-    { id: 'praia', name: 'Verão na praia', desc: 'Sol, areia e água fresquinha.', art: '🏖️', items: ['n-balde-amarelo', 'n-sol-preto', 'n-listrada-azul', 'bolinha-praia', 'palmeira', 'concha', 'p-praia', 'f-areia'], reward: { coins: 120, xp: 10 } },
+    { id: 'praia', name: 'Verão na praia', desc: 'Sol, areia e água fresquinha.', art: '🏖️', items: ['n-balde-amarelo', 'n-listrada-azul', 'bolinha-praia', 'palmeira', 'concha', 'p-praia', 'f-areia'], reward: { coins: 120, xp: 10 } },
     { id: 'inverno', name: 'Inverno quentinho', desc: 'Tudo para um dia frio debaixo da coberta.', art: '❄️', items: ['n-gorro-azul', 'n-cachecol-vermelho', 'n-moletom-azul', 'n-pijama-azul', 'n-caminha-rosa', 'vela', 'f-carpete'], reward: { coins: 100, xp: 10 } },
     { id: 'estrelas', name: 'Céu estrelado', desc: 'Para quem gosta de olhar para o alto.', art: '⭐', items: ['n-estrela', 'fx-estrelas', 'lua', 'estrela', 'globo', 'p-ceu', 'nuvem'], reward: { coins: 160, xp: 12 } },
     { id: 'realeza', name: 'Realeza', desc: 'Coroa, brilho e um trono de respeito.', art: '👑', items: ['n-colete-azul', 'n-boina-vermelha', 'n-redondo-dourado', 'n-gravata-preta', 'n-colete-preto', 'trofeu', 'espelho'], reward: { coins: 250, xp: 15 } },

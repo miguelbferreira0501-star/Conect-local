@@ -1174,7 +1174,7 @@ export function Clothes({ id, geo }: { id: string | null; geo: Geo }) {
 
 /** Acessórios da frente (no pescoço e na barriga). */
 /** Acessórios que ficam no pescoço (desenhados por baixo da cabeça). */
-export const NECK_ITEMS = new Set(['n-cachecol', 'n-bandana', 'n-gravata', 'n-coleira', 'colar-perolas', 'colar-flores', 'colar-pingente', 'colar-ouro', 'cordao-girassol', 'cordao-autismo', 'medalha', 'lenco', 'cachecol', 'gravata', 'gravata-longa']);
+export const NECK_ITEMS = new Set(['n-cachecol', 'n-bandana', 'n-gravata', 'n-coleira', 'n-sininho', 'colar-perolas', 'colar-flores', 'colar-pingente', 'colar-ouro', 'cordao-girassol', 'cordao-autismo', 'medalha', 'lenco', 'cachecol', 'gravata', 'gravata-longa']);
 
 export function Accessory({ id, geo, paw, head }: { id: string | null; geo: Geo; paw?: string; head?: { cx: number; cy: number; rx: number; ry: number } }) {
   const nv = nova(id, NOVO_PESCOCO);

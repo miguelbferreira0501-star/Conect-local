@@ -13,8 +13,8 @@ const lt = (c: string, t = 0.3) => mix(c, '#FFFFFF', t);
 const WHITE = '#FFFFFF';
 
 export type NovaPose = 'pe' | 'senta' | 'dorme' | 'anda';
-type Motif = 'osso' | 'coracao' | 'patinha' | 'estrela' | 'raio' | 'nuvem';
-type Front = 'botoes' | 'ziper' | 'bolso' | 'listras' | Motif;
+type Motif = 'osso' | 'coracao' | 'patinha' | 'estrela' | 'raio' | 'nuvem' | 'arvore' | 'floco';
+type Front = 'botoes' | 'ziper' | 'bolso' | 'listras' | 'cinto' | Motif;
 interface Top {
   /** Gola: redonda (tricô), camisa (golinha branca), capuz (capuz caído nas costas), alta, polo. */
   collar?: 'redonda' | 'camisa' | 'capuz' | 'alta' | 'polo';
@@ -24,6 +24,8 @@ interface Top {
   long?: boolean;
   /** Colete por cima de uma camisa (c2): a frente abre em V e as mangas são da camisa. */
   vest?: boolean;
+  /** Barra e gola de pelúcia branca (c2), como a roupinha de Papai Noel. */
+  pelo?: boolean;
 }
 export interface NovaDef {
   top?: Top;
@@ -46,6 +48,9 @@ export const NOVA_ROUPA: Record<string, NovaDef> = {
   'n-pijama': { top: { collar: 'redonda', front: ['nuvem'], sleeves: true }, bottom: 'calca', matching: true },
   'n-jaqueta': { top: { collar: 'alta', front: ['ziper', 'raio'], sleeves: true }, bottom: 'calca' },
   'n-vestido': { top: { collar: 'camisa', front: ['estrela'], sleeves: true }, bottom: 'saia' },
+  'n-sueter-natal': { top: { collar: 'redonda', front: ['arvore'], sleeves: true } },
+  'n-sueter-floco': { top: { collar: 'redonda', front: ['floco'], sleeves: true } },
+  'n-noel-roupa': { top: { collar: 'alta', front: ['cinto'], sleeves: true, pelo: true }, bottom: 'calca', matching: true },
   'n-raposa': { costume: 'raposa' },
   'n-urso': { costume: 'urso' },
   'n-sapo': { costume: 'sapo' },
@@ -112,6 +117,26 @@ function MotifArt({ m, x, y, s = 1, c }: { m: Motif; x: number; y: number; s?: n
       return g(<path d="M2 -11 L-7 2 H-1 L-3 11 L7 -2 H1 Z" fill={c} stroke={c} strokeWidth="1.6" strokeLinejoin="round" />);
     case 'nuvem':
       return g(<path d="M-11 5 Q-13 -3 -5 -3 Q-3 -10 4 -8 Q11 -8 10 0 Q14 2 11 6 Z" fill={c} />);
+    case 'arvore':
+      return g(
+        <g>
+          <rect x="-2.4" y="8" width="4.8" height="5" rx="1" fill="#8A5A3B" />
+          <path d="M0 -10 L9 2 H5 L11 10 H-11 L-5 2 H-9 Z" fill={c} stroke={c} strokeWidth="1.6" strokeLinejoin="round" />
+          <circle cx="0" cy="-11" r="2.6" fill="#FFD66B" />
+          <circle cx="-4" cy="6" r="1.5" fill="#FFD66B" />
+          <circle cx="4" cy="2" r="1.5" fill="#FFFFFF" />
+        </g>,
+      );
+    case 'floco':
+      return g(
+        <g stroke={c} strokeWidth="2.2" strokeLinecap="round">
+          {[0, 60, 120].map((a) => (
+            <g key={a} transform={`rotate(${a})`}>
+              <path d="M0 -11 V11 M-3.5 -8 L0 -5 L3.5 -8 M-3.5 8 L0 5 L3.5 8" fill="none" />
+            </g>
+          ))}
+        </g>,
+      );
   }
 }
 
@@ -194,7 +219,7 @@ export function NovaCorpo({ n, pose, w = 200, h = 200, uid }: { n: NonNullable<R
           <rect x="0" y="0" width={w} height={h} fill={topC} />
           {top.front?.includes('listras') && [0, 1, 2, 3].map((i) => <rect key={i} x="0" y={cy - 18 * k + i * 15 * k} width={w} height={6 * k} fill={c2} />)}
           {/* barra: um tom mais escuro */}
-          <path d={hem} fill="none" stroke={dk(topC, 0.14)} strokeWidth="6" />
+          <path d={hem} fill="none" stroke={top.pelo ? c2 : dk(topC, 0.14)} strokeWidth={top.pelo ? 11 : 6} />
         </g>
       )}
       {/* saia: abre embaixo da blusa */}
@@ -218,8 +243,16 @@ export function NovaCorpo({ n, pose, w = 200, h = 200, uid }: { n: NonNullable<R
       )}
       {def.bottom === 'jardineira' && pose === 'anda' && <path d="M30 104 L44 140" stroke={c1} strokeWidth="6" strokeLinecap="round" />}
       {/* gola */}
-      {top && pose !== 'anda' && <Collar kind={top.collar} x={nx} y={ny} k={k} c={topC} c2={top.vest ? WHITE : c2} vest={!!top.vest} />}
-      {top && pose === 'anda' && <path d={`M${nx - 14} ${ny - 1} Q${nx} ${ny + 6} ${nx + 18} ${ny - 2}`} fill="none" stroke={dk(topC, 0.14)} strokeWidth="5" strokeLinecap="round" />}
+      {top && pose !== 'anda' && !top.pelo && <Collar kind={top.collar} x={nx} y={ny} k={k} c={topC} c2={top.vest ? WHITE : c2} vest={!!top.vest} />}
+      {top?.pelo && pose !== 'anda' && <path d={`M${nx - 28 * k} ${ny - 2} Q${nx} ${ny + 13 * k} ${nx + 28 * k} ${ny - 2}`} fill="none" stroke={c2} strokeWidth={11 * k} strokeLinecap="round" />}
+      {/* cinto (roupinha de Papai Noel): de frente e de lado */}
+      {top?.front?.includes('cinto') && (
+        <g clipPath={`url(#${clipId})`}>
+          <rect x="0" y={pose === 'anda' ? 128 : cy + 14 * k} width={w} height={8 * k} fill="#3A3440" />
+          <rect x={(pose === 'anda' ? 34 : cx) - 6 * k} y={(pose === 'anda' ? 128 : cy + 14 * k) - 1.5 * k} width={12 * k} height={11 * k} rx={2 * k} fill="none" stroke="#F6C445" strokeWidth={2.6 * k} />
+        </g>
+      )}
+      {top && pose === 'anda' && <path d={`M${nx - 14} ${ny - 1} Q${nx} ${ny + 6} ${nx + 18} ${ny - 2}`} fill="none" stroke={top.pelo ? c2 : dk(topC, 0.14)} strokeWidth={top.pelo ? 9 : 5} strokeLinecap="round" />}
       {/* frente: botões, zíper, bolso e o desenhinho */}
       {top && pose !== 'anda' &&
         top.front?.map((f) =>
@@ -232,7 +265,7 @@ export function NovaCorpo({ n, pose, w = 200, h = 200, uid }: { n: NonNullable<R
             </g>
           ) : f === 'bolso' ? (
             <path key={f} d={`M${cx - 20 * k} ${cy + 26 * k} L${cx - 15 * k} ${cy + 8 * k} H${cx + 15 * k} L${cx + 20 * k} ${cy + 26 * k} Z`} fill={dk(topC, 0.1)} stroke={dk(topC, 0.1)} strokeWidth="3" strokeLinejoin="round" />
-          ) : f === 'listras' ? null : (
+          ) : f === 'listras' || f === 'cinto' ? null : (
             <MotifArt key={f} m={f} x={top.front?.includes('ziper') ? cx + 15 * k : cx} y={top.front?.includes('ziper') ? cy - 6 * k : cy} s={top.front?.includes('ziper') ? 0.6 * k : 0.95 * k} c={c2} />
           ),
         )}
@@ -382,9 +415,9 @@ export function NovaRabo({ n, pose }: { n: NonNullable<ReturnType<typeof novaOf>
 }
 
 // --------------------------------------------------------------------------- chapéus e óculos (quadro do rosto)
-export const NOVO_CHAPEU = new Set(['n-gorro', 'n-bone', 'n-balde', 'n-boina', 'n-laco', 'n-flores', 'n-festa', 'n-coroa']);
-export const NOVO_OCULOS = new Set(['n-redondo', 'n-sol', 'n-coracao', 'n-estrela']);
-export const NOVO_PESCOCO = new Set(['n-cachecol', 'n-bandana', 'n-gravata', 'n-coleira']);
+export const NOVO_CHAPEU = new Set(['n-gorro', 'n-bone', 'n-balde', 'n-boina', 'n-laco', 'n-flores', 'n-festa', 'n-coroa', 'n-noel', 'n-rena']);
+export const NOVO_OCULOS = new Set(['n-redondo', 'n-coracao', 'n-estrela']);
+export const NOVO_PESCOCO = new Set(['n-cachecol', 'n-bandana', 'n-gravata', 'n-coleira', 'n-sininho']);
 
 /**
  * Chapéu da coleção nova, no quadro do rosto. Medido na cabeça do Lumbi: o alto da cabeça fica em y 35 e,
@@ -463,6 +496,28 @@ export function NovaHat({ base, c1, c2 }: { base: string; c1: string; c2: string
           <circle cx="100" cy="2" r="5" fill={c2} />
         </g>
       );
+    case 'n-noel':
+      // gorro de Papai Noel: copa vermelha que cai para o lado, barra de pelúcia e pompom
+      return (
+        <g>
+          <path d="M64 50 C60 10 110 4 130 18 C142 26 150 40 152 56 Q146 46 136 44 L136 50 Z" fill={c1} />
+          <circle cx="153" cy="60" r="8" fill={c2} />
+          <rect x="58" y="42" width="84" height="15" rx="7.5" fill={c2} />
+        </g>
+      );
+    case 'n-rena':
+      // tiara de rena: arco e dois chifrinhos com uma orelhinha de cada lado
+      return (
+        <g>
+          {[-1, 1].map((sx) => (
+            <g key={sx} transform={`translate(${100 + sx * 22} 30) scale(${sx} 1)`}>
+              <path d="M0 0 L4 -26 M2 -14 L14 -20 M3 -20 L-4 -30" stroke={c1} strokeWidth="5.5" strokeLinecap="round" fill="none" />
+              <ellipse cx="14" cy="6" rx="5" ry="8" fill={c1} transform="rotate(55 14 6)" />
+            </g>
+          ))}
+          <path d="M64 47 Q100 22 136 47" fill="none" stroke={c2} strokeWidth="5" strokeLinecap="round" />
+        </g>
+      );
     case 'n-coroa':
       return (
         <g>
@@ -486,17 +541,6 @@ export function NovaGlasses({ base, c1, c2 }: { base: string; c1: string; c2: st
           <circle cx="125" cy="80" r="15" fill={WHITE} fillOpacity="0.18" />
           <path d="M90 79 Q100 73 110 79" />
           <path d="M60 79 L53 80 M140 79 L147 80" strokeLinecap="round" />
-        </g>
-      );
-    case 'n-sol':
-      return (
-        <g>
-          <rect x="56" y="68" width="38" height="26" rx="11" fill={c2} />
-          <rect x="106" y="68" width="38" height="26" rx="11" fill={c2} />
-          <path d="M94 78 Q100 74 106 78 M56 78 L51 79 M144 78 L149 79" stroke={c1} strokeWidth="4" fill="none" strokeLinecap="round" />
-          <rect x="56" y="68" width="38" height="26" rx="11" fill="none" stroke={c1} strokeWidth="3.4" />
-          <rect x="106" y="68" width="38" height="26" rx="11" fill="none" stroke={c1} strokeWidth="3.4" />
-          <path d="M64 74 L72 74 M114 74 L122 74" stroke={WHITE} strokeWidth="3" strokeLinecap="round" opacity="0.6" />
         </g>
       );
     case 'n-coracao': {
@@ -557,6 +601,16 @@ export function NovaPescoco({ base, c1, c2 }: { base: string; c1: string; c2: st
           <path d="M70 98 Q100 112 130 98" fill="none" stroke={c1} strokeWidth="7" strokeLinecap="round" />
           <circle cx="100" cy="116" r="7" fill={c2} />
           <circle cx="100" cy="116" r="3" fill={dk(c2, 0.25)} />
+        </g>
+      );
+    case 'n-sininho':
+      return (
+        <g>
+          <path d="M70 98 Q100 112 130 98" fill="none" stroke={c1} strokeWidth="7" strokeLinecap="round" />
+          <path d="M100 108 Q89 109 89 123 L111 123 Q111 109 100 108 Z" fill={c2} />
+          <rect x="88" y="121" width="24" height="4" rx="2" fill={dk(c2, 0.14)} />
+          <circle cx="100" cy="126.5" r="2.6" fill={dk(c2, 0.3)} />
+          <path d="M94 114 Q95 111 98 111" stroke={WHITE} strokeWidth="1.8" fill="none" opacity="0.7" />
         </g>
       );
     default:
@@ -653,35 +707,29 @@ export function NovaGlassesSide({ id }: { id: string | null }) {
   const v = itemColors(id, NOVO_OCULOS);
   if (!v) return null;
   const { base, c1, c2 } = v;
-  let lente: ReactNode;
-  switch (base) {
-    case 'n-sol':
-      lente = (
-        <g>
-          <rect x="41" y="49" width="10" height="19" rx="5" fill={c2} stroke={c1} strokeWidth="2.4" />
-          <path d="M44 53 L44 57" stroke={WHITE} strokeWidth="1.6" strokeLinecap="round" opacity="0.6" />
-        </g>
-      );
-      break;
-    case 'n-coracao':
-      lente = <path d="M46 70 C39 64 38 52 43 51 C45 51 46 53 46 55 C46 53 47 51 49 51 C54 52 53 64 46 70 Z" fill={c2} fillOpacity="0.75" stroke={c1} strokeWidth="2.2" strokeLinejoin="round" />;
-      break;
-    case 'n-estrela': {
+  // a lente (do tamanho da de frente) achatada pela perspectiva: sx é o quanto ela aparece de lado
+  const lente = (cx: number, cy: number, sx: number, sy: number, key: string) => {
+    const P = (x: number, y: number) => `${(cx + x * sx).toFixed(1)} ${(cy + y * sy).toFixed(1)}`;
+    if (base === 'n-coracao')
+      return <path key={key} d={`M${P(0, 12)} C${P(-17, 2)} ${P(-13, -12)} ${P(-6, -12)} C${P(-2, -11)} ${P(0, -9)} ${P(0, -6)} C${P(0, -9)} ${P(2, -11)} ${P(6, -12)} C${P(13, -12)} ${P(17, 2)} ${P(0, 12)} Z`} fill={c2} fillOpacity="0.75" stroke={c1} strokeWidth="2.2" strokeLinejoin="round" />;
+    if (base === 'n-estrela') {
       const pts = Array.from({ length: 10 }, (_, i) => {
         const a = -Math.PI / 2 + (i * Math.PI) / 5;
-        const r = i % 2 ? 5 : 12;
-        return `${(46 + Math.cos(a) * r * 0.45).toFixed(1)},${(60 + Math.sin(a) * r).toFixed(1)}`;
+        const r = i % 2 ? 5.5 : 13;
+        return P(Math.cos(a) * r, Math.sin(a) * r + 1).replace(' ', ',');
       }).join(' ');
-      lente = <polygon points={pts} fill={c2} fillOpacity="0.85" stroke={c1} strokeWidth="2.2" strokeLinejoin="round" />;
-      break;
+      return <polygon key={key} points={pts} fill={c2} fillOpacity="0.85" stroke={c1} strokeWidth="2.2" strokeLinejoin="round" />;
     }
-    default:
-      lente = <ellipse cx="46" cy="59" rx="5" ry="11" fill={WHITE} fillOpacity="0.2" stroke={c1} strokeWidth="2.6" />;
-  }
+    return <ellipse key={key} cx={cx} cy={cy} rx={11 * sx} ry={11 * sy} fill={WHITE} fillOpacity="0.2" stroke={c1} strokeWidth="2.6" />;
+  };
   return (
     <g>
-      <path d="M50 53 Q68 50 85 51" stroke={c1} strokeWidth="2.6" fill="none" strokeLinecap="round" />
-      {lente}
+      {/* lente de lá (atrás do focinho, quase toda escondida pela perspectiva) e a ponte por cima do nariz */}
+      {lente(25, 58, 0.3, 0.86, 'la')}
+      <path d="M28 55 Q35 51 43 55" stroke={c1} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      {/* haste: da lente de cá até a orelha */}
+      <path d="M52 54 Q69 50 85 51" stroke={c1} strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      {lente(48, 59, 0.55, 1, 'ca')}
     </g>
   );
 }
@@ -719,8 +767,9 @@ export function NovaPescocoSide({ id }: { id: string | null }) {
       return (
         <g>
           <path d={NECK_SIDE} fill="none" stroke={dk(c1, 0.14)} strokeWidth="2.4" />
-          <path d="M27 103 L18 96 Q15 103 18 110 Z" fill={c1} stroke={c1} strokeWidth="2" strokeLinejoin="round" />
-          <circle cx="27" cy="103" r="3.6" fill={dk(c1, 0.14)} />
+          <path d="M29 103.5 L41 97.5 Q43.5 103.5 41 109.5 Z" fill={c1} stroke={c1} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M29 103.5 L25 99.5 Q23.8 103.5 25 107.5 Z" fill={dk(c1, 0.1)} stroke={dk(c1, 0.1)} strokeWidth="1.6" strokeLinejoin="round" />
+          <circle cx="29" cy="103.5" r="3.4" fill={dk(c1, 0.16)} />
         </g>
       );
     case 'n-coleira':
@@ -732,25 +781,142 @@ export function NovaPescocoSide({ id }: { id: string | null }) {
           <circle cx="27" cy="110" r="1.8" fill={dk(c2, 0.25)} />
         </g>
       );
+    case 'n-sininho':
+      // coleira de Natal: a volta no pescoço e o sininho dourado pendurado na frente
+      return (
+        <g>
+          <path d={NECK_SIDE} fill="none" stroke={c1} strokeWidth="6" />
+          <path d="M28 106 Q22 107 22 115 L35 115 Q35 107 28 106 Z" fill={c2} />
+          <circle cx="28.5" cy="116" r="1.8" fill={dk(c2, 0.3)} />
+          <path d="M25 110 Q26 108 28 108" stroke={WHITE} strokeWidth="1.2" fill="none" opacity="0.7" />
+        </g>
+      );
     default:
       return null;
   }
 }
 
-/** Chapéu de lado (andando): o boné mostra a aba para a frente; os outros já são iguais de frente e de lado. */
+/**
+ * Chapéus de lado (andando), desenhados no quadro do desenho andando (dogSprites anda). A cabeça de perfil vai da
+ * testa (20 44) ao alto (73 7) e à nuca (128 32); a orelha nasce em cima (x 83–107, y 14–20). O chapéu abraça o
+ * crânio e a beirada passa por cima da raiz da orelha, que sai por baixo dele, como numa cabeça de verdade.
+ */
 export function NovaHatSide({ id }: { id: string | null }) {
   const v = itemColors(id, NOVO_CHAPEU);
   if (!v) return null;
   const { base, c1, c2 } = v;
-  if (base === 'n-bone')
-    return (
-      <g>
-        <path d="M66 50 C62 16 138 16 134 50 Z" fill={c1} />
-        <path d="M92 20 Q104 32 104 50" stroke={dk(c1, 0.1)} strokeWidth="2" fill="none" />
-        <circle cx="100" cy="19" r="3.6" fill={dk(c1, 0.12)} />
-        <circle cx="118" cy="36" r="5" fill={c2} />
-        <path d="M70 44 Q46 42 30 52 Q48 57 72 52 Z" fill={dk(c1, 0.14)} />
-      </g>
-    );
-  return <NovaHat base={base} c1={c1} c2={c2} />;
+  switch (base) {
+    case 'n-gorro':
+      return (
+        <g>
+          <path d="M19 45 C12 -6 128 -14 130 33 Z" fill={c1} />
+          <path d="M13 22 Q70 4 132 14 L132 21 Q70 12 14 30 Z" fill={c2} />
+          <path d="M16 36 Q70 24 131 24 L132 36 Q70 37 18 48 Z" fill={dk(c1, 0.08)} />
+          {[28, 42, 56, 70, 84, 98, 112, 124].map((x, i) => (
+            <path key={i} d={`M${x} ${33.5 - (x - 20) * 0.1} v8`} stroke={dk(c1, 0.18)} strokeWidth="1.6" strokeLinecap="round" />
+          ))}
+          <circle cx="70" cy="-4" r="8" fill={c2} />
+        </g>
+      );
+    case 'n-bone':
+      return (
+        <g>
+          <path d="M21 43 C16 -3 126 -11 127 33 Q74 31 21 43 Z" fill={c1} />
+          <path d="M68 2 Q78 18 76 37" stroke={dk(c1, 0.12)} strokeWidth="2" fill="none" />
+          <circle cx="68" cy="2" r="3.6" fill={dk(c1, 0.12)} />
+          <circle cx="96" cy="20" r="5.5" fill={c2} />
+          <path d="M24 39 Q2 36 -10 46 Q6 51 29 45 Z" fill={dk(c1, 0.16)} />
+        </g>
+      );
+    case 'n-balde':
+      return (
+        <g>
+          <path d="M26 38 C22 2 122 -6 122 30 Z" fill={c1} />
+          <path d="M25 29 Q72 18 122 22 L122 30 Q72 28 26 38 Z" fill={c2} />
+          <path d="M8 44 Q70 30 139 29 Q144 35 137 38 Q72 37 15 51 Q6 49 8 44 Z" fill={dk(c1, 0.1)} />
+        </g>
+      );
+    case 'n-boina':
+      return (
+        <g>
+          <path d="M17 38 C8 6 74 -12 130 6 C148 13 142 33 126 32 Q72 27 17 38 Z" fill={c1} />
+          <path d="M22 38 Q72 27 124 31 L124 37 Q72 34 23 45 Z" fill={dk(c1, 0.14)} />
+          <rect x="62" y="-6" width="5" height="8" rx="2.5" fill={dk(c1, 0.2)} />
+        </g>
+      );
+    case 'n-laco':
+      // laço preso no alto da cabeça, em cima da raiz da orelha
+      return (
+        <g transform="translate(90 15) rotate(8) scale(0.72)">
+          <path d="M0 0 C-10 -14 -28 -16 -28 -2 C-28 12 -10 12 0 0 Z" fill={c1} />
+          <path d="M0 0 C10 -14 28 -16 28 -2 C28 12 10 12 0 0 Z" fill={dk(c1, 0.08)} />
+          <circle r="6.5" fill={dk(c1, 0.14)} />
+        </g>
+      );
+    case 'n-flores': {
+      // coroa de flores em volta da cabeça: da testa até atrás da orelha
+      const pts = [0, 0.16, 0.32, 0.48, 0.64, 0.8, 0.96].map((t) => {
+        const x = (1 - t) * (1 - t) * 22 + 2 * (1 - t) * t * 70 + t * t * 126;
+        const y = (1 - t) * (1 - t) * 40 + 2 * (1 - t) * t * 16 + t * t * 28;
+        return [x, y, 1.1 - t * 0.25] as const;
+      });
+      return (
+        <g>
+          <path d="M22 40 Q70 16 126 28" fill="none" stroke="#7CCB8E" strokeWidth="3" />
+          {pts.map(([x, y, sc], i) => (
+            <g key={i} transform={`translate(${x} ${y}) scale(${sc})`}>
+              {[0, 72, 144, 216, 288].map((a) => (
+                <circle key={a} cx={Math.cos((a * Math.PI) / 180) * 4.4} cy={Math.sin((a * Math.PI) / 180) * 4.4} r="3.9" fill={i % 2 ? c2 : c1} />
+              ))}
+              <circle r="2.8" fill="#FFD66B" />
+            </g>
+          ))}
+        </g>
+      );
+    }
+    case 'n-festa':
+      return (
+        <g transform="rotate(6 72 10)">
+          <path d="M52 14 Q72 6 92 12 L70 -36 Z" fill={c1} stroke={c1} strokeWidth="3" strokeLinejoin="round" />
+          <path d="M61 -9 Q71 -12 80 -10 M56 3 Q72 -2 86 1" stroke={c2} strokeWidth="3.4" fill="none" />
+          <circle cx="70" cy="-38" r="5.5" fill={c2} />
+        </g>
+      );
+    case 'n-coroa':
+      // coroa: um aro em volta da cabeça na altura da testa, com as pontas para cima
+      return (
+        <g>
+          <path d="M23 30 L26 12 L38 22 L50 4 L60 18 L72 2 L82 16 L96 2 L104 16 L118 6 L124 22 Q72 16 23 30 Z" fill={c1} stroke={c1} strokeWidth="3" strokeLinejoin="round" />
+          <path d="M22 28 Q72 16 125 20 L125 29 Q72 26 23 38 Z" fill={dk(c1, 0.14)} />
+          <circle cx="44" cy="25" r="3.4" fill={c2} />
+          <circle cx="74" cy="19" r="3.4" fill={c2} />
+          <circle cx="104" cy="19" r="3" fill={c2} />
+        </g>
+      );
+    case 'n-noel':
+      // gorro de Papai Noel: abraça a cabeça, a ponta cai para trás e a barra de pelúcia branca passa por cima da orelha
+      return (
+        <g>
+          <path d="M22 42 C16 -2 70 -14 104 -4 C124 2 140 16 148 34 Q140 24 128 24 L126 34 Z" fill={c1} />
+          <circle cx="149" cy="38" r="8" fill={c2} />
+          <path d="M14 36 Q70 22 132 25 Q136 31 132 37 Q70 36 16 50 Q10 43 14 36 Z" fill={c2} />
+        </g>
+      );
+    case 'n-rena':
+      // tiara de rena: o arco no alto da cabeça e os dois chifres (o de lá um pouco atrás)
+      return (
+        <g>
+          <g stroke={dk(c1, 0.12)} strokeWidth="5" strokeLinecap="round" fill="none">
+            <path d="M88 12 L96 -14 M93 -4 L106 -10 M95 -10 L90 -22" />
+          </g>
+          <path d="M30 32 Q60 4 118 20" fill="none" stroke={c2} strokeWidth="5" strokeLinecap="round" />
+          <g stroke={c1} strokeWidth="5.5" strokeLinecap="round" fill="none">
+            <path d="M62 10 L56 -18 M58 -6 L44 -14 M57 -12 L64 -26" />
+          </g>
+          <ellipse cx="80" cy="14" rx="5" ry="8" fill={c1} transform="rotate(40 80 14)" />
+        </g>
+      );
+    default:
+      return null;
+  }
 }

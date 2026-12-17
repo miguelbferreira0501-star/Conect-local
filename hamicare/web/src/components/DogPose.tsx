@@ -355,9 +355,13 @@ export function DogPose({
             <>
               <g transform={FACE_FRAME[kind]}>{kind !== 'anda' && <Glasses id={outfit?.oculos ?? null} eyeY={80} ex={25} />}</g>
               {kind === 'anda' && <NovaGlassesSide id={outfit?.oculos ?? null} />}
-              <g transform={(itemById(outfit?.chapeu)?.base ?? '').startsWith('n-') ? HAT_FRAME[kind] : FACE_FRAME[kind]}>
-                {outfit?.chapeu !== 'capuz-dino' && (kind === 'anda' && NOVO_CHAPEU.has(itemById(outfit?.chapeu)?.base ?? '') ? <NovaHatSide id={outfit?.chapeu ?? null} /> : <Hat id={outfit?.chapeu ?? null} geo={HEAD_GEO} />)}
-              </g>
+              {kind === 'anda' && NOVO_CHAPEU.has(itemById(outfit?.chapeu)?.base ?? '') ? (
+                <NovaHatSide id={outfit?.chapeu ?? null} />
+              ) : (
+                <g transform={(itemById(outfit?.chapeu)?.base ?? '').startsWith('n-') ? HAT_FRAME[kind] : FACE_FRAME[kind]}>
+                  {outfit?.chapeu !== 'capuz-dino' && <Hat id={outfit?.chapeu ?? null} geo={HEAD_GEO} />}
+                </g>
+              )}
             </>
           )}
           {kind === 'anda' && outfit?.acessorio && NOVO_PESCOCO.has(itemById(outfit.acessorio)?.base ?? '') && (
