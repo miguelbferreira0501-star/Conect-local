@@ -32,6 +32,7 @@ import {
   sleeveOf,
 } from "./Wear";
 import type { Outfit, PetMood } from "../types";
+import { NovaCapuz, NovaCorpo, NovaRabo, costumeLook, novaOf, novaSleeve } from "./novo/roupas";
 import type { Condition, HamiProp } from "../lib/hamiDay";
 
 /** Tinta do rostinho (olhos, focinho e boca), tirada do desenho. */
@@ -498,9 +499,14 @@ export function Hamster({
   const faceCond = condFace && cond && cond !== "terra" ? cond : undefined;
 
   // toda roupa é desenhada em vetor no corpo dele (veste igual em qualquer pose e animação)
-  const costume = costumeOf(outfit.roupa);
-  const shape = costume ? null : garmentShape(outfit.roupa);
-  const garment = costume
+  // roupa da coleção nova (feita do zero): desenhada por NovaCorpo; as antigas continuam como eram
+  const nova = novaOf(outfit.roupa);
+  const novaCl = costumeLook(nova);
+  const costume = nova ? null : costumeOf(outfit.roupa);
+  const shape = costume || nova ? null : garmentShape(outfit.roupa);
+  const garment = nova
+    ? null
+    : costume
     ? costume.c1
     : shape
       ? garmentColor(outfit.roupa)
@@ -511,7 +517,9 @@ export function Hamster({
   const neckItem =
     !!outfit.acessorio &&
     NECK_ITEMS.has(itemById(outfit.acessorio)?.base ?? outfit.acessorio);
-  const sleeve = costume
+  const sleeve = nova
+    ? novaSleeve(nova)
+    : costume
     ? costume.c1
     : outfit.roupa && !NO_SLEEVE.has(itemById(outfit.roupa)?.base ?? "")
       ? garment
@@ -600,8 +608,8 @@ export function Hamster({
   const hood = outfit.chapeu === "capuz-dino";
   // o capuz de dino veste a cabeça igual ao capuz da fantasia de dino (rostinho na abertura, orelhas guardadas
   // dentro): fica do mesmo jeito de frente, de três-quartos e em toda animação.
-  const headCostume = costume ?? (hood ? costumeOf("macacao-dino") : null);
-  const headCostumeId = costume ? outfit.roupa : "macacao-dino";
+  const headCostume = novaCl ? { c1: novaCl.body } : (costume ?? (hood ? costumeOf("macacao-dino") : null));
+  const headCostumeId = nova ? null : costume ? outfit.roupa : "macacao-dino";
   const earL = (
     <g className={earCls("l")} style={pivot(G.piv.earL)}>
       {part("orelhaE", wetStyle)}
@@ -679,6 +687,10 @@ export function Hamster({
         <clipPath id={`cb${uid}`}>
           <path d={B.vec.corpo.fill} />
           {dress && <path d={B.skirt} />}
+        </clipPath>
+        <clipPath id={`nc${uid}`}>
+          <path d={B.vec.corpo.fill} />
+          {nova?.def.bottom === "saia" && <path d="M66 150 Q100 156 134 150 L146 184 Q100 192 54 184 Z" />}
         </clipPath>
         <clipPath id={`ch${uid}`}>
           <path d={dress ? HEM_DRESS : HEM_TOP} />
@@ -764,6 +776,7 @@ export function Hamster({
           {/* rabo (atrás do corpo) */}
           {!ownTail && <g className={tailCls} style={pivot(B.piv.tail)}>
             {part("rabo", wetStyle)}
+            {nova && novaCl?.tail && <NovaRabo n={nova} pose="pe" />}
           </g>}
 
           {/* corpo */}
@@ -774,8 +787,14 @@ export function Hamster({
             <ellipse cx="99" cy="108.5" rx="36" ry="8" fill={`url(#q${uid})`} />
           </g>
 
+          {/* roupa da coleção nova: chapada, recortada no corpo (e na saia, se tiver) */}
+          {nova && (
+            <g clipPath={`url(#nc${uid})`}>
+              <NovaCorpo n={nova} pose="pe" uid={uid} />
+            </g>
+          )}
           {/* roupa vestindo o corpo, com cara de tecido */}
-          {outfit.roupa && (
+          {outfit.roupa && !nova && (
             <g filter={`url(#t${uid})`}>
               {clothFill(
                 <g>
@@ -899,7 +918,8 @@ export function Hamster({
             <g filter={`url(#t${uid})`}>
               {headCostume && <path d={G.vec.cabeca.fill} fill={headCostume.c1} />}
               <g transform={`${G.head} ${FACE_T}`}>
-                {headCostume && (
+                {nova && novaCl && <NovaCapuz n={nova} />}
+                {headCostume && !nova && (
                   <CostumeBack
                     id={headCostumeId}
                     geo={{ ...HEAD_GEO, top: 33, w: 60 }}

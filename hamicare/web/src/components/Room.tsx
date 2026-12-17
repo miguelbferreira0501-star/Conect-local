@@ -7,6 +7,7 @@ import { PAINT_PLACE, paintedFor } from './art/moveis';
 import { FLOOR_TONE, Furniture, Garland, WALLPAPER_CSS } from './Furniture';
 import { Glyph } from './art';
 import { KIT_PLACE } from './room/kit';
+import { NOVO_PLACE } from './novo/moveis';
 import { RoomWindow } from './room/RoomWindow';
 import { ILUSTRA } from '../lib/ilustra';
 import { trimOf, WALL_H } from './room/theme';
@@ -41,8 +42,8 @@ interface Props {
 export type UseKind = 'deitar' | 'banho' | 'sentar' | 'correr' | 'balancar';
 /** O que o Lumbi faz em cada móvel. */
 export function useKindOf(itemId: string, svg?: string): UseKind | null {
-  if (svg === 'k-banheira' || svg === 'k-lua-banheira' || svg === 'k-inv-banheira') return 'banho';
-  if (svg === 'k-cama' || svg === 'k-lua-cama' || svg === 'k-cama-dossel' || svg === 'k-inv-cama-pinguim' || svg === 'k-jar-cama-cogumelo' || svg === 'k-almofada' || svg === 'caminha' || /^cama/.test(itemId)) return 'deitar';
+  if (svg === 'n-banheira' || svg === 'k-banheira' || svg === 'k-lua-banheira' || svg === 'k-inv-banheira') return 'banho';
+  if (svg === 'n-cama' || svg === 'n-caminha' || svg === 'k-cama' || svg === 'k-lua-cama' || svg === 'k-cama-dossel' || svg === 'k-inv-cama-pinguim' || svg === 'k-jar-cama-cogumelo' || svg === 'k-almofada' || svg === 'caminha' || /^cama/.test(itemId)) return 'deitar';
   if (svg === 'k-rodinha' || svg === 'k-lua-rodinha' || svg === 'rodinha') return 'correr';
   if (svg === 'k-balanco') return 'balancar';
   return null;
@@ -54,7 +55,7 @@ const FLAT = /^tapete/;
 
 /** Onde a peça está: tapete (deitado no chão), parede (pendurado) ou chão (em pé, com sombra). */
 export function placeOf(itemId: string, svg: string | undefined, y: number): 'tapete' | 'parede' | 'chao' {
-  const kit = (svg ? KIT_PLACE[svg] : undefined) ?? PAINT_PLACE[itemId];
+  const kit = (svg ? (NOVO_PLACE[svg] ?? KIT_PLACE[svg]) : undefined) ?? PAINT_PLACE[itemId];
   if (kit === 'tapete' || FLAT.test(itemId)) return 'tapete';
   if (kit === 'parede') return 'parede';
   return y < WALL_H - 4 ? 'parede' : 'chao';
@@ -83,7 +84,6 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
   const items = [...house.items].sort((a, b) => a.z - b.z);
   // Chão em perspectiva: um plano deitado para trás que termina exatamente onde a parede acaba.
   // (perspectiva 1,4×altura, olho a 30% da altura, plano a 60°: a borda de trás cai em WALL_H = 60%)
-  const floorH = height * 0.5833;
 
   return (
     <div
@@ -104,10 +104,18 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
           <div className="room-window" aria-hidden="true">
             <RoomWindow trim={trim} period={period} lunar={house.wallpaper === 'p-lua' || house.floor === 'f-lua'} />
           </div>
-          {/* Chão */}
-          <div className="room-floor-wrap" style={{ perspective: `${height * 1.4}px`, perspectiveOrigin: `50% ${height * 0.3}px` }}>
-            <div data-room-bg="1" className="room-floor" style={{ height: floorH, background: FLOOR_TONE[house.floor] ?? FLOOR_TONE['f-madeira'] }} />
-          </div>
+          {/* Chão liso de uma cor só, com a beirada de trás numa curva suave (sem perspectiva nem textura) */}
+          <svg data-room-bg="1" className="room-floor-new" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ top: `${WALL_H - 4}%`, height: `${104 - WALL_H}%` }}>
+            <path data-room-bg="1" d="M0 11.4 Q50 -6.8 100 11.4 V100 H0 Z" fill={FLOOR_TONE[house.floor] ?? FLOOR_TONE['f-madeira']} />
+          </svg>
+          {/* luminária do teto e o cone de luz macio que ela joga no cômodo */}
+          <div className="room-cone" aria-hidden="true" />
+          <svg className="room-lamp" viewBox="0 0 40 60" aria-hidden="true">
+            <rect x="19" y="0" width="2" height="30" fill="rgba(40,30,60,0.35)" />
+            <path d="M6 48 Q6 30 20 30 Q34 30 34 48 Z" fill="#FFFFFF" />
+            <rect x="4" y="46" width="32" height="5" rx="2.5" fill="#EDE7F5" />
+            <ellipse cx="20" cy="52" rx="6" ry="3.4" fill="#FFF4C4" />
+          </svg>
         </>
       )}
 
@@ -142,7 +150,7 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
         const place = placeOf(it.itemId, item.svg, live.y);
         const k = place === 'parede' ? 1 : depth(live.y);
         const kind = !editing && onUse ? useKindOf(it.itemId, item.svg) : null;
-        const closet = !editing && !!onWardrobe && (item.svg === 'k-guarda-roupa' || /guarda-roupa/.test(it.itemId));
+        const closet = !editing && !!onWardrobe && (item.svg === 'n-guarda-roupa' || item.svg === 'k-guarda-roupa' || /guarda-roupa/.test(it.itemId));
         const use = usage?.uid === it.uid ? usage : null;
         const px = ((ref.current?.clientWidth ?? 390) * (item.size ?? 12)) / wide / 100;
         const movable = editing && (!only || only === it.uid);

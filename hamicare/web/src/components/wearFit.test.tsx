@@ -2,37 +2,50 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ITEMS, PAINTED_ROUPAS, itemById } from '../data/items';
+import { ITEMS } from '../data/items';
+import { NovaThumb, novaOf } from './novo/roupas';
+import { NOVO } from './novo/moveis';
 import { DogPose } from './DogPose';
 import { Hamster } from './Hamster';
-import { costumeOf, garmentColor, sleeveOf } from './Wear';
 
 const NONE = { chapeu: null, oculos: null, roupa: null, acessorio: null };
-const NOVAS = ['capuz-dino', 'chapeu-marinheiro', 'gorro-gatinho', 'boina-pintor', 'chapeu-palha', 'coroa-flores', 'chef', 'chapeu-cogumelo', 'oculos-dourados', 'cachecol-listrado'];
+const WEAR = ['roupa', 'chapeu', 'oculos', 'acessorio'];
+const forSale = ITEMS.filter((i) => WEAR.includes(i.kind) && !i.souvenir && !i.chestOnly && i.price > 0);
 
-describe('roupas desenhadas no corpo do Lumbi', () => {
-  it('toda roupa da loja tem molde em vetor (veste em pé, sentado, dormindo e andando)', () => {
-    for (const id of PAINTED_ROUPAS) {
-      const it = itemById(id)!;
-      expect(it.base, id).toBeTruthy();
-      expect(costumeOf(id) ?? garmentColor(id) ?? sleeveOf(id), id).toBeTruthy();
+describe('coleção nova de roupas (feita do zero)', () => {
+  it('na loja só tem peça da coleção nova, e toda peça tem molde', () => {
+    expect(forSale.length).toBeGreaterThan(40);
+    for (const it of forSale) {
+      expect(it.base?.startsWith('n-'), it.id).toBe(true);
+      if (it.kind === 'roupa') expect(novaOf(it.id), it.id).toBeTruthy();
     }
   });
-  it('chapéus, óculos e cachecol acompanham a cabeça em todas as poses', () => {
-    for (const id of NOVAS) {
-      const it = itemById(id)!;
-      const outfit = { ...NONE, [it.kind]: id };
-      const plain = (k: 'senta' | 'dorme' | 'anda') => renderToStaticMarkup(<DogPose kind={k} fur="caramelo" outfit={NONE} still />).length;
+  it('toda peça veste o Lumbi em pé e em todas as poses', () => {
+    const seen = new Set<string>();
+    for (const it of forSale) {
+      if (seen.has(it.base!)) continue;
+      seen.add(it.base!);
+      const outfit = { ...NONE, [it.kind]: it.id };
       for (const k of ['senta', 'dorme', 'anda'] as const) {
-        // óculos e colar ficam de fora só de perfil (andando) e dormindo (pescoço escondido)
+        // óculos ficam de fora de perfil (andando); coisas de pescoço, dormindo e andando (pescoço escondido)
         if ((it.kind === 'oculos' && k === 'anda') || (it.kind === 'acessorio' && k !== 'senta')) continue;
-        expect(renderToStaticMarkup(<DogPose kind={k} fur="caramelo" outfit={outfit} still />).length, `${id} ${k}`).toBeGreaterThan(plain(k));
+        expect(renderToStaticMarkup(<DogPose kind={k} fur="caramelo" outfit={outfit} still />), `${it.id} ${k}`).toContain(it.c1);
       }
-      expect(renderToStaticMarkup(<Hamster fur="caramelo" outfit={outfit} idle={false} />).length, id).toBeGreaterThan(renderToStaticMarkup(<Hamster fur="caramelo" outfit={NONE} idle={false} />).length);
+      expect(renderToStaticMarkup(<Hamster fur="caramelo" outfit={outfit} idle={false} />).length, it.id).toBeGreaterThan(renderToStaticMarkup(<Hamster fur="caramelo" outfit={NONE} idle={false} />).length);
+      // miniatura da peça sozinha (sem o Lumbi)
+      expect(renderToStaticMarkup(<NovaThumb id={it.id} />).length, `${it.id} miniatura`).toBeGreaterThan(100);
     }
   });
-  it('não sobrou roupa pintada (imagem) que só servia no Lumbi em pé', () => {
-    expect(ITEMS.filter((i) => ['roupa', 'chapeu', 'oculos', 'acessorio'].includes(i.kind) && PAINTED_ROUPAS.has(i.id) && !i.base)).toEqual([]);
+});
+
+describe('coleção nova de móveis (feita do zero)', () => {
+  it('na loja só tem móvel desenhado da coleção nova, e todo móvel novo tem desenho', () => {
+    const drawn = ITEMS.filter((i) => ['movel', 'decor', 'brinquedo'].includes(i.kind) && i.svg && !i.souvenir && i.price > 0);
+    expect(drawn.length).toBeGreaterThan(50);
+    for (const it of drawn) {
+      expect(it.svg!.startsWith('n-'), it.id).toBe(true);
+      expect(NOVO[it.svg!], it.id).toBeTruthy();
+    }
   });
 });
 

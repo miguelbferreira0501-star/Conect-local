@@ -12,17 +12,17 @@ export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; item
     wallpaper: 'p-azulzinho',
     floor: 'f-azul',
     items: [
-      // pouca coisa na tela e com espaço entre elas: no fundo, encostados na parede, a cama com o criado-mudo
-      // de um lado da janela e a planta com o guarda-roupa do outro; o tapete embaixo do Lumbi, e a banheira e o
-      // ursinho nas pontas do cômodo (aparecem ao arrastar para os lados)
-      { itemId: 'k-tapete-rosa', x: 50, y: 95 },
-      { itemId: 'k-cama-rosa', x: 30, y: 69 },
-      { itemId: 'k-criado-branco', x: 46.5, y: 64 },
-      { itemId: 'k-planta-grande-terracota', x: 59.5, y: 64 },
-      { itemId: 'k-guarda-roupa-rosa', x: 72.5, y: 64 },
-      { itemId: 'k-relogio-madeira', x: 30, y: 31 },
-      { itemId: 'k-banheira-madeira', x: 6, y: 90 },
-      { itemId: 'k-ursinho-caramelo', x: 92, y: 92 },
+      // coleção nova, feita do zero: pouca coisa e com espaço. A cômoda embaixo da janela, a planta alta e o
+      // guarda-roupa do outro lado da luminária, a caminha na frente à esquerda e o tapete embaixo do Lumbi; a
+      // banheira e a bolinha nas pontas (aparecem ao arrastar para os lados)
+      { itemId: 'n-tapete-amarelo', x: 50, y: 95 },
+      { itemId: 'n-comoda-menta', x: 34, y: 66 },
+      { itemId: 'n-planta-alta-branco', x: 58, y: 66 },
+      { itemId: 'n-guarda-roupa-rosa', x: 71, y: 66 },
+      { itemId: 'n-relogio-amarelo', x: 60, y: 24 },
+      { itemId: 'n-caminha-rosa', x: 27, y: 90 },
+      { itemId: 'n-banheira-branco', x: 7, y: 90 },
+      { itemId: 'n-bola-vermelho', x: 80, y: 94 },
     ],
   },
   // Jardim: cantinho verde com casinha e flores
@@ -290,6 +290,9 @@ const STARTER_BEFORE_TUB = ['k-tapete-rosa', 'k-cama-rosa', 'k-criado-branco', '
 /** A casinha inicial de antes (caminha e plantinha; a rodinha que vinha junto já saiu). */
 const OLD_STARTER = ['caminha', 'planta'];
 
+/** A casinha inicial da coleção antiga (móveis de antes da coleção nova). */
+const KIT_STARTER = ['k-tapete-rosa', 'k-cama-rosa', 'k-criado-branco', 'k-planta-grande-terracota', 'k-guarda-roupa-rosa', 'k-relogio-madeira', 'k-banheira-madeira', 'k-ursinho-caramelo'];
+
 const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
 
 /** Onde os móveis das coleções temáticas ficavam antes (alguns saíam da tela ou cobriam a janela). */
@@ -336,6 +339,9 @@ export function upgradeHouse(raw: House, n: number): House {
   const h = n === 1 && factory ? { ...input, wallpaper: 'p-azulzinho', floor: 'f-azul' } : input;
   const ids = h.items.map((i) => i.itemId);
   const old = OLD_ARENA_ITEMS[n] ?? [];
+  // Casinha inicial ainda com os móveis da coleção antiga (sem nada a mais): ganha a coleção nova inteira.
+  // As peças antigas continuam na Bolsa de quem tinha.
+  if (n === 1 && (same(ids, KIT_STARTER) || same(ids, STARTER_BEFORE_TUB))) return { ...h, items: arenaHouse(1).items };
   // Casa inicial com os móveis ainda no lugar de fábrica antigo: chegam mais perto do Lumbi.
   const at = (pos: Record<string, [number, number]>) => h.items.every((i) => pos[i.itemId]?.[0] === i.x && pos[i.itemId]?.[1] === i.y);
   if (n === 1 && h.items.length && (at(OLD_STARTER_POS) || at(PREV_STARTER_POS) || at(PREV2_STARTER_POS))) {

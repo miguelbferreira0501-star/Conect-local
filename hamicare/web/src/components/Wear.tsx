@@ -2,7 +2,14 @@
 // então as variações de cor usam o mesmo desenho. Coordenadas no quadro 0–200 do Hamster.
 import { itemById } from '../data/items';
 
+import { NOVO_CHAPEU, NOVO_OCULOS, NOVO_PESCOCO, NovaGlasses, NovaHat, NovaPescoco } from './novo/roupas';
+
 const INK = '#2B2224';
+/** Peça da coleção nova (desenhada em novo/roupas.tsx): o modelo e as cores. */
+function nova(id: string | null | undefined, set: Set<string>) {
+  const it = id ? itemById(id) : undefined;
+  return it?.base && set.has(it.base) ? { base: it.base, c1: it.c1 ?? '#7EC8E3', c2: it.c2 ?? '#FFFFFF' } : null;
+}
 export type Geo = { top: number; w: number; h: number; eyeY: number; hole?: { cx: number; cy: number; rx: number; ry: number } };
 
 function look(id: string | null | undefined, c1: string, c2: string) {
@@ -40,6 +47,8 @@ export function Cape({ id, geo }: { id: string | null | undefined; geo: Geo }) {
 }
 
 export function Hat({ id, geo }: { id: string | null; geo: Geo }) {
+  const nv = nova(id, NOVO_CHAPEU);
+  if (nv) return <NovaHat {...nv} />;
   const { top, w, h } = geo;
   const L = look(id, '#FF5E7E', '#E2416A');
   const { c1, c2 } = L;
@@ -446,6 +455,8 @@ export function Hat({ id, geo }: { id: string | null; geo: Geo }) {
  * ponte curvinha e hastes que vão até a lateral da cabeça.
  */
 export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number; ex?: number }) {
+  const nv = nova(id, NOVO_OCULOS);
+  if (nv) return <g transform={`translate(0 ${eyeY - 80})`}><NovaGlasses {...nv} /></g>;
   const it = id ? itemById(id) : undefined;
   const base = it?.base ?? id;
   const c1 = it?.c1;
@@ -1163,9 +1174,11 @@ export function Clothes({ id, geo }: { id: string | null; geo: Geo }) {
 
 /** Acessórios da frente (no pescoço e na barriga). */
 /** Acessórios que ficam no pescoço (desenhados por baixo da cabeça). */
-export const NECK_ITEMS = new Set(['colar-perolas', 'colar-flores', 'colar-pingente', 'colar-ouro', 'cordao-girassol', 'cordao-autismo', 'medalha', 'lenco', 'cachecol', 'gravata', 'gravata-longa']);
+export const NECK_ITEMS = new Set(['n-cachecol', 'n-bandana', 'n-gravata', 'n-coleira', 'colar-perolas', 'colar-flores', 'colar-pingente', 'colar-ouro', 'cordao-girassol', 'cordao-autismo', 'medalha', 'lenco', 'cachecol', 'gravata', 'gravata-longa']);
 
 export function Accessory({ id, geo, paw, head }: { id: string | null; geo: Geo; paw?: string; head?: { cx: number; cy: number; rx: number; ry: number } }) {
+  const nv = nova(id, NOVO_PESCOCO);
+  if (nv) return <g transform={`translate(0 ${geo.top - 93.5 + 11})`}><NovaPescoco {...nv} /></g>;
   const { top, w, h } = geo;
   const it = id ? itemById(id) : undefined;
   const base = it?.base ?? id;

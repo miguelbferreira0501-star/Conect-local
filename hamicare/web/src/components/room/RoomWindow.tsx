@@ -154,35 +154,43 @@ export function RoomWindow({ trim, period, lunar = false }: { trim: WallTrim; pe
   );
 }
 
-/** Janela branca de quatro vidrinhos com peitoril, sem cortina. */
+/** Janela em arco (coleção nova): moldura branca grossa, um vidro só com a cruzeta e o céu da hora do dia
+ *  (sol e nuvem de dia, lua e estrelinhas de noite). Sem cortina e sem enfeite. */
 function SimpleWindow({ period }: { period: Period }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const night = period === 'noite';
-  const glass = night ? '#3B4A86' : period === 'tarde' ? '#D6EEF2' : '#CDEDF2';
-  const glassDeep = night ? '#2E3A70' : '#B5E0E8';
-  const panes = [
-    [22, 14],
-    [62, 14],
-    [22, 54],
-    [62, 54],
-  ];
+  const sky = night ? ['#2C3576', '#454A93'] : period === 'tarde' ? ['#8CCBF2', '#FFE1B8'] : ['#8FD3F5', '#D9F2FF'];
+  const pane = 'M24 100 V50 Q24 16 60 16 Q96 16 96 50 V100 Z';
   return (
-    <svg viewBox="0 0 120 120" className="block h-auto w-full overflow-visible" aria-hidden="true">
-      {/* moldura */}
-      <rect x="12" y="4" width="96" height="94" rx="7" fill="#FFFFFF" />
-      <rect x="12" y="4" width="96" height="94" rx="7" fill="none" stroke="#E3E8EC" strokeWidth="1.5" />
-      <rect x="17" y="9" width="86" height="84" rx="4" fill="#EEF3F5" />
-      {panes.map(([x, y], i) => (
-        <g key={i}>
-          <rect x={x} y={y} width="36" height="36" rx="4" fill={glass} />
-          <rect x={x} y={y} width="36" height="36" rx="4" fill="none" stroke={glassDeep} strokeWidth="2.4" />
-          {!night && <path d={`M${x + 6} ${y + 26} L${x + 26} ${y + 6}`} stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="3" strokeLinecap="round" />}
-          {night && i === 1 && <circle cx={x + 22} cy={y + 14} r="5" fill="#FFF3C2" />}
-          {night && i !== 1 && <circle cx={x + 10 + i * 4} cy={y + 12 + i * 3} r="1.3" fill="#FFFFFF" opacity="0.8" />}
-        </g>
-      ))}
-      {/* peitoril */}
-      <rect x="6" y="96" width="108" height="9" rx="4.5" fill="#FFFFFF" />
-      <rect x="6" y="102" width="108" height="3" rx="1.5" fill="#E1E6EA" />
+    <svg viewBox="0 0 120 112" className="block h-auto w-full overflow-visible" aria-hidden="true">
+      <defs>
+        <linearGradient id={`g${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={sky[0]} />
+          <stop offset="1" stopColor={sky[1]} />
+        </linearGradient>
+        <clipPath id={`c${uid}`}>
+          <path d={pane} />
+        </clipPath>
+      </defs>
+      <path d="M14 104 V50 Q14 6 60 6 Q106 6 106 50 V104 Z" fill="#FFFFFF" />
+      <g clipPath={`url(#c${uid})`}>
+        <rect x="0" y="0" width="120" height="112" fill={`url(#g${uid})`} />
+        {night ? (
+          <>
+            <circle cx="76" cy="38" r="9" fill="#FFF1B8" />
+            <circle cx="80" cy="35" r="8" fill={sky[0]} />
+            {[[38, 34], [46, 62], [84, 70], [34, 84], [64, 26]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.5" fill="#FFFFFF" opacity="0.85" />)}
+          </>
+        ) : (
+          <>
+            <circle cx="78" cy="38" r="10" fill="#FFE07A" />
+            <path d="M30 78 q0 -9 9 -9 q3 -8 11 -6 q8 -4 12 4 q8 0 8 8 Z" fill="#FFFFFF" opacity="0.9" />
+          </>
+        )}
+        <path d="M34 66 L56 44 M34 80 L64 50" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity={night ? 0.15 : 0.4} />
+      </g>
+      <path d="M60 16 V100 M24 60 H96" stroke="#FFFFFF" strokeWidth="5" />
+      <rect x="8" y="100" width="104" height="10" rx="5" fill="#FFFFFF" />
     </svg>
   );
 }

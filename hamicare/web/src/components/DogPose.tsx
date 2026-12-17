@@ -15,6 +15,7 @@ import { Accessory, Clothes, CostumeBack, CostumeFront, Glasses, Hat, NECK_ITEMS
 import { furById } from '../data/fur';
 import { itemById } from '../data/items';
 import type { Outfit } from '../types';
+import { NovaCapuz, NovaCorpo, NovaRabo, costumeLook, novaOf, novaSleeve, pantsOf } from './novo/roupas';
 
 
 // rosto sentado separado: bochechas, focinho e boca ficam parados; os olhos (2º e 3º traço do 'ink') se mexem sozinhos
@@ -125,9 +126,24 @@ export function DogPose({
   const furF = colors ? `url(#f${uid})` : undefined;
   const wetStyle: CSSProperties | undefined = wet ? { filter: 'saturate(0.88) brightness(0.94)' } : undefined;
   const roupa = outfit?.roupa ?? null;
-  const costume = costumeOf(roupa);
-  const shape = costume ? null : garmentShape(roupa);
-  const garment = costume ? costume.c1 : shape ? garmentColor(roupa) : (sleeveOf(roupa) ?? (roupa ? (itemById(roupa)?.c1 ?? null) : null));
+  // roupa da coleção nova (feita do zero): NovaCorpo veste o corpo desta pose; as antigas continuam como eram
+  const nova = novaOf(roupa);
+  const novaCl = costumeLook(nova);
+  const novaManga = novaSleeve(nova);
+  const costume = nova ? null : costumeOf(roupa);
+  const shape = costume || nova ? null : garmentShape(roupa);
+  const garment = nova ? null : costume ? costume.c1 : shape ? garmentColor(roupa) : (sleeveOf(roupa) ?? (roupa ? (itemById(roupa)?.c1 ?? null) : null));
+  /** Calça/bermuda nas perninhas andando: a cor da calça por cima da perna, só onde a perna é desenhada. */
+  const pantsC = nova && !novaCl && nova.def.bottom && nova.def.bottom !== 'saia' ? pantsOf(nova) : null;
+  const legPants = (href: string, b: Box, id: string) =>
+    pantsC || novaCl ? (
+      <g>
+        <mask id={id} maskUnits="userSpaceOnUse" x={b.x} y={b.y} width={b.w} height={b.h} style={{ maskType: 'alpha' }}>
+          <image href={href} x={b.x} y={b.y} width={b.w} height={b.h} preserveAspectRatio="none" />
+        </mask>
+        <rect x={b.x} y={b.y} width={b.w} height={Math.max(0, (novaCl ? 176 : nova?.def.bottom === 'bermuda' ? 166 : 177) - b.y)} fill={novaCl ? novaCl.body : pantsC!} mask={`url(#${id})`} />
+      </g>
+    ) : null;
   const seam = garment ? shadeHex(garment, 0.16) : null;
   const height = (width * S.h) / S.w;
   const print = PRINT[kind];
@@ -225,14 +241,22 @@ export function DogPose({
           {tail && (
             <g className={anim ? (kind === 'anda' ? 'dog-wag-fast' : 'dog-wag') : undefined} style={pivot(tail.piv)}>
               {kind === 'senta' ? vec(POSE_VEC.senta.rabo ?? [], wetStyle) : im(tail.href, tail.box, furF, wetStyle)}
+              {nova && novaCl?.tail && <NovaRabo n={nova} pose={kind} />}
             </g>
           )}
+          {kind === 'dorme' && nova && novaCl?.tail && <NovaRabo n={nova} pose="dorme" />}
           {kind === 'anda' && (
             <g className={anim ? 'dogp-leg-back' : undefined} style={pivot(SPRITES.anda.pivT)}>
               {im(andaPernaT, SPRITES.anda.pernaT, furF, wetStyle)}
+              {legPants(andaPernaT, SPRITES.anda.pernaT, `lt${uid}`)}
             </g>
           )}
-          {kind === 'anda' ? im(anda, S.base, furF, wetStyle) : vec(POSE_VEC[kind].base, wetStyle)}
+          {kind === 'anda' ? im(anda, S.base, furF, wetStyle) : vec(novaCl ? POSE_VEC[kind].base.filter((l) => l.c !== 'ear') : POSE_VEC[kind].base, wetStyle)}
+          {nova && (
+            <g clipPath={`url(#cl${uid})`}>
+              <NovaCorpo n={nova} pose={kind} w={S.w} h={S.h} uid={uid} />
+            </g>
+          )}
           {garment && (
             <g clipPath={costume ? undefined : `url(#hm${uid})`}>
               <g clipPath={`url(#cl${uid})`} filter={flip ? undefined : `url(#t${uid})`}>
@@ -263,6 +287,12 @@ export function DogPose({
               </g>
             </g>
           )}
+          {kind === 'anda' && novaManga && (
+            <g clipPath={`url(#mg${uid})`}>
+              <rect x="0" y="80" width="80" height="70" fill={novaManga} />
+              <path d="M20 128 Q28 140 40 138" fill="none" stroke={shadeHex(novaManga, 0.16)} strokeWidth="5" />
+            </g>
+          )}
           {kind === 'anda' && garment && (costume || !['regata', 'avental', 'jardineira', 'tutu', 'capa', 'babado'].includes(itemById(roupa)?.base ?? '')) && (
             <g clipPath={`url(#mg${uid})`}>
               <rect x="0" y="80" width="80" height="70" fill={garment} filter={flip ? undefined : `url(#t${uid})`} />
@@ -272,6 +302,7 @@ export function DogPose({
           {kind === 'anda' && (
             <g className={anim ? 'dogp-leg-front' : undefined} style={pivot(SPRITES.anda.pivF)}>
               {im(andaPernaF, SPRITES.anda.pernaF, furF, wetStyle)}
+              {legPants(andaPernaF, SPRITES.anda.pernaF, `lf${uid}`)}
             </g>
           )}
           {kind === 'anda' && anim ? (
@@ -301,9 +332,10 @@ export function DogPose({
           )}
           {/* fantasia de corpo inteiro: capuz em volta do rostinho, como em pé */}
           {costume && hoodOf(roupa!, costume.c1)}
+          {nova && novaCl && (kind === 'anda' ? <NovaCapuz n={nova} side /> : <g transform={`${FACE_FRAME[kind]} translate(100 80) scale(1.12) translate(-100 -80)`}><NovaCapuz n={nova} /></g>)}
           {/* colar, cachecol e gravata no pescoço (sentado) */}
           {kind === 'senta' && outfit?.acessorio && NECK_ITEMS.has(itemById(outfit.acessorio)?.base ?? outfit.acessorio) && (
-            <g transform={NECK_SIT}>
+            <g transform={`${NECK_SIT}${(itemById(outfit.acessorio)?.base ?? '').startsWith('n-') ? ' translate(0 -11)' : ''}`}>
               <Accessory id={outfit.acessorio} geo={{ top: 93.5, h: 64, w: 44, eyeY: 62 }} paw="none" head={{ cx: 99, cy: 62, rx: 50, ry: 43 }} />
             </g>
           )}

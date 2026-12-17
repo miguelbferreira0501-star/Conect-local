@@ -1,7 +1,9 @@
 // Móveis desenhados em SVG (os que não existem como emoji). Cores de ilustração.
 import { Kit, S } from './room/kit';
+import { NovoPiece } from './novo/moveis';
 
 export function Furniture({ id, c1, c2 }: { id: string; c1?: string; c2?: string }) {
+  if (id.startsWith('n-')) return <NovoPiece id={id} c1={c1 ?? '#7EC8E3'} c2={c2 ?? '#FFFFFF'} />;
   if (id.startsWith('k-')) return <Kit id={id} c1={c1} c2={c2} />;
   switch (id) {
     case 'rodinha':
