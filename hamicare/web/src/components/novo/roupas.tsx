@@ -638,45 +638,119 @@ function GarmentFlat({ n }: { n: NonNullable<ReturnType<typeof novaOf>> }) {
   );
 }
 
-/** Óculos de perfil (andando): uma lente só, no olho de perfil, e a haste indo para trás até a orelha.
- *  Desenhado no quadro do desenho andando (dogSprites anda). Óculos antigos não aparecem de perfil. */
-const SIDE_EYE = { x: 54, y: 58 };
-export function NovaGlassesSide({ id }: { id: string | null }) {
+/** Peças vistas de perfil (andando), desenhadas no quadro do desenho andando (dogSprites anda): olho em (52 58),
+ *  queixo em (26 98), nuca em (113 99), orelha começando em x 84. Só aparece o que se veria de lado de verdade. */
+function itemColors(id: string | null, set: Set<string>) {
   const it = id ? itemById(id) : undefined;
   const base = it?.base;
-  if (!base || !NOVO_OCULOS.has(base)) return null;
-  const c1 = it?.c1 ?? '#2B2224';
-  const c2 = it?.c2 ?? '#FFFFFF';
-  const { x, y } = SIDE_EYE;
-  const haste = <path d={`M${x + 9} ${y - 1} L${x + 27} ${y - 3}`} stroke={c1} strokeWidth="3" fill="none" strokeLinecap="round" />;
-  const ponte = <path d={`M${x - 9} ${y - 1} L${x - 13} ${y}`} stroke={c1} strokeWidth="3" fill="none" strokeLinecap="round" />;
+  if (!base || !set.has(base)) return null;
+  return { base, c1: it?.c1 ?? '#2B2224', c2: it?.c2 ?? WHITE };
+}
+
+/** Óculos de lado: a lente fica na frente do olho, vista quase de quina (fininha), e a haste vai para trás até a
+ *  orelha. Óculos antigos não aparecem de perfil. */
+export function NovaGlassesSide({ id }: { id: string | null }) {
+  const v = itemColors(id, NOVO_OCULOS);
+  if (!v) return null;
+  const { base, c1, c2 } = v;
   let lente: ReactNode;
   switch (base) {
     case 'n-sol':
-      lente = <rect x={x - 10} y={y - 9} width="20" height="18" rx="8" fill={c2} stroke={c1} strokeWidth="2.6" />;
+      lente = (
+        <g>
+          <rect x="41" y="49" width="10" height="19" rx="5" fill={c2} stroke={c1} strokeWidth="2.4" />
+          <path d="M44 53 L44 57" stroke={WHITE} strokeWidth="1.6" strokeLinecap="round" opacity="0.6" />
+        </g>
+      );
       break;
-    case 'n-coracao': {
-      const h = `M${x} ${y + 10} C${x - 14} ${y + 2} ${x - 11} ${y - 10} ${x - 5} ${y - 9} C${x - 2} ${y - 8} ${x} ${y - 6} ${x} ${y - 4} C${x} ${y - 6} ${x + 2} ${y - 8} ${x + 5} ${y - 9} C${x + 11} ${y - 10} ${x + 14} ${y + 2} ${x} ${y + 10} Z`;
-      lente = <path d={h} fill={c2} fillOpacity="0.75" stroke={c1} strokeWidth="2.4" strokeLinejoin="round" />;
+    case 'n-coracao':
+      lente = <path d="M46 70 C39 64 38 52 43 51 C45 51 46 53 46 55 C46 53 47 51 49 51 C54 52 53 64 46 70 Z" fill={c2} fillOpacity="0.75" stroke={c1} strokeWidth="2.2" strokeLinejoin="round" />;
       break;
-    }
     case 'n-estrela': {
       const pts = Array.from({ length: 10 }, (_, i) => {
         const a = -Math.PI / 2 + (i * Math.PI) / 5;
-        const r = i % 2 ? 5 : 11;
-        return `${(x + Math.cos(a) * r * 0.85).toFixed(1)},${(y + 1 + Math.sin(a) * r).toFixed(1)}`;
+        const r = i % 2 ? 5 : 12;
+        return `${(46 + Math.cos(a) * r * 0.45).toFixed(1)},${(60 + Math.sin(a) * r).toFixed(1)}`;
       }).join(' ');
-      lente = <polygon points={pts} fill={c2} fillOpacity="0.8" stroke={c1} strokeWidth="2.4" strokeLinejoin="round" />;
+      lente = <polygon points={pts} fill={c2} fillOpacity="0.85" stroke={c1} strokeWidth="2.2" strokeLinejoin="round" />;
       break;
     }
     default:
-      lente = <ellipse cx={x} cy={y} rx="8.5" ry="10" fill="#FFFFFF" fillOpacity="0.18" stroke={c1} strokeWidth="2.8" />;
+      lente = <ellipse cx="46" cy="59" rx="5" ry="11" fill={WHITE} fillOpacity="0.2" stroke={c1} strokeWidth="2.6" />;
   }
   return (
     <g>
-      {haste}
-      {ponte}
+      <path d="M50 53 Q68 50 85 51" stroke={c1} strokeWidth="2.6" fill="none" strokeLinecap="round" />
       {lente}
     </g>
   );
+}
+
+/** Peças de pescoço de lado: a volta em torno do pescoço (do queixo até a nuca) e só a parte da frente que se veria. */
+const NECK_SIDE = 'M24 103 Q62 107 101 96';
+export function NovaPescocoSide({ id }: { id: string | null }) {
+  const v = itemColors(id, NOVO_PESCOCO);
+  if (!v) return null;
+  const { base, c1, c2 } = v;
+  switch (base) {
+    case 'n-cachecol':
+      // cachecol: a volta grossa no pescoço (some atrás da orelha) e as duas pontas soltas balançando para trás
+      return (
+        <g>
+          <path d="M97 98 Q108 100 120 97 L122 104 Q110 107 98 105 Z" fill={dk(c1, 0.08)} />
+          <path d="M96 101 Q105 108 116 113 L112 119 Q101 113 93 106 Z" fill={c1} />
+          <path d="M118 97.5 L120 104.5 M113.5 114 L110 118" stroke={c2} strokeWidth="2.4" />
+          <path d={NECK_SIDE} fill="none" stroke={c1} strokeWidth="9" />
+          <path d="M42 102 L43 108 M62 101.5 L61.5 107.5 M81 98.5 L80 104.5" stroke={c2} strokeWidth="3" strokeLinecap="round" />
+        </g>
+      );
+    case 'n-bandana':
+      // lenço: a tira em volta do pescoço e o triângulo na frente do peito, visto de quina
+      return (
+        <g>
+          <path d={NECK_SIDE} fill="none" stroke={c1} strokeWidth="5" />
+          <path d="M23 101 L42 105 L28 120 Z" fill={c1} stroke={c1} strokeWidth="3" strokeLinejoin="round" />
+          <circle cx="31" cy="107.5" r="1.9" fill={c2} />
+          <circle cx="29" cy="114" r="1.6" fill={c2} />
+        </g>
+      );
+    case 'n-gravata':
+      // gravatinha borboleta: a tirinha no pescoço e o laço na garganta, visto de lado
+      return (
+        <g>
+          <path d={NECK_SIDE} fill="none" stroke={dk(c1, 0.14)} strokeWidth="2.4" />
+          <path d="M27 103 L18 96 Q15 103 18 110 Z" fill={c1} stroke={c1} strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="27" cy="103" r="3.6" fill={dk(c1, 0.14)} />
+        </g>
+      );
+    case 'n-coleira':
+      // coleira: a volta no pescoço e a plaquinha pendurada na frente
+      return (
+        <g>
+          <path d={NECK_SIDE} fill="none" stroke={c1} strokeWidth="6" />
+          <circle cx="27" cy="110" r="4.6" fill={c2} />
+          <circle cx="27" cy="110" r="1.8" fill={dk(c2, 0.25)} />
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+
+/** Chapéu de lado (andando): o boné mostra a aba para a frente; os outros já são iguais de frente e de lado. */
+export function NovaHatSide({ id }: { id: string | null }) {
+  const v = itemColors(id, NOVO_CHAPEU);
+  if (!v) return null;
+  const { base, c1, c2 } = v;
+  if (base === 'n-bone')
+    return (
+      <g>
+        <path d="M66 50 C62 16 138 16 134 50 Z" fill={c1} />
+        <path d="M92 20 Q104 32 104 50" stroke={dk(c1, 0.1)} strokeWidth="2" fill="none" />
+        <circle cx="100" cy="19" r="3.6" fill={dk(c1, 0.12)} />
+        <circle cx="118" cy="36" r="5" fill={c2} />
+        <path d="M70 44 Q46 42 30 52 Q48 57 72 52 Z" fill={dk(c1, 0.14)} />
+      </g>
+    );
+  return <NovaHat base={base} c1={c1} c2={c2} />;
 }

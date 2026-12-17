@@ -15,7 +15,7 @@ import { Accessory, Clothes, CostumeBack, CostumeFront, Glasses, Hat, NECK_ITEMS
 import { furById } from '../data/fur';
 import { itemById } from '../data/items';
 import type { Outfit } from '../types';
-import { NOVO_PESCOCO, NovaCapuz, NovaCorpo, NovaGlassesSide, NovaRabo, costumeLook, novaOf, novaSleeve, pantsOf } from './novo/roupas';
+import { NOVO_CHAPEU, NOVO_PESCOCO, NovaCapuz, NovaCorpo, NovaGlassesSide, NovaHatSide, NovaPescocoSide, NovaRabo, costumeLook, novaOf, novaSleeve, pantsOf } from './novo/roupas';
 
 
 // rosto sentado separado: bochechas, focinho e boca ficam parados; os olhos (2º e 3º traço do 'ink') se mexem sozinhos
@@ -48,11 +48,9 @@ const FACE_FRAME: Record<DogPoseKind, string> = {
  */
 const HAT_FRAME: Record<DogPoseKind, string> = {
   senta: FACE_FRAME.senta,
-  dorme: FACE_FRAME.dorme,
-  anda: 'translate(64 6) rotate(-6) scale(1.08 1.02) translate(-100 -36)',
+  dorme: 'translate(83 22.5) rotate(-12) scale(0.95) translate(-102.5 -43)',
+  anda: 'translate(69 26) rotate(5) scale(1.12) translate(-100 -47)',
 };
-/** Pescoço andando: as peças de pescoço (feitas de frente) vistas de lado, no pescoço do desenho andando. */
-const NECK_WALK = 'translate(60 100) scale(0.62 0.9) translate(-100 -108)';
 /** Cabeça no quadro do rosto (igual ao Lumbi em pé). */
 const HEAD_GEO = { top: 36, w: 50, h: 150, eyeY: 80 };
 /** Pescoço sentado: colares, cachecóis e gravatas no quadro do corpo de pé, levados para o corpo sentado. */
@@ -358,14 +356,12 @@ export function DogPose({
               <g transform={FACE_FRAME[kind]}>{kind !== 'anda' && <Glasses id={outfit?.oculos ?? null} eyeY={80} ex={25} />}</g>
               {kind === 'anda' && <NovaGlassesSide id={outfit?.oculos ?? null} />}
               <g transform={(itemById(outfit?.chapeu)?.base ?? '').startsWith('n-') ? HAT_FRAME[kind] : FACE_FRAME[kind]}>
-                {outfit?.chapeu !== 'capuz-dino' && <Hat id={outfit?.chapeu ?? null} geo={HEAD_GEO} />}
+                {outfit?.chapeu !== 'capuz-dino' && (kind === 'anda' && NOVO_CHAPEU.has(itemById(outfit?.chapeu)?.base ?? '') ? <NovaHatSide id={outfit?.chapeu ?? null} /> : <Hat id={outfit?.chapeu ?? null} geo={HEAD_GEO} />)}
               </g>
             </>
           )}
           {kind === 'anda' && outfit?.acessorio && NOVO_PESCOCO.has(itemById(outfit.acessorio)?.base ?? '') && (
-            <g transform={NECK_WALK}>
-              <Accessory id={outfit.acessorio} geo={{ top: 93.5, h: 64, w: 44, eyeY: 62 }} paw="none" />
-            </g>
+            <NovaPescocoSide id={outfit.acessorio} />
           )}
           {kind === 'anda' && carry && (
             <g transform="translate(-22 66) rotate(-6)">
