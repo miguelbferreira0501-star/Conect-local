@@ -16,6 +16,8 @@ import { stores } from './routes/stores';
 import { guardian, guardianWebhook } from './routes/guardian';
 import { appleWebhook, billing } from './routes/billing';
 import { googleBilling, googleWebhook } from './routes/googlePlay';
+import { ideas } from './routes/ideas';
+import { emailsApi, emailsPage, waitlistApi } from './routes/emails';
 
 export function createApp() {
   const app = new Hono<AppEnv>();
@@ -55,6 +57,9 @@ export function createApp() {
   api.route('/guardiao', guardian);
   api.route('/billing/google', googleBilling);
   api.route('/billing', billing);
+  api.route('/ideias', ideas);
+  api.route('/emails', emailsApi);
+  api.route('/lista-espera', waitlistApi);
   api.notFound((c) => c.json({ error: 'nao_encontrado', message: 'Rota não encontrada.' }, 404));
   // Aviso do Mercado Pago (Guardiões): sem cookie e sem CSRF, conferido direto na API do Mercado Pago.
   app.route('/api/guardiao-webhook', guardianWebhook);
@@ -75,6 +80,8 @@ export function createApp() {
   app.route('/', site);
   // Vínculo do app Android com o site e a página para excluir a conta (pedidos das lojas).
   app.route('/', stores);
+  // Link "Parar de receber" dos e-mails de acompanhamento.
+  app.route('/', emailsPage);
 
   // App web compilado (um arquivo + service worker e ícones), servido pelo mesmo processo.
   if (existsSync(env.WEB_DIST)) {

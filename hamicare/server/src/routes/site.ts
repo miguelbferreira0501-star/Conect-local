@@ -125,6 +125,14 @@ export function siteHtml(): string {
   .tier-card li { margin: 4px 0; }
   .note { margin: 26px auto 0; max-width: 640px; text-align: center; color: #EAF8EE; font-weight: 700; }
   .cta { background: #F6E7C6; text-align: center; }
+  .wait { max-width: 460px; margin: 30px auto 0; padding: 20px 18px; border-radius: 24px; background: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.08); }
+  .wait b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 24px; font-weight: 800; line-height: 1.1; }
+  .wait p { margin: 6px 0 12px; font-weight: 700; color: #5b6573; }
+  .wait form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .wait input { flex: 1 1 200px; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid #D9DEE5; font: 700 16px Nunito, system-ui, sans-serif; }
+  .wait button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: #2F9E83; color: #fff; font: 800 17px Nunito, system-ui, sans-serif; box-shadow: 0 4px 0 #1F7461; cursor: pointer; }
+  .wait button:active { transform: translateY(2px); box-shadow: 0 2px 0 #1F7461; }
+  .wait output { display: block; margin-top: 10px; font-weight: 800; color: #2F7A64; min-height: 1.2em; }
   footer { padding: 36px 20px 48px; background: #3F8F55; color: #fff; text-align: center; font-weight: 800; }
   footer nav { display: grid; gap: 14px; margin-bottom: 18px; font-size: 20px; }
   footer a { text-decoration: none; }
@@ -185,6 +193,15 @@ export function siteHtml(): string {
       <h2>Bora começar?</h2>
       <p class="sub">O Lumbi está esperando você.</p>
       ${playButton()}
+      <div class="wait" id="iphone">
+        <b>Usa iPhone?</b>
+        <p>Deixe seu e-mail e avisamos assim que o Lumbi chegar na App Store. Só esse aviso, nada mais.</p>
+        <form id="wait-form">
+          <input type="email" name="email" required maxlength="254" placeholder="seu@email.com" aria-label="Seu e-mail" autocomplete="email">
+          <button type="submit">Me avise</button>
+        </form>
+        <output id="wait-msg" aria-live="polite"></output>
+      </div>
     </div>
   </section>
 </main>
@@ -198,6 +215,20 @@ export function siteHtml(): string {
   </nav>
   <p>© ${new Date().getFullYear()} Lumbi</p>
 </footer>
+<script>
+  document.getElementById('wait-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.currentTarget, msg = document.getElementById('wait-msg'), btn = f.querySelector('button');
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/lista-espera', { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'hamicare' }, body: JSON.stringify({ email: f.email.value, platform: 'iphone' }) });
+      msg.textContent = r.ok ? 'Pronto! Você vai ser um dos primeiros a saber.' : r.status === 429 ? 'Muitos pedidos agora. Tente mais tarde.' : 'Confira o e-mail e tente de novo.';
+      msg.style.color = r.ok ? '#2F7A64' : '#B4413C';
+      if (r.ok) f.reset();
+    } catch { msg.style.color = '#B4413C'; msg.textContent = 'Sem conexão. Tente de novo.'; }
+    btn.disabled = false;
+  });
+</script>
 </body>
 </html>`;
 }

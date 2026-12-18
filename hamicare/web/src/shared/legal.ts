@@ -16,7 +16,7 @@ export const LEGAL_INFO = {
   /** E-mail para dúvidas e pedidos de privacidade. */
   email: 'jessikan.borges01@gmail.com',
   /** Data desta versão (AAAA-MM-DD). */
-  atualizado: '2026-12-06',
+  atualizado: '2026-12-17',
 };
 
 export type LegalId = 'privacidade' | 'termos';
@@ -66,6 +66,9 @@ export const PRIVACY: LegalDoc = {
           'Lembretes, se você ligar: o endereço de notificação do aparelho, o horário escolhido, o fuso horário e os tipos de lembrete.',
           'Guardiões do Lumbi, se você participar: quem pede ajuda guarda o pedido e, se quiser, um motivo curto (só a equipe vê, nunca aparece para outras pessoas); quem é Guardião guarda o pedido, o valor, o nome escolhido para o mural (ou anônimo) e o recadinho, que aparecem no mural.',
           'Dados técnicos: um cookie de sessão para manter você conectado, o endereço IP (usado na hora para barrar tentativas em massa de login) e registros técnicos de erros e acesso do servidor.',
+          'Mural de ideias, se você usar: as ideias que você manda (só a equipe lê; se uma entrar no mural, aparece sem o seu nome, às vezes com o texto ajustado) e em quais ideias você votou. Quem tem até 12 anos só vota.',
+          'E-mails do Lumbi, para maiores de 18: quais e-mails de acompanhamento já mandamos (boas-vindas, dicas e o aviso de quando você some) e se você pediu para parar de recebê-los.',
+          'Lista de espera do site, se você entrar: o e-mail que você deixou e para qual aparelho, só para avisar quando o Lumbi chegar nele.',
           'Contagem de uso: os dias em que você abriu o app com a conta e, se você chegou por um convite ou divulgação, o código dessa origem. Olhamos isso só em números somados (por exemplo, quantas pessoas voltaram na semana), para saber se o app está ajudando.',
         ],
         'Não coletamos localização, contatos, identificador de publicidade nem o rolo da câmera. Uma foto só sai do aparelho quando você mesmo escolhe postá-la.',
@@ -81,6 +84,8 @@ export const PRIVACY: LegalDoc = {
           'Amigos, grupos e feed: execução do contrato, para mostrar o que você compartilha com quem você escolheu.',
           'Moderação, segurança e proteção de crianças e adolescentes: legítimo interesse (art. 7º, IX) e proteção da sua segurança e da dos outros usuários.',
           'Lembretes: seu consentimento, dado ao ligar as notificações no app e no aparelho.',
+          'E-mails de acompanhamento (boas-vindas, algumas dicas nos primeiros 14 dias e um aviso se você ficar uma semana sem abrir o app): legítimo interesse, para ajudar você a aproveitar o app. Só para maiores de 18, no máximo um por dia, e você para quando quiser em Ajustes ou pelo link do próprio e-mail.',
+          'Mural de ideias: execução do contrato, para melhorar o app com o que vocês pedem. Lista de espera: seu consentimento, dado ao deixar o e-mail no site (para sair, é só pedir pelo nosso e-mail).',
           'Cumprir obrigações legais e responder a autoridades: art. 7º, II e VI.',
         ],
         'Não usamos seus dados para anúncios, não montamos perfil para publicidade e não vendemos nem alugamos dados para ninguém.',
@@ -93,7 +98,7 @@ export const PRIVACY: LegalDoc = {
         [
           'Hospedagem do servidor (por exemplo, Render).',
           'Banco de dados (por exemplo, Neon).',
-          'Envio de e-mails, como o de troca de senha (por exemplo, Resend ou Brevo). Só mandamos e-mails necessários para a sua conta; nada de propaganda.',
+          'Envio de e-mails (por exemplo, Resend ou Brevo): o de troca de senha, os de acompanhamento descritos acima e o aviso da lista de espera. Nunca mandamos propaganda de outras empresas.',
           'Serviço de notificações do seu navegador ou aparelho (Google, Apple ou Mozilla), que recebe só o endereço de notificação e o texto do lembrete.',
           'Lojas de aplicativos e meios de pagamento, se você assinar o Lumbi+. Eles cuidam do pagamento; nós não recebemos os dados do seu cartão.',
           'Mercado Pago, se você for Guardião do Lumbi: ele processa o Pix ou o cartão e nos avisa só se o pagamento foi aprovado e o valor. Não recebemos os dados do cartão nem da sua conta bancária.',

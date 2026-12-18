@@ -109,6 +109,9 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
         <button onClick={() => go('amigos')}>
           <Glyph e="💌" size={30} /> <span className="menu-t">Convidar amigos</span> <ChevronRight size={22} />
         </button>
+        <button onClick={() => go('ideias')}>
+          <Glyph e="💡" size={30} /> <span className="menu-t">Ideias para o Lumbi</span> <ChevronRight size={22} />
+        </button>
         {s.profile.ageGroup !== 'ate12' && guardiansHere() && (
           <button onClick={() => (onClose(), openGuardian())}>
             <Glyph e="🛡️" size={30} /> <span className="menu-t">Guardiões do Lumbi</span> <ChevronRight size={22} />

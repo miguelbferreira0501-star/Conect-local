@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronRight, Copy, Download, FileText, Lock, Sparkles } from 'lucide-react';
 import { Sheet, toast } from '../components/ui';
 import { Hamster } from '../components/Hamster';
@@ -13,7 +13,8 @@ import { askPermission, permission, pickReminder, showNotification } from '../li
 import { testNativeNotification } from '../lib/nativeReminders';
 import { isNativeApp } from '../lib/native';
 import { copyText, formatDay } from '../lib/util';
-import { syncPush } from '../lib/account';
+import { syncPush, useAccount } from '../lib/account';
+import { http } from '../lib/social/api';
 import { getState } from '../lib/store';
 import { play } from '../lib/sound';
 import type { AgeGroup, NotifKind, ThemePref, TraitId } from '../types';
@@ -191,6 +192,7 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
               {!isNativeApp() && <p className="text-[13px] text-muted">No iPhone, os lembretes só chegam com o Lumbi na tela inicial (Compartilhar → Adicionar à Tela de Início).</p>}
             </>
           )}
+          <EmailPrefs open={open} />
         </Group>
 
         <Group title="Privacidade">
@@ -338,6 +340,22 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
       </div>
     </Sheet>
   );
+}
+
+/** E-mails de dicas e de saudade (só com conta e para maiores de 18; o de troca de senha sempre funciona). */
+function EmailPrefs({ open }: { open: boolean }) {
+  const acc = useAccount();
+  const [pref, setPref] = useState<{ available: boolean; on: boolean } | null>(null);
+  useEffect(() => {
+    if (!open || !acc.user) return;
+    http<{ available: boolean; on: boolean }>('GET', '/emails').then(setPref).catch(() => {});
+  }, [open, acc.user]);
+  if (!pref?.available) return null;
+  const change = (on: boolean) => {
+    setPref({ ...pref, on });
+    http('PUT', '/emails', { on }).catch(() => (setPref({ ...pref }), toast('Não deu certo agora. Tente de novo.')));
+  };
+  return <Toggle id="set-emails" checked={pref.on} onChange={change} label="Dicas por e-mail" sub="Boas-vindas, dicas nos primeiros dias e um oi se você sumir. Poucos e-mails, nada de propaganda." />;
 }
 
 export function Group({ title, children }: { title: string; children: ReactNode }) {
