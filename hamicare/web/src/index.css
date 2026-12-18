@@ -87,6 +87,12 @@ body,
 #root {
   height: 100%;
 }
+/* O app é desenhado em tamanhos fixos: não deixar o navegador aumentar as letras sozinho
+   (no Android, o "tamanho da fonte" do sistema deixava tudo gigante e cortado). */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 body {
   background: var(--bg);
   color: var(--ink);
@@ -912,10 +918,11 @@ h3 {
 /* sombra de contato: baixinha e bem debaixo dos pés do móvel (os pés "pisam" nela; nada de parecer flutuar) */
 .room-shadow {
   position: absolute;
-  translate: -50% -72%;
-  aspect-ratio: 8 / 1;
+  translate: -50% -60%;
+  aspect-ratio: 7 / 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(40, 20, 10, 0.3), rgba(40, 20, 10, 0.16) 55%, rgba(40, 20, 10, 0));
+  background: rgba(30, 20, 60, 0.13);
+  filter: blur(1.5px);
   pointer-events: none;
   z-index: 3;
 }

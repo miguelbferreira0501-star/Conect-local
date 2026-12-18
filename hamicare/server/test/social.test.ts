@@ -100,12 +100,12 @@ describe('amigos e feed', () => {
     const bia = await withProfile('Bia');
     const caio = await withProfile('Caio');
     await befriend(ana, bia);
-    expect((await call('POST', '/social/gifts', { to: caio.id, itemId: 'laco' }, ana.cookie)).status).toBe(403);
+    expect((await call('POST', '/social/gifts', { to: caio.id, itemId: 'n-gorro-lilas' }, ana.cookie)).status).toBe(403);
     expect((await call('POST', '/social/gifts', { to: bia.id, itemId: 'item-inventado' }, ana.cookie)).status).toBe(422);
-    expect((await call('POST', '/social/gifts', { to: bia.id, itemId: 'laco', note: 'pra você' }, ana.cookie)).status).toBe(201);
+    expect((await call('POST', '/social/gifts', { to: bia.id, itemId: 'n-gorro-lilas', note: 'pra você' }, ana.cookie)).status).toBe(201);
     const gifts = (await call('GET', '/social/gifts', undefined, bia.cookie)).body.gifts;
-    expect(gifts[0].itemId).toBe('laco');
-    expect((await call('POST', `/social/gifts/${gifts[0].id}/claim`, {}, bia.cookie)).body.gift.itemId).toBe('laco');
+    expect(gifts[0].itemId).toBe('n-gorro-lilas');
+    expect((await call('POST', `/social/gifts/${gifts[0].id}/claim`, {}, bia.cookie)).body.gift.itemId).toBe('n-gorro-lilas');
     expect((await call('POST', `/social/gifts/${gifts[0].id}/claim`, {}, bia.cookie)).body.gift).toBeNull();
   });
 

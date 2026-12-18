@@ -106,20 +106,20 @@ describe('carteira e ganhos no servidor', () => {
 describe('compras no servidor', () => {
   it('preço vem do catálogo; sem sementes não compra; a mesma compra não cobra duas vezes', async () => {
     const u = await newUser('Gabi');
-    const laco = itemById('laco')!.price;
+    const laco = itemById('n-gorro-lilas')!.price;
     const start = laco + 10;
     await wallet(u.cookie);
     await owner((c) => c.query('UPDATE game_wallet SET coins = $2 WHERE user_id = $1', [u.id, start]));
-    const r = await call('POST', '/game/ops', { ops: [{ op: 'spend', ref: 'loja:laco:1', label: 'x', coins: 1 }] }, u.cookie);
+    const r = await call('POST', '/game/ops', { ops: [{ op: 'spend', ref: 'loja:n-gorro-lilas:1', label: 'x', coins: 1 }] }, u.cookie);
     expect(r.body.results[0].ok).toBe(true);
     expect(r.body.wallet.coins).toBe(start - laco);
-    const again = await call('POST', '/game/ops', { ops: [{ op: 'spend', ref: 'loja:laco:1', label: 'x', coins: 1 }] }, u.cookie);
+    const again = await call('POST', '/game/ops', { ops: [{ op: 'spend', ref: 'loja:n-gorro-lilas:1', label: 'x', coins: 1 }] }, u.cookie);
     expect(again.body.wallet.coins).toBe(10);
-    const owned = await call('POST', '/game/ops', { ops: [{ op: 'spend', ref: 'loja:laco:2', label: 'x', coins: 1 }] }, u.cookie);
+    const owned = await call('POST', '/game/ops', { ops: [{ op: 'spend', ref: 'loja:n-gorro-lilas:2', label: 'x', coins: 1 }] }, u.cookie);
     expect(owned.body.results[0].error).toBe('ja-tem');
-    const poor = await call('POST', '/game/ops', { ops: [{ op: 'spend', ref: 'loja:bone:3', label: 'x', coins: 1 }] }, u.cookie);
+    const poor = await call('POST', '/game/ops', { ops: [{ op: 'spend', ref: 'loja:n-bone-vermelho:3', label: 'x', coins: 1 }] }, u.cookie);
     expect(poor.body.results[0].error).toBe('sem-sementes');
-    const plus = await call('POST', '/game/ops', { ops: [{ op: 'spend', ref: 'loja:cartola:4', label: 'x', coins: 1 }] }, u.cookie);
+    const plus = await call('POST', '/game/ops', { ops: [{ op: 'spend', ref: 'loja:n-coelho:4', label: 'x', coins: 1 }] }, u.cookie);
     expect(plus.body.results[0].error).toBe('plus');
   });
   it('destino de viagem: preço do catálogo, não compra duas vezes, Plus e casinha protegidos', async () => {

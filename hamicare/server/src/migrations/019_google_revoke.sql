@@ -42,7 +42,7 @@ END $$;
 REVOKE ALL ON FUNCTION app.google_apply(text, text, uuid, text, timestamptz, boolean, boolean) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.google_apply(text, text, uuid, text, timestamptz, boolean, boolean) TO {{APP_ROLE}};
 
--- Dono de uma assinatura das lojas, para os avisos (sem login) pagarem o presente de diamantes quando o
+-- Dono de uma assinatura das lojas, para os avisos (sem login) pagarem o presente de lumis quando o
 -- teste grátis vira o primeiro pagamento.
 CREATE OR REPLACE FUNCTION app.iap_owner(p_store text, p_id text) RETURNS uuid
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, app AS $$

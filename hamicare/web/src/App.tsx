@@ -16,7 +16,7 @@ import { Activities } from './screens/Activities';
 import { World, type WorldTab } from './screens/World';
 import type { FriendsTab } from './screens/Friends';
 import { Wellbeing } from './screens/Wellbeing';
-import { Grow } from './screens/Grow';
+import { Grow, GrowHost } from './screens/Grow';
 import { StoreTab } from './screens/StoreTab';
 import { BagTab } from './screens/BagTab';
 import { Friends, type ShareDraft } from './screens/Friends';
@@ -41,6 +41,7 @@ import { Interactions } from './components/Interactions';
 import { AreasPage } from './components/Areas';
 import { MenuScreen } from './components/Menu';
 import { IdeasSheet } from './components/Ideas';
+import { GrowMenu } from './components/GrowMenu';
 import { MailScreen } from './components/Mail';
 import { SeasonPass } from './components/Season';
 import { WalletSheet } from './screens/Collection';
@@ -82,6 +83,10 @@ export default function App() {
   const [skipAccount, setSkipAccount] = useState(false);
   const needAccount = acc.ready && acc.online && !acc.user && !skipAccount;
   const [tab, setTab] = useState<Tab>(initialTab);
+  /** Menu do Crescer: abre ao tocar em Crescer na barra (como uma gaveta de opções). */
+  const [growMenu, setGrowMenu] = useState(false);
+  /** De onde a pessoa abriu as Missões pelo menu do Crescer: o voltar leva de volta para lá. */
+  const [missionsFrom, setMissionsFrom] = useState<Tab | null>(null);
   const [settings, setSettings] = useState(false);
   const [menu, setMenu] = useState(false);
   // Mural de ideias (pelo menu ou pelo link #ideias dos e-mails).
@@ -202,6 +207,7 @@ export default function App() {
     if (next === 'mundo' && sub === 'loja') (next = 'loja'), (sub = undefined);
     if (next === 'mundo' && sub === 'armario') (next = 'bolsa'), (sub = undefined);
     if (next === 'loja' || next === 'bolsa' || next === 'mundo') markSeen(next);
+    if (next !== 'atividades') setMissionsFrom(null);
     setTab(next);
     setWorldTab(sub);
     setFriendsTab(friendsSub);
@@ -256,7 +262,7 @@ export default function App() {
     <GrowthContext.Provider value={growth.scale}>
       <main className="shell">
         {tab === 'inicio' && <PetMotion.Provider value={true}><Home onGo={go} onSettings={() => setMenu(true)} onEvolution={() => setEvolution(true)} onArenas={() => go('mundo', 'arenas')} onPlus={() => setPlus(true)} onTeam={() => go('amigos', undefined, 'turma')} onCopa={() => go('amigos', undefined, 'copa')} onWorld={(sub) => go('mundo', sub ?? 'casa')} onBag={() => go('bolsa')} onInvite={() => go('amigos', undefined, 'amigos')} /></PetMotion.Provider>}
-        {tab === 'atividades' && <Activities onShareTask={(task) => shareTo({ kind: 'atividade', task })} onPlus={() => setPlus(true)} onHome={() => go('inicio')} />}
+        {tab === 'atividades' && <Activities onShareTask={(task) => shareTo({ kind: 'atividade', task })} onPlus={() => setPlus(true)} onHome={() => go('inicio')} onBack={missionsFrom ? () => go(missionsFrom) : undefined} />}
         {tab === 'crescer' && <Grow onGo={(t) => go(t)} onPlus={() => setPlus(true)} />}
         {tab === 'loja' && <StoreTab onPlus={() => setPlus(true)} onGift={(id) => (setGift(id), go('amigos'))} />}
         {tab === 'bolsa' && <BagTab onStore={() => go('loja')} onDecorate={() => go('mundo', 'casa')} />}
@@ -267,7 +273,13 @@ export default function App() {
       <nav className="tabbar" aria-label="Seções do app">
         <div className="tabbar-inner" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
           {tabs.map(({ id, label }) => (
-            <button key={id} className="tab" aria-current={(LIT[tab] ?? tab) === id ? 'page' : undefined} onClick={() => go(id)}>
+            <button
+              key={id}
+              className="tab"
+              aria-current={(growMenu ? 'crescer' : (LIT[tab] ?? tab)) === id ? 'page' : undefined}
+              aria-expanded={id === 'crescer' ? growMenu : undefined}
+              onClick={() => (id === 'crescer' ? setGrowMenu((v) => !v) : (setGrowMenu(false), go(id)))}
+            >
               <TabIcon id={id} />
               {(id === 'loja' || id === 'bolsa') && tab !== id && isFresh(s, id as Unlockable) && <span className="tab-dot" aria-label="Novidade" />}
               <span className="tab-label">{label}</span>
@@ -276,6 +288,8 @@ export default function App() {
         </div>
       </nav>
       {evolution && <Evolution onClose={() => setEvolution(false)} onShare={(photo) => shareTo({ kind: 'foto', photo })} onPlus={() => setPlus(true)} />}
+      <GrowMenu open={growMenu} onClose={() => setGrowMenu(false)} onGo={(t) => (setMissionsFrom(t === 'atividades' && tab !== 'atividades' ? tab : null), go(t))} />
+      <GrowHost onPlus={() => setPlus(true)} />
       <MenuScreen open={menu} onClose={() => setMenu(false)} />
       <IdeasSheet open={ideas} onClose={() => (setIdeas(false), location.hash === '#ideias' && history.replaceState(null, '', location.pathname + location.search))} />
       <MailScreen open={mail} onClose={() => setMail(false)} />
@@ -301,7 +315,7 @@ export default function App() {
       <GuardianHost />
       <DuoSync />
       <CopaSync />
-      <BackButton atHome={tab === 'inicio'} goHome={() => go('inicio')} />
+      <BackButton atHome={tab === 'inicio'} goHome={() => go(tab === 'atividades' && missionsFrom ? missionsFrom : 'inicio')} />
       {recap && <RecapScreen month={recap} onClose={() => setRecap(null)} />}
       <UpdateNotice blocked={showWelcome || needAccount || !!current || !!recap} />
       <Toaster />

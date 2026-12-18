@@ -656,7 +656,7 @@ function GiftSheet({ api, itemId, friends, onClose }: { api: SocialApi; itemId: 
       {item && (
         <div className="grid gap-3 pt-1">
           <p className="text-[16px]">
-            Mandar <b>{item.name}</b> por {item.price} diamantes. Você tem {s.coins}.
+            Mandar <b>{item.name}</b> por {item.price} lumis. Você tem {s.coins}.
           </p>
           {friends.length ? (
             friends.map((p) => (
@@ -671,7 +671,7 @@ function GiftSheet({ api, itemId, friends, onClose }: { api: SocialApi; itemId: 
             className="btn btn-primary"
             disabled={!to || s.coins < item.price}
             onClick={async () => {
-              if (!to || !payGift(item.id)) return toast('Faltam diamantes.');
+              if (!to || !payGift(item.id)) return toast('Faltam lumis.');
               try {
                 await api.sendGift(to, item.id, 'Um presentinho pra você!');
                 logEvent('vibe');

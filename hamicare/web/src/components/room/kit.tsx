@@ -1,4 +1,4 @@
-import { createContext, useContext, useId, type ReactNode } from 'react';
+import { createContext, type ReactNode } from 'react';
 import { ThemeKit } from './themeKit';
 
 /** Ícones pequenos (listas, lojas): desenha sem o filtro de contorno, que pesa muito no celular. */
@@ -36,46 +36,13 @@ const GOLD = '#F2C14E';
 const INK = '#5A3B2E';
 
 /**
- * Acabamento de toda peça: sem contorno (desenho liso, como os quartos dos apps de pet), com luz em cima,
- * sombrinha embaixo e um pouco de volume. Vale para todos os móveis de uma vez.
+ * Acabamento de toda peça: desenho chapado e limpo, sem contorno e sem filtro de borda (como os quartos dos
+ * apps de bichinho). A sombra no chão é do cômodo (Room.tsx), igual para todos os móveis.
  */
 export function S({ w, h, children }: { w: number; h: number; children: ReactNode }) {
-  const id = `kf${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const lite = useContext(KitLite);
-  const r = Math.max(1.6, Math.min(3, w / 75));
-  if (lite) {
-    return (
-      <svg viewBox={`0 0 ${w} ${h}`} className="block h-auto w-full" aria-hidden="true">
-        {children}
-      </svg>
-    );
-  }
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="block h-auto w-full overflow-visible" aria-hidden="true">
-      <defs>
-        <filter id={id} x="-8%" y="-8%" width="116%" height="120%" colorInterpolationFilters="sRGB">
-          {/* só as partes "sólidas" ganham contorno (brilhos e luzes transparentes ficam de fora) */}
-          <feComponentTransfer in="SourceAlpha" result="solid">
-            <feFuncA type="discrete" tableValues="0 0 1 1" />
-          </feComponentTransfer>
-          {/* luz na borda de cima */}
-          <feOffset in="solid" dy={r * 1.4} result="down" />
-          <feComposite in="solid" in2="down" operator="out" result="topRim" />
-          <feFlood floodColor="#FFFFFF" floodOpacity="0.42" />
-          <feComposite in2="topRim" operator="in" result="light" />
-          {/* sombra na borda de baixo */}
-          <feOffset in="solid" dy={-r * 1.8} result="up" />
-          <feComposite in="solid" in2="up" operator="out" result="botRim" />
-          <feFlood floodColor="#2B1A14" floodOpacity="0.2" />
-          <feComposite in2="botRim" operator="in" result="dark" />
-          <feMerge>
-            <feMergeNode in="SourceGraphic" />
-            <feMergeNode in="light" />
-            <feMergeNode in="dark" />
-          </feMerge>
-        </filter>
-      </defs>
-      <g filter={`url(#${id})`}>{children}</g>
+      {children}
     </svg>
   );
 }

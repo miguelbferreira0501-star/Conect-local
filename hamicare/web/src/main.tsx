@@ -12,6 +12,7 @@ import './wellbeing.css';
 import './arcade.css';
 import './story.css';
 import './lumbi.css';
+import './move.css';
 
 installAppSounds();
 installNativeReminders();

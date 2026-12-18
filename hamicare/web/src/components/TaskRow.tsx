@@ -64,7 +64,7 @@ export function TaskRow({ task, done, kcal, dir, sub, onToggle, onEdit, classNam
   );
 }
 
-/** Carimbo rápido ao concluir no Início: o botão vira "feito", dá um estalinho e sobe "+N" diamantes.
+/** Carimbo rápido ao concluir no Início: o botão vira "feito", dá um estalinho e sobe "+N" lumis.
  *  Fica numa camada por cima da tela, então a tarefa continua saindo da lista na hora. */
 export function useDonePop() {
   const [pops, setPops] = useState<{ id: number; x: number; y: number; n: number; paw: number }[]>([]);

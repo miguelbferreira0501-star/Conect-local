@@ -32,7 +32,7 @@ export const COPA = {
   diasPresenca: 5,
   /** Quantas pessoas cabem no placar (você + amigos). */
   maxPessoas: 10,
-  /** Diamantes de cada prêmio da semana. */
+  /** Lumis de cada prêmio da semana. */
   premios: { ouro: 100, prata: 70, bronze: 50, presenca: 30 },
 } as const;
 

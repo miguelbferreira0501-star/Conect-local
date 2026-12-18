@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { useKindOf } from '../Room';
-import { arenaHouse, upgradeHouse } from '../../data/arenas';
+import { arenaHouse } from '../../data/arenas';
 
 describe('Lumbi usando os móveis', () => {
   it('cama deita, banheira dá banho, rodinha corre (sofá e cadeira são só decoração)', () => {
@@ -11,12 +11,12 @@ describe('Lumbi usando os móveis', () => {
     expect(useKindOf('k-rodinha-azul', 'k-rodinha')).toBe('correr');
     expect(useKindOf('k-guarda-roupa-rosa', 'k-guarda-roupa')).toBeNull();
   });
-  it('a casa inicial de antes ganha a banheira (sem mexer no resto)', () => {
+  it('a coleção nova: caminha e cama deitam, banheira dá banho, guarda-roupa abre a Bolsa (não é de usar)', () => {
+    expect(useKindOf('n-caminha-rosa', 'n-caminha')).toBe('deitar');
+    expect(useKindOf('n-cama-azul', 'n-cama')).toBe('deitar');
+    expect(useKindOf('n-banheira-branco', 'n-banheira')).toBe('banho');
+    expect(useKindOf('n-sofa-azul', 'n-sofa')).toBeNull();
     const fresh = arenaHouse(1);
-    const before = { ...fresh, items: fresh.items.filter((i) => i.itemId !== 'k-banheira-madeira') };
-    const up = upgradeHouse(before, 1);
-    expect(up.items.map((i) => i.itemId)).toContain('k-banheira-madeira');
-    expect(up.items.length).toBe(before.items.length + 1);
-    expect(upgradeHouse(up, 1)).toBe(up);
+    expect(fresh.items.some((i) => useKindOf(i.itemId, 'n-' + i.itemId.split('-')[1]) === 'deitar')).toBe(true);
   });
 });
