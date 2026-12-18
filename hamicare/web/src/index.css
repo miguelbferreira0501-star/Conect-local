@@ -87,6 +87,12 @@ body,
 #root {
   height: 100%;
 }
+/* O app é desenhado em tamanhos fixos: não deixar o navegador aumentar as letras sozinho
+   (no Android, o "tamanho da fonte" do sistema deixava tudo gigante e cortado). */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 body {
   background: var(--bg);
   color: var(--ink);

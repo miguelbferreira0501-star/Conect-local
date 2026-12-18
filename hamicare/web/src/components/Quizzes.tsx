@@ -154,8 +154,8 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
             <p className="qz-qtitle">{quiz.title}</p>
             {qi === 0 && <p className="qz-intro">{quiz.intro}</p>}
             <div className="qz-ask">
-              <PetAct key={hop} t={QUESTION_ACTS[qi % QUESTION_ACTS.length]} size={130} className="qz-pose" quiet />
-              <p className="qz-q" key={qi}>
+              <PetAct key={`pet${hop}`} t={QUESTION_ACTS[qi % QUESTION_ACTS.length]} size={130} className="qz-pose" quiet />
+              <p className="qz-q" key={`q${qi}`}>
                 {quiz.questions[qi].q}
               </p>
             </div>
