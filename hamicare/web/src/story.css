@@ -726,8 +726,8 @@ span.tcal-ico { background: transparent; }
 .gw-rt-badges svg { margin-left: auto; }
 .gw-rt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .gw-rt-grid .gw-rt { width: auto; }
-.gw-page { position: fixed; inset: 0; z-index: 90; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; padding: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px calc(28px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); background: var(--bg); color: var(--ink); animation: ci-up 300ms cubic-bezier(0.2, 0.9, 0.3, 1); }
-.gw-page > * { max-width: 480px; width: 100%; margin-inline: auto; }
+.gw-page { position: fixed; inset: 0; z-index: 90; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px calc(28px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); background: var(--bg); color: var(--ink); animation: ci-up 300ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+.gw-page > * { flex-shrink: 0; max-width: 480px; width: 100%; margin-inline: auto; }
 .gw-page-head { display: flex; align-items: center; gap: 8px; }
 .gw-page-head h2 { flex: 1; text-align: center; font-family: var(--font-display, inherit); font-size: 21px; font-weight: 900; }
 .gw-round { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08); }
@@ -835,7 +835,7 @@ span.tcal-ico { background: transparent; }
 .gw-rc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .gw-rc-grid .gw-rc { width: auto; }
 .gw-page:has(.gw-rc-grid) { --notch: #e9edf4; }
-.gw-test-art { position: relative; display: block; width: 100%; aspect-ratio: 6 / 7; overflow: hidden; border-radius: 16px; background: rgba(255, 255, 255, 0.5); }
+.gw-test-art { position: relative; display: block; width: 100%; height: 0; padding-top: 116.667%; overflow: hidden; border-radius: 16px; background: rgba(255, 255, 255, 0.5); }
 .gw-test-art .rt-art, .gw-tcard-art .rt-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .gw-tcard-art:has(.rt-art) { position: relative; width: min(52vw, 200px); aspect-ratio: 6 / 7; overflow: hidden; border-radius: 22px; box-shadow: 0 6px 18px rgba(40, 30, 80, 0.12); }
 .gw-page:has(.gw-rc-grid) { background: #e9edf4; color: #2b2f3f; }

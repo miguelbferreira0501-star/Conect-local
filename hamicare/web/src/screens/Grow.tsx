@@ -1,7 +1,7 @@
 // Crescer: a missão do dia (com contagem até a meia-noite), atalhos "Para você", rotinas prontas por tema,
 // o planejador de missões (nome, área e até 50 tarefas) e testes rápidos para se conhecer (não são diagnóstico).
 import { isUnlocked } from '../lib/unlock';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { mix } from '../components/room/kit';
 
@@ -574,16 +574,6 @@ export function Grow({ onGo, onPlus }: { onGo: Go; onPlus: () => void }) {
   const all = useMemo(() => visibleRoutines(s), [s]);
   /** Contador de movimentos pela câmera: só no Lumbi+ (sem Plus, abre a oferta). */
   const openMove = () => (moveUnlocked(getState()) ? setMove(true) : onPlus());
-  // Pedidos vindos do menu do Crescer (barra de abas): abrir o contador, os testes ou o planejador.
-  useEffect(
-    () =>
-      onGrow((a) => {
-        if (a === 'mexer') openMove();
-        else if (a === 'testes') setTests(true);
-        else if (a === 'planejar') setPlanner(true);
-      }),
-    [], // eslint-disable-line react-hooks/exhaustive-deps
-  );
 
   const FOR_YOU: { id: string; label: string; emoji: string; tone: string; act: () => void }[] = [
     { id: 'rotinas', label: 'Rotinas', emoji: '📋', tone: '#FFD36B', act: () => setPage('todas') },
@@ -646,5 +636,38 @@ export function Grow({ onGo, onPlus }: { onGo: Go; onPlus: () => void }) {
       <RoutineSheet r={routine} fav={!!routine && fav.includes(routine.id)} onFav={() => routine && toggle(routine.id)} onClose={() => setRoutine(null)} onPlus={() => (setRoutine(null), onPlus())} onMove={() => (setRoutine(null), openMove())} />
       <MoveCounter open={move} onClose={() => setMove(false)} />
     </div>
+  );
+}
+
+/** Telas do Crescer abertas pelo menu da barra de abas: abrem por cima da tela atual, e ao voltar a pessoa
+ *  continua onde estava (Início, Bem-estar…), sem ser levada para a aba Crescer. */
+export function GrowHost({ onPlus }: { onPlus: () => void }) {
+  const { fav, toggle } = useFavorites();
+  const [routine, setRoutine] = useState<Routine | null>(null);
+  const [routines, setRoutines] = useState(false);
+  const [planner, setPlanner] = useState(false);
+  const [tests, setTests] = useState(false);
+  const [move, setMove] = useState(false);
+  const plus = useRef(onPlus);
+  plus.current = onPlus;
+  const openMove = () => (moveUnlocked(getState()) ? setMove(true) : plus.current());
+  useEffect(
+    () =>
+      onGrow((a) => {
+        if (a === 'mexer') openMove();
+        else if (a === 'rotinas') setRoutines(true);
+        else if (a === 'testes') setTests(true);
+        else if (a === 'planejar') setPlanner(true);
+      }),
+    [], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  return (
+    <>
+      <RoutinesPage open={routines} start="todas" onClose={() => setRoutines(false)} onOpen={setRoutine} fav={fav} />
+      <Planner open={planner} onClose={() => setPlanner(false)} />
+      <TestsPage open={tests} onClose={() => setTests(false)} onRoutine={setRoutine} />
+      <RoutineSheet r={routine} fav={!!routine && fav.includes(routine.id)} onFav={() => routine && toggle(routine.id)} onClose={() => setRoutine(null)} onPlus={() => (setRoutine(null), plus.current())} onMove={() => (setRoutine(null), openMove())} />
+      <MoveCounter open={move} onClose={() => setMove(false)} />
+    </>
   );
 }

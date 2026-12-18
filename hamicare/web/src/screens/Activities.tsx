@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Flame, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronLeft, Flame, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Seg, Sheet, toast } from '../components/ui';
 import { KcalChip, useKcalPop } from '../components/Journey';
 import { SeasonBanner } from '../components/Season';
@@ -22,7 +22,7 @@ import { ILUSTRA } from '../lib/ilustra';
 
 const PERIOD_LABEL: Record<Period, string> = { dia: 'de hoje', semana: 'da semana', mes: 'do mês' };
 
-export function Activities({ onShareTask, onHome }: { onShareTask: (task: Task) => void; onPlus?: () => void; onHome?: () => void }) {
+export function Activities({ onShareTask, onHome, onBack }: { onShareTask: (task: Task) => void; onPlus?: () => void; onHome?: () => void; onBack?: () => void }) {
   const s = useApp();
   const today = todayKey();
   const day = dayOf(s, today);
@@ -43,6 +43,11 @@ export function Activities({ onShareTask, onHome }: { onShareTask: (task: Task) 
     <div className="grid gap-4 mx-page">
       {layer}
       <header className="mx-head mx-hero">
+        {onBack && (
+          <button className="mx-back" onClick={onBack} aria-label="Voltar">
+            <ChevronLeft size={22} />
+          </button>
+        )}
         {/* A cena do topo: o Lumbi com o mapa, e depois comemorando no alto do morro quando o dia está completo. */}
         <img className="mx-hero-img" src={tasks.length && done >= tasks.length ? ILUSTRA.missoesFeitas : ILUSTRA.missoes} alt="" draggable={false} />
         <h1 className="mx-title">Missões</h1>

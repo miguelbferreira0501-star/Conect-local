@@ -9,7 +9,7 @@ import { canSeeMove, moveUnlocked } from '../screens/Grow';
 import { requestTool } from '../screens/Wellbeing';
 import { play } from '../lib/sound';
 
-type Dest = 'crescer' | 'atividades' | 'bem-estar';
+type Dest = 'atividades' | 'bem-estar';
 type Item = { id: string; label: string; art: ReactNode; locked?: boolean; act: () => void };
 
 export function GrowMenu({ open, onClose, onGo }: { open: boolean; onClose: () => void; onGo: (t: Dest) => void }) {
@@ -32,20 +32,20 @@ export function GrowMenu({ open, onClose, onGo }: { open: boolean; onClose: () =
 
   if (!open) return null;
 
-  const grow = (a?: GrowAction) => () => {
+  // As telas do Crescer abrem por cima da tela atual: ao voltar, a pessoa continua onde estava.
+  const open_ = (a: GrowAction) => () => {
     onClose();
-    onGo('crescer');
-    if (a) requestGrow(a);
+    requestGrow(a);
   };
   const kid = !canSeeMove(s);
   const items: Item[] = [
     kid
       ? { id: 'diario', label: 'Diário', art: <DiaryArt />, act: () => (onClose(), requestTool('diario'), onGo('bem-estar')) }
-      : { id: 'mexer', label: 'Mexer o corpo', art: <SneakerArt />, locked: !moveUnlocked(s), act: grow('mexer') },
+      : { id: 'mexer', label: 'Mexer o corpo', art: <SneakerArt />, locked: !moveUnlocked(s), act: open_('mexer') },
     { id: 'missoes', label: 'Missões', art: <ClipboardArt />, act: () => (onClose(), onGo('atividades')) },
-    { id: 'rotinas', label: 'Rotinas', art: <CalendarArt />, act: grow() },
-    { id: 'testes', label: 'Testes', art: <PuzzleArt />, act: grow('testes') },
-    { id: 'planejar', label: 'Planejar', art: <MapArt />, act: grow('planejar') },
+    { id: 'rotinas', label: 'Rotinas', art: <CalendarArt />, act: open_('rotinas') },
+    { id: 'testes', label: 'Testes', art: <PuzzleArt />, act: open_('testes') },
+    { id: 'planejar', label: 'Planejar', art: <MapArt />, act: open_('planejar') },
     { id: 'evolucao', label: 'Evolução', art: <StepsArt />, act: () => (onClose(), openUi('evolucao')) },
   ];
 
@@ -92,7 +92,7 @@ const OUT = { strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const 
 
 function Svg({ children }: { children: ReactNode }) {
   return (
-    <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+    <svg viewBox="0 0 64 64" width="50" height="50" aria-hidden="true">
       {children}
     </svg>
   );
@@ -101,7 +101,7 @@ function Svg({ children }: { children: ReactNode }) {
 /** Broto no vaso: o selo do topo. */
 function SproutArt() {
   return (
-    <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true">
+    <svg viewBox="0 0 64 64" width="50" height="50" aria-hidden="true">
       <path d="M32 34 C32 24 25 17 14 17 C14 28 21 34 32 34 Z" fill="#8EDB86" stroke="#3E9B4F" strokeWidth="2.5" {...OUT} />
       <path d="M32 30 C32 20 39 12 51 12 C51 24 43 30 32 30 Z" fill="#6FCB72" stroke="#3E9B4F" strokeWidth="2.5" {...OUT} />
       <path d="M32 44 V27" stroke="#3E9B4F" strokeWidth="3" {...OUT} />
