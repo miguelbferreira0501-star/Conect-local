@@ -21,7 +21,7 @@ import { ANSWERS, SELF_TESTS, isHeavy, testResult, type SelfTest } from '../data
 import { LIFE_AREAS, LIFE_ORDER, libById, type LifeArea } from '../data/tasks';
 import { activeQuests, claimKey, questProgress, questReward, type QuestDef } from '../logic/progress';
 import { addRoutine, claimQuest, createPlan, dayOf, getState, isPremium, PLAN_MAX, removePlan, todayKey, useApp } from '../lib/store';
-import { openUi } from '../lib/bus';
+import { onGrow, openUi } from '../lib/bus';
 import { play } from '../lib/sound';
 import { untilMidnight } from '../lib/util';
 import { requestTool } from './Wellbeing';
@@ -169,8 +169,8 @@ function RoutineCard({ r, fav, onOpen }: { r: Routine; fav?: boolean; onOpen: (r
 const MOVE_ROUTINES = ['movimento-diario', 'movimento', 'fitness'];
 /** O contador aparece para quem tem Plus ou pode ver ofertas (menores de 13 não veem ofertas do Plus). */
 /** Na página de teste publicada no Claude não dá para assinar: lá o contador fica liberado para experimentar. */
-const moveUnlocked = (s: State) => isPremium(s) || !!claudeRuntime();
-const canSeeMove = (s: State) => moveUnlocked(s) || !isKid(s);
+export const moveUnlocked = (s: State) => isPremium(s) || !!claudeRuntime();
+export const canSeeMove = (s: State) => moveUnlocked(s) || !isKid(s);
 
 function RoutineSheet({ r, fav, onFav, onClose, onPlus, onMove }: { r: Routine | null; fav: boolean; onFav: () => void; onClose: () => void; onPlus: () => void; onMove: () => void }) {
   const s = useApp();
@@ -574,6 +574,16 @@ export function Grow({ onGo, onPlus }: { onGo: Go; onPlus: () => void }) {
   const all = useMemo(() => visibleRoutines(s), [s]);
   /** Contador de movimentos pela câmera: só no Lumbi+ (sem Plus, abre a oferta). */
   const openMove = () => (moveUnlocked(getState()) ? setMove(true) : onPlus());
+  // Pedidos vindos do menu do Crescer (barra de abas): abrir o contador, os testes ou o planejador.
+  useEffect(
+    () =>
+      onGrow((a) => {
+        if (a === 'mexer') openMove();
+        else if (a === 'testes') setTests(true);
+        else if (a === 'planejar') setPlanner(true);
+      }),
+    [], // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   const FOR_YOU: { id: string; label: string; emoji: string; tone: string; act: () => void }[] = [
     { id: 'rotinas', label: 'Rotinas', emoji: '📋', tone: '#FFD36B', act: () => setPage('todas') },

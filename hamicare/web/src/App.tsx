@@ -41,6 +41,7 @@ import { Interactions } from './components/Interactions';
 import { AreasPage } from './components/Areas';
 import { MenuScreen } from './components/Menu';
 import { IdeasSheet } from './components/Ideas';
+import { GrowMenu } from './components/GrowMenu';
 import { MailScreen } from './components/Mail';
 import { SeasonPass } from './components/Season';
 import { WalletSheet } from './screens/Collection';
@@ -82,6 +83,8 @@ export default function App() {
   const [skipAccount, setSkipAccount] = useState(false);
   const needAccount = acc.ready && acc.online && !acc.user && !skipAccount;
   const [tab, setTab] = useState<Tab>(initialTab);
+  /** Menu do Crescer: abre ao tocar em Crescer na barra (como uma gaveta de opções). */
+  const [growMenu, setGrowMenu] = useState(false);
   const [settings, setSettings] = useState(false);
   const [menu, setMenu] = useState(false);
   // Mural de ideias (pelo menu ou pelo link #ideias dos e-mails).
@@ -267,7 +270,13 @@ export default function App() {
       <nav className="tabbar" aria-label="Seções do app">
         <div className="tabbar-inner" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
           {tabs.map(({ id, label }) => (
-            <button key={id} className="tab" aria-current={(LIT[tab] ?? tab) === id ? 'page' : undefined} onClick={() => go(id)}>
+            <button
+              key={id}
+              className="tab"
+              aria-current={(growMenu ? 'crescer' : (LIT[tab] ?? tab)) === id ? 'page' : undefined}
+              aria-expanded={id === 'crescer' ? growMenu : undefined}
+              onClick={() => (id === 'crescer' ? setGrowMenu((v) => !v) : (setGrowMenu(false), go(id)))}
+            >
               <TabIcon id={id} />
               {(id === 'loja' || id === 'bolsa') && tab !== id && isFresh(s, id as Unlockable) && <span className="tab-dot" aria-label="Novidade" />}
               <span className="tab-label">{label}</span>
@@ -276,6 +285,7 @@ export default function App() {
         </div>
       </nav>
       {evolution && <Evolution onClose={() => setEvolution(false)} onShare={(photo) => shareTo({ kind: 'foto', photo })} onPlus={() => setPlus(true)} />}
+      <GrowMenu open={growMenu} onClose={() => setGrowMenu(false)} onGo={(t) => go(t)} />
       <MenuScreen open={menu} onClose={() => setMenu(false)} />
       <IdeasSheet open={ideas} onClose={() => (setIdeas(false), location.hash === '#ideias' && history.replaceState(null, '', location.pathname + location.search))} />
       <MailScreen open={mail} onClose={() => setMail(false)} />
