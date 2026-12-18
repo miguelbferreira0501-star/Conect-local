@@ -14,21 +14,23 @@ const GOLD = '#F2C14E';
 
 /** Forma com cantos arredondados (o traço da mesma cor arredonda as quinas). */
 const P = ({ d, c, r = 5 }: { d: string; c: string; r?: number }) => <path d={d} fill={c} stroke={c} strokeWidth={r} strokeLinejoin="round" />;
-/** Sombra de contato: baixinha, logo embaixo dos pés (eles "pisam" nela; o móvel não parece flutuar). */
-const Shadow = ({ cx, cy, rx }: { cx: number; cy: number; rx: number; ry?: number }) => (
-  <g>
-    <ellipse cx={cx} cy={cy - 2} rx={rx * 0.96} ry={Math.max(3, rx * 0.075)} fill="#3A2C5A" opacity="0.1" />
-    <ellipse cx={cx} cy={cy - 2.5} rx={rx * 0.86} ry={Math.max(2, rx * 0.04)} fill="#3A2C5A" opacity="0.12" />
-  </g>
-);
-/** Caixa vista de frente e um pouco de cima: tampo (claro), frente e faixa de base (escura). */
+/** A sombra no chão agora é do cômodo (Room.tsx), a mesma para todos os móveis: aqui não desenha nada. */
+const Shadow = (_: { cx: number; cy: number; rx: number; ry?: number }) => null;
+/**
+ * Caixa em três-quartos, com a luz vindo de cima à esquerda: tampo claro, frente na cor da peça e a lateral
+ * direita mais escura (dá volume de móvel de verdade). A faixa de baixo escurece onde encosta no chão.
+ */
 function Box({ x, y, w, h, d, c, top, base = true }: { x: number; y: number; w: number; h: number; d: number; c: string; top?: string; base?: boolean }) {
-  const k = d * 0.5;
+  const k = Math.min(10, d * 0.55);
+  const t = Math.max(5, d * 0.6);
   return (
     <g>
-      <P d={`M${x} ${y} L${x + k} ${y - d} H${x + w - k} L${x + w} ${y} Z`} c={top ?? lt(c, 0.3)} />
-      <rect x={x} y={y} width={w} height={h} rx={6} fill={c} />
-      {base && <rect x={x} y={y + h - 7} width={w} height={7} rx={3.5} fill={dk(c, 0.14)} />}
+      {/* lateral direita (sombra própria do móvel) */}
+      <path d={`M${x + w - 6} ${y} L${x + w - 6 + k} ${y - t} V${y + h - t - 2} Q${x + w - 6 + k} ${y + h - t + 3} ${x + w - 6} ${y + h} Z`} fill={dk(c, 0.2)} />
+      {/* tampo */}
+      <P d={`M${x + 2} ${y} L${x + 2 + k} ${y - t} H${x + w - 6 + k} L${x + w - 6} ${y} Z`} c={top ?? lt(c, 0.32)} r={4} />
+      <rect x={x} y={y} width={w - 4} height={h} rx={6} fill={c} />
+      {base && <rect x={x} y={y + h - 7} width={w - 4} height={7} rx={3.5} fill={dk(c, 0.12)} />}
     </g>
   );
 }
@@ -48,31 +50,36 @@ type Draw = (c1: string, c2: string) => { w: number; h: number; art: ReactNode }
 
 export const FLAT: Record<string, Draw> = {
   'k-cama': (c1, c2) => ({
+    // cama de verdade em três-quartos: cabeceira de madeira encostada na parede, colchão com espessura,
+    // edredom dobrado na cabeceira com o travesseiro, lateral direita mais escura (luz de cima à esquerda)
     w: 220,
-    h: 170,
+    h: 160,
     art: (
       <>
-        <Shadow cx={110} cy={160} rx={100} />
         {/* cabeceira */}
-        <rect x="22" y="18" width="176" height="90" rx="30" fill={WOOD} />
-        <rect x="34" y="30" width="152" height="70" rx="22" fill={lt(WOOD, 0.18)} />
-        {/* colchão visto de cima */}
-        <P d="M16 104 L40 70 H180 L204 104 Z" c="#F7F3EE" r={10} />
-        {/* travesseiros */}
-        <rect x="48" y="62" width="56" height="26" rx="13" fill="#FFFFFF" />
-        <rect x="116" y="62" width="56" height="26" rx="13" fill="#FFFFFF" />
-        <rect x="56" y="80" width="40" height="6" rx="3" fill="#E9E4EE" />
-        <rect x="124" y="80" width="40" height="6" rx="3" fill="#E9E4EE" />
-        {/* coberta com listras */}
-        <P d="M14 108 L32 90 H188 L206 108 Z" c={lt(c1, 0.18)} r={8} />
-        <rect x="10" y="106" width="200" height="38" rx="14" fill={c1} />
-        <rect x="10" y="116" width="200" height="6" fill={lt(c1, 0.35)} />
-        <rect x="10" y="128" width="200" height="4" fill={c2} opacity="0.75" />
-        <rect x="10" y="136" width="200" height="8" rx="4" fill={dk(c1, 0.12)} />
+        <rect x="16" y="14" width="180" height="96" rx="34" fill={WOOD} />
+        <rect x="28" y="26" width="156" height="72" rx="26" fill={lt(WOOD, 0.16)} />
+        <path d={`M196 48 Q204 52 204 64 V104 H196 Z`} fill={dk(WOOD, 0.18)} />
+        {/* estrado: lateral direita e frente */}
+        <path d="M202 112 L210 102 V132 Q210 137 205 139 L202 140 Z" fill={dk(WOOD, 0.24)} />
+        <rect x="8" y="118" width="196" height="22" rx="8" fill={WOOD} />
+        <rect x="8" y="133" width="196" height="7" rx="3.5" fill={dk(WOOD, 0.12)} />
+        {/* colchão: tampo visto de cima e frente branca */}
+        <path d="M14 98 L24 84 H208 L202 98 Z" fill="#EEEAF3" stroke="#EEEAF3" strokeWidth="5" strokeLinejoin="round" />
+        <rect x="10" y="97" width="194" height="25" rx="9" fill="#FFFFFF" />
+        {/* travesseiro */}
+        <rect x="26" y="66" width="62" height="28" rx="13" fill="#FFFFFF" />
+        <rect x="32" y="85" width="50" height="6" rx="3" fill="#E7E2EE" />
+        {/* edredom cobrindo o pé da cama: tampo claro, frente caindo até o estrado, lateral na sombra */}
+        <path d="M72 98 L82 84 H208 L202 98 Z" fill={lt(c1, 0.3)} stroke={lt(c1, 0.3)} strokeWidth="5" strokeLinejoin="round" />
+        <path d="M70 98 H203 V126 Q203 133 196 133 H78 Q70 133 70 126 Z" fill={c1} />
+        <path d="M203 98 L209 86 V120 Q209 127 203 133 Z" fill={dk(c1, 0.18)} />
+        <rect x="70" y="98" width="10" height="35" rx="5" fill={dk(c1, 0.08)} />
+        <rect x="88" y="110" width="106" height="4" rx="2" fill={c2} opacity="0.85" />
+        <rect x="88" y="118" width="106" height="4" rx="2" fill={c2} opacity="0.85" />
         {/* pés */}
-        <rect x="18" y="140" width="184" height="10" rx="5" fill={dk(WOOD, 0.1)} />
-        <Leg x={22} y={146} h={12} c={dk(WOOD, 0.25)} w={10} />
-        <Leg x={188} y={146} h={12} c={dk(WOOD, 0.25)} w={10} />
+        <Leg x={16} y={138} h={12} c={dk(WOOD, 0.28)} w={10} />
+        <Leg x={186} y={138} h={12} c={dk(WOOD, 0.28)} w={10} />
       </>
     ),
   }),

@@ -36,10 +36,10 @@ const ROWS: Row[] = [
   ['SOS, respiração, diário e humor', true, true],
   ['Temporada do mês e coleções', true, true],
   ['Amigos e feed', true, true],
-  ['Diamantes de presente toda semana', false, `${PLUS_WEEKLY}`],
+  ['Lumis de presente toda semana', false, `${PLUS_WEEKLY}`],
   ['Pessoas na turma', `${TEAM_MAX}`, `${TEAM_MAX_PLUS}`],
   ['Martelinho grátis todo mês', false, true],
-  ['Trilha Plus da temporada (diamantes extras)', false, true],
+  ['Trilha Plus da temporada (lumis extras)', false, true],
   [`Fantasias, roupas e móveis exclusivos`, false, `${PLUS_COUNTS.items} itens`],
   [`Estilos de casa completos`, false, `${PLUS_COUNTS.styles}`],
 ];
@@ -160,8 +160,8 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
               <Seed size={34} />
             </span>
             <span>
-              <b>{PLUS_WEEKLY} diamantes toda semana</b>
-              Uma mesada de cerca de 2.000 diamantes por mês, mais um martelinho grátis para salvar a sua sequência.
+              <b>{PLUS_WEEKLY} lumis toda semana</b>
+              Uma mesada de cerca de 2.000 lumis por mês, mais um martelinho grátis para salvar a sua sequência.
             </span>
           </li>
           <li>

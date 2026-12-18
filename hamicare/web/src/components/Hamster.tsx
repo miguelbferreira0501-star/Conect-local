@@ -3,7 +3,6 @@
 // vem de um sombreado macio nas bordas de cada parte; só as patinhas e os pés têm tracinho. Em partes (cabeça,
 // orelhas, corpo, bracinhos e rabo), cada uma com o seu pivô: ele respira, mexe a cabeça, abana o rabo, balança
 // as orelhas e acena de verdade. O rostinho é o da folha de expressões, girado para o rosto de três-quartos.
-import { roupaSprite } from './art/roupas';
 import {
   createContext,
   useContext,
@@ -33,6 +32,7 @@ import {
   sleeveOf,
 } from "./Wear";
 import type { Outfit, PetMood } from "../types";
+import { NovaCapuz, NovaCorpo, NovaRabo, costumeLook, novaOf, novaSleeve } from "./novo/roupas";
 import type { Condition, HamiProp } from "../lib/hamiDay";
 
 /** Tinta do rostinho (olhos, focinho e boca), tirada do desenho. */
@@ -194,8 +194,6 @@ interface DogGeo {
   cheeks: readonly { cx: number; cy: number; rx: number; ry: number }[];
 }
 const NO_T = "translate(0 0)";
-/** Com o capuz de dino (de frente), a raiz das orelhas entra por baixo da aba do capuz, como na arte do conjunto. */
-const EAR_CLIP_DINO = "M151.8 17.8 L152.5 22.5 L148.5 23.5 L145.5 25.9 L144.4 28.4 L144.4 31.4 L148.9 43.7 L151.2 52.3 L156.3 81.6 L158.6 87.0 L161.7 90.6 L159.5 95.1 L163.7 97.6 L168.3 99.1 L174.4 99.4 L180.7 98.2 L188.6 93.8 L192.8 89.7 L196.2 84.1 L197.8 78.9 L198.4 74.4 L198.2 69.9 L196.9 63.8 L193.5 55.7 L186.8 44.9 L180.6 36.7 L173.7 29.1 L168.7 24.4 L163.5 20.8 L158.1 18.5 Z M50.2 18.3 L46.8 17.8 L41.4 18.3 L35.6 20.8 L30.4 24.8 L23.2 32.3 L15.9 42.1 L9.0 53.0 L5.6 60.0 L3.8 65.3 L2.5 72.1 L2.7 77.8 L3.6 82.2 L5.8 87.2 L8.3 90.8 L13.0 95.1 L18.0 97.8 L26.1 99.6 L31.9 99.2 L37.8 97.3 L38.0 96.4 L35.6 92.9 L38.0 91.3 L41.2 87.7 L42.6 84.7 L43.5 80.9 L45.9 86.6 L46.6 86.6 L46.6 60.2 L45.9 60.0 L46.6 59.9 L46.6 59.0 L46.1 58.4 L48.8 46.2 L54.1 31.1 L54.1 28.6 L53.3 26.1 L51.1 24.1 L46.4 22.5 L50.2 19.0 Z";
 
 /** Contornos das patinhas (mãos e pés), como no desenho do Lumbi: a beirada de baixo e os dedinhos. */
 const PAW_LINE = {
@@ -203,85 +201,6 @@ const PAW_LINE = {
   r: "M128.4 128.2 C129.5 132.6 131.7 137.6 133.0 142.3 C134.6 146.6 138.2 150.6 141.9 152.7 C146 154 150.6 151.8 153.8 147.3 C155.2 145.6 156.4 144 156.9 142.5 M145.2 152.9 C145.6 151.3 145.6 149.9 145.2 148.7",
   feet: "M63.9 183.3 C64.6 188.6 69 191.3 77 191.8 C83.9 192.3 91.6 191.2 94.4 187.6 C95.6 186 96.1 184.8 96.2 183.6 M103.9 183.6 C104.6 189 109 191.8 117 192.3 C124 192.5 131.5 191.5 134.4 187.7 C135.8 186 136.5 184.8 136.6 183.8 M75.6 191.6 C75.9 190 75.9 188.6 75.5 187.4 M85.6 191.6 C85.9 190 85.9 188.6 85.5 187.4 M115.7 192.1 C116 190.5 116 189.1 115.6 187.9 M125.6 191.9 C125.9 190.3 125.9 188.9 125.5 187.7",
 };
-const HOOD3Q_C = { x: 95.5, y: 60, s: 1.1 };
-/* Capuz de dino de lado (três-quartos), desenhado sob medida para a cabeça virada:
-   envolve a cabeça toda, a abertura abraça o rostinho e as orelhas saem por baixo dele. */
-/** Abertura do capuz: um pouco acima dos olhos até o queixo, mais larga para o lado do rosto. */
-export const HOOD3Q_HOLE = "M44 70 C44 41 62 25 91 25 C121 25 142 41 142 70 C142 96 121 106 92 106 C62 106 44 97 44 70 Z";
-/** Por cima desta linha a orelha some dentro do capuz. */
-/** Casca do capuz (a cabeça um pouco maior), usada também para esconder a raiz das orelhas. */
-export const HOOD3Q_SHELL = `translate(${HOOD3Q_C.x + 1.5} ${HOOD3Q_C.y - 1}) scale(${HOOD3Q_C.s + 0.04} ${HOOD3Q_C.s}) translate(${-HOOD3Q_C.x} ${-HOOD3Q_C.y})`;
-/** Com capuz, de lado, as orelhas descem um pouco e saem pelas laterais. */
-/** Com capuz, de lado, as orelhas caem como gotinhas para fora das laterais do capuz. */
-export const HOOD3Q_EARS = {
-  l: "M63.4 41.5C62.2 39.2 51.3 46.0 46.1 49.3C40.9 52.6 35.8 57.1 32.2 61.4C28.6 65.7 25.5 70.7 24.4 75.3C23.2 79.9 24.0 85.7 25.3 89.2C26.6 92.7 29.2 94.6 32.2 96.1C35.2 97.5 40.5 98.2 43.5 97.9C46.5 97.6 49.4 97.3 50.4 94.4C51.4 91.5 49.1 85.7 49.5 80.5C49.9 75.3 50.7 69.7 53.0 63.2C55.3 56.7 64.5 43.8 63.4 41.5Z",
-  r: "M130.0 44.7C132.3 42.4 141.7 42.8 146.5 43.8C151.3 44.8 154.9 47.8 158.7 50.7C162.5 53.6 166.2 57.4 169.1 61.2C172.0 65.0 174.4 69.0 176.0 73.3C177.6 77.6 178.6 82.9 178.6 87.2C178.6 91.5 177.6 95.8 176.0 99.3C174.4 102.8 172.0 106.1 169.1 108.0C166.2 109.9 162.2 110.6 158.7 110.6C155.2 110.6 151.1 109.6 148.3 108.0C145.6 106.4 143.6 104.3 142.2 101.1C140.8 97.9 140.5 93.6 139.6 89.0C138.7 84.4 138.2 78.5 137.0 73.3C135.8 68.1 133.8 62.5 132.6 57.7C131.4 52.9 127.7 47.0 130.0 44.7Z",
-};
-const HOOD3Q_SPIKES: [number, number][] = [[86, 9], [103, 7.5], [119, 11], [133, 18.5], [144, 29], [151.5, 42]];
-const HOOD3Q_TEETH = [[66, 30.2], [80, 26.4], [94, 25.2], [108, 26.4], [122, 30.6]];
-
-function DinoHood3Q({ head, uid, fabric }: { head: string; uid: string; fabric: string }) {
-  const base = "#9CBE6C";
-  const line = "#6F9150";
-  const shell = HOOD3Q_SHELL;
-  return (
-    <g>
-      <defs>
-        <radialGradient id={`hg${uid}`} cx="0.38" cy="0.22" r="0.85">
-          <stop offset="0" stopColor="#B4D484" />
-          <stop offset="0.6" stopColor={base} />
-          <stop offset="1" stopColor="#92B663" />
-        </radialGradient>
-        <mask id={`hm${uid}`} maskUnits="userSpaceOnUse" x="-20" y="-40" width="240" height="280">
-          <rect x="-20" y="-40" width="240" height="280" fill="#fff" />
-          <path d={HOOD3Q_HOLE} fill="#000" />
-        </mask>
-      </defs>
-      {/* espinhos do dino, saindo por trás do capuz (do alto da testa até a nuca) */}
-      {HOOD3Q_SPIKES.map(([px, py], i) => {
-        const a = Math.atan2(py - 62, px - 97);
-        const nx = Math.cos(a), ny = Math.sin(a);
-        const tx = -ny, ty = nx;
-        const h = 11 - Math.abs(i - 2) * 0.8, w = 6.5;
-        const bx = px - nx * 3, by = py - ny * 3;
-        return (
-          <path
-            key={i}
-            d={`M${bx - tx * w} ${by - ty * w} Q${bx + nx * h * 0.55 - tx * w * 0.35} ${by + ny * h * 0.55 - ty * w * 0.35} ${bx + nx * h} ${by + ny * h} Q${bx + nx * h * 0.55 + tx * w * 0.35} ${by + ny * h * 0.55 + ty * w * 0.35} ${bx + tx * w} ${by + ty * w} Z`}
-            fill="#DDE772"
-            stroke="#B9C752"
-            strokeWidth="1.1"
-            strokeLinejoin="round"
-          />
-        );
-      })}
-      <g filter={fabric}>
-        <g mask={`url(#hm${uid})`}>
-          <path d={head} transform={shell} fill={`url(#hg${uid})`} stroke={line} strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
-        </g>
-        {/* olhinhos do dino no alto do capuz */}
-        <ellipse cx="74" cy="16.5" rx="5" ry="3.9" fill="#5E7D3F" transform="rotate(-14 74 16.5)" />
-        <ellipse cx="112" cy="15.5" rx="5.2" ry="4" fill="#5E7D3F" transform="rotate(12 112 15.5)" />
-        <ellipse cx="72.6" cy="15.3" rx="1.5" ry="1.1" fill="#fff" opacity="0.55" />
-        <ellipse cx="110.6" cy="14.3" rx="1.5" ry="1.1" fill="#fff" opacity="0.55" />
-      </g>
-      {/* borda da abertura: o capuz dobra para dentro em volta do rostinho */}
-      <path d={HOOD3Q_HOLE} fill="none" stroke="#A9CB7A" strokeWidth="3.4" />
-      <path d={HOOD3Q_HOLE} fill="none" stroke={line} strokeWidth="1.1" opacity="0.8" />
-      {/* dentinhos na beirada de cima */}
-      {HOOD3Q_TEETH.map(([tx, ty], i) => (
-        <path
-          key={i}
-          d={`M${tx - 3.6} ${ty - 0.8} Q${tx} ${ty + 0.2} ${tx + 3.6} ${ty - 0.8} Q${tx + 2} ${ty + 3.2} ${tx} ${ty + 4.6} Q${tx - 2} ${ty + 3.2} ${tx - 3.6} ${ty - 0.8} Z`}
-          fill="#FBFAF4"
-          stroke="#D9DCCB"
-          strokeWidth="0.7"
-          strokeLinejoin="round"
-        />
-      ))}
-    </g>
-  );
-}
 /** No três-quartos a orelha de lá (atrás da cabeça) ganha uma base escondida embaixo da cabeça, no mesmo
  *  desenho da orelha: quando ela balança, não abre um vão nem aparece corte entre a orelha e a cabeça. */
 const DOG_VEC_3Q: typeof DOG_VEC = {
@@ -579,14 +498,13 @@ export function Hamster({
   const asleep = mood === "dormindo";
   const faceCond = condFace && cond && cond !== "terra" ? cond : undefined;
 
-  // roupa pintada (arte nova): vira uma imagem por cima do corpo; sem a roupa desenhada em vetor
-  const spr = roupaSprite(outfit.roupa);
-  const sprH = roupaSprite(outfit.chapeu);
-  const sprO = roupaSprite(outfit.oculos);
-  const sprA = roupaSprite(outfit.acessorio);
-  const costume = spr ? null : costumeOf(outfit.roupa);
-  const shape = costume || spr ? null : garmentShape(outfit.roupa);
-  const garment = spr
+  // toda roupa é desenhada em vetor no corpo dele (veste igual em qualquer pose e animação)
+  // roupa da coleção nova (feita do zero): desenhada por NovaCorpo; as antigas continuam como eram
+  const nova = novaOf(outfit.roupa);
+  const novaCl = costumeLook(nova);
+  const costume = nova ? null : costumeOf(outfit.roupa);
+  const shape = costume || nova ? null : garmentShape(outfit.roupa);
+  const garment = nova
     ? null
     : costume
     ? costume.c1
@@ -599,8 +517,8 @@ export function Hamster({
   const neckItem =
     !!outfit.acessorio &&
     NECK_ITEMS.has(itemById(outfit.acessorio)?.base ?? outfit.acessorio);
-  const sleeve = spr
-    ? null
+  const sleeve = nova
+    ? novaSleeve(nova)
     : costume
     ? costume.c1
     : outfit.roupa && !NO_SLEEVE.has(itemById(outfit.roupa)?.base ?? "")
@@ -688,6 +606,10 @@ export function Hamster({
           ? `dog-ear dog-ear-${side}`
           : "dog-ear";
   const hood = outfit.chapeu === "capuz-dino";
+  // o capuz de dino veste a cabeça igual ao capuz da fantasia de dino (rostinho na abertura, orelhas guardadas
+  // dentro): fica do mesmo jeito de frente, de três-quartos e em toda animação.
+  const headCostume = costume ?? (hood ? costumeOf("macacao-dino") : null);
+  const headCostumeId = nova ? null : costume ? outfit.roupa : "macacao-dino";
   const earL = (
     <g className={earCls("l")} style={pivot(G.piv.earL)}>
       {part("orelhaE", wetStyle)}
@@ -766,6 +688,10 @@ export function Hamster({
           <path d={B.vec.corpo.fill} />
           {dress && <path d={B.skirt} />}
         </clipPath>
+        <clipPath id={`nc${uid}`}>
+          <path d={B.vec.corpo.fill} />
+          {nova?.def.bottom === "saia" && <path d="M66 150 Q100 156 134 150 L146 184 Q100 192 54 184 Z" />}
+        </clipPath>
         <clipPath id={`ch${uid}`}>
           <path d={dress ? HEM_DRESS : HEM_TOP} />
         </clipPath>
@@ -793,16 +719,6 @@ export function Hamster({
         </mask>
         <clipPath id={`w1${uid}`}>
           <rect x={WARP_3Q[1].x0 - 14} y="-20" width={240 - WARP_3Q[1].x0 + 14} height="240" />
-        </clipPath>
-        {/* de lado: as orelhas saem de baixo do capuz (somem dentro dele e não cobrem o rostinho) */}
-        {hood && G.is3q && (
-          <mask id={`eb${uid}`} maskUnits="userSpaceOnUse" x="-20" y="-40" width="240" height="280">
-            <rect x="-20" y="-40" width="240" height="280" fill="#fff" />
-            <path d={HOOD3Q_HOLE} fill="#000" />
-          </mask>
-        )}
-        <clipPath id={`ed${uid}`}>
-          <path d={EAR_CLIP_DINO} />
         </clipPath>
         {/* tudo abaixo do queixo: os colares saem de trás da cabeça */}
         <clipPath id={`n${uid}`}>
@@ -858,22 +774,27 @@ export function Hamster({
           </g>
 
           {/* rabo (atrás do corpo) */}
-          {!spr?.full && !ownTail && <g className={tailCls} style={pivot(B.piv.tail)}>
+          {!ownTail && <g className={tailCls} style={pivot(B.piv.tail)}>
             {part("rabo", wetStyle)}
+            {nova && novaCl?.tail && <NovaRabo n={nova} pose="pe" />}
           </g>}
 
           {/* corpo */}
-          {!spr?.full && part("corpo", wetStyle)}
-          {!spr?.full && <path d={PAW_LINE.feet} fill="none" stroke={shadeHex(dogC.ear, 0.08)} strokeWidth="1.15" strokeLinecap="round" opacity="0.9" />}
-          {!spr?.full && (
-            <g clipPath={`url(#cb${uid})`}>
-              <BodyPattern fur={fur} />
-              <ellipse cx="99" cy="108.5" rx="36" ry="8" fill={`url(#q${uid})`} />
+          {part("corpo", wetStyle)}
+          {<path d={PAW_LINE.feet} fill="none" stroke={shadeHex(dogC.ear, 0.08)} strokeWidth="1.15" strokeLinecap="round" opacity="0.9" />}
+          <g clipPath={`url(#cb${uid})`}>
+            <BodyPattern fur={fur} />
+            <ellipse cx="99" cy="108.5" rx="36" ry="8" fill={`url(#q${uid})`} />
+          </g>
+
+          {/* roupa da coleção nova: chapada, recortada no corpo (e na saia, se tiver) */}
+          {nova && (
+            <g clipPath={`url(#nc${uid})`}>
+              <NovaCorpo n={nova} pose="pe" uid={uid} />
             </g>
           )}
-
           {/* roupa vestindo o corpo, com cara de tecido */}
-          {outfit.roupa && !spr && (
+          {outfit.roupa && !nova && (
             <g filter={`url(#t${uid})`}>
               {clothFill(
                 <g>
@@ -966,36 +887,14 @@ export function Hamster({
           <PropInHands prop={pose === "segurar" ? undefined : prop} />
 
           {/* bracinhos (com manga, se a roupa tiver); acenando ou na festa, o da esquerda sobe na frente da orelha */}
-          {!spr?.full && (["l", "r"] as const).filter((sd) => !(sd === "l" && armUp)).map(arm)}
+          {(["l", "r"] as const).filter((sd) => !(sd === "l" && armUp)).map(arm)}
 
-          {/* forro da roupa pintada nos ombros (o pescoço continua de fora) */}
-          {spr?.base && !spr.full && (
-            <g clipPath={`url(#cb${uid})`}>
-              <path
-                fillRule="evenodd"
-                fill={spr.base}
-                d={`M${spr.x} ${spr.y} h${spr.w} v${spr.h * 0.42} h${-spr.w} Z M84 ${spr.y} a16 13 0 0 0 32 0 a16 13 0 0 0 -32 0 Z`}
-              />
-            </g>
-          )}
-          {/* e o alto dos bracinhos (ombro), que fica embaixo da manga */}
-          {spr?.base && !spr.full &&
-            (["l", "r"] as const).map((sd) => (
-              <g key={sd} clipPath={`url(#a${sd}${uid})`}>
-                <rect x={spr.x} y={spr.y - 10} width={spr.w} height={spr.h * 0.2 + 10} fill={spr.base} />
-              </g>
-            ))}
-
-          {/* roupa pintada por cima do corpo e dos bracinhos */}
-          {spr && (
-            <image href={spr.url} x={spr.x} y={spr.y} width={spr.w} height={spr.h} preserveAspectRatio="none" />
-          )}
           </>)}
 
           {/* cabeça: rostinho, orelhas, chapéu e óculos acompanham */}
           <g className={headCls} style={pivot(G.piv.head)}>
             {/* a orelha de lá fica atrás da cabeça; a de cá, na frente (três-quartos) */}
-            {!costume && G.is3q && !hood && earL}
+            {!headCostume && G.is3q && !hood && earL}
             {part("cabeca", wetStyle)}
             <g clipPath={`url(#hd${uid})`}>
               <HeadPattern fur={fur} front={!G.is3q} />
@@ -1013,21 +912,21 @@ export function Hamster({
                 </g>
               </g>
             </g>
-            {!costume && !G.is3q && !hood && earL}
-            {!costume && !hood && earR}
+            {!headCostume && !G.is3q && !hood && earL}
+            {!headCostume && !hood && earR}
             {cond === "gripado" && condFace && <SickProps />}
             <g filter={`url(#t${uid})`}>
-              {costume && <path d={G.vec.cabeca.fill} fill={costume.c1} />}
+              {headCostume && <path d={G.vec.cabeca.fill} fill={headCostume.c1} />}
               <g transform={`${G.head} ${FACE_T}`}>
-                {costume && (
+                {headCostume && !nova && (
                   <CostumeBack
-                    id={outfit.roupa}
+                    id={headCostumeId}
                     geo={{ ...HEAD_GEO, top: 33, w: 60 }}
                   />
                 )}
               </g>
             </g>
-            {costume && (
+            {headCostume && (
               <g>
                 {/* abertura do capuz: o rostinho aparece */}
                 <clipPath id={`fh${uid}`}>
@@ -1051,18 +950,19 @@ export function Hamster({
                   rx="46"
                   ry="29"
                   fill="none"
-                  stroke={shadeHex(costume.c1, 0.18)}
+                  stroke={shadeHex(headCostume.c1, 0.18)}
                   strokeWidth="3"
                 />
               </g>
             )}
             <g filter={`url(#t${uid})`}>
               <g transform={`${G.face} ${FACE_T}`}>
-                {!sprO && <Glasses id={outfit.oculos} eyeY={FACE.eyeY} ex={FACE.ex} />}
+                {<Glasses id={outfit.oculos} eyeY={FACE.eyeY} ex={FACE.ex} />}
               </g>
               <g transform={`${G.head} ${FACE_T}`}>
-                <CostumeFront id={outfit.roupa} geo={HEAD_GEO} />
-                {!sprH && <Hat id={outfit.chapeu} geo={HEAD_GEO} />}
+                <CostumeFront id={headCostumeId} geo={HEAD_GEO} />
+                {nova && novaCl && <NovaCapuz n={nova} />}
+                {<Hat id={outfit.chapeu} geo={HEAD_GEO} />}
                 {prop === "fones" && (
                   <g>
                     <path
@@ -1097,23 +997,6 @@ export function Hamster({
                 )}
               </g>
             </g>
-            {/* óculos e chapéu pintados acompanham a cabeça */}
-            {sprO && <image href={sprO.url} x={sprO.x} y={sprO.y} width={sprO.w} height={sprO.h} preserveAspectRatio="none" transform={G.face} />}
-            {sprH && hood && G.is3q && <DinoHood3Q head={G.vec.cabeca.fill} uid={uid} fabric={`url(#t${uid})`} />}
-            {sprH && !(hood && G.is3q) && <image href={sprH.url} x={sprH.x} y={sprH.y} width={sprH.w} height={sprH.h} preserveAspectRatio="none" transform={G.head} />}
-            {/* de lado, com capuz: as orelhas caem para fora das laterais do capuz, por cima dele */}
-            {!costume && hood && G.is3q && (
-              <g mask={`url(#eb${uid})`}>
-                {(["l", "r"] as const).map((sd) => (
-                  <g key={sd} className={earCls(sd)} style={pivot(sd === "l" ? [56, 44] : [140, 45])}>
-                    <path d={HOOD3Q_EARS[sd]} fill={dogC.ear} filter={`url(#v${uid}e)`} />
-                    <path d={HOOD3Q_EARS[sd]} fill="none" stroke={dogC.earRim} strokeWidth="0.9" opacity="0.55" />
-                  </g>
-                ))}
-              </g>
-            )}
-            {/* com capuz, as orelhas saem de dentro dele, por cima (de lado, só a de cá) */}
-            {!costume && hood && !G.is3q && <g clipPath={`url(#ed${uid})`}>{earL}{earR}</g>}
             {cond === "calor" &&
               [
                 [-1, 0.2, 0],
@@ -1150,13 +1033,13 @@ export function Hamster({
               ))}
           </g>
 
-          {!spr?.full && armUp && <g mask={`url(#am${uid})`}>{arm("l")}</g>}
+          {armUp && <g mask={`url(#am${uid})`}>{arm("l")}</g>}
 
           {/* colares no pescoço e coisinhas na patinha */}
           <g filter={`url(#t${uid})`}>
             {/* de lado, a patinha direita fica um pouco mais para dentro (corpo virado) */}
             <g clipPath={neckItem ? `url(#n${uid})` : undefined} transform={heldItem ? (G.is3q ? "translate(-12 -4)" : "translate(-4 -4)") : undefined}>
-              {sprA ? <image href={sprA.url} x={sprA.x} y={sprA.y} width={sprA.w} height={sprA.h} preserveAspectRatio="none" /> : <Accessory
+              {<Accessory
                 id={outfit.acessorio}
                 geo={{ top: 93.5, h: 64, w: neckItem ? 44 : 52.6, eyeY: 62 }}
                 paw="none"
@@ -1194,68 +1077,13 @@ export function Hamster({
 }
 
 /**
- * Acabamento de tecido para roupas e acessórios: textura de feltro bem fininha, volume macio nas bordas
- * (como pano estofado) e uma sombrinha leve.
+ * Acabamento das roupas: chapado e limpo (cor lisa, sem textura nem brilho), como as roupinhas dos apps de
+ * bichinho. O volume vem das próprias formas (barra, punho e gola num tom mais escuro), não de filtro.
  */
 export function FabricFilter({ id }: { id: string }) {
   return (
-    <filter
-      id={id}
-      x="-10%"
-      y="-10%"
-      width="120%"
-      height="120%"
-      colorInterpolationFilters="sRGB"
-    >
-      <feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="blur" />
-      <feDiffuseLighting
-        in="blur"
-        surfaceScale="3"
-        diffuseConstant="1"
-        lightingColor="#FFFFFF"
-        result="light"
-      >
-        <feDistantLight azimuth="235" elevation="58" />
-      </feDiffuseLighting>
-      <feComposite
-        in="SourceGraphic"
-        in2="light"
-        operator="arithmetic"
-        k1="0.92"
-        k2="0.2"
-        k3="0"
-        k4="0"
-        result="lit"
-      />
-      <feSpecularLighting
-        in="blur"
-        surfaceScale="3"
-        specularConstant="0.42"
-        specularExponent="22"
-        lightingColor="#FFFFFF"
-        result="spec"
-      >
-        <feDistantLight azimuth="235" elevation="58" />
-      </feSpecularLighting>
-      <feComposite
-        in="lit"
-        in2="spec"
-        operator="arithmetic"
-        k1="0"
-        k2="1"
-        k3="0.22"
-        k4="0"
-        result="shiny"
-      />
-      <feComposite in="shiny" in2="SourceAlpha" operator="in" result="fabric" />
-      <feDropShadow
-        in="fabric"
-        dx="0"
-        dy="1.4"
-        stdDeviation="1.4"
-        floodColor="#5A2E14"
-        floodOpacity="0.22"
-      />
+    <filter id={id} x="0" y="0" width="100%" height="100%">
+      <feOffset dx="0" dy="0" />
     </filter>
   );
 }

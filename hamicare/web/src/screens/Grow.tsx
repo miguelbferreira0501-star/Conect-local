@@ -89,7 +89,7 @@ function DailyMission({ onGo }: { onGo: Go }) {
     if (claimQuest(q.id)) {
       play('semente');
       const r = questReward(q);
-      toast(`+${r.coins} diamantes e +${r.xp} XP!`);
+      toast(`+${r.coins} lumis e +${r.xp} XP!`);
     }
   };
   return (

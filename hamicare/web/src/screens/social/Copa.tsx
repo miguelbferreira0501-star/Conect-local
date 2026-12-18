@@ -101,7 +101,7 @@ export function CopaHomeCard({ onOpen, onInvite, noResult, view }: { onOpen: () 
           <div className="min-w-0 flex-1">
             <p className="copa-eyebrow">Copa dos Lumbis</p>
             <h2>Quem se cuida mais ganha!</h2>
-            <p className="copa-sub">Desafie seus amigos: toda semana tem pódio, troféu e diamantes.</p>
+            <p className="copa-sub">Desafie seus amigos: toda semana tem pódio, troféu e lumis.</p>
           </div>
         </div>
         <button className="copa-go" onClick={onInvite ?? onOpen}>
@@ -245,10 +245,10 @@ export function CopaTab({ api, onOpenProfile, onInvite }: { api: SocialApi; onOp
           <li>🗓️ Vai de segunda a domingo. Toda segunda começa do zero, com todo mundo empatado.</li>
           <li>🐾 Cada dia vale até {COPA.maxDia} patinhas: quem aparece todos os dias sai na frente.</li>
           <li>
-            🏆 1º, 2º e 3º ganham troféu e {COPA.premios.ouro}, {COPA.premios.prata} e {COPA.premios.bronze} diamantes.
+            🏆 1º, 2º e 3º ganham troféu e {COPA.premios.ouro}, {COPA.premios.prata} e {COPA.premios.bronze} lumis.
           </li>
           <li>
-            💛 Quem fez {COPA.diasPresenca} dias ou mais ganha o prêmio de presença ({COPA.premios.presenca} diamantes). Ninguém sai de mãos vazias.
+            💛 Quem fez {COPA.diasPresenca} dias ou mais ganha o prêmio de presença ({COPA.premios.presenca} lumis). Ninguém sai de mãos vazias.
           </li>
           <li>🔒 Só entre amigos. Nunca entra peso, calorias, humor ou o que você escreve.</li>
         </ul>
@@ -313,7 +313,7 @@ export function CopaResult({ copa, open, onClose }: { copa: CopaView; open?: boo
   const claim = () => {
     let total = 0;
     for (const p of pending) if (claimCopaPrize(last.week, p)) total += COPA.premios[p];
-    if (total) toast(`Você ganhou ${total} diamantes na Copa! 💎`);
+    if (total) toast(`Você ganhou ${total} lumis na Copa! ✨`);
   };
   const share = async () => {
     const place = me?.place ?? 0;
@@ -515,7 +515,7 @@ export function CopaRailButton({ onOpen, onInvite }: { onOpen: () => void; onInv
                 <p className="copa-label">Como funciona</p>
                 <Stat wide icon="🐾" color="#ff8a3d" label="Cada missão vale patinhas" value="Até 100 por dia" />
                 <div className="copa-stats-2">
-                  <Stat icon="🏆" color="#f2b705" label="Pódio" value="Troféu + 💎" />
+                  <Stat icon="🏆" color="#f2b705" label="Pódio" value="Troféu + lumis" />
                   <Stat icon="💛" color="#45be76" label="5 dias" value="Prêmio" />
                 </div>
                 <div className="copa-actions">
@@ -549,7 +549,7 @@ function CopaPanel({ copa: c, onOpen, onInvite }: { copa: CopaView; onOpen: () =
         </div>
         <div className="copa-body">
           <h2 className="copa-title">Quem se cuida mais ganha!</h2>
-          <p className="copa-lead">Chame seus amigos para a Copa dos Lumbis: toda semana tem pódio, troféu e diamantes.</p>
+          <p className="copa-lead">Chame seus amigos para a Copa dos Lumbis: toda semana tem pódio, troféu e lumis.</p>
           {me && <WeekPills days={me.days} today={todayIdx} />}
           <div className="copa-actions">
             <button className="copa-btn-dark" onClick={onInvite}>

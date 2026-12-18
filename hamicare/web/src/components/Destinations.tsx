@@ -1,4 +1,4 @@
-// Destinos das viagens: a lista "Já possui / Bloqueado" (comprar com diamantes) e a tela "Ir para…"
+// Destinos das viagens: a lista "Já possui / Bloqueado" (comprar com lumis) e a tela "Ir para…"
 // que aparece quando a meta do dia é cumprida, com o Lumbi de mala na mão pronto para sair.
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -68,7 +68,7 @@ export function DestinationSheet({ open, onClose }: { open: boolean; onClose: ()
       toast(`${d.name} liberado! É o próximo destino do Lumbi.`);
       setTab('meus');
     } else if (r === 'plus') toast('Esse destino é do Lumbi+.');
-    else if (r === 'sem-sementes') toast(`Faltam ${d.price - s.coins} diamantes.`);
+    else if (r === 'sem-sementes') toast(`Faltam ${d.price - s.coins} lumis.`);
   };
 
   return createPortal(
@@ -79,7 +79,7 @@ export function DestinationSheet({ open, onClose }: { open: boolean; onClose: ()
             <ChevronDown size={24} />
           </button>
           <h2>Destino</h2>
-          <span className="dst-coins" aria-label={`${s.coins} diamantes`}>
+          <span className="dst-coins" aria-label={`${s.coins} lumis`}>
             <Seed /> {s.coins}
           </span>
         </div>
@@ -123,7 +123,7 @@ export function DestinationSheet({ open, onClose }: { open: boolean; onClose: ()
                   (d.plus && !isPremium(s) ? (
                     <span className="dst-price is-plus">Só no Lumbi+</span>
                   ) : (
-                    <button className="dst-price" onClick={() => buy(d)} aria-label={`Comprar ${d.name} por ${d.price} diamantes`}>
+                    <button className="dst-price" onClick={() => buy(d)} aria-label={`Comprar ${d.name} por ${d.price} lumis`}>
                       <Seed /> {d.price}
                     </button>
                   ))}

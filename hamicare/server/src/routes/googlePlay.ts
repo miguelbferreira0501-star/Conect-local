@@ -119,7 +119,7 @@ googleBilling.post('/', requireAuth, async (c) => {
   const userId = c.get('userId')!;
   const premiumUntil = await apply(purchaseToken, sub, userId);
   if (!sub.acknowledged && sub.state !== 'PENDING') await googleVerify.acknowledge(sub.productId, purchaseToken);
-  // Assinatura paga valendo: o presente de diamantes (só na primeira vez da conta; teste grátis não paga).
+  // Assinatura paga valendo: o presente de lumis (só na primeira vez da conta; teste grátis não paga).
   const bonus = sub.state !== 'PENDING' && !sub.trial && plusLive(premiumUntil) ? await grantPlusBonus(userId) : 0;
   return c.json({ premiumUntil, pending: sub.state === 'PENDING', bonus });
 });
@@ -147,7 +147,7 @@ googleWebhook.post('/:token', async (c) => {
   const sub = await googleVerify.subscription(token);
   if (!sub) return c.json({ ok: true });
   const premiumUntil = await apply(token, sub, null, revoked);
-  // Fim do teste grátis com a primeira cobrança (renovação): é aqui que o presente de diamantes sai.
+  // Fim do teste grátis com a primeira cobrança (renovação): é aqui que o presente de lumis sai.
   if (!revoked && LIVE.has(sub.state) && !sub.trial && plusLive(premiumUntil)) {
     const owner = await iapOwner('google', token);
     if (owner) await grantPlusBonus(owner);

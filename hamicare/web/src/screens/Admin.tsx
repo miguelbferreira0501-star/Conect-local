@@ -305,11 +305,11 @@ function Users() {
             <button className="btn btn-soft btn-sm" onClick={() => run(() => http('POST', `/admin/users/${u.id}/premium`, { until: addDays(todayKey(), 365) }), 'Plus por 1 ano')}>
               Plus por 1 ano
             </button>
-            <button className="btn btn-soft btn-sm" onClick={() => run(() => http('POST', `/admin/users/${u.id}/coins`, { coins: 1000 }), '+1.000 diamantes')}>
-              +1.000 diamantes
+            <button className="btn btn-soft btn-sm" onClick={() => run(() => http('POST', `/admin/users/${u.id}/coins`, { coins: 1000 }), '+1.000 lumis')}>
+              +1.000 lumis
             </button>
-            <button className="btn btn-soft btn-sm" onClick={() => run(() => http('POST', `/admin/users/${u.id}/coins`, { coins: 10000 }), '+10.000 diamantes')}>
-              +10.000 diamantes
+            <button className="btn btn-soft btn-sm" onClick={() => run(() => http('POST', `/admin/users/${u.id}/coins`, { coins: 10000 }), '+10.000 lumis')}>
+              +10.000 lumis
             </button>
             {u.premiumUntil && (
               <button className="btn btn-ghost btn-sm" onClick={() => run(() => http('POST', `/admin/users/${u.id}/premium`, { until: null }), 'Plus removido')}>
@@ -365,7 +365,7 @@ function Events() {
         <div className="grid grid-cols-3 gap-2">
           <input aria-label="Início" type="date" className="field !px-2" value={form.startsOn} onChange={(e) => setForm({ ...form, startsOn: e.target.value })} />
           <input aria-label="Fim" type="date" className="field !px-2" value={form.endsOn} onChange={(e) => setForm({ ...form, endsOn: e.target.value })} />
-          <input aria-label="Diamantes de recompensa" type="number" min={0} max={500} className="field !px-2" value={form.rewardCoins} onChange={(e) => setForm({ ...form, rewardCoins: Number(e.target.value) || 0 })} />
+          <input aria-label="Lumis de recompensa" type="number" min={0} max={500} className="field !px-2" value={form.rewardCoins} onChange={(e) => setForm({ ...form, rewardCoins: Number(e.target.value) || 0 })} />
         </div>
         <button className="btn btn-primary btn-sm" type="submit" disabled={!form.title.trim()}>
           Criar evento
@@ -376,7 +376,7 @@ function Events() {
           <div className="min-w-0 flex-1">
             <p className="font-bold">{ev.title}</p>
             <p className="text-[13px] text-muted">
-              {ev.startsOn} a {ev.endsOn} · 💎 {ev.rewardCoins} · {ev.claims} resgates
+              {ev.startsOn} a {ev.endsOn} · {ev.rewardCoins} lumis · {ev.claims} resgates
             </p>
           </div>
           <button className="btn btn-ghost btn-sm" onClick={async () => (await http('DELETE', `/admin/events/${ev.id}`).catch(fail), load())}>

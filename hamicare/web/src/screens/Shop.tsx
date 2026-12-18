@@ -1,7 +1,6 @@
 // A Loja: a rua das lojinhas (portas grandes coloridas) e a loja em tela cheia, como um cantinho próprio:
 // o Lumbi vendedor no alto, fundo marrom, quadradinhos só com o desenho e o preço (o nome aparece ao tocar)
 // e abas da loja embaixo (Vendinha, Roupas, Casa, Comida e Baús).
-import { HouseStyles, ThemeCollections } from './StoreTab';
 import { StillPet } from '../components/StillPet';
 import type { Outfit } from '../types';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -104,27 +103,14 @@ function ShopMode({ shop, onShop, onClose, onPlus, onGift }: { shop: ShopId; onS
           <button className="sm-back" onClick={onClose} aria-label="Sair da loja">
             <ChevronLeft size={24} />
           </button>
-          <span className="sm-coins" aria-label={`${s.coins} diamantes`}>
+          <span className="sm-coins" aria-label={`${s.coins} lumis`}>
             <Coins value={s.coins} />
           </span>
         </div>
         <div className="sm-body">
           {!kids && !isPremium(s) && <PlusBanner onPlus={onPlus} />}
           {shop === 'vendinha' && <VendinhaBody onTry={openTry} kids={kids} />}
-          {shop === 'casa' && (
-            <>
-              <section className="st-card">
-                <span className="st-ribbon is-pink">Coleções temáticas</span>
-                <p className="st-refresh">Móveis do mesmo tema e a roupinha combinando</p>
-                <ThemeCollections />
-              </section>
-              <section className="st-card">
-                <span className="st-ribbon">Casas prontas</span>
-                <p className="st-refresh">A coleção inteira com 10% de desconto</p>
-                <HouseStyles />
-              </section>
-            </>
-          )}
+          {/* as coleções temáticas e as casas prontas eram da coleção antiga de móveis: saíram junto com ela */}
           {(shop === 'roupas' || shop === 'casa' || shop === 'comida') && <AisleBody key={shop} kinds={AISLES[shop]} looks={shop === 'roupas'} onTry={openTry} onPlus={onPlus} />}
           {shop === 'baus' && (
             <div className="sm-chests">
@@ -184,7 +170,7 @@ function ShopTile({ item, onTry }: { item: Item; onTry: (item: Item, list?: Item
   const wished = s.wishlist.includes(item.id);
   const wear = WEARABLE_KINDS.includes(item.kind);
   const count = item.kind === 'comida' ? s.inventory[item.id] ?? 0 : 0;
-  const label = res === 'ja-tem' ? 'já é seu' : res === 'plus' ? 'só no Plus' : res === 'nivel' ? `libera no nível ${item.level}` : `${item.price} diamantes`;
+  const label = res === 'ja-tem' ? 'já é seu' : res === 'plus' ? 'só no Plus' : res === 'nivel' ? `libera no nível ${item.level}` : `${item.price} lumis`;
   return (
     <li>
       <button className={`sm-tile ${res === 'ja-tem' ? 'is-owned' : ''} ${res === 'sem-sementes' ? 'is-short' : ''}`} onClick={() => onTry(item)} aria-label={`${item.name}, ${label}`}>
@@ -255,7 +241,7 @@ function VendinhaBody({ onTry, kids }: { onTry: (item: Item, list?: Item[]) => v
         disabled={!giftReady}
         onClick={() => {
           const g = claimDailyGift();
-          if (g) toast(g.food ? `Presente: ${itemById(g.food)?.name}!` : `Presente: +${g.coins} diamantes!`);
+          if (g) toast(g.food ? `Presente: ${itemById(g.food)?.name}!` : `Presente: +${g.coins} lumis!`);
         }}
       >
         <Glyph e="🎁" size={40} />
@@ -264,7 +250,7 @@ function VendinhaBody({ onTry, kids }: { onTry: (item: Item, list?: Item[]) => v
           <small>{giftReady ? 'Toque para abrir' : 'Volte amanhã'}</small>
         </span>
       </button>
-      {season && (
+      {season && forSale().some((i) => i.season === season) && (
         <p className="sm-note">
           <Glyph e="✨" size={18} className="gi" /> {SEASONS[season].label}: itens especiais {SEASONS[season].until}
         </p>
@@ -333,7 +319,7 @@ export function LookTiles({ onPlus }: { onPlus: () => void }) {
         const locked = lp.plus && !isPremium(s);
         return (
           <li key={look.id}>
-            <button className="sm-look" onClick={() => (play('vestir'), setOpen(look.id))} aria-label={`Look ${look.name}: ${all ? 'vestir' : locked ? 'só no Plus' : `${lp.price} diamantes`}`}>
+            <button className="sm-look" onClick={() => (play('vestir'), setOpen(look.id))} aria-label={`Look ${look.name}: ${all ? 'vestir' : locked ? 'só no Plus' : `${lp.price} lumis`}`}>
               {lp.plus && (
                 <span className="sm-badge sm-badge-plus" aria-hidden="true">
                   <Crown size={11} />
@@ -381,7 +367,7 @@ function LookFit({ lookId, onClose, onPlus }: { lookId: string; onClose: () => v
     if (locked) return kids ? undefined : onPlus();
     if (lp.level > levelOf(s.xp)) return toast(`Esse look libera no nível ${lp.level}`);
     if (buyLook(look.id) === 'ok') return toast(`Look ${look.name} é seu!`), onClose();
-    toast(`Faltam ${lp.price - s.coins} diamantes`);
+    toast(`Faltam ${lp.price - s.coins} lumis`);
   };
   return (
     <div className="fitting" role="dialog" aria-modal="true" aria-label={`Look ${look.name}`}>
@@ -402,7 +388,7 @@ function LookFit({ lookId, onClose, onPlus }: { lookId: string; onClose: () => v
         <button className="fit-btn" onClick={act} disabled={!all && !locked && s.coins < lp.price}>
           {all ? 'Vestir o look' : locked ? <><Crown size={16} /> {kids ? 'Exclusivo do Lumbi+' : 'Liberar com o Plus'}</> : <><Seed size={16} /> {lp.price}</>}
         </button>
-        {!all && !locked && s.coins < lp.price && <p className="fit-note">Faltam {lp.price - s.coins} diamantes</p>}
+        {!all && !locked && s.coins < lp.price && <p className="fit-note">Faltam {lp.price - s.coins} lumis</p>}
       </div>
     </div>
   );
@@ -483,7 +469,7 @@ export function TryOn({ item, list, onPick, onClose, onPlus, onGift }: { item: I
             <Seed size={16} /> {item.price}
           </button>
         )}
-        {res === 'sem-sementes' && <p className="fit-note">Faltam {item.price - s.coins} diamantes</p>}
+        {res === 'sem-sementes' && <p className="fit-note">Faltam {item.price - s.coins} lumis</p>}
         {onGift && res !== 'plus' && !kids && (
           <button className="fit-link" onClick={() => (onClose(), onGift(item.id))}>
             <Gift size={14} /> Presentear um amigo

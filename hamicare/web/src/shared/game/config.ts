@@ -59,10 +59,10 @@ export interface GameConfig {
     first: number[];
     growth: number;
   };
-  /** Prêmio por subir de nível (diamantes = base + porNivel × nível). */
+  /** Prêmio por subir de nível (lumis = base + porNivel × nível). */
   levelUp: { base: number; perLevel: number };
   task: {
-    /** XP e diamantes por energia da missão (1 leve, 2 normal, 3 puxada). */
+    /** XP e lumis por energia da missão (1 leve, 2 normal, 3 puxada). */
     xp: [number, number, number];
     coins: [number, number, number];
     /** XP próprio de algumas missões da biblioteca. */
@@ -142,15 +142,15 @@ export const DEFAULT_GAME: GameConfig = {
     { n: 12, level: 12, id: 'celeste', name: 'Ilha Celestial', desc: 'Uma ilha flutuando acima das nuvens. O topo da jornada.', colors: ['#FFF3C9', '#BFE6FF'], reward: { coins: 250, chest: 'lendario' } },
   ],
   collections: [
-    { id: 'praia', name: 'Verão na praia', desc: 'Sol, areia e água fresquinha.', art: '🏖️', items: ['chapeu-sol-amarelo', 'sol', 'camisa-havaiana', 'bolinha-praia', 'palmeira', 'concha', 'p-praia', 'f-areia'], reward: { coins: 120, xp: 10 } },
-    { id: 'inverno', name: 'Inverno quentinho', desc: 'Tudo para um dia frio debaixo da coberta.', art: '❄️', items: ['gorro', 'cachecol', 'moletom-urso', 'pijama-lua', 'k-almofada-rosa', 'vela', 'f-carpete'], reward: { coins: 100, xp: 10 } },
-    { id: 'estrelas', name: 'Céu estrelado', desc: 'Para quem gosta de olhar para o alto.', art: '⭐', items: ['estrela-oculos', 'fx-estrelas', 'lua', 'estrela', 'globo', 'p-ceu', 'nuvem'], reward: { coins: 160, xp: 12 } },
-    { id: 'realeza', name: 'Realeza', desc: 'Coroa, brilho e um trono de respeito.', art: '👑', items: ['coroa', 'tiara', 'jaqueta-rock', 'colar-perolas', 'medalha', 'trofeu', 'espelho'], reward: { coins: 250, xp: 15 } },
-    { id: 'jardim', name: 'Jardim florido', desc: 'Flores por todo lado.', art: '🌷', items: ['flor-rosa', 'vestido-flores', 'colar-flores', 'fx-flores', 'flores', 'girassol-vaso', 'hibisco', 'p-girassois', 'f-grama'], reward: { coins: 140, xp: 12 } },
-    { id: 'arte', name: 'Música e arte', desc: 'Um cantinho para criar e tocar.', art: '🎸', items: ['fone-rosa', 'fx-notas', 'violao', 'piano', 'radio', 'cavalete', 'camera'], reward: { coins: 220, xp: 15 } },
-    { id: 'fofura', name: 'Fofura total', desc: 'Orelhinhas, laços e corações.', art: '💗', items: ['orelhas-coelho-rosa', 'touca-urso-rosa', 'cardiga-perolas', 'ursinho', 'laco-gigante', 'p-coracoes', 'fx-coracoes'], reward: { coins: 150, xp: 12 } },
-    { id: 'aventura', name: 'Aventureiro', desc: 'Mochila nas costas e mapa na mão.', art: '🗺️', items: ['mochila', 'lanterna', 'mapa', 'barraca', 'pipa', 'skate', 'bone'], reward: { coins: 160, xp: 12 } },
-    { id: 'festa', name: 'Dia de festa', desc: 'Balões, bolo e muita alegria.', art: '🎈', items: ['festa-rosa', 'balao', 'bolo', 'cupcake', 'presente', 'sininho', 'fx-brilhos'], reward: { coins: 100, xp: 10 } },
+    { id: 'praia', name: 'Verão na praia', desc: 'Sol, areia e água fresquinha.', art: '🏖️', items: ['n-balde-amarelo', 'n-listrada-azul', 'bolinha-praia', 'palmeira', 'concha', 'p-praia', 'f-areia'], reward: { coins: 120, xp: 10 } },
+    { id: 'inverno', name: 'Inverno quentinho', desc: 'Tudo para um dia frio debaixo da coberta.', art: '❄️', items: ['n-gorro-azul', 'n-cachecol-vermelho', 'n-moletom-azul', 'n-pijama-azul', 'n-caminha-rosa', 'vela', 'f-carpete'], reward: { coins: 100, xp: 10 } },
+    { id: 'estrelas', name: 'Céu estrelado', desc: 'Para quem gosta de olhar para o alto.', art: '⭐', items: ['n-estrela', 'fx-estrelas', 'lua', 'estrela', 'globo', 'p-ceu', 'nuvem'], reward: { coins: 160, xp: 12 } },
+    { id: 'realeza', name: 'Realeza', desc: 'Coroa, brilho e um trono de respeito.', art: '👑', items: ['n-colete-azul', 'n-boina-vermelha', 'n-redondo-dourado', 'n-gravata-preta', 'n-colete-preto', 'trofeu', 'espelho'], reward: { coins: 250, xp: 15 } },
+    { id: 'jardim', name: 'Jardim florido', desc: 'Flores por todo lado.', art: '🌷', items: ['n-flores', 'n-vestido-amarelo', 'n-jardineira-rosa', 'fx-flores', 'flores', 'girassol-vaso', 'hibisco', 'p-girassois', 'f-grama'], reward: { coins: 140, xp: 12 } },
+    { id: 'arte', name: 'Música e arte', desc: 'Um cantinho para criar e tocar.', art: '🎸', items: ['n-boina-preta', 'fx-notas', 'violao', 'piano', 'radio', 'cavalete', 'camera'], reward: { coins: 220, xp: 15 } },
+    { id: 'fofura', name: 'Fofura total', desc: 'Orelhinhas, laços e corações.', art: '💗', items: ['n-laco-rosa', 'n-urso', 'n-sueter-coracao-lilas', 'ursinho', 'laco-gigante', 'p-coracoes', 'fx-coracoes'], reward: { coins: 150, xp: 12 } },
+    { id: 'aventura', name: 'Aventureiro', desc: 'Mochila nas costas e mapa na mão.', art: '🗺️', items: ['n-bandana-vermelha', 'lanterna', 'mapa', 'barraca', 'pipa', 'skate', 'n-bone-vermelho'], reward: { coins: 160, xp: 12 } },
+    { id: 'festa', name: 'Dia de festa', desc: 'Balões, bolo e muita alegria.', art: '🎈', items: ['n-festa-rosa', 'balao', 'bolo', 'cupcake', 'presente', 'sininho', 'fx-brilhos'], reward: { coins: 100, xp: 10 } },
     { id: 'brincadeiras', name: 'Hora de brincar', desc: 'Do novelo ao fliperama.', art: '🎮', items: ['bola', 'novelo', 'ioio', 'dado', 'quebra-cabeca', 'videogame', 'fliperama'], reward: { coins: 180, xp: 12 } },
   ],
   team: { coins: 10, xp: 3 },

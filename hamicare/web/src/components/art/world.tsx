@@ -1,6 +1,6 @@
 // Ilustrações do Mundo (lugares e achados das aventuras), dos cuidados e dos selos.
 import { C, Face, Hi, Sh, drop, heart, sparkle, star, type Draw } from './kit';
-import { DiamondShapes } from './diamond';
+import { LumiShapes } from './lumi';
 import { LUMBI_HEAD_BOX, LumbiHeadArt } from '../Hamster';
 
 /** Cabecinha do Lumbi centrada em (x, y), dentro do quadro 64×64 dos ícones. */
@@ -185,7 +185,18 @@ export const WORLD: Record<string, Draw> = {
       <ellipse cx="22" cy="40" rx="6" ry="4" fill="#fff" opacity="0.5" />
     </g>
   ),
-  '💎': () => <DiamondShapes />,
+  '💎': () => <LumiShapes />,
+  // cristal da serra (achado do passeio): três pontas de cristal lilás saindo de uma pedrinha
+  '🔮': () => (
+    <g strokeLinejoin="round">
+      <path d="M30 52 L22 22 L30 6 L38 22 Z" fill="#B9A3F0" />
+      <path d="M30 6 L38 22 L30 52 Z" fill="#9479DB" />
+      <path d="M20 54 L10 34 L14 24 L22 34 Z" fill="#CDBDF6" />
+      <path d="M40 54 L46 30 L52 22 L54 36 Z" fill="#A68BE6" />
+      <path d="M26 20 L30 12" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" opacity="0.85" />
+      <ellipse cx="32" cy="55" rx="22" ry="5" fill="#8E8FA6" />
+    </g>
+  ),
   '🌼': () => (
     <g>
       {Array.from({ length: 10 }).map((_, i) => (

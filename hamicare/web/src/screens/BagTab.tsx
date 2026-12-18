@@ -315,7 +315,7 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
           !loading && (
             <div className="bag2-empty">
               <img className="bag2-empty-art" src={ILUSTRA.bolsaVazia} alt="" draggable={false} />
-              <p>{cat === 'fav' ? 'Toque no coração de um item para ele aparecer aqui.' : 'Troque seus diamantes por itens na Loja.'}</p>
+              <p>{cat === 'fav' ? 'Toque no coração de um item para ele aparecer aqui.' : 'Troque seus lumis por itens na Loja.'}</p>
               {cat !== 'fav' && (
                 <button className="bag2-visit" onClick={onStore}>
                   Visitar a Loja
