@@ -746,7 +746,6 @@ export const ITEMS: Item[] = [
   W('chapeu-mago-azul', 'Chapéu de mago azul', 'chapeu', 110, { base: 'mago', c1: '#3D5BA8', c2: '#FFE27A', plus: true }),
   W('coroa-estrelas', 'Coroa de flores e estrelas', 'chapeu', 120, { base: 'coroa-estrelas', c1: '#FF9FC2', c2: '#B399F0', plus: true }),
   W('chapeu-cogumelo', 'Chapéu de cogumelo', 'chapeu', 90, { base: 'cogumelo', c1: '#F0525F', c2: '#FFFFFF', plus: true }),
-  W('chapeu-cogumelo-rosa', 'Chapéu de cogumelo rosa', 'chapeu', 90, { base: 'cogumelo', c1: '#FF86AC', c2: '#FFFFFF', plus: true }),
   W('touca-morango', 'Touca de morango', 'chapeu', 80, { base: 'touca-morango', c1: '#F0525F', c2: '#FFFFFF', plus: true }),
   W('tiara-borboleta-azul', 'Tiara de borboleta', 'chapeu', 90, { base: 'tiara-borboleta', c1: '#7FB8F0', c2: '#FFE27A', plus: true }),
   W('tiara-borboleta-rosa', 'Tiara de borboleta rosa', 'chapeu', 90, { base: 'tiara-borboleta', c1: '#FF9FC2', c2: '#FFFFFF', plus: true }),
@@ -770,7 +769,6 @@ export const ITEMS: Item[] = [
   W('colar-flores', 'Colar de flores', 'acessorio', 40, { base: 'colar-flores', c1: '#FF86AC', c2: '#FFD34D' }),
   W('broche', 'Broche de coração', 'acessorio', 25, { base: 'broche', c1: '#FF5E7E', c2: '#E2416A' }),
   W('asas-fada', 'Asas de fada', 'acessorio', 110, { base: 'asas-fada', c1: '#BFE3FF', c2: '#E6D2FF', plus: true }),
-  W('asas-anjo', 'Asas de anjinho', 'acessorio', 120, { base: 'asas-anjo', c1: '#FFFFFF', c2: '#E3E6EE', plus: true }),
   W('asas-borboleta', 'Asas de borboleta', 'acessorio', 80, { base: 'asas-borboleta', c1: '#FF9A4D', c2: '#2B2224', level: 4 }),
 
   // Colares com pingente
@@ -802,7 +800,6 @@ export const ITEMS: Item[] = [
   W('cadeira-rodas-rosa', 'Cadeira de rodas rosa', 'acessorio', 15, { base: 'cadeira-rodas', c1: '#FF86AC', c2: '#3A3440', tag: 'identidade' }),
   W('m-chaveiro', 'Chaveiro de estrelinha', 'acessorio', 35, { base: 'segurar', c1: '#FFD34D', c2: '#E8B020' }),
   // Coleção Plus: coisinhas de segurar
-  W('m-guarda-chuva', 'Guarda-chuva de coração', 'acessorio', 80, { base: 'segurar', c1: '#FF86AC', c2: '#FFFFFF', plus: true }),
   W('m-pelucia', 'Coelhinho de pelúcia', 'acessorio', 80, { base: 'segurar', c1: '#FFFFFF', c2: '#7FB8F0', plus: true }),
   W('m-cha', 'Chá de bolinhas', 'acessorio', 70, { base: 'segurar', c1: '#D9A3E8', c2: '#FF86AC', plus: true }),
   W('m-sorvete', 'Sorvete de duas bolas', 'acessorio', 70, { base: 'segurar', c1: '#FF9FC2', c2: '#BFE9F5', plus: true }),
@@ -1168,18 +1165,14 @@ export const ITEMS: Item[] = [
 
 /** Roupas da coleção da loja (as antigas saíram da loja; quem já tem continua usando). */
 export const PAINTED_ROUPAS = new Set(['moletom-urso', 'jardineira', 'sueter-trancas', 'capa-chuva', 'pijama-lua', 'vestido-flores', 'jaqueta-college', 'camisa-havaiana', 'colete-explorador', 'sueter-natal', 'cardiga-perolas', 'macacao-dino', 'jaleco-chef', 'marinheiro-roupa', 'jaqueta-rock']);
-/** Peças de vestir da coleção nova (o resto saiu da loja; quem já tem continua usando). */
-const NOVA_WEAR = (i: Item) => !!i.base?.startsWith('n-');
-const WEAR_KINDS = new Set<ItemKind>(['roupa', 'chapeu', 'oculos', 'acessorio']);
-for (const i of ITEMS) if (WEAR_KINDS.has(i.kind) && !NOVA_WEAR(i) && !i.souvenir && !i.chestOnly) i.souvenir = true;
 /** Móveis desenhados: só a coleção nova está à venda (os antigos saíram da loja; quem já tem continua usando).
- *  Os objetinhos (bolo, violão, balão…) continuam. */
+ *  Os objetinhos (bolo, violão, balão…) continuam. As roupas antigas continuam à venda junto com as novas. */
 for (const i of ITEMS) if ((i.kind === 'movel' || i.kind === 'decor' || i.kind === 'brinquedo') && i.svg && !i.svg.startsWith('n-') && !i.souvenir && !i.chestOnly) i.souvenir = true;
-/** Peça que saiu da loja (ainda vale para quem já tem). */
-export const retired = (id: string) => { const i = ITEMS.find((x) => x.id === id); return !!i && WEAR_KINDS.has(i.kind) && !NOVA_WEAR(i) && !i.chestOnly && !i.arena; };
+/** Peça que saiu da loja (ainda vale para quem já tem). As roupas antigas voltaram: nenhuma peça de vestir está fora. */
+export const retired = (id: string) => REMOVED_WEAR.has(id);
 
 /** Peças tiradas do app: somem do guarda-roupa e dos looks de quem tinha. */
-export const REMOVED_WEAR = new Set(['capacete', 'capacete-estelar']);
+export const REMOVED_WEAR = new Set(['capacete', 'capacete-estelar', 'chapeu-cogumelo-rosa', 'asas-anjo', 'm-guarda-chuva']);
 
 export const itemById = (id: string | null | undefined) => ITEMS.find((i) => i.id === id);
 

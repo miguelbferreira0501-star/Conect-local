@@ -174,6 +174,11 @@ const CUFF = {
   l: "M47 125.6 Q57.5 131.6 67.6 132.2",
   r: "M117.6 137.6 Q131 142 144.4 134.8",
 };
+/** Beirada das mangas: o traço de fora e de baixo do bracinho (o de cima, no ombro, fica sem linha). */
+const SLEEVE_EDGE = {
+  l: (DOG_VEC_FRONT.bracoE as { edge?: string }).edge ?? DOG_VEC_FRONT.bracoE.fill,
+  r: (DOG_VEC_FRONT.bracoD as { edge?: string }).edge ?? DOG_VEC_FRONT.bracoD.fill,
+};
 /** Patinhas (pontas dos bracinhos), para coisas seguras na mão. */
 const PAW = { l: [57, 139.5] as const, r: [131.5, 145] as const };
 
@@ -649,11 +654,21 @@ export function Hamster({
                 <g clipPath={`url(#a${s}${uid})`}>
                   <g clipPath={`url(#sl${s}${uid})`} filter={`url(#t${uid})`}>
                     <rect x="20" y="90" width="160" height="70" fill={sleeve} />
+                    {/* manga macia: um fio clarinho no braço todo (separa da blusa) e a beirada só por fora e embaixo
+                        (sem "tampa" escura no ombro, que deixava a manga com cara de tubo solto) */}
                     <path
                       d={s === "l" ? B.vec.bracoE.fill : B.vec.bracoD.fill}
                       fill="none"
+                      stroke={shadeHex(sleeve, 0.12)}
+                      strokeWidth="2.4"
+                      opacity="0.55"
+                    />
+                    <path
+                      d={SLEEVE_EDGE[s]}
+                      fill="none"
                       stroke={shadeHex(sleeve, 0.16)}
-                      strokeWidth="4.4"
+                      strokeWidth="3.4"
+                      strokeLinecap="round"
                     />
                   </g>
                   <path

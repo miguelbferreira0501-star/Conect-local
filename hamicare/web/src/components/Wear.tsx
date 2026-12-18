@@ -474,31 +474,31 @@ export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number
       const col = c1 ?? '#3A3440';
       return (
         <g>
-          {temples(col, 13)}
+          {temples(col, 15)}
           {[L, R].map((x) => (
             <g key={x}>
-              <circle cx={x} cy={y} r="13.5" fill="#E8F6FF" fillOpacity="0.22" stroke={col} strokeWidth="2.4" />
-              {shine(x, 13)}
+              <circle cx={x} cy={y} r="15.5" fill="#E8F6FF" fillOpacity="0.22" stroke={col} strokeWidth="2.4" />
+              {shine(x, 14)}
             </g>
           ))}
-          {bridge(col, 13.5)}
+          {bridge(col, 15.5)}
         </g>
       );
     }
     case 'sol': {
       const lens = c1 ?? '#2B2630';
       const frame = c2 ?? '#1E1A22';
-      const shape = (x: number) => `M${x - 15} ${y - 8} Q${x} ${y - 10} ${x + 15} ${y - 8} Q${x + 15.5} ${y + 9} ${x} ${y + 10} Q${x - 15.5} ${y + 9} ${x - 15} ${y - 8} Z`;
+      const shape = (x: number) => `M${x - 16} ${y - 13} Q${x} ${y - 15.5} ${x + 16} ${y - 13} Q${x + 17} ${y + 12} ${x} ${y + 15} Q${x - 17} ${y + 12} ${x - 16} ${y - 13} Z`;
       return (
         <g>
-          {temples(frame, 15)}
+          {temples(frame, 16)}
           {[L, R].map((x) => (
             <g key={x}>
               <path d={shape(x)} fill={lens} opacity="0.92" stroke={frame} strokeWidth="2.2" strokeLinejoin="round" />
               <path d={`M${x - 10} ${y - 3} L${x - 4} ${y - 7} M${x - 9} ${y + 3} L${x + 2} ${y - 6}`} stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
             </g>
           ))}
-          <path d={`M${L + 14} ${y - 6} Q100 ${y - 10} ${R - 14} ${y - 6}`} stroke={frame} strokeWidth="2.6" fill="none" strokeLinecap="round" />
+          <path d={`M${L + 15} ${y - 8} Q100 ${y - 12} ${R - 15} ${y - 8}`} stroke={frame} strokeWidth="2.6" fill="none" strokeLinecap="round" />
         </g>
       );
     }
@@ -507,11 +507,11 @@ export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number
       const edge = c2 ?? '#E2416A';
       return (
         <g>
-          {temples(edge, 14)}
+          {temples(edge, 16)}
           {[L, R].map((x) => (
             <g key={x}>
-              <path d={heartPath(x, y - 1, 17)} fill={col} fillOpacity="0.55" stroke={edge} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d={`M${x - 9} ${y - 5} q2 -4 6 -4`} stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity="0.8" />
+              <path d={heartPath(x, y + 1, 22)} fill={col} fillOpacity="0.55" stroke={edge} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d={`M${x - 11} ${y - 6} q2 -4 6 -4`} stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity="0.8" />
             </g>
           ))}
           {bridge(edge, 13)}
@@ -522,10 +522,10 @@ export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number
       const col = c1 ?? '#3A3440';
       return (
         <g>
-          {temples(col, 14)}
+          {temples(col, 15)}
           {[L, R].map((x) => (
             <g key={x}>
-              <rect x={x - 14} y={y - 11} width="28" height="22" rx="6" fill="#E8F6FF" fillOpacity="0.22" stroke={col} strokeWidth="2.8" />
+              <rect x={x - 15} y={y - 14.5} width="30" height="29" rx="7" fill="#E8F6FF" fillOpacity="0.22" stroke={col} strokeWidth="2.8" />
               {shine(x, 13)}
             </g>
           ))}
@@ -535,7 +535,7 @@ export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number
     }
     case 'gatinho': {
       const col = c1 ?? '#E85A9B';
-      const lens = (x: number, s: number) => `M${x - s * 15} ${y - 10} Q${x} ${y - 9} ${x + s * 14} ${y - 6} Q${x + s * 14} ${y + 9} ${x} ${y + 10} Q${x - s * 14} ${y + 9} ${x - s * 15} ${y - 10} Z`;
+      const lens = (x: number, s: number) => `M${x - s * 16} ${y - 15} Q${x} ${y - 13} ${x + s * 15} ${y - 10} Q${x + s * 15.5} ${y + 12} ${x} ${y + 14.5} Q${x - s * 15.5} ${y + 12} ${x - s * 16} ${y - 15} Z`;
       return (
         <g>
           {temples(col, 14)}
@@ -557,7 +557,7 @@ export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number
           {temples(edge, 14)}
           {[L, R].map((x) => (
             <g key={x}>
-              <path d={star(x, y, 17)} fill={col} fillOpacity="0.6" stroke={edge} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d={star(x, y + 1, 21)} fill={col} fillOpacity="0.6" stroke={edge} strokeWidth="2.2" strokeLinejoin="round" />
               {shine(x, 10)}
             </g>
           ))}
@@ -568,7 +568,7 @@ export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number
     case 'aviador': {
       const lens = c1 ?? '#3A3440';
       const frame = c2 ?? '#F6C445';
-      const shape = (x: number, s: number) => `M${x - 15} ${y - 9} L${x + 15} ${y - 9} Q${x + 16 + s * 1} ${y + 6} ${x + s * 3} ${y + 12} Q${x - 16} ${y + 10} ${x - 15} ${y - 9} Z`;
+      const shape = (x: number, s: number) => `M${x - 16} ${y - 13} L${x + 16} ${y - 13} Q${x + 17 + s * 1} ${y + 8} ${x + s * 3} ${y + 15} Q${x - 17} ${y + 13} ${x - 16} ${y - 13} Z`;
       return (
         <g>
           {temples(frame, 15)}
@@ -578,7 +578,7 @@ export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number
               <path d={`M${x - 9} ${y - 3} L${x - 3} ${y - 7}`} stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.6" />
             </g>
           ))}
-          <path d={`M${L + 15} ${y - 8} L${R - 15} ${y - 8} M${L + 14} ${y - 3} Q100 ${y - 6} ${R - 14} ${y - 3}`} stroke={frame} strokeWidth="2" fill="none" />
+          <path d={`M${L + 16} ${y - 12} L${R - 16} ${y - 12} M${L + 15} ${y - 5} Q100 ${y - 8} ${R - 15} ${y - 5}`} stroke={frame} strokeWidth="2" fill="none" />
         </g>
       );
     }
@@ -586,21 +586,21 @@ export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number
       const col = c1 ?? '#F6C445';
       return (
         <g>
-          <circle cx={R} cy={y} r="14" fill="#E8F6FF" fillOpacity="0.2" stroke={col} strokeWidth="2.8" />
-          <circle cx={R} cy={y} r="14" fill="none" stroke="#FFFFFF" strokeWidth="0.8" opacity="0.5" />
+          <circle cx={R} cy={y} r="16" fill="#E8F6FF" fillOpacity="0.2" stroke={col} strokeWidth="2.8" />
+          <circle cx={R} cy={y} r="16" fill="none" stroke="#FFFFFF" strokeWidth="0.8" opacity="0.5" />
           {shine(R, 13)}
-          <path d={`M${R + 12} ${y + 7} Q${R + 20} ${y + 22} ${R + 14} ${y + 36}`} fill="none" stroke={c2 ?? '#D99E1E'} strokeWidth="1.6" strokeDasharray="2.4 1.8" strokeLinecap="round" />
+          <path d={`M${R + 13} ${y + 9} Q${R + 21} ${y + 24} ${R + 15} ${y + 38}`} fill="none" stroke={c2 ?? '#D99E1E'} strokeWidth="1.6" strokeDasharray="2.4 1.8" strokeLinecap="round" />
         </g>
       );
     }
     case 'mascara': {
       const col = c1 ?? '#E8455A';
-      const hole = (x: number) => `M${x - 10.5} ${y} a10.5 9.5 0 1 0 21 0 a10.5 9.5 0 1 0 -21 0 Z`;
+      const hole = (x: number) => `M${x - 11} ${y} a11 12.5 0 1 0 22 0 a11 12.5 0 1 0 -22 0 Z`;
       return (
         <g>
           <path d={`M${L - 20} ${y + 2} Q${L - 26} ${y + 10} ${L - 30} ${y + 16} M${L - 20} ${y + 2} Q${L - 28} ${y + 4} ${L - 34} ${y + 8}`} stroke={col} strokeWidth="3.4" strokeLinecap="round" fill="none" />
-          <path fillRule="evenodd" d={`M${L - 20} ${y - 9} Q100 ${y - 18} ${R + 20} ${y - 9} Q${R + 22} ${y + 6} ${R + 12} ${y + 11} Q100 ${y + 6} ${L - 12} ${y + 11} Q${L - 22} ${y + 6} ${L - 20} ${y - 9} Z ${hole(L)} ${hole(R)}`} fill={col} />
-          <path d={`M${L - 12} ${y - 10} Q100 ${y - 16} ${R + 12} ${y - 10}`} stroke="#FFFFFF" strokeWidth="2" opacity="0.35" fill="none" strokeLinecap="round" />
+          <path fillRule="evenodd" d={`M${L - 20} ${y - 14} Q100 ${y - 23} ${R + 20} ${y - 14} Q${R + 23} ${y + 8} ${R + 12} ${y + 16} Q100 ${y + 10} ${L - 12} ${y + 16} Q${L - 23} ${y + 8} ${L - 20} ${y - 14} Z ${hole(L)} ${hole(R)}`} fill={col} />
+          <path d={`M${L - 12} ${y - 15} Q100 ${y - 21} ${R + 12} ${y - 15}`} stroke="#FFFFFF" strokeWidth="2" opacity="0.35" fill="none" strokeLinecap="round" />
         </g>
       );
     }
@@ -609,10 +609,10 @@ export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number
       const edge = c2 ?? '#3D6FD8';
       return (
         <g>
-          <path d={`M${L - 14} ${y} Q${L - 22} ${y - 1} ${L - 30} ${y + 2} M${R + 14} ${y} Q${R + 22} ${y - 1} ${R + 30} ${y + 2}`} stroke={edge} strokeWidth="4.5" strokeLinecap="round" fill="none" />
+          <path d={`M${L - 15} ${y} Q${L - 22} ${y - 1} ${L - 30} ${y + 2} M${R + 15} ${y} Q${R + 22} ${y - 1} ${R + 30} ${y + 2}`} stroke={edge} strokeWidth="4.5" strokeLinecap="round" fill="none" />
           {[L, R].map((x) => (
             <g key={x}>
-              <ellipse cx={x} cy={y} rx="14.5" ry="12.5" fill={col} fillOpacity="0.4" stroke={edge} strokeWidth="3.4" />
+              <ellipse cx={x} cy={y} rx="15.5" ry="15" fill={col} fillOpacity="0.4" stroke={edge} strokeWidth="3.4" />
               {shine(x, 13)}
             </g>
           ))}
@@ -1673,7 +1673,8 @@ export function AccessoryBack({ id, geo }: { id: string | null | undefined; geo:
   const base = it?.base ?? id;
   const c1 = it?.c1 ?? '#BFE3FF';
   const c2 = it?.c2 ?? '#E6D2FF';
-  const cy = top + h * 0.48;
+  // asas: nas costas, entre as orelhas e os bracinhos (mais acima elas somem atrás das orelhas)
+  const wy = top + h * 0.64;
   const side = (s: number, el: React.ReactNode) => (
     <g key={s} transform={s === 1 ? 'translate(200 0) scale(-1 1)' : undefined}>
       <g className="wing-flutter">{el}</g>
@@ -1705,8 +1706,8 @@ export function AccessoryBack({ id, geo }: { id: string | null | undefined; geo:
             side(
               s,
               <>
-                <ellipse cx={100 - w - 14} cy={cy - 10} rx="26" ry="17" transform={`rotate(-28 ${100 - w - 14} ${cy - 10})`} fill={c1} opacity="0.78" stroke="#FFFFFF" strokeWidth="2" />
-                <ellipse cx={100 - w - 6} cy={cy + 16} rx="17" ry="12" transform={`rotate(24 ${100 - w - 6} ${cy + 16})`} fill={c2} opacity="0.78" stroke="#FFFFFF" strokeWidth="2" />
+                <ellipse cx={100 - w * 1.06 - 14} cy={wy - 10} rx="26" ry="17" transform={`rotate(-28 ${100 - w * 1.06 - 14} ${wy - 10})`} fill={c1} opacity="0.78" stroke="#FFFFFF" strokeWidth="2" />
+                <ellipse cx={100 - w * 1.06 - 6} cy={wy + 16} rx="17" ry="12" transform={`rotate(24 ${100 - w * 1.06 - 6} ${wy + 16})`} fill={c2} opacity="0.78" stroke="#FFFFFF" strokeWidth="2" />
               </>,
             ),
           )}
@@ -1720,7 +1721,7 @@ export function AccessoryBack({ id, geo }: { id: string | null | undefined; geo:
               s,
               <>
                 {[0, 1, 2].map((k) => (
-                  <ellipse key={k} cx={100 - w - 6 - k * 9} cy={cy - 6 + k * 9} rx={22 - k * 4} ry={12 - k * 2} transform={`rotate(${-20 + k * 14} ${100 - w - 6 - k * 9} ${cy - 6 + k * 9})`} fill={c1} stroke={c2} strokeWidth="1.8" />
+                  <ellipse key={k} cx={100 - w * 1.06 - 6 - k * 9} cy={wy - 6 + k * 9} rx={22 - k * 4} ry={12 - k * 2} transform={`rotate(${-20 + k * 14} ${100 - w * 1.06 - 6 - k * 9} ${wy - 6 + k * 9})`} fill={c1} stroke={c2} strokeWidth="1.8" />
                 ))}
               </>,
             ),
@@ -1734,10 +1735,10 @@ export function AccessoryBack({ id, geo }: { id: string | null | undefined; geo:
             side(
               s,
               <>
-                <ellipse cx={100 - w - 12} cy={cy - 8} rx="24" ry="19" transform={`rotate(-20 ${100 - w - 12} ${cy - 8})`} fill={c1} stroke={c2} strokeWidth="3" />
-                <ellipse cx={100 - w - 4} cy={cy + 18} rx="15" ry="12" transform={`rotate(20 ${100 - w - 4} ${cy + 18})`} fill={c1} stroke={c2} strokeWidth="3" />
-                <circle cx={100 - w - 20} cy={cy - 12} r="3.4" fill="#FFFFFF" />
-                <circle cx={100 - w - 8} cy={cy + 20} r="2.6" fill="#FFFFFF" />
+                <ellipse cx={100 - w * 1.06 - 12} cy={wy - 8} rx="24" ry="19" transform={`rotate(-20 ${100 - w * 1.06 - 12} ${wy - 8})`} fill={c1} stroke={c2} strokeWidth="3" />
+                <ellipse cx={100 - w * 1.06 - 4} cy={wy + 18} rx="15" ry="12" transform={`rotate(20 ${100 - w * 1.06 - 4} ${wy + 18})`} fill={c1} stroke={c2} strokeWidth="3" />
+                <circle cx={100 - w * 1.06 - 20} cy={wy - 12} r="3.4" fill="#FFFFFF" />
+                <circle cx={100 - w * 1.06 - 8} cy={wy + 20} r="2.6" fill="#FFFFFF" />
               </>,
             ),
           )}
