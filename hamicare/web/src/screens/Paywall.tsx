@@ -30,6 +30,7 @@ type Row = [string, string | boolean, string | boolean];
 const ROWS: Row[] = [
   ['Trilha Hábito que fica (21 dias)', '3 dias', '21 dias'],
   ['Relatório da semana', false, true],
+  ['Câmera que conta seus movimentos', false, true],
   ['Estatísticas de evolução e humor', '30 dias', '6 meses'],
   ['Lumbi, missões, arenas e baús', true, true],
   ['SOS, respiração, diário e humor', true, true],

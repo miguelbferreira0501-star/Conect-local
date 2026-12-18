@@ -589,7 +589,7 @@ function logEventIn(s: State, name: string, key = todayKey()): State {
 }
 
 /** Ferramentas de bem-estar que valem XP (uma vez por dia cada). */
-const TOOL_EVENTS = ['respirar', 'aterrar', 'meditar', 'relaxar', 'dormir', 'foco', 'sos'];
+const TOOL_EVENTS = ['respirar', 'aterrar', 'meditar', 'relaxar', 'dormir', 'foco', 'sos', 'movimento'];
 
 export function logEvent(name: string) {
   const next = logEventIn(state, name);

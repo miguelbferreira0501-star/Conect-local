@@ -13,13 +13,14 @@ import { Glyph } from '../components/art';
 import { RoutineArt, TestArt } from '../components/RoutineArt';
 import { Hamster } from '../components/Hamster';
 import { PlusCard } from '../components/PlusCard';
+import { MoveCounter, MoveCounterTeaser } from '../components/MoveCounter';
 import { toast } from '../components/ui';
 import type { TabId } from '../components/TabIcon';
 import { ROUTINE_CATS, routineById, routinesFor, type Routine, type RoutineCat } from '../data/routines';
 import { ANSWERS, SELF_TESTS, isHeavy, testResult, type SelfTest } from '../data/selftests';
 import { LIFE_AREAS, LIFE_ORDER, libById, type LifeArea } from '../data/tasks';
 import { activeQuests, claimKey, questProgress, questReward, type QuestDef } from '../logic/progress';
-import { addRoutine, claimQuest, createPlan, dayOf, isPremium, PLAN_MAX, removePlan, todayKey, useApp } from '../lib/store';
+import { addRoutine, claimQuest, createPlan, dayOf, getState, isPremium, PLAN_MAX, removePlan, todayKey, useApp } from '../lib/store';
 import { openUi } from '../lib/bus';
 import { play } from '../lib/sound';
 import { untilMidnight } from '../lib/util';
@@ -163,7 +164,12 @@ function RoutineCard({ r, fav, onOpen }: { r: Routine; fav?: boolean; onOpen: (r
   );
 }
 
-function RoutineSheet({ r, fav, onFav, onClose, onPlus }: { r: Routine | null; fav: boolean; onFav: () => void; onClose: () => void; onPlus: () => void }) {
+/** Rotinas de movimento que mostram o contador pela câmera (Lumbi+). */
+const MOVE_ROUTINES = ['movimento-diario', 'movimento', 'fitness'];
+/** O contador aparece para quem tem Plus ou pode ver ofertas (menores de 13 não veem ofertas do Plus). */
+const canSeeMove = (s: State) => isPremium(s) || !isKid(s);
+
+function RoutineSheet({ r, fav, onFav, onClose, onPlus, onMove }: { r: Routine | null; fav: boolean; onFav: () => void; onClose: () => void; onPlus: () => void; onMove: () => void }) {
   const s = useApp();
   if (!r) return null;
   const have = new Set(s.tasks.map((t) => t.id));
@@ -200,6 +206,7 @@ function RoutineSheet({ r, fav, onFav, onClose, onPlus }: { r: Routine | null; f
               <Phone size={14} /> Se estiver muito difícil, fale com alguém de confiança. O CVV atende de graça, 24 horas, no <a href="tel:188">188</a>.
             </p>
           )}
+          {MOVE_ROUTINES.includes(r.id) && canSeeMove(s) && <MoveCounterTeaser locked={!isPremium(s)} onOpen={onMove} />}
           <ul className="gw-sheet-tasks">
             {tasks.map((t) => (
               <li key={t.id}>
@@ -560,10 +567,14 @@ export function Grow({ onGo, onPlus }: { onGo: Go; onPlus: () => void }) {
   const [page, setPage] = useState<null | 'todas' | 'favoritas' | RoutineCat>(null);
   const [planner, setPlanner] = useState(false);
   const [tests, setTests] = useState(false);
+  const [move, setMove] = useState(false);
   const all = useMemo(() => visibleRoutines(s), [s]);
+  /** Contador de movimentos pela câmera: só no Lumbi+ (sem Plus, abre a oferta). */
+  const openMove = () => (isPremium(getState()) ? setMove(true) : onPlus());
 
   const FOR_YOU: { id: string; label: string; emoji: string; tone: string; act: () => void }[] = [
     { id: 'rotinas', label: 'Rotinas', emoji: '📋', tone: '#FFD36B', act: () => setPage('todas') },
+    ...(canSeeMove(s) ? [{ id: 'mexer', label: 'Mexer o corpo', emoji: '🤸', tone: '#7EE8D6', act: openMove }] : []),
     { id: 'planejar', label: 'Planejar missão', emoji: '🗺️', tone: '#9ED8F5', act: () => setPlanner(true) },
     { id: 'testes', label: 'Testes', emoji: '🧩', tone: '#C7B5FF', act: () => setTests(true) },
     { id: 'diario', label: 'Diário', emoji: '📔', tone: '#FFB3CF', act: () => (requestTool('diario'), onGo('bem-estar')) },
@@ -614,12 +625,13 @@ export function Grow({ onGo, onPlus }: { onGo: Go; onPlus: () => void }) {
         );
       })}
 
-      {!isKid(s) && <PlusCard onOpen={onPlus} title="Rotinas exclusivas" text="Plano de academia iniciante, Deixe sua carteira incrível e muito mais no Lumbi+." />}
+      {!isKid(s) && <PlusCard onOpen={onPlus} title="Rotinas exclusivas" text="Câmera que conta seus movimentos, Plano de academia iniciante e muito mais no Lumbi+." />}
 
       <RoutinesPage open={page !== null} start={page ?? 'todas'} onClose={() => setPage(null)} onOpen={setRoutine} fav={fav} />
       <Planner open={planner} onClose={() => setPlanner(false)} />
       <TestsPage open={tests} onClose={() => setTests(false)} onRoutine={setRoutine} />
-      <RoutineSheet r={routine} fav={!!routine && fav.includes(routine.id)} onFav={() => routine && toggle(routine.id)} onClose={() => setRoutine(null)} onPlus={() => (setRoutine(null), onPlus())} />
+      <RoutineSheet r={routine} fav={!!routine && fav.includes(routine.id)} onFav={() => routine && toggle(routine.id)} onClose={() => setRoutine(null)} onPlus={() => (setRoutine(null), onPlus())} onMove={() => (setRoutine(null), openMove())} />
+      <MoveCounter open={move} onClose={() => setMove(false)} />
     </div>
   );
 }

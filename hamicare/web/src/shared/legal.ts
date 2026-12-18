@@ -16,7 +16,7 @@ export const LEGAL_INFO = {
   /** E-mail para dúvidas e pedidos de privacidade. */
   email: 'jessikan.borges01@gmail.com',
   /** Data desta versão (AAAA-MM-DD). */
-  atualizado: '2026-12-17',
+  atualizado: '2026-12-18',
 };
 
 export type LegalId = 'privacidade' | 'termos';
@@ -72,6 +72,7 @@ export const PRIVACY: LegalDoc = {
           'Contagem de uso: os dias em que você abriu o app com a conta e, se você chegou por um convite ou divulgação, o código dessa origem. Olhamos isso só em números somados (por exemplo, quantas pessoas voltaram na semana), para saber se o app está ajudando.',
         ],
         'Não coletamos localização, contatos, identificador de publicidade nem o rolo da câmera. Uma foto só sai do aparelho quando você mesmo escolhe postá-la.',
+        'Contador de movimentos (Lumbi+): a câmera é usada só enquanto você conta os movimentos, e tudo acontece no próprio aparelho. A imagem não é gravada, não é guardada e não é enviada para nós nem para ninguém; o app só guarda quantos movimentos você fez.',
         'Não usamos ferramentas de rastreamento de outras empresas, não gravamos a sua tela, seus toques ou o que você digita, e não carregamos fontes nem scripts de terceiros: até as letras do app vêm do nosso próprio servidor.',
       ],
     },

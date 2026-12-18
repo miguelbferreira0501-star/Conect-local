@@ -143,7 +143,7 @@ const sourceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('diario'), date: day }),
   z.object({ kind: z.literal('pote'), date: day }),
   z.object({ kind: z.literal('humor'), date: day }),
-  z.object({ kind: z.literal('bemestar'), tool: z.enum(['respirar', 'aterrar', 'meditar', 'relaxar', 'dormir', 'foco', 'sos']), date: day }),
+  z.object({ kind: z.literal('bemestar'), tool: z.enum(['respirar', 'aterrar', 'meditar', 'relaxar', 'dormir', 'foco', 'sos', 'movimento']), date: day }),
   z.object({ kind: z.literal('desafio'), period: z.enum(['dia', 'semana', 'mes']), id: z.string().max(40), key: day }),
   z.object({ kind: z.literal('conquista'), id: z.string().max(40), coins: z.number().int() }),
   z.object({ kind: z.literal('aventura'), place: z.string().max(40), xp: z.number().int(), coins: z.number().int(), date: day, n: z.number().int().min(1).max(10) }),
