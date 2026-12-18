@@ -3,6 +3,7 @@
 // em /pose/: nenhuma imagem e nenhum script de terceiros entram ou saem.
 // O código do MediaPipe só é baixado quando a pessoa abre o contador (fica fora do app principal).
 import type { Pt } from '../logic/reps';
+import { claudeRuntime } from './platform';
 
 export interface PoseDetector {
   detect(video: HTMLVideoElement, now: number): Pt[] | null;
@@ -10,6 +11,9 @@ export interface PoseDetector {
 }
 
 const base = () => new URL('pose/', document.baseURI).href;
+// A página de teste publicada no Claude só serve alguns tipos de arquivo; lá o modelo vai com
+// extensão .wasm (o conteúdo é o mesmo .task, lido como bytes).
+const modelFile = () => (claudeRuntime() ? 'pose_landmarker_lite.task.wasm' : 'pose_landmarker_lite.task');
 
 let loading: Promise<PoseDetector> | null = null;
 
@@ -20,7 +24,7 @@ export function loadPose(): Promise<PoseDetector> {
     const fileset = { wasmLoaderPath: `${base()}vision_wasm_internal.js`, wasmBinaryPath: `${base()}vision_wasm_internal.wasm` };
     const make = (delegate: 'GPU' | 'CPU') =>
       PoseLandmarker.createFromOptions(fileset, {
-        baseOptions: { modelAssetPath: `${base()}pose_landmarker_lite.task`, delegate },
+        baseOptions: { modelAssetPath: `${base()}${modelFile()}`, delegate },
         runningMode: 'VIDEO',
         numPoses: 1,
         minPoseDetectionConfidence: 0.5,

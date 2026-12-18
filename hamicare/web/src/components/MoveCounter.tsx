@@ -267,7 +267,7 @@ function Live({ ex, goal, onFinish, onBack }: { ex: Exercise; goal: number; onFi
             <b className="font-display text-[20px]">{status === 'sem-camera' ? 'Não achamos uma câmera aqui' : status === 'erro' ? 'O contador não abriu neste aparelho' : 'A câmera não abriu'}</b>
             <span className="text-[14px] opacity-90">
               {claudeRuntime()
-                ? 'Nesta versão de teste, dentro do app do Claude, a câmera fica bloqueada. No Lumbi instalado, ela funciona.'
+                ? 'Nesta versão de teste, dentro do app do Claude, a câmera pode ficar bloqueada. Libere a câmera para esta página ou teste no Lumbi instalado, onde ela funciona.'
                 : status === 'bloqueada'
                   ? 'Libere a câmera para o Lumbi nas permissões do celular (Configurações → Apps → Lumbi → Permissões) e tente de novo.'
                   : status === 'erro'

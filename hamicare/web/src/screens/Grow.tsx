@@ -26,6 +26,7 @@ import { play } from '../lib/sound';
 import { untilMidnight } from '../lib/util';
 import { requestTool } from './Wellbeing';
 import type { State } from '../types';
+import { claudeRuntime } from '../lib/platform';
 
 type Go = (tab: TabId) => void;
 
@@ -167,7 +168,9 @@ function RoutineCard({ r, fav, onOpen }: { r: Routine; fav?: boolean; onOpen: (r
 /** Rotinas de movimento que mostram o contador pela câmera (Lumbi+). */
 const MOVE_ROUTINES = ['movimento-diario', 'movimento', 'fitness'];
 /** O contador aparece para quem tem Plus ou pode ver ofertas (menores de 13 não veem ofertas do Plus). */
-const canSeeMove = (s: State) => isPremium(s) || !isKid(s);
+/** Na página de teste publicada no Claude não dá para assinar: lá o contador fica liberado para experimentar. */
+const moveUnlocked = (s: State) => isPremium(s) || !!claudeRuntime();
+const canSeeMove = (s: State) => moveUnlocked(s) || !isKid(s);
 
 function RoutineSheet({ r, fav, onFav, onClose, onPlus, onMove }: { r: Routine | null; fav: boolean; onFav: () => void; onClose: () => void; onPlus: () => void; onMove: () => void }) {
   const s = useApp();
@@ -206,7 +209,7 @@ function RoutineSheet({ r, fav, onFav, onClose, onPlus, onMove }: { r: Routine |
               <Phone size={14} /> Se estiver muito difícil, fale com alguém de confiança. O CVV atende de graça, 24 horas, no <a href="tel:188">188</a>.
             </p>
           )}
-          {MOVE_ROUTINES.includes(r.id) && canSeeMove(s) && <MoveCounterTeaser locked={!isPremium(s)} onOpen={onMove} />}
+          {MOVE_ROUTINES.includes(r.id) && canSeeMove(s) && <MoveCounterTeaser locked={!moveUnlocked(s)} onOpen={onMove} />}
           <ul className="gw-sheet-tasks">
             {tasks.map((t) => (
               <li key={t.id}>
@@ -570,7 +573,7 @@ export function Grow({ onGo, onPlus }: { onGo: Go; onPlus: () => void }) {
   const [move, setMove] = useState(false);
   const all = useMemo(() => visibleRoutines(s), [s]);
   /** Contador de movimentos pela câmera: só no Lumbi+ (sem Plus, abre a oferta). */
-  const openMove = () => (isPremium(getState()) ? setMove(true) : onPlus());
+  const openMove = () => (moveUnlocked(getState()) ? setMove(true) : onPlus());
 
   const FOR_YOU: { id: string; label: string; emoji: string; tone: string; act: () => void }[] = [
     { id: 'rotinas', label: 'Rotinas', emoji: '📋', tone: '#FFD36B', act: () => setPage('todas') },
