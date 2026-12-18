@@ -1,9 +1,9 @@
 // "Mexer o corpo" (Lumbi+): a câmera conta os movimentos enquanto o Lumbi torce por você.
 // Exercícios leves, sem academia e sem equipamento, para quem está parado há tempo ou sem energia.
 // A imagem não é gravada e não sai do celular: só os pontos do corpo são usados, na hora, para contar.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, Lock, X } from 'lucide-react';
+import { Check, ChevronLeft, Lock, Play, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { Hamster } from './Hamster';
 import { Glyph } from './art';
 import { burstConfetti } from '../lib/confetti';
@@ -17,6 +17,9 @@ type Stage = 'escolher' | 'camera' | 'fim';
 type Status = 'abrindo' | 'ao-vivo' | 'bloqueada' | 'sem-camera' | 'erro';
 
 const DAY_KEY = 'lumbi:movimento';
+/** Cor do quadradinho de cada movimento. */
+const TONES: Record<string, string> = { sentar: '#FFD9B0', bracos: '#FFE68F', marcha: '#C9E7FF', agachamento: '#FFCFE0', polichinelo: '#DCD0FF' };
+const GOAL_LABELS = ['Leve', 'Médio', 'Desafio'];
 /** Movimentos feitos hoje (só neste aparelho). */
 function todayTotal(): number {
   try {
@@ -85,34 +88,52 @@ function Pick({ ex, goal, onEx, onGoal, onStart, onClose }: { ex: Exercise; goal
       <ul className="mv-list" role="radiogroup" aria-label="Movimento">
         {EXERCISES.map((e) => (
           <li key={e.id}>
-            <button role="radio" aria-checked={e.id === ex.id} className={`mv-ex ${e.id === ex.id ? 'is-on' : ''}`} onClick={() => onEx(e)}>
-              <Glyph e={e.emoji} size={40} />
+            <button role="radio" aria-checked={e.id === ex.id} className={`mv-ex ${e.id === ex.id ? 'is-on' : ''}`} style={{ '--tone': TONES[e.id] } as CSSProperties} onClick={() => onEx(e)}>
+              <span className="mv-ex-icon" aria-hidden="true">
+                <Glyph e={e.emoji} size={34} />
+              </span>
               <span className="min-w-0 flex-1 text-left">
                 <b>{e.title}</b>
                 <small>{e.how}</small>
                 {e.seated && <em>Dá para fazer sentado</em>}
+              </span>
+              <span className="mv-ex-check" aria-hidden="true">
+                <Check size={16} strokeWidth={4} />
               </span>
             </button>
           </li>
         ))}
       </ul>
 
-      <div className="mv-goal" role="radiogroup" aria-label="Quantos">
-        <span>Quantos?</span>
-        {ex.goals.map((g) => (
-          <button key={g} role="radio" aria-checked={g === goal} className={g === goal ? 'is-on' : ''} onClick={() => onGoal(g)}>
-            {g}
-          </button>
-        ))}
+      <section className="mv-goal">
+        <h3>Quantas vezes?</h3>
+        <div role="radiogroup" aria-label="Quantas vezes">
+          {ex.goals.map((g, i) => (
+            <button key={g} role="radio" aria-checked={g === goal} className={g === goal ? 'is-on' : ''} onClick={() => onGoal(g)}>
+              <b>{g}</b>
+              <small>{GOAL_LABELS[i]}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div className="mv-tips">
+        <p>
+          <span className="mv-tip-icon" style={{ '--tone': '#C9E7FF' } as CSSProperties}>
+            <Smartphone size={18} strokeWidth={2.6} />
+          </span>
+          {ex.frame}
+        </p>
+        <p>
+          <span className="mv-tip-icon" style={{ '--tone': '#CFF2DC' } as CSSProperties}>
+            <ShieldCheck size={18} strokeWidth={2.6} />
+          </span>
+          A câmera só conta os movimentos: a imagem não é gravada e não sai do celular. Vá no seu ritmo; se sentir dor, tontura ou falta de ar, pare. Se você tem alguma condição de saúde, converse com um profissional antes.
+        </p>
       </div>
 
-      <p className="mv-note">📱 {ex.frame}</p>
-      <p className="mv-note">
-        🔒 A câmera só conta os movimentos: a imagem não é gravada e não sai do celular. Vá no seu ritmo; se sentir dor, tontura ou falta de ar, pare. Se você tem alguma condição de saúde, converse com um profissional antes.
-      </p>
-
       <button className="mv-start" onClick={onStart}>
-        Começar
+        <Play size={18} fill="currentColor" strokeWidth={0} /> Começar
       </button>
     </div>
   );

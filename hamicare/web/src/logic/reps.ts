@@ -60,7 +60,7 @@ export const EXERCISES: Exercise[] = [
     id: 'bracos',
     title: 'Braços para o alto',
     emoji: '🙌',
-    how: 'Levante os dois braços acima da cabeça e desça. Dá para fazer sentado, no seu ritmo.',
+    how: 'Levante os dois braços acima da cabeça e desça, no seu ritmo.',
     frame: 'Celular em pé numa mesa, mostrando da cintura para cima.',
     goals: [10, 15, 20],
     fullBody: false,
