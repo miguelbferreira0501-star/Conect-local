@@ -1,8 +1,12 @@
 // Móveis desenhados em SVG (os que não existem como emoji). Cores de ilustração.
 import { Kit, S } from './room/kit';
 import { NovoPiece } from './novo/moveis';
+import { CasaArt, casaKey } from './casa';
 
 export function Furniture({ id, c1, c2 }: { id: string; c1?: string; c2?: string }) {
+  // coleção nova (Casa): todo móvel comum usa o desenho novo do seu tipo
+  const ck = casaKey(id);
+  if (ck) return <CasaArt k={ck} c1={c1 ?? '#D9A066'} c2={c2 ?? '#FFFFFF'} />;
   if (id.startsWith('n-')) return <NovoPiece id={id} c1={c1 ?? '#7EC8E3'} c2={c2 ?? '#FFFFFF'} />;
   if (id.startsWith('k-')) return <Kit id={id} c1={c1} c2={c2} />;
   switch (id) {
@@ -111,6 +115,7 @@ export function Garland({ id }: { id: string }) {
  * claro que o chão para o cômodo ter profundidade. Cada tema continua com a sua cor (o nome diz qual é).
  */
 export const WALLPAPER_CSS: Record<string, string> = {
+  'p-rosinha': '#F9D6DF',
   'p-assombrado': '#B07AB8',
   'p-amor': '#F7B3BD',
   'p-neon': '#35588F',
@@ -149,6 +154,7 @@ export const WALLPAPER_CSS: Record<string, string> = {
 
 /** Cor de cada chão: lisa, viva, uma só (no quarto e na página do Início, que continua o chão). */
 export const FLOOR_TONE: Record<string, string> = {
+  'f-pervinca': '#8E9BE8',
   'f-creme': '#F3DDB8',
   'f-pistache': '#93D17E',
   'f-madeira': '#C98F5E',

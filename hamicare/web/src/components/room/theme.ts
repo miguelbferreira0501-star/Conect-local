@@ -13,6 +13,7 @@ export interface WallTrim {
 const W = (wainscot: string | null, trim: string, curtain: string, curtain2: string, window: WallTrim['window'] = 'classica'): WallTrim => ({ wainscot, trim, curtain, curtain2, window });
 
 export const WALL_TRIM: Record<string, WallTrim> = {
+  'p-rosinha': W('#FFFFFF', '#F2B8C8', '#F49BB0', '#FFF0F4', 'arco'),
   'p-azulzinho': W(null, '#9CC3DD', '#FFFFFF', '#FFFFFF'),
   'p-menta': W('#FFFFFF', '#8FD0A8', '#FF9FC2', '#FFE3EC', 'arco'),
   'p-creme': W('#FFFFFF', '#E9C7A6', '#FF9FC2', '#FFD6E4'),

@@ -13,6 +13,7 @@ import './arcade.css';
 import './story.css';
 import './lumbi.css';
 import './move.css';
+import './macio.css';
 
 installAppSounds();
 installNativeReminders();

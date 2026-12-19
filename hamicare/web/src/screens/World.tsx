@@ -1,10 +1,11 @@
 import { MOON_N } from '../data/arenas';
 import { useEffect, useState } from 'react';
-import { ArrowUpToLine, ChevronLeft, Lock, PackageOpen, Pencil, Sparkles } from 'lucide-react';
+import { ArrowUpToLine, ChevronLeft, Frame, LayoutGrid, Lock, PackageOpen, Pencil, RectangleHorizontal, Sofa, Sparkles, Sprout } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { TripDepart } from '../components/TripDepart';
 import { ISLAND_AT, MAP_H, MAP_W, TripMapArt } from '../components/TripMap';
-import { Room } from '../components/Room';
+import { Room, placeOf } from '../components/Room';
+import { casaKeyOf } from '../data/casa';
 import { FLOOR_CSS, WALLPAPER_CSS } from '../components/Furniture';
 import { Seg, Sheet, toast } from '../components/ui';
 import { HOUSE_KINDS, ITEMS, itemById } from '../data/items';
@@ -48,12 +49,34 @@ export function World({ onPlus, initialTab, onBack }: { onPlus: () => void; onGi
 
 // ---------- Casa ----------
 
+type DecCat = 'todos' | 'moveis' | 'plantas' | 'parede' | 'tapetes' | 'enfeites';
+const DEC_CATS: { id: DecCat; label: string; Icon: typeof Sofa }[] = [
+  { id: 'todos', label: 'Todos', Icon: LayoutGrid },
+  { id: 'moveis', label: 'Móveis', Icon: Sofa },
+  { id: 'plantas', label: 'Plantas', Icon: Sprout },
+  { id: 'parede', label: 'Parede', Icon: Frame },
+  { id: 'tapetes', label: 'Tapetes', Icon: RectangleHorizontal },
+  { id: 'enfeites', label: 'Enfeites e brinquedos', Icon: Sparkles },
+];
+const PLANT_KEYS = new Set(['planta', 'planta-alta', 'cacto', 'vaso-flores', 'planta-pendurada']);
+/** Em que aba da bandeja de decorar o item aparece. */
+function decCatOf(i: { id: string; kind: string; svg?: string }): DecCat {
+  const k = casaKeyOf(i.svg);
+  if ((k && PLANT_KEYS.has(k)) || /planta|cacto|flor|vaso|girassol|broto|buque|hibisco/.test(i.id)) return 'plantas';
+  const place = placeOf(i.id, i.svg, 80);
+  if (place === 'tapete') return 'tapetes';
+  if (place === 'parede') return 'parede';
+  return i.kind === 'movel' ? 'moveis' : 'enfeites';
+}
+
 function HouseTab({ onArenas }: { onArenas: () => void }) {
   const s = useApp();
   const [editing, setEditing] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
   const placed = (id: string) => s.house.items.filter((i) => i.itemId === id).length;
-  const tray = ITEMS.filter((i) => HOUSE_KINDS.includes(i.kind) && (s.inventory[i.id] ?? 0) > placed(i.id));
+  const [cat, setCat] = useState<DecCat>('todos');
+  const allTray = ITEMS.filter((i) => HOUSE_KINDS.includes(i.kind) && (s.inventory[i.id] ?? 0) > placed(i.id));
+  const tray = allTray.filter((i) => cat === 'todos' || decCatOf(i) === cat);
   const walls = ITEMS.filter((i) => i.kind === 'parede' && owned(s, i.id));
   const floors = ITEMS.filter((i) => i.kind === 'piso' && owned(s, i.id));
   const selItem = s.house.items.find((i) => i.uid === sel);
@@ -97,18 +120,26 @@ function HouseTab({ onArenas }: { onArenas: () => void }) {
               </button>
             </div>
           )}
-          <section className="grid gap-2">
-            <h2 className="font-display text-[19px] font-bold">Seus móveis guardados</h2>
+          {/* bandeja de móveis guardados: folha creme com as abas por tipo (como no quarto dos apps de bichinho) */}
+          <section className="dec-sheet" aria-label="Seus móveis guardados">
+            <div className="dec-tabs" role="tablist" aria-label="Tipos de móvel">
+              {DEC_CATS.map(({ id, label, Icon }) => (
+                <button key={id} role="tab" aria-selected={cat === id} aria-label={label} className={cat === id ? 'is-on' : ''} onClick={() => setCat(id)}>
+                  <Icon size={22} strokeWidth={2.4} />
+                </button>
+              ))}
+            </div>
+            <h2 className="dec-title">{DEC_CATS.find((c) => c.id === cat)!.label}</h2>
             {tray.length ? (
-              <div className="grid grid-cols-4 gap-2">
+              <div className="dec-grid">
                 {tray.map((i) => (
-                  <button key={i.id} className="tile house-tray-tile" onClick={() => placeItem(i.id)} aria-label={`Colocar ${i.name}`}>
+                  <button key={i.id} className="dec-tile" onClick={() => placeItem(i.id)} aria-label={`Colocar ${i.name}`}>
                     <ItemIcon item={i} size={40} />
                   </button>
                 ))}
               </div>
             ) : (
-              <p className="text-[14px] text-muted">Tudo já está na casa. Compre mais na Loja.</p>
+              <p className="text-[14px] text-muted">{allTray.length ? 'Nada guardado deste tipo.' : 'Tudo já está na casa. Compre mais na Loja.'}</p>
             )}
           </section>
           <section className="grid gap-2">

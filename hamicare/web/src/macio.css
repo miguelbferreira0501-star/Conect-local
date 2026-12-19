@@ -1,0 +1,49 @@
+/* Visual feminino e macio (referência: quartos ilustrados dos apps de bichinho). Fica por último: ajusta
+   cartões de tarefa, botões de concluir, banners, trilho de atalhos e o decorar. Cores pastel, cantos bem
+   redondos, sombras curtinhas embaixo (botão "fofinho" de apertar) e nada de contorno escuro. */
+:root {
+  --cz-pink: #f49bb8;
+  --cz-pink-soft: #fde7ef;
+  --cz-pink-deep: #e2709b;
+  --cz-lilac: #c9b5ec;
+  --cz-cream: #fdf8ee;
+  --cz-ink: #2f2740;
+}
+
+/* ---------- Cartões de tarefa ---------- */
+.hc-tasks .task { border-radius: 28px; padding: 13px 12px 13px 11px; box-shadow: 0 4px 0 rgba(47, 39, 64, 0.1); }
+.hc-tasks .task-emoji { width: 56px; height: 56px; border-radius: 20px 24px 20px 24px; rotate: -6deg; background: var(--cz-pink); }
+.hc-tasks .task-emoji > * { rotate: 6deg; }
+.hc-tasks .task-emoji[data-cat='fitness'] { background: #ffbfa3; }
+.hc-tasks .task-emoji[data-cat='autocuidado'] { background: #f7a9c4; }
+.hc-tasks .task-emoji[data-cat='habitos'] { background: #f2b3cf; }
+.hc-tasks .task-emoji[data-cat='emocional'] { background: #d3c1f5; }
+.hc-tasks .task-title { color: var(--cz-ink); }
+.hc-tasks .check3d,
+.hc-tasks .task[data-done='true'] .check3d { border: 3px solid #ffffff; }
+.hc-tasks .check3d { width: 52px; height: 52px; border-radius: 16px; background: var(--cz-pink-soft); color: var(--cz-pink-deep); box-shadow: 0 5px 0 #efc6d6; }
+.hc-tasks .check3d:active { translate: 0 3px; box-shadow: 0 2px 0 #efc6d6; }
+.hc-tasks .task[data-done='true'] .check3d { background: var(--cz-pink); color: #ffffff; box-shadow: 0 5px 0 #d4769b; }
+
+/* ---------- Banner Premium: pastel, com texto escuro ---------- */
+.pb-slide.pb-yellow { background: #edd3f2 !important; color: #4a2556 !important; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.6) !important; }
+.pb-yellow .pb-go { background: #8a4f9c; }
+.pb-pink { background: #f8c9d8; color: #5a1d38; }
+.pb-lilac { background: #d6ccf7; color: #2e2160; }
+.pb-chip { background: rgba(255, 255, 255, 0.7); }
+
+/* ---------- Trilho de atalhos (direita): pílula translúcida, como uma prateleirinha ---------- */
+.hr-rail { padding: 8px 6px; border-radius: 26px; background: rgba(255, 255, 255, 0.32); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* ---------- Decorar: folha creme com abas de ícones e quadradinhos claros ---------- */
+.dec-sheet { display: grid; gap: 12px; padding: 12px 14px 16px; border-radius: 28px; background: var(--cz-cream); box-shadow: 0 4px 0 rgba(47, 39, 64, 0.08); }
+.dec-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.dec-tabs::-webkit-scrollbar { display: none; }
+.dec-tabs button { display: grid; flex: 1 0 48px; place-items: center; height: 48px; border: 0; border-radius: 18px; background: transparent; color: #a8998a; transition: background-color 160ms ease, color 160ms ease, transform 140ms ease-out; }
+.dec-tabs button.is-on { background: #ece2d3; color: #6e5f50; }
+.dec-tabs button:active { transform: scale(0.95); }
+.dec-title { font-family: var(--font-display, inherit); font-size: 17px; font-weight: 800; color: #6e5f50; }
+.dec-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.dec-tile { display: grid; place-items: center; aspect-ratio: 1; border: 0; border-radius: 22px; background: #d5ecec; transition: transform 140ms ease-out; }
+.dec-tile:active { transform: scale(0.95); }
+.dec-tile .kit-icon { width: 86% !important; height: 86% !important; }

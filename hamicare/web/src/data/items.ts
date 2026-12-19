@@ -1,5 +1,6 @@
 // Catálogo da loja. Roupas são desenhadas no próprio Lumbi (Hamster.tsx); móveis e decoração
 // vão para a casa (Room.tsx); comidas são consumíveis.
+import { CASA_EMOJI, CASA_SIZE, casaKeyOf } from './casa';
 export type ItemKind = 'chapeu' | 'oculos' | 'roupa' | 'acessorio' | 'efeito' | 'movel' | 'decor' | 'brinquedo' | 'comida' | 'parede' | 'piso';
 export type Season = 'natal' | 'junina' | 'halloween';
 
@@ -96,6 +97,43 @@ const N_VERDE: Cor = ['verde', 'verde', '#7CCB8E', '#FFFFFF'];
 const N_BRANCO: Cor = ['branco', 'branco', '#F6F3FA', '#F7A6B8'];
 const N_MAD: Cor = ['madeira', 'de madeira', '#D59A63', '#FFE7C2'];
 const N_CORAL: Cor = ['coral', 'coral', '#F28C74', '#FFFFFF'];
+/** Coleção "Casa" (components/casa), feita do zero no estilo dos quartos ilustrados: cada cor é um item. */
+function casa(base: string, nome: string, kind: ItemKind, price: number, lista: Cor[], extra: Partial<Item> = {}): Item[] {
+  return lista.map(([suf, cor, c1, c2]) => W(`c-${base}-${suf}`, cor ? `${nome} ${cor}` : nome, kind, price, { svg: `c-${base}`, c1, c2, ...extra }));
+}
+const C_ROSA: Cor = ['rosa', 'rosa', '#F4A7BE', '#F7D27A'];
+const C_AZUL: Cor = ['azul', 'azul', '#8FC7E6', '#FFFFFF'];
+const C_SALVIA: Cor = ['salvia', 'verde-sálvia', '#A8D5A2', '#F4A7BE'];
+const C_LILAS: Cor = ['lilas', 'lilás', '#C9B5EC', '#F7D27A'];
+const C_CREME: Cor = ['creme', 'creme', '#F5E6CC', '#F4A7BE'];
+const C_MAD: Cor = ['madeira', 'de madeira', '#D9A066', '#F4A7BE'];
+const C_BRANCO: Cor = ['branco', 'branco', '#F7F3EE', '#F4A7BE'];
+export const CASA_ITEMS: Item[] = [
+  ...casa('penteadeira', 'Penteadeira', 'movel', 120, [C_ROSA, C_BRANCO, C_LILAS]),
+  ...casa('espelho', 'Espelho de pé', 'movel', 60, [['dourado', 'dourado', '#F2C46B', '#FFFFFF'], C_ROSA, C_MAD]),
+  ...casa('pufe', 'Pufe', 'movel', 40, [C_ROSA, C_SALVIA, C_LILAS, C_AZUL]),
+  ...casa('banquinho', 'Banquinho', 'movel', 25, [C_MAD, C_ROSA]),
+  ...casa('mesa-centro', 'Mesinha de centro', 'movel', 60, [C_MAD, C_BRANCO, C_ROSA]),
+  ...casa('escrivaninha', 'Escrivaninha', 'movel', 110, [C_BRANCO, C_MAD, C_ROSA]),
+  ...casa('rack-tv', 'TV com rack', 'movel', 130, [C_MAD, C_BRANCO, C_SALVIA], { level: 2 }),
+  ...casa('piano', 'Piano', 'movel', 180, [['preto', 'preto', '#4A3F55', '#F4A7BE'], C_BRANCO, C_MAD], { level: 3 }),
+  ...casa('lareira', 'Lareira', 'movel', 160, [['tijolo', 'de tijolinho', '#E39A86', '#F4A7BE'], ['branca', 'branca', '#EDE6F0', '#8ED1E8'], ['rosa', 'rosa', '#F4B6C6', '#F7D27A']], { level: 2 }),
+  ...casa('pendente', 'Luminária pendente', 'decor', 40, [['branca', 'branca', '#FFFFFF', '#FFFFFF'], C_ROSA, C_SALVIA]),
+  ...casa('cabideiro', 'Cabideiro com casaquinho', 'movel', 55, [C_ROSA, C_AZUL, C_LILAS]),
+  ...casa('vaso-flores', 'Vaso de tulipas', 'decor', 30, [['vidro', 'de vidro', '#CFE9F5', '#F49BB0'], ['branco', 'branco', '#FFFFFF', '#F7C65E'], C_ROSA]),
+  ...casa('planta-pendurada', 'Planta pendurada', 'decor', 45, [['terracota', 'em vaso terracota', '#E9A27A', '#FFFFFF'], ['branca', 'em vaso branco', '#FFFFFF', '#FFFFFF'], ['rosa', 'em vaso rosa', '#F4A7BE', '#FFFFFF']]),
+  ...casa('quadro-coracao', 'Quadro de coração', 'decor', 35, [['madeira', 'de madeira', '#D9A066', '#F49BB0'], ['rosa', 'rosa', '#F4A7BE', '#E9857A'], ['branco', 'branco', '#FFFFFF', '#F49BB0']]),
+  ...casa('galeria', 'Parede de quadrinhos', 'decor', 90, [['madeira', 'de madeira', '#D9A066', '#F49BB0'], ['vermelha', 'vermelha', '#D9645A', '#F7C65E'], ['rosa', 'rosa', '#F4A7BE', '#8ED1E8'], ['branca', 'branca', '#FFFFFF', '#F49BB0']]),
+  ...casa('porta', 'Porta', 'decor', 70, [C_MAD, ['azul', 'azul', '#4F79C9', '#F2C46B'], ['rosa', 'rosa', '#F4A7BE', '#FFFFFF'], ['verde', 'verde', '#8CC59A', '#F2C46B']]),
+  ...casa('tapete-redondo', 'Tapete redondo', 'movel', 60, [C_ROSA, ['azul', 'azul', '#8FC7E6', '#F7D27A'], C_SALVIA]),
+  ...casa('torre', 'Torre de brincar', 'brinquedo', 120, [C_ROSA, C_SALVIA, C_AZUL]),
+  ...casa('ursinho', 'Ursinho de pelúcia', 'decor', 40, [['caramelo', 'caramelo', '#D9A066', '#F49BB0'], ['rosa', 'rosa', '#F4B6C6', '#8ED1E8'], ['branco', 'branco', '#F5EDE4', '#F49BB0']]),
+  ...casa('cesto', 'Cesto de novelos', 'decor', 35, [['rosa', '', '#F4A7BE', '#8ED1E8']]),
+  ...casa('caixa', 'Caixa de papelão com caneca', 'decor', 20, [['papelao', '', '#C9945C', '#FFFFFF']]),
+  ...casa('geladeira', 'Geladeira retrô', 'movel', 120, [['menta', 'menta', '#A8DCCB', '#F4A7BE'], C_ROSA, C_CREME], { level: 2 }),
+  ...casa('fogao', 'Fogão com panelinha', 'movel', 110, [C_CREME, ['menta', 'menta', '#A8DCCB', '#E9857A'], C_ROSA], { level: 2 }),
+  ...casa('aquario', 'Aquário com peixinhos', 'movel', 150, [C_MAD, C_BRANCO, C_ROSA], { level: 3 }),
+];
 const fem = (c: Cor): Cor => [c[0], c[1].replace(/o$/, 'a'), c[2], c[3]];
 export const NOVO_ITEMS: Item[] = [
   ...novos('caminha', 'Caminha', 'movel', 110, 26, [['rosa', 'rosa', '#F49BB0', '#FFE3EA'], ['azul', 'azul', '#6FBEDC', '#E0F4FB'], ['amarelo', 'amarela', '#F2BC45', '#FFF3D1'], ['lilas', 'lilás', '#A08BE8', '#EFEAFF']]),
@@ -118,7 +156,7 @@ export const NOVO_ITEMS: Item[] = [
   ...novos('prateleira', 'Prateleira com plantinha', 'decor', 40, 18, [[N_BRANCO[0], 'branca', '#FFFFFF', '#F28C74'], [N_MAD[0], N_MAD[1], N_MAD[2], '#F7A6B8']]),
   ...novos('estrelinhas', 'Varal de estrelinhas', 'decor', 35, 26, [['amarelo', 'amarelas', '#FFD66B', '#FFFFFF'], ['branco', 'brancas', '#FFFFFF', '#FFFFFF']]),
   ...novos('tapete', 'Tapete oval', 'decor', 40, 46, [[N_AMAR[0], N_AMAR[1], '#F8D46E', '#FFFFFF'], [N_ROSA[0], N_ROSA[1], '#F8B5C4', '#FFFFFF'], [N_LILAS[0], N_LILAS[1], '#B9A9F0', '#FFFFFF'], [N_BRANCO[0], N_BRANCO[1], '#F6F3FA', '#7EC8E3']]),
-  ...novos('tapete-ret', 'Tapete listrado', 'decor', 45, 42, [[N_CORAL[0], N_CORAL[1], N_CORAL[2], '#FFFFFF'], [N_AZUL[0], N_AZUL[1], N_AZUL[2], '#FFFFFF'], [N_VERDE[0], N_VERDE[1], N_VERDE[2], '#FFFFFF']]),
+  ...novos('tapete-ret', 'Tapete estampado', 'decor', 45, 42, [['rosa', 'rosa', '#F4A7BE', '#FFF3E6'], [N_CORAL[0], N_CORAL[1], N_CORAL[2], '#FFFFFF'], [N_AZUL[0], N_AZUL[1], N_AZUL[2], '#FFFFFF'], [N_VERDE[0], N_VERDE[1], N_VERDE[2], '#FFFFFF']]),
   ...novos('tigelas', 'Potinhos de água e ração', 'brinquedo', 25, 15, [['rosa', '', '#F7A6B8', '#FFFFFF'], ['azul', '(azul)', '#7EC8E3', '#F6C453']]),
   ...novos('bola', 'Bolinha', 'brinquedo', 15, 6, [['amarelo', 'amarela', '#F6C453', '#FFFFFF'], ['vermelho', 'vermelha', '#F06E6E', '#FFFFFF'], ['azul', 'azul', '#7EC8E3', '#FFFFFF']]),
   ...novos('casinha', 'Casinha de cachorro', 'movel', 100, 26, [['vermelho', 'vermelha', '#F28C74', '#FFFFFF'], ['azul', 'azul', '#7EC8E3', '#F6C453'], ['madeira', 'de madeira', '#D59A63', '#7CCB8E']]),
@@ -834,6 +872,7 @@ export const ITEMS: Item[] = [
   W('fx-morcegos', 'Morceguinhos', 'efeito', 70, { base: 'morcegos', c1: '#4B3A78', season: 'halloween' }),
   // Roupas e móveis da coleção nova (feita do zero)
   ...NOVA_ROUPA_ITEMS,
+  ...CASA_ITEMS,
   ...NOVO_ITEMS,
   // Móveis do kit antigo (fora da loja; quem já tem continua usando)
   ...KIT_ITEMS,
@@ -1128,6 +1167,7 @@ export const ITEMS: Item[] = [
   W('espetinho', 'Espetinho de frutas', 'comida', 0, { emoji: '🍢', food: { saciedade: 35, felicidade: 25 }, souvenir: true }),
   W('bolinho', 'Bolinho de aniversário', 'comida', 0, { emoji: '🧁', food: { saciedade: 20, felicidade: 40 }, souvenir: true }),
   // Papéis de parede
+  W('p-rosinha', 'Rosinha listrada', 'parede', 0),
   W('p-azulzinho', 'Azul clarinho', 'parede', 0),
   W('p-menta', 'Menta', 'parede', 0),
   W('p-creme', 'Parede creme', 'parede', 0),
@@ -1147,6 +1187,7 @@ export const ITEMS: Item[] = [
   W('p-girassois', 'Amarelo girassol', 'parede', 45),
   W('p-galaxia', 'Roxo galáxia', 'parede', 80, { plus: true }),
   // Pisos
+  W('f-pervinca', 'Lilás pervinca', 'piso', 0),
   W('f-creme', 'Piso creme', 'piso', 0),
   W('f-pistache', 'Verde pistache', 'piso', 0),
   W('f-madeira', 'Madeira', 'piso', 0),
@@ -1167,7 +1208,19 @@ export const ITEMS: Item[] = [
 export const PAINTED_ROUPAS = new Set(['moletom-urso', 'jardineira', 'sueter-trancas', 'capa-chuva', 'pijama-lua', 'vestido-flores', 'jaqueta-college', 'camisa-havaiana', 'colete-explorador', 'sueter-natal', 'cardiga-perolas', 'macacao-dino', 'jaleco-chef', 'marinheiro-roupa', 'jaqueta-rock']);
 /** Móveis desenhados: só a coleção nova está à venda (os antigos saíram da loja; quem já tem continua usando).
  *  Os objetinhos (bolo, violão, balão…) continuam. As roupas antigas continuam à venda junto com as novas. */
-for (const i of ITEMS) if ((i.kind === 'movel' || i.kind === 'decor' || i.kind === 'brinquedo') && i.svg && !i.svg.startsWith('n-') && !i.souvenir && !i.chestOnly) i.souvenir = true;
+for (const i of ITEMS) if ((i.kind === 'movel' || i.kind === 'decor' || i.kind === 'brinquedo') && i.svg && !/^[nc]-/.test(i.svg) && !i.souvenir && !i.chestOnly) i.souvenir = true;
+/** Coleção "Casa": os itens que eram emoji ganham o desenho novo, e todo móvel com desenho novo fica na
+ *  largura do seu tipo (as peças ficam na proporção certa entre si). */
+for (const i of ITEMS) {
+  if (!i.svg && CASA_EMOJI[i.id] && (i.kind === 'movel' || i.kind === 'decor' || i.kind === 'brinquedo')) {
+    const [k, c1, c2] = CASA_EMOJI[i.id];
+    i.svg = `c-${k}`;
+    i.c1 = c1;
+    i.c2 = c2;
+  }
+  const k = casaKeyOf(i.svg);
+  if (k && CASA_SIZE[k]) i.size = CASA_SIZE[k];
+}
 /** Peça que saiu da loja (ainda vale para quem já tem). As roupas antigas voltaram: nenhuma peça de vestir está fora. */
 export const retired = (id: string) => REMOVED_WEAR.has(id);
 

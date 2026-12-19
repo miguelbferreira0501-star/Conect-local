@@ -8,6 +8,8 @@ import { FLOOR_TONE, Furniture, Garland, WALLPAPER_CSS } from './Furniture';
 import { Glyph } from './art';
 import { KIT_PLACE } from './room/kit';
 import { NOVO_PLACE } from './novo/moveis';
+import { casaPlace } from './casa';
+import { casaKeyOf } from '../data/casa';
 import { RoomWindow } from './room/RoomWindow';
 import { ILUSTRA } from '../lib/ilustra';
 import { trimOf, WALL_H } from './room/theme';
@@ -42,6 +44,9 @@ interface Props {
 export type UseKind = 'deitar' | 'banho' | 'sentar' | 'correr' | 'balancar';
 /** O que o Lumbi faz em cada móvel. */
 export function useKindOf(itemId: string, svg?: string): UseKind | null {
+  const ck = casaKeyOf(svg);
+  if (ck === 'banheira') return 'banho';
+  if (ck === 'cama' || ck === 'caminha') return 'deitar';
   if (svg === 'n-banheira' || svg === 'k-banheira' || svg === 'k-lua-banheira' || svg === 'k-inv-banheira') return 'banho';
   if (svg === 'n-cama' || svg === 'n-caminha' || svg === 'k-cama' || svg === 'k-lua-cama' || svg === 'k-cama-dossel' || svg === 'k-inv-cama-pinguim' || svg === 'k-jar-cama-cogumelo' || svg === 'k-almofada' || svg === 'caminha' || /^cama/.test(itemId)) return 'deitar';
   if (svg === 'k-rodinha' || svg === 'k-lua-rodinha' || svg === 'rodinha') return 'correr';
@@ -55,7 +60,7 @@ const FLAT = /^tapete/;
 
 /** Onde a peça está: tapete (deitado no chão), parede (pendurado) ou chão (em pé, com sombra). */
 export function placeOf(itemId: string, svg: string | undefined, y: number): 'tapete' | 'parede' | 'chao' {
-  const kit = (svg ? (NOVO_PLACE[svg] ?? KIT_PLACE[svg]) : undefined) ?? PAINT_PLACE[itemId];
+  const kit = (svg ? (casaPlace(svg) ?? NOVO_PLACE[svg] ?? KIT_PLACE[svg]) : undefined) ?? PAINT_PLACE[itemId];
   if (kit === 'tapete' || FLAT.test(itemId)) return 'tapete';
   if (kit === 'parede') return 'parede';
   return y < WALL_H - 4 ? 'parede' : 'chao';
@@ -100,14 +105,16 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
       ) : (
         <>
           {/* Parede */}
-          <div data-room-bg="1" className="absolute inset-x-0 top-0" style={{ height: `${WALL_H}%`, background: WALLPAPER_CSS[house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} />
+          {/* papel de parede com listrinhas suaves (como os quartos ilustrados) e o rodapé em cima do chão */}
+          <div data-room-bg="1" className="room-wall" style={{ height: `${WALL_H}%`, backgroundColor: WALLPAPER_CSS[house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} />
           <div className="room-window" aria-hidden="true">
             <RoomWindow trim={trim} period={period} lunar={house.wallpaper === 'p-lua' || house.floor === 'f-lua'} />
           </div>
-          {/* Chão liso de uma cor só, com a beirada de trás numa curva suave (sem perspectiva nem textura) */}
+          {/* Chão liso de uma cor só, com a beirada de trás reta (encontra a parede no rodapé) */}
           <svg data-room-bg="1" className="room-floor-new" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ top: `${WALL_H - 4}%`, height: `${104 - WALL_H}%` }}>
-            <path data-room-bg="1" d="M0 11.4 Q50 -6.8 100 11.4 V100 H0 Z" fill={FLOOR_TONE[house.floor] ?? FLOOR_TONE['f-madeira']} />
+            <path data-room-bg="1" d="M0 9.1 H100 V100 H0 Z" fill={FLOOR_TONE[house.floor] ?? FLOOR_TONE['f-madeira']} />
           </svg>
+          <div data-room-bg="1" className="room-baseboard" style={{ top: `${WALL_H - 2.2}%`, background: trim.wainscot ?? '#FFFFFF' }} />
           {/* luminária do teto e o cone de luz macio que ela joga no cômodo */}
           <div className="room-cone" aria-hidden="true" />
           <svg className="room-lamp" viewBox="0 0 40 60" aria-hidden="true">

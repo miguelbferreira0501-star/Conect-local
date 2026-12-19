@@ -3,7 +3,7 @@ import { MoonTeaser } from '../components/MoonTeaser';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PetView } from '../components/Hamster';
 import { ChevronRight, Flame, Mail, Plus } from 'lucide-react';
-import { StickerChat, StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
+import { StickerChat, StickerClothes, StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
 import { FriendsBanner } from '../components/FriendsBanner';
 import { WidgetTip } from '../components/WidgetTip';
@@ -382,6 +382,13 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
               >
                 <span className="stk">
                   <StickerChat size={30} />
+                </span>
+              </button>
+            )}
+            {onBag && (
+              <button className="stk-btn" onClick={onBag} aria-label={`Roupinhas do ${s.pet.name}`}>
+                <span className="stk">
+                  <StickerClothes size={30} />
                 </span>
               </button>
             )}
