@@ -124,13 +124,15 @@ export interface HamsterProps {
 const EYE = { l: 69.2, r: 126.2, y: 62.6, rx: 7, ry: 9.8 };
 /** Tamanho de cada olho: o da esquerda (o mais longe) é um pouco mais estreito, como na arte. */
 const EYE_SZ = [
-  { rx: 7.2, ry: 9.8 },
-  { rx: 7.2, ry: 9.8 },
+  { rx: 6.5, ry: 9.8 },
+  { rx: 7.5, ry: 9.9 },
 ] as const;
 const FACE_CX = 97.7;
-/** Rostinho na cabeça de três-quartos: de frente, no meio da cabeça, olhando para quem usa o app. */
+/** Rostinho na cabeça de três-quartos: vai para o lado da virada do corpo, olhando para onde ele está virado. */
 export const FACE_3Q =
-  "translate(95.5 64.5) scale(0.88) translate(-97.7 -62.6)";
+  "translate(87 64.6) scale(0.875) translate(-97.7 -62.6)";
+/** Focinho e boca ficam um pouco mais para o lado da virada (três-quartos). */
+const MOUTH_3Q = "translate(-3 0.6)";
 /** Leva chapéus e capuzes (feitos para a cabeça antiga) para a cabeça nova. */
 const HEAD_3Q = "translate(40.1 12.4) scale(0.96) translate(-39.7 -11.7)";
 /** Leva as roupas (feitas para o corpo antigo, mais à esquerda) para o corpo novo. */
@@ -220,7 +222,7 @@ const GEO_3Q: DogGeo = {
   face: FACE_3Q,
   head: HEAD_3Q,
   body: BODY_3Q,
-  mouth: NO_T,
+  mouth: MOUTH_3Q,
   piv: PIV,
   skirt: SKIRT,
   sleeve: SLEEVE,
@@ -228,8 +230,8 @@ const GEO_3Q: DogGeo = {
   headBox: HEAD,
   eyes: EYE_SZ,
   cheeks: [
-    { cx: 57.5, cy: 76.5, rx: 13.2, ry: 14 },
-    { cx: 137.9, cy: 76.5, rx: 13.2, ry: 14 },
+    { cx: 55, cy: 77, rx: 11.6, ry: 13.6 },
+    { cx: 140, cy: 77, rx: 13.6, ry: 14.2 },
   ],
 };
 /** De frente: o desenho de antes (sem contorno), com o rostinho no meio e as duas orelhas na frente. */
@@ -716,6 +718,19 @@ export function Hamster({
         <clipPath id={`ch${uid}`}>
           <path d={dress ? HEM_DRESS : HEM_TOP} />
         </clipPath>
+        {/* vestido: só o contorno de fora (corpo + saia juntos), sem as perninhas aparecendo por dentro da saia */}
+        {dress && (
+          <>
+            <mask id={`ms${uid}`} maskUnits="userSpaceOnUse" x="-50" y="-50" width="300" height="300">
+              <rect x="-50" y="-50" width="300" height="300" fill="#fff" />
+              <path d={B.skirt} fill="#000" />
+            </mask>
+            <mask id={`mb${uid}`} maskUnits="userSpaceOnUse" x="-50" y="-50" width="300" height="300">
+              <rect x="-50" y="-50" width="300" height="300" fill="#fff" />
+              <path d={B.vec.corpo.fill} fill="#000" />
+            </mask>
+          </>
+        )}
         <clipPath id={`hd${uid}`}>
           <path d={G.vec.cabeca.fill} />
         </clipPath>
@@ -864,6 +879,7 @@ export function Hamster({
                   fill="none"
                   stroke={seam ?? garment}
                   strokeWidth="4.4"
+                  mask={dress ? `url(#ms${uid})` : undefined}
                 />
                 {dress && (
                   <path
@@ -871,6 +887,7 @@ export function Hamster({
                     fill="none"
                     stroke={seam ?? garment}
                     strokeWidth="4.4"
+                    mask={`url(#mb${uid})`}
                   />
                 )}
               </g>

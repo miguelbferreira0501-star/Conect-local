@@ -682,11 +682,10 @@ export function NovaHat({ base, c1, c2 }: { base: string; c1: string; c2: string
         </g>
       );
     case 'n-fedora':
-      // chapéu fedora: copa com o vinco no meio, faixa (c2) e aba larga
+      // chapéu fedora: copa reta em cima (cantinhos arredondados), faixa (c2) e aba larga
       return (
         <g>
-          <path d="M70 46 C69 30 74 17 86 17 Q94 17 100 23 Q106 17 114 17 C126 17 131 30 130 46 Z" fill={c1} />
-          <path d="M100 24 Q99 32 100 38" stroke={dk(c1, 0.12)} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+          <path d="M70 46 L72.5 24 Q73.5 18 80 18 H120 Q126.5 18 127.5 24 L130 46 Z" fill={c1} />
           <rect x="69.5" y="36" width="61" height="9" fill={c2} />
           <path d="M48 52 Q54 42 100 42 Q146 42 152 52 Q148 57 100 54 Q52 57 48 52 Z" fill={dk(c1, 0.07)} />
           <path d="M80 22 Q76 28 76 34" stroke={WHITE} strokeWidth="2.6" fill="none" strokeLinecap="round" opacity="0.35" />
@@ -727,7 +726,6 @@ export function NovaGlasses({ base, c1, c2 }: { base: string; c1: string; c2: st
           <circle cx="75" cy="80" r="15" fill={WHITE} fillOpacity="0.18" />
           <circle cx="125" cy="80" r="15" fill={WHITE} fillOpacity="0.18" />
           <path d="M90 79 Q100 73 110 79" />
-          <path d="M60 79 L53 80 M140 79 L147 80" strokeLinecap="round" />
         </g>
       );
     case 'n-coracao': {
@@ -747,7 +745,6 @@ export function NovaGlasses({ base, c1, c2 }: { base: string; c1: string; c2: st
           <rect x="58" y="69" width="34" height="25" rx="7" fill={WHITE} fillOpacity="0.2" />
           <rect x="108" y="69" width="34" height="25" rx="7" fill={WHITE} fillOpacity="0.2" />
           <path d="M92 77 Q100 73 108 77" />
-          <path d="M58 76 L51 75 M142 76 L150 75" strokeLinecap="round" />
         </g>
       );
     case 'n-estrela': {
@@ -906,8 +903,8 @@ function itemColors(id: string | null, set: Set<string>) {
   return { base, c1: it?.c1 ?? '#2B2224', c2: it?.c2 ?? WHITE };
 }
 
-/** Óculos de lado: a lente fica na frente do olho, vista quase de quina (fininha), e a haste vai para trás até a
- *  orelha. Óculos antigos não aparecem de perfil. */
+/** Óculos de lado: a lente fica na frente do olho, vista quase de quina (fininha), sem haste (ela não aparece por
+ *  cima da orelha). Óculos antigos não aparecem de perfil. */
 export function NovaGlassesSide({ id }: { id: string | null }) {
   const v = itemColors(id, NOVO_OCULOS);
   if (!v) return null;
@@ -933,8 +930,6 @@ export function NovaGlassesSide({ id }: { id: string | null }) {
       {/* lente de lá (atrás do focinho, quase toda escondida pela perspectiva) e a ponte por cima do nariz */}
       {lente(25, 58, 0.3, 0.86, 'la')}
       <path d="M28 55 Q35 51 43 55" stroke={c1} strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      {/* haste: da lente de cá até a orelha */}
-      <path d="M52 54 Q69 50 85 51" stroke={c1} strokeWidth="2.6" fill="none" strokeLinecap="round" />
       {lente(48, 59, 0.55, 1, 'ca')}
     </g>
   );
@@ -1089,10 +1084,10 @@ export function NovaHatSide({ id }: { id: string | null }) {
         </g>
       );
     case 'n-fedora':
-      // fedora de lado: copa com o vinco, faixa e a aba larga passando por cima da raiz da orelha
+      // fedora de lado: copa reta em cima, faixa e a aba larga passando por cima da raiz da orelha
       return (
         <g>
-          <path d="M28 36 C24 6 46 -8 74 -6 Q90 -5 104 2 C120 10 124 24 122 32 Z" fill={c1} />
+          <path d="M28 36 L32 4 Q33 -2 40 -2 H108 Q115 -2 116 4 L122 32 Z" fill={c1} />
           <path d="M27 26 Q74 16 123 22 L123 31 Q74 26 28 36 Z" fill={c2} />
           <path d="M4 42 Q60 26 142 28 Q150 32 144 37 Q74 34 12 50 Q2 48 4 42 Z" fill={dk(c1, 0.07)} />
         </g>

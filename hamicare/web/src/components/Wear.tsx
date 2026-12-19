@@ -452,7 +452,7 @@ export function Hat({ id, geo }: { id: string | null; geo: Geo }) {
 
 /**
  * Óculos que encaixam nos olhos do Lumbi (olhos em 100 ± ex): armação fina, lente com brilho,
- * ponte curvinha e hastes que vão até a lateral da cabeça.
+ * ponte curvinha (sem hastes, que ficariam por cima das orelhas).
  */
 export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number; ex?: number }) {
   const nv = nova(id, NOVO_OCULOS);
@@ -467,7 +467,8 @@ export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number
   const y = eyeY;
   // brilho diagonal da lente
   const shine = (x: number, r: number) => <path d={`M${x - r * 0.55} ${y - r * 0.1} L${x - r * 0.05} ${y - r * 0.6}`} stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" opacity="0.7" />;
-  const temples = (col: string, r: number) => <path d={`M${L - r} ${y - 3} Q${L - r - 7} ${y - 5} ${L - r - 12} ${y - 2} M${R + r} ${y - 3} Q${R + r + 7} ${y - 5} ${R + r + 12} ${y - 2}`} stroke={col} strokeWidth="2.4" strokeLinecap="round" fill="none" />;
+  // sem hastes: elas ficavam por cima das orelhas
+  const temples = (_col: string, _r: number) => null;
   const bridge = (col: string, r: number, w = 2.4) => <path d={`M${L + r - 1} ${y - 2} Q100 ${y - 8} ${R - r + 1} ${y - 2}`} stroke={col} strokeWidth={w} strokeLinecap="round" fill="none" />;
   switch (base) {
     case 'redondos': {

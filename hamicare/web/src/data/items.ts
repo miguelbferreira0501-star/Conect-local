@@ -213,7 +213,7 @@ export const NOVA_ROUPA_ITEMS: Item[] = [
   W('n-coracao', 'Óculos de coração', 'oculos', 55, { base: 'n-coracao', c1: '#F06E8E', c2: '#FFB3CF' }),
   W('n-estrela', 'Óculos de estrela', 'oculos', 55, { base: 'n-estrela', c1: '#F6C445', c2: '#FFE9A3' }),
   ...vestir('n-quadrado', 'Óculos quadrado', 'oculos', 55, [['preto', 'preto', '#2E2A30', '#FFFFFF'], ['marrom', 'marrom', '#9A5B3A', '#FFFFFF'], ['vermelho', 'vermelho', '#E8504A', '#FFFFFF'], ['turquesa', 'turquesa', '#5FC8D2', '#FFFFFF'], ['rosa', 'rosa', '#EE7FC0', '#FFFFFF'], ['roxo', 'roxo', '#9E86E0', '#FFFFFF']]),
-  ...vestir('n-cachecol', 'Cachecol', 'acessorio', 45, [['vermelho', 'vermelho', '#E8606A', '#FFFFFF'], ['azul', 'azul', '#7EB6E8', '#FFFFFF'], ['natal', 'natalino', '#D9474F', '#3E9E6A']]),
+  ...vestir('n-cachecol', 'Cachecol', 'acessorio', 45, [['vermelho', 'vermelho', '#E8606A', '#FFFFFF'], ['azul', 'azul', '#7EB6E8', '#FFFFFF'], ['natal', 'natalino', '#FFF6E8', '#3E9E6A']]),
   ...vestir('n-bandana', 'Bandana', 'acessorio', 35, [['vermelha', 'vermelha', '#E8606A', '#FFFFFF'], ['azul', 'azul', '#5E7FB8', '#FFFFFF']]),
   ...vestir('n-gravata', 'Gravata-borboleta', 'acessorio', 35, [['vermelha', 'vermelha', '#E8606A', '#FFFFFF'], ['preta', 'preta', '#3E3A4A', '#FFFFFF']]),
   ...vestir('n-sininho', 'Coleira de sininho', 'acessorio', 40, [['vermelha', 'vermelha', '#D9474F', '#F6C445'], ['verde', 'verde', '#3E9E6A', '#F6C445']]),
@@ -684,7 +684,8 @@ export const ITEMS: Item[] = [
   W('capa', 'Capa de herói', 'roupa', 70, { plus: true }),
   W('pijama', 'Pijama de estrelas', 'roupa', 50, { level: 4 }),
   // Acessórios
-  W('cachecol', 'Cachecol', 'acessorio', 30),
+  // cachecol antigo (com a pontinha branca pendurada) saiu da loja; quem já tem continua usando
+  W('cachecol', 'Cachecol', 'acessorio', 30, { souvenir: true }),
   W('gravata', 'Gravata-borboleta', 'acessorio', 20),
   W('mochila', 'Mochilinha', 'acessorio', 40, { level: 2 }),
   W('medalha', 'Medalha de ouro', 'acessorio', 90, { level: 6 }),
@@ -756,9 +757,6 @@ export const ITEMS: Item[] = [
   W('fantasia-gato-laranja', 'Fantasia de gatinho laranja', 'roupa', 110, { base: 'fantasia-gato', c1: '#FFB066', c2: '#FFF1DE' }),
   W('fantasia-gato-preto', 'Fantasia de gatinho preto', 'roupa', 110, { base: 'fantasia-gato', c1: '#4A4452', c2: '#FFFFFF', level: 3 }),
   W('fantasia-sapo', 'Fantasia de sapinho', 'roupa', 110, { base: 'fantasia-sapo', c1: '#7BD389', c2: '#E8F7C8' }),
-  W('fantasia-dino-verde', 'Fantasia de dinossauro', 'roupa', 130, { base: 'fantasia-dino', c1: '#6CC48C', c2: '#FFE27A', level: 2 }),
-  // fantasias roxas de dinossauro e dragão saíram da loja (quem já tem continua com elas)
-  W('fantasia-dino-roxo', 'Fantasia de dinossauro roxo', 'roupa', 130, { base: 'fantasia-dino', c1: '#A57CF0', c2: '#FFD6E4', level: 4, souvenir: true }),
   W('fantasia-pintinho', 'Fantasia de pintinho', 'roupa', 100, { base: 'fantasia-pintinho', c1: '#FFE066', c2: '#FFF5C2' }),
   W('fantasia-pinguim', 'Fantasia de pinguim', 'roupa', 120, { base: 'fantasia-pinguim', c1: '#3A3440', c2: '#FFFFFF', level: 3 }),
   W('fantasia-unicornio', 'Fantasia de unicórnio', 'roupa', 160, { base: 'fantasia-unicornio', c1: '#FFFFFF', c2: '#FF9FC2', plus: true }),
@@ -808,7 +806,7 @@ export const ITEMS: Item[] = [
   W('estrelado-noite', 'Vestido noite estrelada', 'roupa', 110, { base: 'estrelado', c1: '#3D4F9E', c2: '#FFE27A', plus: true }),
 
   // ---------- Acessórios ----------
-  ...cores('cachecol', 'Cachecol', 'acessorio', 30, ['azul', 'verde', 'amarelo', 'rosa']),
+  ...cores('cachecol', 'Cachecol', 'acessorio', 30, ['azul', 'verde', 'amarelo', 'rosa'], { extra: { souvenir: true } }),
   ...cores('gravata', 'Gravata-borboleta', 'acessorio', 20, ['vermelho', 'rosa', 'preto', 'amarelo'], { fem: true }),
   ...cores('mochila', 'Mochilinha', 'acessorio', 40, ['rosa', 'azul', 'verde'], { fem: true, extra: { level: 2 } }),
   ...cores('lenco', 'Lenço no pescoço', 'acessorio', 25, ['vermelho', 'azul', 'rosa', 'amarelo']),
@@ -818,7 +816,6 @@ export const ITEMS: Item[] = [
   W('colar-perolas', 'Colar de pérolas', 'acessorio', 60, { base: 'colar-perolas', c1: '#FFFFFF', c2: '#E8E2F0', level: 3 }),
   W('colar-flores', 'Colar de flores', 'acessorio', 40, { base: 'colar-flores', c1: '#FF86AC', c2: '#FFD34D' }),
   W('broche', 'Broche de coração', 'acessorio', 25, { base: 'broche', c1: '#FF5E7E', c2: '#E2416A' }),
-  W('asas-fada', 'Asas de fada', 'acessorio', 110, { base: 'asas-fada', c1: '#BFE3FF', c2: '#E6D2FF', plus: true }),
   W('asas-borboleta', 'Asas de borboleta', 'acessorio', 80, { base: 'asas-borboleta', c1: '#FF9A4D', c2: '#2B2224', level: 4 }),
 
   // Colares com pingente
@@ -977,18 +974,15 @@ export const ITEMS: Item[] = [
   W('camisa-havaiana', 'Camisa havaiana', 'roupa', 50, { base: 'camisa-praia', c1: '#F29A45', c2: '#FFE27A' }),
   W('colete-explorador', 'Colete de explorador', 'roupa', 55, { base: 'colete-obra', c1: '#C9A56B', c2: '#6E8F55' }),
   W('cardiga-perolas', 'Cardigã de pérolas', 'roupa', 60, { base: 'sueter', c1: '#D7B6E6', c2: '#FFFFFF' }),
-  W('macacao-dino', 'Macacão de dinossauro', 'roupa', 80, { base: 'fantasia-dino', c1: '#8FC46A', c2: '#F6E7A8' }),
   W('jaleco-chef', 'Dólmã de chef com lenço', 'roupa', 55, { base: 'dolma', c1: '#FAF7F2', c2: '#F0525F' }),
   W('marinheiro-roupa', 'Roupa de marinheiro', 'roupa', 60, { base: 'marinheiro', c1: '#F7F8FC', c2: '#3B5BA8' }),
   W('jaqueta-rock', 'Jaqueta rockeira', 'roupa', 80, { base: 'jaqueta', c1: '#2E2A30', c2: '#C9CED8', level: 2 }),
-  W('capuz-dino', 'Capuz de dinossauro', 'chapeu', 45, { base: 'capuz-dino', c1: '#8FC46A', c2: '#F6E7A8' }),
   W('chapeu-marinheiro', 'Chapéu de marinheiro', 'chapeu', 30, { base: 'marinheiro', c1: '#FFFFFF', c2: '#3B5BA8' }),
   W('gorro-gatinho', 'Gorro de gatinho', 'chapeu', 40, { base: 'gorro-gato', c1: '#B9A3F0', c2: '#9479DB' }),
   W('boina-pintor', 'Boina de pintor', 'chapeu', 30, { base: 'boina', c1: '#B9A3F0', c2: '#9479DB' }),
   W('chapeu-palha', 'Chapéu de palha com flor', 'chapeu', 40, { base: 'palha', c1: '#F2CD7A', c2: '#F0525F' }),
   W('coroa-flores', 'Coroa de flores', 'chapeu', 35, { base: 'coroa-flores', c1: '#FF8FB4', c2: '#FFD34D' }),
   W('oculos-dourados', 'Óculos redondos dourados', 'oculos', 35, { base: 'redondos', c1: '#D9A93A', c2: '#B8862A' }),
-  W('cachecol-listrado', 'Cachecol listrado', 'acessorio', 30, { base: 'cachecol', c1: '#E5484D', c2: '#FFFFFF' }),
   // Exclusivos das arenas (vêm de presente ao abrir cada arena; não estão à venda)
   ...arenaItems(2, 'raro', [
     ['flor-encantada', 'Flor encantada', 'chapeu', { base: 'flor', c1: '#FF8FC7', c2: '#FFD34D' }],
@@ -1217,7 +1211,7 @@ export const ITEMS: Item[] = [
 ];
 
 /** Roupas da coleção da loja (as antigas saíram da loja; quem já tem continua usando). */
-export const PAINTED_ROUPAS = new Set(['moletom-urso', 'jardineira', 'sueter-trancas', 'capa-chuva', 'pijama-lua', 'vestido-flores', 'jaqueta-college', 'camisa-havaiana', 'colete-explorador', 'sueter-natal', 'cardiga-perolas', 'macacao-dino', 'jaleco-chef', 'marinheiro-roupa', 'jaqueta-rock']);
+export const PAINTED_ROUPAS = new Set(['moletom-urso', 'jardineira', 'sueter-trancas', 'capa-chuva', 'pijama-lua', 'vestido-flores', 'jaqueta-college', 'camisa-havaiana', 'colete-explorador', 'sueter-natal', 'cardiga-perolas', 'jaleco-chef', 'marinheiro-roupa', 'jaqueta-rock']);
 /** Móveis desenhados: só a coleção nova está à venda (os antigos saíram da loja; quem já tem continua usando).
  *  Os objetinhos (bolo, violão, balão…) continuam. As roupas antigas continuam à venda junto com as novas. */
 for (const i of ITEMS) if ((i.kind === 'movel' || i.kind === 'decor' || i.kind === 'brinquedo') && i.svg && !/^[nc]-/.test(i.svg) && !i.souvenir && !i.chestOnly) i.souvenir = true;
@@ -1237,7 +1231,7 @@ for (const i of ITEMS) {
 export const retired = (id: string) => REMOVED_WEAR.has(id);
 
 /** Peças tiradas do app: somem do guarda-roupa e dos looks de quem tinha. */
-export const REMOVED_WEAR = new Set(['capacete', 'capacete-estelar', 'chapeu-cogumelo-rosa', 'asas-anjo', 'm-guarda-chuva']);
+export const REMOVED_WEAR = new Set(['capacete', 'capacete-estelar', 'chapeu-cogumelo-rosa', 'asas-anjo', 'm-guarda-chuva', 'asas-fada', 'fantasia-dino-verde', 'fantasia-dino-roxo', 'macacao-dino', 'capuz-dino', 'cachecol-listrado']);
 
 export const itemById = (id: string | null | undefined) => ITEMS.find((i) => i.id === id);
 
@@ -1266,7 +1260,7 @@ export interface Look {
 }
 export const LOOKS: Look[] = [
   // coleção nova (feita do zero)
-  { id: 'n-friozinho', name: 'Friozinho', emoji: '🧣', items: ['n-gorro-azul', 'n-sueter-vermelho', 'n-cachecol-vermelho'] },
+  { id: 'n-friozinho', name: 'Friozinho', emoji: '🧣', items: ['n-gorro-azul', 'n-sueter-vermelho', 'n-cachecol-azul'] },
   { id: 'n-parque', name: 'Passeio no parque', emoji: '🌳', items: ['n-bone-azul', 'n-polo-verde', 'n-bandana-azul'] },
   { id: 'n-arrumado', name: 'Todo arrumado', emoji: '🎀', items: ['n-colete-preto', 'n-gravata-vermelha', 'n-redondo-preto'] },
   { id: 'n-chuva', name: 'Dia de chuva', emoji: '💧', items: ['n-balde-amarelo', 'n-capa-chuva-amarela'] },
@@ -1278,22 +1272,21 @@ export const LOOKS: Look[] = [
   { id: 'n-raposinha', name: 'Raposinha', emoji: '🐶', items: ['n-raposa', 'n-coleira-vermelha'] },
   { id: 'n-ursinho', name: 'Ursinho', emoji: '🧸', items: ['n-urso', 'n-gravata-vermelha'] },
   { id: 'n-realeza', name: 'Realeza', emoji: '👑', items: ['n-coroa', 'n-colete-azul', 'n-gravata-preta'] },
-  { id: 'dino', name: 'Dinossaurinho', emoji: '🐉', items: ['capuz-dino', 'macacao-dino'] },
   { id: 'chef-novo', name: 'Chef de cozinha', emoji: '👩‍🍳', items: ['chef', 'jaleco-chef'] },
   { id: 'marujo', name: 'Marinheiro', emoji: '🌊', items: ['chapeu-marinheiro', 'marinheiro-roupa'] },
   { id: 'rockstar', name: 'Rockstar', emoji: '🎸', items: ['jaqueta-rock', 'oculos-dourados'] },
   { id: 'piquenique', name: 'Piquenique', emoji: '🌼', items: ['chapeu-palha', 'vestido-flores'] },
   { id: 'artista', name: 'Artista', emoji: '🎨', items: ['boina-pintor', 'cardiga-perolas', 'oculos-dourados'] },
-  { id: 'inverno-novo', name: 'Friozinho', emoji: '🧣', items: ['gorro-gatinho', 'sueter-trancas', 'cachecol-listrado'] },
+  { id: 'inverno-novo', name: 'Friozinho', emoji: '🧣', items: ['gorro-gatinho', 'sueter-trancas'] },
   { id: 'praia', name: 'Dia de praia', emoji: '🏖️', items: ['chapeu-sol-amarelo', 'sol', 'florida-azul', 'colar-flores'] },
-  { id: 'inverno', name: 'Inverno quentinho', emoji: '❄️', items: ['gorro-branco', 'cachecol', 'moletom-roxo'] },
+  { id: 'inverno', name: 'Inverno quentinho', emoji: '❄️', items: ['gorro-branco', 'moletom-roxo'] },
   { id: 'atleta', name: 'Atleta', emoji: '🏃', items: ['faixa-rosa', 'regata', 'pochete-preto'] },
   { id: 'abelhinha', name: 'Abelhinha', emoji: '🐝', items: ['antenas', 'abelha', 'fx-flores'] },
   { id: 'estudante', name: 'Estudante', emoji: '📚', items: ['quadrado-preto', 'listrada-azul', 'mochila'] },
   { id: 'rock', name: 'Rockstar', emoji: '🎸', items: ['fone-preto', 'sol', 'jaqueta-preto', 'fx-notas'] },
   { id: 'chef-look', name: 'Chef', emoji: '👩‍🍳', items: ['chef', 'avental', 'lenco-vermelho'] },
   { id: 'gala', name: 'Noite de gala', emoji: '🎩', items: ['cartola', 'monoculo', 'smoking', 'gravata'] },
-  { id: 'fada', name: 'Fadinha', emoji: '🧚', items: ['tiara', 'tutu-lilas', 'asas-fada', 'fx-brilhos'] },
+  { id: 'fada', name: 'Fadinha', emoji: '🧚', items: ['tiara', 'tutu-lilas', 'fx-brilhos'] },
   { id: 'realeza', name: 'Realeza', emoji: '👑', items: ['coroa-rei', 'capa-roxo', 'colar-perolas', 'fx-aura-dourada'] },
   { id: 'espaco', name: 'Astronauta', emoji: '🚀', items: ['astronauta', 'fx-estrelas'] },
   { id: 'formando', name: 'Formatura', emoji: '🎓', items: ['formatura', 'smoking', 'medalha'] },
