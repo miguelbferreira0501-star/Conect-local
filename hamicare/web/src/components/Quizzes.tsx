@@ -1,10 +1,12 @@
-// Quizzes do Bem-estar, na tela desenhada pela dona do app: fundo lilás com nuvens, o Lumbi espiando com o
-// balão "Vamos descobrir mais sobre você?", os cartões de quiz e, no fim, o recadinho "Você merece se conhecer
-// melhor". Durante o quiz, o Lumbi muda de pose a cada pergunta e pula quando você responde.
-import { useEffect, useState } from 'react';
+// Quizzes do Bem-estar: tela clara e adulta, com o Lumbi pequeno no topo, lista de quizzes em cartões com
+// ícone e, durante o quiz, pergunta grande e opções em botões largos. O Lumbi reage a cada resposta.
+import { useEffect, useState, type ComponentType } from 'react';
 import { createPortal } from 'react-dom';
-import { BookHeart, ChevronLeft, ChevronRight, Pencil, RotateCcw, Send, X } from 'lucide-react';
-import { Glyph } from './art';
+import {
+  BatteryMedium, BookHeart, Brain, ChevronLeft, ChevronRight, Compass, HandHeart, Heart, Mail, MessageCircleHeart,
+  Mountain, PenLine, Rocket, RotateCcw, Send, ShieldCheck, Sparkles, Sunrise, Target, Users, Waves, Wind, X,
+  type LucideProps,
+} from 'lucide-react';
 import { Hamster } from './Hamster';
 import { PetAct, type Trick } from './LivePet';
 import { addJournal, rememberFact, useApp } from '../lib/store';
@@ -16,19 +18,48 @@ import { play } from '../lib/sound';
 const QUESTION_ACTS: Trick[] = ['curioso', 'estrela', 'coracao', 'acenar', 'late', 'musica'];
 const RESULT_ACTS: Trick[] = ['comemora', 'danca', 'coracao', 'estrela'];
 
-function Paws() {
+type Tone = 'sage' | 'lavender' | 'sky' | 'peach' | 'rose' | 'sand';
+const QUIZ_ICON: Record<string, [ComponentType<LucideProps>, Tone]> = {
+  autocritica: [MessageCircleHeart, 'lavender'],
+  descanso: [Waves, 'sky'],
+  energia: [BatteryMedium, 'sand'],
+  limites: [ShieldCheck, 'peach'],
+  carinho: [Heart, 'rose'],
+  estresse: [Wind, 'lavender'],
+  relogio: [Sunrise, 'sand'],
+  autocuidado: [HandHeart, 'sage'],
+  foco: [Target, 'peach'],
+  motivacao: [Rocket, 'sky'],
+  sentimentos: [Sparkles, 'lavender'],
+  amigo: [Users, 'rose'],
+  lugar: [Mountain, 'sage'],
+  superpoder: [Compass, 'sand'],
+  bateria: [BatteryMedium, 'sage'],
+  conhecer: [PenLine, 'rose'],
+  'coisas-boas': [Sparkles, 'sand'],
+  pensamentos: [Brain, 'lavender'],
+  futuro: [Mail, 'sky'],
+};
+
+function QuizIcon({ id }: { id: string }) {
+  const [Icon, tone] = QUIZ_ICON[id] ?? [Sparkles, 'lavender'];
   return (
-    <span className="qz-paws" aria-hidden="true">
-      {[0, 1, 2, 3].map((i) => (
-        <svg key={i} viewBox="0 0 24 24" width="26" height="26" style={{ transform: `translate(${i * 18}px, ${-i * 16}px) rotate(${20 - i * 8}deg)` }}>
-          <ellipse cx="12" cy="16" rx="5.4" ry="4.6" />
-          <circle cx="5.6" cy="10.4" r="2.4" />
-          <circle cx="9.6" cy="6.4" r="2.4" />
-          <circle cx="14.4" cy="6.4" r="2.4" />
-          <circle cx="18.4" cy="10.4" r="2.4" />
-        </svg>
-      ))}
+    <span className={`qz-ico is-${tone}`} aria-hidden="true">
+      <Icon size={22} strokeWidth={2.1} />
     </span>
+  );
+}
+
+function QuizCard({ id, title, meta, onClick }: { id: string; title: string; meta: string; onClick: () => void }) {
+  return (
+    <button className="qz-card" onClick={onClick}>
+      <QuizIcon id={id} />
+      <span className="min-w-0 flex-1">
+        <b>{title}</b>
+        <small>{meta}</small>
+      </span>
+      <ChevronRight size={18} className="qz-chev" />
+    </button>
   );
 }
 
@@ -59,80 +90,39 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
 
   return createPortal(
     <div className="qz" role="dialog" aria-modal="true" aria-label="Quizzes">
-      <span className="qz-cloud is-a" aria-hidden="true" />
-      <span className="qz-cloud is-b" aria-hidden="true" />
-      <span className="qz-cloud is-c" aria-hidden="true" />
       <div className="qz-in">
         {wquiz && <WriteQuiz key={wquiz.id} quiz={wquiz} onBack={() => setWquiz(null)} onClose={onClose} />}
         {!quiz && !wquiz && (
           <>
             <header className="qz-head">
-              <div>
-                <h1>Quizzes</h1>
-                <p>Para se conhecer melhor</p>
-              </div>
-              <button className="qz-x" onClick={onClose} aria-label="Sair">
-                <X size={20} />
+              <button className="qz-x" onClick={onClose} aria-label="Voltar">
+                <ChevronLeft size={22} />
               </button>
+              <p className="qz-qtitle !m-0">Bem-estar</p>
+              <span className="w-10" />
             </header>
-            <div className="qz-hero">
-              <p className="qz-bubble">
-                Vamos descobrir mais sobre você? <span aria-hidden="true">💜</span>
-              </p>
-              <span className="qz-spark" aria-hidden="true" />
-              {/* o Lumbi de verdade espiando por cima do morrinho, vivo */}
+            <section className="qz-hero">
+              <div className="min-w-0 flex-1">
+                <h1>Quizzes</h1>
+                <p>Perguntas rápidas para entender melhor como você funciona.</p>
+              </div>
               <span className="qz-peek" aria-hidden="true">
-                <Hamster fur={s.pet.fur} outfit={s.pet.outfit} mood="risada" size={190} label="" />
+                <Hamster fur={s.pet.fur} outfit={s.pet.outfit} mood="feliz" size={104} label="" />
               </span>
-            </div>
-            <p className="qz-note">
-              Não são testes de saúde e não dão diagnóstico.
-              <br />
-              São só para pensar com carinho.
-            </p>
-            <span className="qz-rule" aria-hidden="true">
-              <i />
-              <b>♥</b>
-              <i />
-            </span>
-            <h2 className="qz-sec">
-              <Pencil size={18} strokeWidth={2.8} /> Para responder escrevendo
-            </h2>
-            <div className="qz-list">
-              {WRITE_QUIZZES.map((q) => (
-                <button key={q.id} className="qz-card is-write" onClick={() => setWquiz(q)}>
-                  <span className="qz-ico" style={{ background: q.color }} aria-hidden="true">
-                    <Glyph e={q.emoji} size={34} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <b>{q.title}</b>
-                    <small>{q.questions.length} perguntas · você escreve na hora</small>
-                  </span>
-                  <ChevronRight size={22} />
-                </button>
-              ))}
-            </div>
-            <h2 className="qz-sec">Para descobrir o seu jeito</h2>
+            </section>
+            <h2 className="qz-sec">Descobrir o seu jeito</h2>
             <div className="qz-list">
               {QUIZZES.map((q) => (
-                <button key={q.id} className="qz-card" onClick={() => start(q)}>
-                  <span className="qz-ico" style={{ background: q.color }} aria-hidden="true">
-                    <Glyph e={q.emoji} size={34} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <b>{q.title}</b>
-                    <small>{q.questions.length} perguntas · 1 minutinho</small>
-                  </span>
-                  <ChevronRight size={22} />
-                </button>
+                <QuizCard key={q.id} id={q.id} title={q.title} meta={`${q.questions.length} perguntas · cerca de 1 min`} onClick={() => start(q)} />
               ))}
             </div>
-            <div className="qz-foot">
-              <Paws />
-              <p>
-                Você merece se conhecer melhor <span aria-hidden="true">💜</span>
-              </p>
+            <h2 className="qz-sec">Para responder escrevendo</h2>
+            <div className="qz-list">
+              {WRITE_QUIZZES.map((q) => (
+                <QuizCard key={q.id} id={q.id} title={q.title} meta={`${q.questions.length} perguntas · você escreve`} onClick={() => setWquiz(q)} />
+              ))}
             </div>
+            <p className="qz-note">Não são testes de saúde e não dão diagnóstico. Se estiver difícil, o CVV atende 24 horas pelo 188.</p>
           </>
         )}
 
@@ -154,7 +144,7 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
             <p className="qz-qtitle">{quiz.title}</p>
             {qi === 0 && <p className="qz-intro">{quiz.intro}</p>}
             <div className="qz-ask">
-              <PetAct key={`pet${hop}`} t={QUESTION_ACTS[qi % QUESTION_ACTS.length]} size={130} className="qz-pose" quiet />
+              <PetAct key={`pet${hop}`} t={QUESTION_ACTS[qi % QUESTION_ACTS.length]} size={112} className="qz-pose" quiet />
               <p className="qz-q" key={`q${qi}`}>
                 {quiz.questions[qi].q}
               </p>
@@ -189,12 +179,12 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
             </header>
             <div className="qz-result">
               <span className="qz-burst" aria-hidden="true" />
-              <PetAct t={RESULT_ACTS[quiz.id.length % RESULT_ACTS.length]} size={180} className="qz-rpose" />
+              <PetAct t={RESULT_ACTS[quiz.id.length % RESULT_ACTS.length]} size={150} className="qz-rpose" />
               <small>{quiz.title}</small>
               <h2>{result.title}</h2>
               <p>{result.text}</p>
               <div className="qz-tip">
-                <b>Dica pra hoje</b>
+                <b>Um passo para hoje</b>
                 <span>{result.tip}</span>
               </div>
               <div className="grid w-full gap-2">
@@ -252,7 +242,7 @@ function WriteQuiz({ quiz, onBack, onClose }: { quiz: WriteQuizDef; onBack: () =
   const save = () => {
     addJournal(filled.map((x) => `${x.q}\n${x.a}`).join('\n\n'), quiz.title);
     setSaved(true);
-    toast('Guardado no seu diário 📔');
+    toast('Guardado no seu diário');
   };
 
   if (done) {
@@ -269,7 +259,7 @@ function WriteQuiz({ quiz, onBack, onClose }: { quiz: WriteQuizDef; onBack: () =
         </header>
         <div className="qz-result">
           <span className="qz-burst" aria-hidden="true" />
-          <PetAct t="coracao" size={160} className="qz-rpose" />
+          <PetAct t="coracao" size={140} className="qz-rpose" />
           <small>{quiz.title}</small>
           <h2>{quiz.outro}</h2>
           {filled.length > 0 ? (
@@ -282,7 +272,7 @@ function WriteQuiz({ quiz, onBack, onClose }: { quiz: WriteQuizDef; onBack: () =
               ))}
             </ul>
           ) : (
-            <p>Tudo bem pular! Quando der vontade, volta aqui e escreve comigo.</p>
+            <p>Tudo bem pular. Quando quiser, é só voltar aqui.</p>
           )}
           <div className="grid w-full gap-2">
             {filled.length > 0 && (
@@ -320,7 +310,7 @@ function WriteQuiz({ quiz, onBack, onClose }: { quiz: WriteQuizDef; onBack: () =
       <p className="qz-qtitle">{quiz.title}</p>
       {qi === 0 && !reaction && <p className="qz-intro">{quiz.intro}</p>}
       <div className="qz-ask">
-        <PetAct key={askedIdx} t={reaction ? (reaction.care ? 'coracao' : 'estrela') : QUESTION_ACTS[askedIdx % QUESTION_ACTS.length]} size={130} className="qz-pose" quiet />
+        <PetAct key={askedIdx} t={reaction ? (reaction.care ? 'coracao' : 'estrela') : QUESTION_ACTS[askedIdx % QUESTION_ACTS.length]} size={112} className="qz-pose" quiet />
         <p className={`qz-q ${reaction ? 'is-reply' : ''}`} key={`${askedIdx}:${reaction ? 'r' : 'q'}`}>
           {reaction ? reaction.text : quiz.questions[askedIdx].q}
         </p>

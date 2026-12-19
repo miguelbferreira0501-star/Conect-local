@@ -85,7 +85,9 @@ export type DogPose =
   | "rolar"
   | "comer"
   | "segurar"
-  | "lua";
+  | "lua"
+  /** Sentado meditando: patinhas descansando na barriga, respiração lenta. */
+  | "meditar";
 
 export interface HamsterProps {
   fur: string;
@@ -571,6 +573,8 @@ export function Hamster({
   const armCls = (side: "l" | "r") =>
     pose === "lua"
       ? `dog-arm dog-zg-arm-${side}`
+      : pose === "meditar"
+      ? `dog-arm dog-med-${side}`
       : pose === "festa" || pose === "pular"
       ? `dog-arm dog-cheer-${side}`
       : pose === "rolar"
@@ -628,7 +632,9 @@ export function Hamster({
   /** Roupas pintadas que já trazem o próprio rabinho: o dele fica escondido. */
   const ownTail = outfit.roupa === "macacao-dino" || outfit.roupa === "moletom-urso";
   const bodyCls =
-    pose === "lua"
+    pose === "meditar"
+      ? "dog-med-breathe"
+      : pose === "lua"
       ? "hami-breathe"
       : pose === "pular"
         ? "dog-hop"

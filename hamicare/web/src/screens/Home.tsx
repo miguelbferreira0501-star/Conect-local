@@ -36,6 +36,8 @@ import { pawGain } from '../lib/copa';
 import { socialBlocked } from '../lib/social';
 import { JourneyCard, useKcalPop } from '../components/Journey';
 import { TaskRow, useDonePop } from '../components/TaskRow';
+import { TaskFocus } from '../components/TaskFocus';
+import { TaskSheet } from './Activities';
 import { MealCard } from '../components/MealPlan';
 import { Modal, Sheet, toast } from '../components/ui';
 import { MOODS, periodOf } from '../data/lines';
@@ -54,7 +56,7 @@ import { useFurniturePlay } from '../components/FurniturePlay';
 import { TaskCalendar, byPart } from '../components/TaskCalendar';
 import { petMoodOf } from '../lib/petState';
 import { ACTIVITIES, askText, currentVisit, markVisitAwake, conditionNeed, conditionOf, CONDITIONS, cryEvery, type Activity } from '../lib/hamiDay';
-import { seeMemory, setBattery } from '../lib/store';
+import { seeMemory, setBattery, deleteTask, skipTask, snoozeTask } from '../lib/store';
 import { memoryOf } from '../lib/memory';
 import { autoAskDue } from '../lib/chat';
 import { LumbiChat } from '../components/LumbiChat';
@@ -151,6 +153,17 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
   const petRef = useRef<HTMLDivElement>(null);
   const mood: PetMood | null = null;
   const [addOpen, setAddOpen] = useState(false);
+  // tocar numa missão: cartão com Pular · Concluir · Adiar; e o editor quando a pessoa escolhe Editar
+  const [focusTask, setFocusTask] = useState<{ task: Task; rect: DOMRect } | null>(null);
+  const [editTask, setEditTask] = useState<Task | null>(null);
+  // uma missão adiada volta sozinha para a lista quando chega a hora
+  const [, setTick] = useState(0);
+  const snoozedNext = Math.min(Infinity, ...Object.values(dayOf(s, todayKey()).snoozed ?? {}).filter((t) => t > Date.now()));
+  useEffect(() => {
+    if (!Number.isFinite(snoozedNext)) return;
+    const id = window.setTimeout(() => setTick((n) => n + 1), Math.min(2 ** 31 - 1, snoozedNext - Date.now() + 500));
+    return () => clearTimeout(id);
+  }, [snoozedNext]);
   const { layer } = useKcalPop();
   const dir = s.journey.dir;
 
@@ -476,6 +489,19 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
       <DestinationSheet open={destOpen} onClose={() => setDestOpen(false)} />
       <DayGoalSheet open={areaOpen} onClose={() => setAreaOpen(false)} total={tasks.length} />
       <WalletSheet open={wallet} onClose={() => setWallet(false)} />
+      {focusTask && (
+        <TaskFocus
+          task={focusTask.task}
+          from={focusTask.rect}
+          onClose={() => setFocusTask(null)}
+          onDone={(el) => onToggle(focusTask.task, el)}
+          onSkip={() => (skipTask(focusTask.task.id), toast('Pulada hoje. Tudo bem descansar.'))}
+          onSnooze={() => (snoozeTask(focusTask.task.id, 3600e3), toast('Volta para a lista daqui a 1 hora'))}
+          onEdit={() => setEditTask(focusTask.task)}
+          onDelete={() => (deleteTask(focusTask.task.id), toast('Missão excluída'))}
+        />
+      )}
+      <TaskSheet task={editTask} onClose={() => setEditTask(null)} />
 
       <section className="grid gap-3 hc-tasks" aria-label="Suas tarefas de hoje">
         <div className="hc-head">
@@ -502,7 +528,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             <p className="hc-part">{label}</p>
             <ul className="grid gap-2.5">
               {items.map((t) => (
-                <TaskRow key={t.id} task={t} done={t.id in day.done} kcal={kcalOf(s, t)} dir={dir} sub={t.at} onToggle={(el) => onToggle(t, el)} quiet />
+                <TaskRow key={t.id} task={t} done={t.id in day.done} kcal={kcalOf(s, t)} dir={dir} sub={t.at} onToggle={(el) => onToggle(t, el)} onOpen={(r) => setFocusTask({ task: t, rect: r })} quiet />
               ))}
             </ul>
           </div>

@@ -846,7 +846,25 @@ export function isDue(t: Task, key: string): boolean {
 /** Tarefas de hoje. No modo dia difícil, só ficam as leves (e as já feitas). */
 export function todayTasks(s: State, key = todayKey()): Task[] {
   const d = dayOf(s, key);
-  return s.tasks.filter((t) => isDue(t, key) && (d.battery !== 1 || t.energy === 1 || t.id in d.done));
+  const now = Date.now();
+  return s.tasks.filter(
+    (t) => isDue(t, key) && (d.battery !== 1 || t.energy === 1 || t.id in d.done) && (t.id in d.done || (!d.skipped?.includes(t.id) && !((d.snoozed?.[t.id] ?? 0) > now))),
+  );
+}
+
+/** Pular a missão hoje: sai da lista do dia, sem prêmio e sem quebrar nada. */
+export function skipTask(id: string) {
+  const key = todayKey();
+  const d = dayOf(state, key);
+  if (id in d.done || d.skipped?.includes(id)) return;
+  commit(withDay(state, key, { ...d, skipped: [...(d.skipped ?? []), id] }));
+}
+
+/** Adiar a missão: some da lista e volta depois de `ms` (no mesmo dia). */
+export function snoozeTask(id: string, ms: number) {
+  const key = todayKey();
+  const d = dayOf(state, key);
+  commit(withDay(state, key, { ...d, snoozed: { ...(d.snoozed ?? {}), [id]: Date.now() + ms } }));
 }
 
 /** Calorias que esta tarefa conta na jornada (0 para menores: sem contagem de calorias). */
