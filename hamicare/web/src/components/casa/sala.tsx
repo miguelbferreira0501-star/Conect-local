@@ -53,6 +53,17 @@ function Sofa(c1: string, c2: string, seats: number): ReactNode {
       {/* braços roliços: o rolo de cima vai da frente para o fundo, a frente é redonda */}
       {[x0 - 16, x0 + w - 4].map((ax, i) => (
         <g key={ax}>
+          {/* lado de dentro do braço esquerdo: fecha o vão entre o rolo e o assento (antes dava para ver o chão por ali) */}
+          {i === 0 &&
+            poly(
+              [
+                [ax + 12, yS - 20],
+                [ax + 12 + ox, yS - 20 - oy],
+                [ax + 20 + ox, yS - oy + 2],
+                [ax + 20, yS + 2],
+              ],
+              dk(c1, 0.08),
+            )}
           {i === 1 &&
             poly(
               [
