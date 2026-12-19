@@ -1652,6 +1652,11 @@ export function toggleLamp(itemUid: string) {
   commit({ ...state, house: { ...state.house, items: state.house.items.map((i) => (i.uid === itemUid ? { ...i, off: i.off ? undefined : true } : i)) } });
 }
 
+/** Acende ou apaga a luz do teto do cômodo. */
+export function toggleCeiling() {
+  commit({ ...state, house: { ...state.house, lightOff: state.house.lightOff ? undefined : true } });
+}
+
 export function bringFront(itemUid: string) {
   const z = Math.max(0, ...state.house.items.map((i) => i.z)) + 1;
   commit({ ...state, house: { ...state.house, items: state.house.items.map((i) => (i.uid === itemUid ? { ...i, z } : i)) } });

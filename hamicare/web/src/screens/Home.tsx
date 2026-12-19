@@ -53,7 +53,7 @@ import { useFurniturePlay } from '../components/FurniturePlay';
 import { TaskCalendar, byPart } from '../components/TaskCalendar';
 import { petMoodOf } from '../lib/petState';
 import { ACTIVITIES, askText, currentVisit, markVisitAwake, conditionNeed, conditionOf, CONDITIONS, cryEvery, type Activity } from '../lib/hamiDay';
-import { seeMemory, setBattery, toggleLamp, deleteTask, skipTask, snoozeTask } from '../lib/store';
+import { seeMemory, setBattery, toggleCeiling, toggleLamp, deleteTask, skipTask, snoozeTask } from '../lib/store';
 import { memoryOf } from '../lib/memory';
 import { autoAskDue } from '../lib/chat';
 import { LumbiChat } from '../components/LumbiChat';
@@ -354,7 +354,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
           </PanRoom>
         ) : (
           <PanRoom key="casa" width={1.45}>
-            <Room house={s.house} period={period} height={ROOM_H} wide={1.45} onUse={(uid, kind) => (napping && furniture.use?.uid === uid && setAwake(true), furniture.useItem(uid, kind))} usage={furniture.usage} onWardrobe={onBag} onLamp={(uid) => { const on = !!s.house.items.find((i) => i.uid === uid)?.off; toggleLamp(uid); play(on ? 'ligar' : 'desligar'); }}>
+            <Room house={s.house} period={period} height={ROOM_H} wide={1.45} onUse={(uid, kind) => (napping && furniture.use?.uid === uid && setAwake(true), furniture.useItem(uid, kind))} usage={furniture.usage} onWardrobe={onBag} onLamp={(uid) => { const on = !!s.house.items.find((i) => i.uid === uid)?.off; toggleLamp(uid); play(on ? 'ligar' : 'desligar'); }} onCeiling={() => { play(s.house.lightOff ? 'ligar' : 'desligar'); toggleCeiling(); }}>
               {furniture.use ? null : duo}
             </Room>
           </PanRoom>

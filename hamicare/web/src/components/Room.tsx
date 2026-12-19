@@ -43,14 +43,15 @@ interface Props {
   onDrag?: (uid: string, x: number, y: number) => void;
   /** Tocar no guarda-roupa abre a Bolsa (roupas). */
   onWardrobe?: () => void;
-  /** Tocar numa luminária acende ou apaga. */
+  /** Tocar numa luminária de teto (pendente) acende ou apaga. */
   onLamp?: (uid: string) => void;
+  /** Tocar na luminária do teto do cômodo acende ou apaga. */
+  onCeiling?: () => void;
 }
 
-/** Luminárias, abajures e arandelas: dá para acender e apagar com um toque. */
+/** Só as luminárias de teto acendem e apagam com um toque (abajur e luminária de pé não). */
 export function isLamp(svg?: string): boolean {
-  const ck = casaKeyOf(svg);
-  return ck === 'luminaria' || ck === 'pendente' || ck === 'arandela' || svg === 'n-luminaria' || svg === 'n-criado';
+  return casaKeyOf(svg) === 'pendente';
 }
 
 export type UseKind = 'deitar' | 'banho' | 'sentar' | 'correr' | 'balancar';
@@ -85,7 +86,7 @@ const depth = (y: number) => 0.8 + 0.2 * Math.min(1, Math.max(0, (y - WALL_H) / 
  * A casa do Lumbi: um cômodo de verdade (parede lisa de uma cor só até o chão, chão em perspectiva,
  * janela com cortina) e os móveis posicionados em % (arrastáveis no modo de edição).
  */
-export function Room({ house, period = 'tarde', height = 260, children, editing, selected, onSelect, onMove, onRemove, onFront, onUse, usage, only, ghost, onDrag, onWardrobe, onLamp, wide = 1 }: Props & { wide?: number }) {
+export function Room({ house, period = 'tarde', height = 260, children, editing, selected, onSelect, onMove, onRemove, onFront, onUse, usage, only, ghost, onDrag, onWardrobe, onLamp, onCeiling, wide = 1 }: Props & { wide?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ uid: string; x: number; y: number } | null>(null);
   const grab = useRef({ dx: 0, dy: 0 });
@@ -102,7 +103,9 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
   const items = house.items.filter((i) => !isOldFurniture(i.itemId)).sort((a, b) => a.z - b.z);
   // luminárias apagadas deixam a casa mais escurinha (todas apagadas: penumbra de fim de tarde)
   const lamps = items.filter((i) => isLamp(itemById(i.itemId)?.svg));
-  const dim = lamps.length ? lamps.filter((i) => i.off).length / lamps.length : 0;
+  const ceiling = !lunarArt;
+  const total = lamps.length + (ceiling ? 1 : 0);
+  const dim = total ? (lamps.filter((i) => i.off).length + (ceiling && house.lightOff ? 1 : 0)) / total : 0;
   // Chão em perspectiva: um plano deitado para trás que termina exatamente onde a parede acaba.
   // (perspectiva 1,4×altura, olho a 30% da altura, plano a 60°: a borda de trás cai em WALL_H = 60%)
 
@@ -132,13 +135,16 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
           </svg>
           <div data-room-bg="1" className="room-baseboard" style={{ top: `${WALL_H - 2.2}%`, background: trim.wainscot ?? '#FFFFFF' }} />
           {/* luminária do teto e o cone de luz macio que ela joga no cômodo */}
-          <div className="room-cone" aria-hidden="true" />
-          <svg className="room-lamp" viewBox="0 0 40 60" aria-hidden="true">
+          <div className={`room-cone ${house.lightOff ? 'is-off' : ''}`} aria-hidden="true" />
+          <svg className={`room-lamp ${house.lightOff ? 'is-off' : ''}`} viewBox="0 0 40 60" aria-hidden="true">
             <rect x="19" y="0" width="2" height="30" fill="rgba(40,30,60,0.35)" />
             <path d="M6 48 Q6 30 20 30 Q34 30 34 48 Z" fill="#FFFFFF" />
             <rect x="4" y="46" width="32" height="5" rx="2.5" fill="#EDE7F5" />
-            <ellipse cx="20" cy="52" rx="6" ry="3.4" fill="#FFF4C4" />
+            <ellipse className="lamp-bulb" cx="20" cy="52" rx="6" ry="3.4" fill="#FFF4C4" />
           </svg>
+          {onCeiling && !editing && (
+            <button type="button" className="room-lamp-hit" onClick={onCeiling} aria-label={house.lightOff ? 'Acender a luz do teto' : 'Apagar a luz do teto'} aria-pressed={!house.lightOff} />
+          )}
         </>
       )}
 
@@ -249,7 +255,7 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
         </div>
       )}
       <div className="room-light" aria-hidden="true" />
-      {lamps.length > 0 && !editing && <div className="room-dim" aria-hidden="true" style={{ opacity: dim }} />}
+      {total > 0 && !editing && <div className="room-dim" aria-hidden="true" style={{ opacity: dim }} />}
     </div>
   );
 }

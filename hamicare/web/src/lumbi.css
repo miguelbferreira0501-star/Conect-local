@@ -1750,3 +1750,7 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .room-item.is-lamp.is-off .lamp-bulb { fill: #E4DFE8; }
 .room-item.is-lamp.is-on .room-item-art { filter: drop-shadow(0 0 10px rgba(255, 226, 140, 0.55)); }
 .room-dim { position: absolute; inset: 0; z-index: 97; pointer-events: none; background: radial-gradient(120% 90% at 50% 40%, rgba(40, 30, 80, 0.16), rgba(30, 20, 60, 0.3)); transition: opacity 260ms ease; }
+.room-cone, .room-lamp .lamp-bulb { transition: opacity 220ms ease, fill 220ms ease; }
+.room-cone.is-off { opacity: 0; }
+.room-lamp.is-off .lamp-bulb { fill: #E4DFE8; }
+.room-lamp-hit { position: absolute; left: 50%; top: 0; width: 12%; height: 17%; translate: -50% 0; z-index: 6; border: 0; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }

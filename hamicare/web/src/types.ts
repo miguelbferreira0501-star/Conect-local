@@ -176,6 +176,8 @@ export interface House {
   wallpaper: string;
   floor: string;
   items: HouseItem[];
+  /** Luz do teto do cômodo apagada. */
+  lightOff?: boolean;
 }
 
 export interface Adventure {
