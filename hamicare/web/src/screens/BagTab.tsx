@@ -8,12 +8,13 @@ import { Hamster } from '../components/Hamster';
 import { Room } from '../components/Room';
 import { PanRoom } from '../components/PanRoom';
 import { ItemIcon } from '../components/ItemIcon';
+import { PlaceFurniture } from '../components/PlaceFurniture';
 import { FLOOR_CSS, WALLPAPER_CSS } from '../components/Furniture';
 import { Seg, toast } from '../components/ui';
 import { HOUSE_KINDS, ITEMS, KIND_LABEL, WEARABLE_KINDS, type Item, type ItemKind } from '../data/items';
 import { FURS, type Fur } from '../data/fur';
 import { periodOf } from '../data/lines';
-import { applySet, clearSet, currentSet, houseSets, isPremium, owned, placeItem, setFloor, setWallpaper, storeItem, takePhoto, toggleFavorite, unwear, updatePet, useApp, wear } from '../lib/store';
+import { applySet, clearSet, currentSet, houseSets, isPremium, owned, placeForEdit, setFloor, setWallpaper, storeItem, takePhoto, toggleFavorite, unwear, updatePet, useApp, wear } from '../lib/store';
 import { rarityOf } from '../shared/game/catalog';
 import { play } from '../lib/sound';
 import { AlbumView, InventoryView, WorkshopView } from './Collection';
@@ -170,6 +171,7 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
   const [hcat, setHcat] = useState<HouseCat>('tudo');
   const [hide, setHide] = useState(false);
   const [open, setOpen] = useState<Entry | null>(null);
+  const [placing, setPlacing] = useState<{ item: Item; uid: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const favs = s.favorites ?? [];
@@ -235,9 +237,11 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
           storeItem(here[here.length - 1].uid);
           toast(`Guardou: ${i.name}`);
         } else {
-          const r = placeItem(i.id);
-          toast(r === 'movido' ? 'Trouxe da outra casa para esta.' : `Colocou na casa: ${i.name}`);
+          // já abre a casa com a peça para a pessoa arrastar até onde quiser
+          const { res, uid: placedUid } = placeForEdit(i.id);
+          if (res === 'movido') toast('Trouxe da outra casa para esta.');
           play('colocar');
+          if (placedUid) setPlacing({ item: i, uid: placedUid });
         }
       }
     }
@@ -325,6 +329,7 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
           )
         )}
       </div>
+      {placing && <PlaceFurniture item={placing.item} moveUid={placing.uid} onPick={() => {}} onPlus={() => {}} onClose={() => setPlacing(null)} />}
       {open && (
         <Sheet
           entry={open}

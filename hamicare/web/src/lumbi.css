@@ -1018,7 +1018,7 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 @keyframes trip-rise { from { background-position: 0 0; } to { background-position: 20px -160px; } }
 .trip.is-still .trip-layer, .trip.is-still .trip-snow, .trip.is-still .trip-bubbles { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .trip-layer, .trip-snow, .trip-bubbles, .trip-fireflies { animation: none; } }
-.home-room .trip { margin-top: calc(-1 * var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); }
+.home-room .trip, .home-room .place-scene { margin-top: calc(-1 * var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); }
 
 /* ===== Banners do Plus no Início: iguais aos modelos (arte fixa, sem animação) ===== */
 .pb-slide.pb-yellow, .pb-slide.pb-pink { min-height: 84px; padding: 9px 46px 13px 14px; border-radius: 22px; }
@@ -1086,8 +1086,8 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .sv-stars svg { width: 15px; height: 15px; fill: #e8dcc8; }
 .sv-stars svg.is-on { fill: #f6b82e; filter: drop-shadow(0 1px 0 #b8771f); }
 .sv-art { position: relative; z-index: 1; overflow: hidden; border-radius: 10px; box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #e8c88a; }
-.sv-art .trip { border-radius: 10px; }
-.sv-art .trip-pet { bottom: 6%; }
+.sv-art .trip, .sv-art .place-scene { border-radius: 10px; }
+.sv-art .trip-pet, .sv-art .place-pet { bottom: 6%; }
 .sv-art-shine { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(160deg, rgba(255, 255, 255, 0.35), transparent 40%); }
 .sv-stamp { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 54px; height: 40px; transform: rotate(8deg); border: 2px dashed rgba(122, 63, 168, 0.75); border-radius: 50%; color: rgba(122, 63, 168, 0.85); font-size: 9.5px; font-weight: 900; letter-spacing: 0.5px; background: rgba(255, 255, 255, 0.35); }
 .sv-stamp i { font-style: normal; }
@@ -1733,3 +1733,4 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .story-add { border: 1.5px dashed rgba(43, 34, 64, 0.22); color: var(--ink, #2b2240); transition: transform 140ms ease-out; }
 .story:active .story-add { transform: scale(0.95); }
 .story-name { font-weight: 700; }
+.place-pet { position: absolute; left: 50%; bottom: 7%; z-index: 3; transform: translateX(-50%); }

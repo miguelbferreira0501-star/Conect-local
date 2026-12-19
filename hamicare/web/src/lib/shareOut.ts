@@ -3,10 +3,11 @@
 // com imagem quando dá. Sem nenhum dos dois, copia o texto. Devolve o aviso para mostrar ('' = nenhum).
 import { Share } from '@capacitor/share';
 import { copyText } from './util';
-import { isNativeApp, SITE_URL } from './native';
+import { isNativeApp, STORE_URL } from './native';
 
 /** Link do app com a origem marcada (?ref=), para o painel mostrar de onde as pessoas vieram. */
-export const refLink = (ref: string) => `${SITE_URL}/?ref=${encodeURIComponent(ref)}`;
+/** Link para mandar para os outros: a página do app na Play Store (o site abria no navegador, fora do app). */
+export const refLink = (ref: string) => `${STORE_URL}&referrer=${encodeURIComponent(`utm_source=${ref}`)}`;
 
 export async function shareOut(p: { title: string; text: string; url?: string; file?: File }): Promise<string> {
   if (isNativeApp()) {

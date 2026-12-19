@@ -3,12 +3,13 @@
 import { memo, useEffect, useMemo, useState } from 'react';
 import { Check, Hammer } from 'lucide-react';
 import { ItemIcon } from '../components/ItemIcon';
+import { PlaceFurniture } from '../components/PlaceFurniture';
 import { Glyph } from '../components/art';
 import { Seed, Sheet, toast } from '../components/ui';
 import { HOUSE_KINDS, ITEMS, LOOKS, WEARABLE_KINDS, itemById, type Item } from '../data/items';
 import { gameCfg } from '../lib/game';
 import { craftNow, loadLedger } from '../lib/chests';
-import { claimCollection, collectionClaimed, markSeen, placeItem, useApp, wear } from '../lib/store';
+import { claimCollection, collectionClaimed, markSeen, placeForEdit, useApp, wear } from '../lib/store';
 import { RARITY_ORDER, chestPool, collectionProgress, rarityOf, type LedgerEntry, type Rarity } from '../shared/game';
 import type { ItemOrigin, State } from '../types';
 import { Fragments, RarityChip, rarityColor, rarityLabel } from './Chests';
@@ -40,6 +41,7 @@ export function InventoryView() {
   const [rar, setRar] = useState<Rarity | null>(null);
   const [from, setFrom] = useState<ItemOrigin | null>(null);
   const [open, setOpen] = useState<Item | null>(null);
+  const [placing, setPlacing] = useState<{ item: Item; uid: string } | null>(null);
   const mine = useMemo(() => ITEMS.filter((i) => i.kind !== 'comida' && (s.inventory[i.id] ?? 0) > 0), [s.inventory]);
   const newIds = mine.filter((i) => isNew(s, i.id)).map((i) => i.id);
 
@@ -112,13 +114,14 @@ export function InventoryView() {
               </button>
             )}
             {HOUSE_KINDS.includes(open.kind) && (
-              <button className="btn btn-primary w-full" onClick={() => { const r = placeItem(open.id); toast(r === 'ja-esta' ? 'Já está na casa.' : r === 'movido' ? 'Foi para a casa de agora.' : 'Foi para a casa!'); setOpen(null); }}>
+              <button className="btn btn-primary w-full" onClick={() => { const { res, uid: placedUid } = placeForEdit(open.id); if (res === 'ja-esta') toast('Já está na casa.'); else if (res === 'movido') toast('Foi para a casa de agora.'); if (placedUid) setPlacing({ item: open, uid: placedUid }); setOpen(null); }}>
                 Colocar na casa
               </button>
             )}
           </div>
         )}
       </Sheet>
+      {placing && <PlaceFurniture item={placing.item} moveUid={placing.uid} onPick={() => {}} onPlus={() => {}} onClose={() => setPlacing(null)} />}
     </div>
   );
 }

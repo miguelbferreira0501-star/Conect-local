@@ -17,6 +17,7 @@ import { play } from '../lib/sound';
 import { floorPalette, tonePalette } from '../components/Furniture';
 import { TREK_THEMES, Suitcase, TrekBar, TrekStart, TrekUnpack, finishTrek, trekThemeOf } from '../components/Trek';
 import { TripScene } from '../components/TripScene';
+import { isPlace } from '../components/lugares/PlaceScene';
 import { WalkLumbi } from '../components/WalkLumbi';
 import type { TrekResult } from '../lib/store';
 import { introDay, startTrek, trekPlaceOf, trekReady } from '../lib/store';
@@ -340,7 +341,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
       <section className={`home-room ${s.trek && trekTheme ? 'is-trek' : outside ? 'is-out' : 'is-in'}`} style={{ ['--hr-top' as string]: WALLPAPER_CSS[s.house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} aria-label={`Casa do ${s.pet.name}`}>
         {s.trek && trekTheme ? (
           <TripScene theme={trekTheme} height={ROOM_H}>
-            <WalkLumbi fur={s.pet.fur} width={84} />
+            <WalkLumbi fur={s.pet.fur} width={84} walking={!isPlace(trekTheme)} />
           </TripScene>
         ) : outside ? (
           <PanRoom key={onMoon ? 'lua' : 'fora'} width={onMoon ? 1.9 : OUTDOOR_W / 390}>

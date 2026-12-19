@@ -10,7 +10,7 @@ import { Seed, toast } from './ui';
 import { WALL_H } from './room/theme';
 import { ITEMS, type Item } from '../data/items';
 import { periodOf } from '../data/lines';
-import { canBuy, owned, placeAt, useApp } from '../lib/store';
+import { canBuy, owned, placeAt, setItemSpot, useApp } from '../lib/store';
 import { play } from '../lib/sound';
 import type { House, HouseItem } from '../types';
 
@@ -66,11 +66,18 @@ function freeSpot(house: House, item: Item): Pos {
   return clampFor(item, { x: 50, y: ys[0] });
 }
 
-export function PlaceFurniture({ item, onPick, onClose, onPlus }: { item: Item; onPick: (item: Item) => void; onClose: () => void; onPlus: () => void }) {
-  const s = useApp();
-  const variants = useMemo(() => variantsOf(item), [item.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [pos, setPos] = useState<Pos>(() => freeSpot(s.house, item));
-  const [flip, setFlip] = useState(false);
+/** moveUid: arrumar uma peça que já está na casa (veio da Bolsa): sem preço nem cores, só o lugar. */
+export function PlaceFurniture({ item, onPick, onClose, onPlus, moveUid }: { item: Item; onPick: (item: Item) => void; onClose: () => void; onPlus: () => void; moveUid?: string }) {
+  const s0 = useApp();
+  const placed = moveUid ? s0.house.items.find((i) => i.uid === moveUid) : undefined;
+  // a peça que está sendo arrumada sai da casa enquanto vira a "fantasminha" que a pessoa arrasta
+  const s = useMemo(() => (moveUid ? { ...s0, house: { ...s0.house, items: s0.house.items.filter((i) => i.uid !== moveUid) } } : s0), [s0, moveUid]);
+  const variants = useMemo(() => (moveUid ? [item] : variantsOf(item)), [item.id, moveUid]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [pos, setPos] = useState<Pos>(() => {
+    const at = placed && clampFor(item, { x: placed.x, y: placed.y });
+    return at && spotOk(s.house, item, at) ? at : freeSpot(s.house, item);
+  });
+  const [flip, setFlip] = useState(!!placed?.flip);
   // trocar a cor mantém o lugar
   useEffect(() => setPos((p) => clampFor(item, p)), [item.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const ok = spotOk(s.house, item, pos);
@@ -104,6 +111,12 @@ export function PlaceFurniture({ item, onPick, onClose, onPlus }: { item: Item; 
       play('erro');
       return toast('Esse lugar está ocupado. Arraste até a marca ficar verde.');
     }
+    if (moveUid) {
+      setItemSpot(moveUid, pos.x, pos.y, flip);
+      play('colocar');
+      toast(`${item.name} já está no lugar!`);
+      return onClose();
+    }
     const r = placeAt(item.id, pos.x, pos.y, flip);
     if (r === 'ok') {
       play('compra');
@@ -135,7 +148,11 @@ export function PlaceFurniture({ item, onPick, onClose, onPlus }: { item: Item; 
       </div>
       <div className="pl-panel">
         <p className="pl-title">{variants.length > 1 ? 'Escolha a cor que você mais gosta!' : item.name}</p>
-        {res === 'plus' ? (
+        {moveUid ? (
+          <button className={`pl-buy ${ok ? '' : 'is-blocked'}`} onClick={confirm}>
+            Colocar aqui
+          </button>
+        ) : res === 'plus' ? (
           <button className="pl-buy is-plus" onClick={kids ? undefined : onPlus} disabled={kids}>
             <Crown size={18} /> {kids ? 'Exclusivo do Lumbi+' : 'Liberar com o Plus'}
           </button>
@@ -154,7 +171,7 @@ export function PlaceFurniture({ item, onPick, onClose, onPlus }: { item: Item; 
             )}
           </button>
         )}
-        {res === 'sem-sementes' && <p className="pl-note">Faltam {item.price - s.coins} lumis</p>}
+        {!moveUid && res === 'sem-sementes' && <p className="pl-note">Faltam {item.price - s.coins} lumis</p>}
         {variants.length > 1 && (
           <div className="pl-grid">
             {variants.map((v) => (

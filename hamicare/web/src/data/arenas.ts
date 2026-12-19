@@ -193,6 +193,27 @@ export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; item
   },
 };
 
+/** Móveis das casas das arenas: só a coleção nova, montados a partir dos quartos prontos (com as cores de cada lugar).
+ *  A parede e o piso continuam os da arena. */
+const fromSet = (id: string, swap: Record<string, string> = {}, extra: Spot[] = []): Spot[] => [
+  ...(STYLES.find((st) => st.id === id)?.items ?? []).map((it) => ({ itemId: swap[it.itemId] ?? it.itemId, x: it.x, y: it.y })),
+  ...extra,
+];
+const NEW_ARENA_ITEMS: Record<number, Spot[]> = {
+  2: fromSet('sala-menta', {}, [{ itemId: 'c-planta-pendurada-terracota', x: 88, y: 28 }]),
+  3: fromSet('cozinha-docinha'),
+  4: fromSet('cantinho-leitura', { 'n-tapete-amarelo': 'n-tapete-ret-verde', 'n-caminha-amarelo': 'n-caminha-azul' }),
+  5: fromSet('sala-menta', { 'n-sofa-verde': 'n-sofa-coral', 'n-tapete-ret-verde': 'n-tapete-ret-coral', 'c-porta-verde': 'c-porta-azul', 'c-pendente-salvia': 'c-pendente-rosa', 'c-lareira-branca': 'c-aquario-branco' }),
+  6: fromSet('sala-menta', { 'n-sofa-verde': 'n-sofa-lilas', 'c-lareira-branca': 'c-lareira-tijolo', 'n-tapete-ret-verde': 'n-tapete-ret-rosa', 'c-porta-verde': 'c-porta-madeira' }),
+  7: fromSet('quarto-lavanda', { 'n-tapete-lilas': 'n-tapete-ret-azul', 'c-pufe-lilas': 'c-pufe-azul', 'n-caminha-lilas': 'n-caminha-azul', 'c-arandela-lilas': 'c-arandela-madeira', 'n-poltrona-lilas': 'n-poltrona-verde' }),
+  8: fromSet('banheiro-azul'),
+  9: fromSet('quarto-lavanda'),
+  10: fromSet('quarto-princesa'),
+  11: fromSet('quarto-lavanda', { 'n-poltrona-lilas': 'n-poltrona-amarelo', 'n-tapete-lilas': 'n-tapete-amarelo' }, [{ itemId: 'n-estrelinhas-amarelo', x: 46, y: 22 }]),
+  12: fromSet('cantinho-leitura'),
+};
+for (const [n, items] of Object.entries(NEW_ARENA_ITEMS)) ARENA_HOME[+n] = { ...ARENA_HOME[+n], items };
+
 /** Casa na Lua (fora das arenas: comprada com 5.000 lumis). */
 export const MOON_N = 13;
 export const MOON_PRICE = 5000;

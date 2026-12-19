@@ -13,6 +13,7 @@ import { Glyph } from './art';
 import { PetAct } from './LivePet';
 import { SouvenirCard } from './SouvenirCard';
 import { TripScene } from './TripScene';
+import { PlaceScene, isPlace } from './lugares/PlaceScene';
 import type { State } from '../types';
 import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
@@ -59,6 +60,9 @@ export const TREK_THEMES: Record<string, Theme> = {
   tropical: { sky: ['#7FD6FF', '#D9F6FF'], far: '#6EC6D8', ground: '#E7C984', props: ['palmeira', 'pedra', 'palmeira', 'concha'] },
   neve: { sky: ['#A9C8F5', '#EEF5FF'], far: '#D5E4F7', ground: '#C9D9EE', props: ['pinheiro-neve', 'boneco', 'pinheiro-neve', 'pedra'], extra: 'neve' },
   cidade: { sky: ['#8FA6D8', '#DBE4F7'], far: '#7D8DB0', ground: '#8E98B0', props: ['predio', 'poste', 'predio', 'arvore'] },
+  centro: { sky: ['#8FD0FF', '#E3F5FF'], far: '#C7D0F2', ground: '#CFC8DC', props: ['casa', 'poste', 'arvore', 'casa'] },
+  shopping: { sky: ['#FFF6F1', '#F7ECF4'], far: '#E3D6E6', ground: '#EAE2F3', props: ['predio', 'arvore', 'predio', 'poste'] },
+  predios: { sky: ['#9CC9FF', '#FFE3EE'], far: '#B9C4EE', ground: '#D3CFE0', props: ['predio', 'poste', 'predio', 'arvore'] },
   mar: { sky: ['#2F7FB8', '#7FD3E8'], far: '#2A6F9F', ground: '#CDB57A', props: ['coral', 'alga', 'concha', 'coral'], extra: 'bolhas' },
   sonhos: { sky: ['#C9A8FF', '#FFD5EC'], far: '#F2D9FF', ground: '#EFA9D2', props: ['nuvem', 'estrela', 'nuvem', 'flor'] },
   castelo: { sky: ['#9D8BE0', '#E9DDFF'], far: '#B9A3E6', ground: '#9A7FD6', props: ['torre', 'arvore', 'bandeira', 'torre'] },
@@ -80,6 +84,9 @@ const NEAR: Record<string, 'grama' | 'praia' | 'neve' | 'pedra' | 'nuvem'> = {
   mar: 'praia',
   neve: 'neve',
   cidade: 'pedra',
+  centro: 'pedra',
+  shopping: 'pedra',
+  predios: 'pedra',
   espaco: 'pedra',
   lua: 'pedra',
   sonhos: 'nuvem',
@@ -286,6 +293,7 @@ function PropArt({ kind, x, t }: { kind: Prop; x: number; t: Theme }) {
 
 /** Cenário com três camadas que passam em velocidades diferentes (o Lumbi fica no meio, andando). */
 export function TrekScene({ theme, height = 430, children, still = false }: { theme: string; height?: number; children?: ReactNode; still?: boolean }) {
+  if (isPlace(theme)) return <PlaceScene place={theme} height={height}>{children}</PlaceScene>;
   const t = TREK_THEMES[theme] ?? TREK_THEMES.casinha;
   const W = 800;
   const hills = `M0 60 Q100 10 200 44 T400 40 T600 46 T800 60 V120 H0 Z`;
@@ -497,7 +505,7 @@ export function TrekStart({ open, onClose }: { open: boolean; onClose: () => voi
   return (
     <div className="trek-start" role="dialog" aria-modal="true" aria-label="Nova aventura começou" style={{ background: t.ground, color: inkOn(t.ground) }}>
       <TrekScene theme={theme} height={Math.round(window.innerHeight * 0.48)}>
-        <WalkLumbi fur={s.pet.fur} width={84} />
+        <WalkLumbi fur={s.pet.fur} width={84} walking={!isPlace(theme)} />
       </TrekScene>
       <div className="trek-start-body">
         <h2>Nova aventura começou!</h2>

@@ -3,6 +3,7 @@
 // grama da frente. Cada camada passa numa velocidade diferente (a de trás devagar, a da frente rápido), e o
 // Lumbi anda no meio. Cada lugar da viagem tem as suas cores e as suas coisas.
 import type { ReactNode } from 'react';
+import { PlaceScene, isPlace } from './lugares/PlaceScene';
 
 type Kind =
   | 'casa' | 'arvore' | 'moita' | 'cerca' | 'arco' | 'canteiro' | 'lago' | 'barraca' | 'lanternas' | 'poste'
@@ -615,6 +616,7 @@ function Path({ L }: { L: Look }) {
 }
 
 export function TripScene({ theme, height = 430, children, still = false }: { theme: string; height?: number; children?: ReactNode; still?: boolean }) {
+  if (isPlace(theme)) return <PlaceScene place={theme} height={height}>{children}</PlaceScene>;
   const L = TRIP[theme] ?? TRIP.casinha;
   const mid = (
     <>

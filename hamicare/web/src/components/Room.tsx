@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { ArrowUpToLine, X } from 'lucide-react';
 import type { House } from '../types';
-import { itemById } from '../data/items';
+import { isOldFurniture, itemById } from '../data/items';
 import type { Period } from '../data/lines';
 import { PAINT_PLACE, paintedFor } from './art/moveis';
 import { FLOOR_TONE, Furniture, Garland, WALLPAPER_CSS } from './Furniture';
@@ -90,7 +90,8 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
     return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 };
   }
 
-  const items = [...house.items].sort((a, b) => a.z - b.z);
+  // móveis antigos (antes da coleção nova) saíram do jogo: não aparecem nem nas casas de amigos
+  const items = house.items.filter((i) => !isOldFurniture(i.itemId)).sort((a, b) => a.z - b.z);
   // Chão em perspectiva: um plano deitado para trás que termina exatamente onde a parede acaba.
   // (perspectiva 1,4×altura, olho a 30% da altura, plano a 60°: a borda de trás cai em WALL_H = 60%)
 

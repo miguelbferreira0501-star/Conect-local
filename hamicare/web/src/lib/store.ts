@@ -6,7 +6,7 @@ import { AREA_GOAL, AREA_PLAN, areaOf, isWeightArea, type Area } from '../logic/
 import type { AgeGroup, Battery, BodyStart, CareId, Category, DayLog, DayPart, PetGender, Direction, Freq, GoalId, Incentive, Journey, MealEntry, Mood, Outfit, PetMood, Photo, QuestPlan, State, Task, TraitId, WearSlot } from '../types';
 import { LIBRARY, LIFE_AREAS, libById, rewardFor, type LifeArea } from '../data/tasks';
 import { destById } from '../data/destinations';
-import { ITEMS, LOOKS, RECIPES, STYLES, WEARABLE_KINDS, itemById, REMOVED_WEAR, stylePrice, styleIds } from '../data/items';
+import { ITEMS, LOOKS, RECIPES, STYLES, WEARABLE_KINDS, itemById, REMOVED_WEAR, isOldFurniture, stylePrice, styleIds } from '../data/items';
 import { PLACES, placeById } from '../data/world';
 import { FACTS } from '../data/lines';
 import { FURS } from '../data/fur';
@@ -221,6 +221,24 @@ function normalizeRest(s: State, raw: State): State {
   if (Object.values(s.pet.outfit).some((v) => gone(v as string))) s.pet = { ...s.pet, outfit: clean(s.pet.outfit) };
   if (s.myLooks?.some((l) => Object.values(l.outfit).some((v) => gone(v as string)))) s.myLooks = s.myLooks.map((l) => ({ ...l, outfit: clean(l.outfit) }));
   if (Object.keys(s.inventory).some(gone)) s.inventory = Object.fromEntries(Object.entries(s.inventory).filter(([k]) => !gone(k)));
+  // Móveis de antes da coleção nova saíram do jogo: somem das casas e da Bolsa. Casa que ficou quase vazia ganha os
+  // móveis novos da sua arena (uma vez só; depois a pessoa arruma como quiser).
+  const stripOld = (h: State['house'], n: number): { h: State['house']; refilled: boolean } => {
+    if (!h.items.some((i) => isOldFurniture(i.itemId))) return { h, refilled: false };
+    const items = h.items.filter((i) => !isOldFurniture(i.itemId));
+    if (items.length >= 3 || s.furnV) return { h: { ...h, items }, refilled: false };
+    return { h: { ...h, items: arenaHouse(n).items }, refilled: true };
+  };
+  {
+    const r = stripOld(s.house, s.homeArena ?? 1);
+    if (r.h !== s.house) s = r.refilled ? withHouseFurniture({ ...s, house: r.h }, r.h) : { ...s, house: r.h };
+  }
+  for (const [n, h] of Object.entries(s.houses ?? {})) {
+    const r = stripOld(h, Number(n));
+    if (r.h !== h) s = r.refilled ? withHouseFurniture({ ...s, houses: { ...s.houses, [n]: r.h } }, r.h) : { ...s, houses: { ...s.houses, [n]: r.h } };
+  }
+  if (Object.keys(s.inventory).some(isOldFurniture)) s.inventory = Object.fromEntries(Object.entries(s.inventory).filter(([k]) => !isOldFurniture(k)));
+  if (!s.furnV) s = { ...s, furnV: 1 };
   return s;
 }
 
@@ -468,7 +486,9 @@ export function applyServerWallet(w: { coins: number; xp: number; fragments: num
 }
 
 /** Itens novos: entram no inventário com a origem e o selo "Novo". */
-function gainItems(s: State, ids: string[], from: ItemOrigin, opts: { stack?: boolean } = {}): State {
+function gainItems(s: State, ids0: string[], from: ItemOrigin, opts: { stack?: boolean } = {}): State {
+  // móveis antigos saíram do jogo: nenhum presente, baú ou casa devolve eles para a Bolsa
+  const ids = ids0.filter((id) => !isOldFurniture(id));
   if (!ids.length) return s;
   const inventory = { ...s.inventory };
   const itemMeta = { ...(s.itemMeta ?? {}) };
@@ -1468,7 +1488,7 @@ export function houseSets(s: State): HouseSet[] {
   const top = currentArena(s);
   for (const a of gameCfg().arenas) if (a.n <= top) out.push({ id: `arena-${a.n}`, name: a.name, house: arenaHouse(a.n), from: 'arena' });
   for (const st of STYLES) {
-    if (!styleIds(st).every((id) => owned(s, id))) continue;
+    if (st.items.some((it) => isOldFurniture(it.itemId)) || !styleIds(st).every((id) => owned(s, id))) continue;
     out.push({ id: st.id, name: st.name, house: { wallpaper: st.wallpaper, floor: st.floor, items: st.items.map((it, i) => ({ uid: `${st.id}-${i}`, itemId: it.itemId, x: it.x, y: it.y, z: i + 1 })) }, from: 'colecao' });
   }
   return out;
@@ -1612,6 +1632,19 @@ export function moveHome(n: number): boolean {
 
 export function moveItem(itemUid: string, x: number, y: number) {
   commit({ ...state, house: { ...state.house, items: state.house.items.map((i) => (i.uid === itemUid ? { ...i, x: clamp(x, 4, 96), y: clamp(y, 8, 96) } : i)) } });
+}
+
+/** Põe o móvel na casa (ou traz da outra casa) e devolve qual peça foi colocada, para a pessoa já arrastar para o lugar. */
+export function placeForEdit(itemId: string): { res: ReturnType<typeof placeItem>; uid: string | null } {
+  const before = new Set(state.house.items.map((i) => i.uid));
+  const res = placeItem(itemId);
+  const added = state.house.items.find((i) => i.itemId === itemId && !before.has(i.uid));
+  return { res, uid: added?.uid ?? null };
+}
+
+/** Lugar escolhido para uma peça que já está na casa (e para que lado ela fica virada). */
+export function setItemSpot(itemUid: string, x: number, y: number, flip = false) {
+  commit({ ...state, house: { ...state.house, items: state.house.items.map((i) => (i.uid === itemUid ? { ...i, x: clamp(x, 3, 97), y: clamp(y, 6, 99), flip: flip || undefined } : i)) } });
 }
 
 export function bringFront(itemUid: string) {

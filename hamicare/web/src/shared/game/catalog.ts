@@ -1,5 +1,5 @@
 // Raridade de cada item da loja e quais itens podem sair nos baús.
-import { ITEMS, type Item, type ItemKind } from '../../data/items';
+import { ITEMS, isOldFurniture, type Item, type ItemKind } from '../../data/items';
 import type { Rarity } from './config';
 import type { PoolItem } from './chests';
 
@@ -28,5 +28,6 @@ export function chestPool(items: Item[] = ITEMS): PoolItem[] {
 
 /** Itens exclusivos que a arena dá de presente (a configuração pode trocar a lista). */
 export function arenaItemsOf(n: number, cfgItems?: string[], items: Item[] = ITEMS): string[] {
-  return cfgItems ?? items.filter((i) => i.arena === n).map((i) => i.id);
+  // móveis antigos (de antes da coleção nova) saíram do jogo: não são mais presente de arena
+  return (cfgItems ?? items.filter((i) => i.arena === n).map((i) => i.id)).filter((id) => !isOldFurniture(id));
 }

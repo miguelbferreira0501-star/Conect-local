@@ -1227,6 +1227,15 @@ for (const i of ITEMS) {
   const k = casaKeyOf(i.svg);
   if (k && CASA_SIZE[k]) i.size = CASA_SIZE[k];
 }
+/** Móveis de antes da coleção nova (casinhas de galho, emojis, kits antigos…) saíram do jogo: só ficam os da coleção
+ *  nova (n-/c-) e os da base lunar. Somem da loja, dos baús, das casas e da Bolsa. */
+const FURN_KINDS = new Set<ItemKind>(['movel', 'decor', 'brinquedo']);
+const MOON_KEEP = new Set(['foguete-hami', 'bandeira-lua', 'cama-cratera', 'mobile-planetas', 'luminaria-lua']);
+const isNewFurn = (i: Item) => /^[nc]-/.test(i.id) || /^[nc]-/.test(i.svg ?? '') || i.id.startsWith('lua-') || MOON_KEEP.has(i.id);
+export const OLD_FURNITURE = new Set(ITEMS.filter((i) => FURN_KINDS.has(i.kind) && !isNewFurn(i)).map((i) => i.id));
+for (const i of ITEMS) if (OLD_FURNITURE.has(i.id)) i.souvenir = true;
+export const isOldFurniture = (id: string) => OLD_FURNITURE.has(id);
+
 /** Peça que saiu da loja (ainda vale para quem já tem). As roupas antigas voltaram: nenhuma peça de vestir está fora. */
 export const retired = (id: string) => REMOVED_WEAR.has(id);
 

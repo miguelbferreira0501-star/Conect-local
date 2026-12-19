@@ -269,7 +269,7 @@ function Scanner({ onDone, onCancel }: { onDone: () => void; onCancel: () => voi
         while (!stop) {
           const codes = await det.detect(video).catch(() => []);
           const raw = codes[0]?.rawValue;
-          const m = raw?.match(/#amigo=([\w-]{4,20})/i) ?? raw?.match(/^(HAMI-[\w]{6})$/i);
+          const m = raw?.match(/amigo(?:=|%3D)([\w-]{4,20})/i) ?? raw?.match(/^(HAMI-[\w]{6})$/i);
           if (m) {
             location.hash = `amigo=${m[1]}`;
             onDone();

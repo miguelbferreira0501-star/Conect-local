@@ -329,6 +329,8 @@ export interface State {
   themeV?: number;
   /** Casa inicial com o chão de cor viva (uma vez). */
   roomV?: number;
+  /** Móveis antigos já tirados das casas e da Bolsa (1). */
+  furnV?: number;
   /** Lista de missões já completada até o mínimo do plano (migração única). */
   missionsV?: number;
   /** Alimentos que a pessoa criou (para adicionar de novo rapidinho). */
