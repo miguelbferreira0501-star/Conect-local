@@ -1120,7 +1120,8 @@ export function Hamster({
  */
 export function FabricFilter({ id }: { id: string }) {
   return (
-    <filter id={id} x="0" y="0" width="100%" height="100%">
+    // a área do filtro passa da peça (senão corta a borda grossa da armação dos óculos e o arco do fone)
+    <filter id={id} x="-25%" y="-25%" width="150%" height="150%">
       <feOffset dx="0" dy="0" />
     </filter>
   );

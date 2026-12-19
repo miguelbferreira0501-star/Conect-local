@@ -248,11 +248,11 @@ function ShopTile({ item, onTry, colors }: { item: Item; onTry: (item: Item, lis
 
 function TileGrid({ items, onTry, group }: { items: Item[]; onTry: (item: Item, list?: Item[]) => void; group?: boolean }) {
   if (group) {
-    // roupas: um quadradinho por modelo; tocar abre a escolha de cor com todas as cores dele
+    // roupas: um quadradinho por modelo, numa cor só (sem escolha de cor)
     return (
       <ul className="sm-grid">
-        {oneOfEach(items).map(({ item, colors }) => (
-          <ShopTile key={item.id} item={item} colors={variantsOf(item)} onTry={(it) => onTry(it, colors.length > 1 ? variantsOf(it) : [it])} />
+        {oneOfEach(items).map(({ item }) => (
+          <ShopTile key={item.id} item={item} onTry={(it) => onTry(it, [it])} />
         ))}
       </ul>
     );
@@ -531,7 +531,8 @@ export function TryOn({ item, list, onPick, onClose, onPlus, onGift }: { item: I
   if (['movel', 'decor', 'brinquedo'].includes(item.kind) && !['pisca', 'bandeirinhas'].includes(item.id)) return <PlaceFurniture item={item} onPick={onPick} onClose={onClose} onPlus={onPlus} />;
   const res = canBuy(s, item.id);
   const wear = WEARABLE_KINDS.includes(item.kind);
-  if (wear) return <ColorRoom item={item} list={list.length > 1 ? list : variantsOf(item)} onPick={onPick} onClose={onClose} onPlus={onPlus} onGift={onGift} />;
+  // Ateliê sem escolha de cor: cada roupa aparece numa cor só
+  if (wear) return <ColorRoom item={item} list={[item]} onPick={onPick} onClose={onClose} onPlus={onPlus} onGift={onGift} />;
   const outfit = wear ? { ...s.pet.outfit, [item.kind]: item.id } : s.pet.outfit;
   const home = !wear && ['movel', 'decor', 'brinquedo', 'parede', 'piso'].includes(item.kind);
   const preview = home ? previewHouse(s.house, item) : null;
