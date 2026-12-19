@@ -78,9 +78,10 @@ Transcrição completa (gerada automaticamente, pode ter pequenos erros de nomes
 - "**Pare de assistir vídeos e aja.**"
 
 ## Ideias para o Lumbi (aplicação prática)
-- Começar **orgânico**: TikTok e Reels com o próprio Lumbi, que tem animações, um personagem fofo e agora um modelo 3D.
-- **"Mostre, não fale":** vídeos mostrando o Lumbi reagindo de verdade quando a criança cumpre uma missão, ganha moedas ou veste uma roupa nova.
-- **Animação e série:** uma série curta com o Lumbi (as 12 animações 3D já ajudam), usando os 12 princípios da Disney nos prompts.
-- **Conteúdo do fundador:** a Jessika ou o Miguel aparecendo e contando por que criaram o app.
+Público: mulheres de 25 anos para cima que lidam com ansiedade e depressão.
+- Começar no **orgânico**: TikTok e Reels com o próprio Lumbi (animações, personagem fofo, modelo 3D).
+- **"Mostre, não fale"**: o vídeo mostra o app ajudando num dia ruim, por exemplo uma missão de energia baixa sendo marcada e o Lumbi comemorando, ou uma respiração feita junto com o Lumbi.
+- **Fundadora**: a Jessika contando por que criou o app.
+- Tom de amiga, sem culpa e sem dramatizar. Nunca prometer cura: o app é apoio, não tratamento. Em vídeos sobre dias muito difíceis, citar o CVV (188).
 - Testar vários formatos por semana, medir **downloads** (não só views) e repetir muito o que der certo.
-- Ver também `MARKETING-UGC.md` e `DIVULGACAO.md`.
+- A planilha de ideias de vídeos fica no artifact "Vídeos do Lumbi". Ver também `MARKETING-UGC.md` e `DIVULGACAO.md`.
