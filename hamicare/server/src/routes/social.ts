@@ -17,6 +17,8 @@ import { codeKey, isServerKey } from '../../../web/src/shared/friendCode';
 import { gameConfig } from './game';
 import { cupWeek } from '../lib/copa';
 import { daysLeft, prevWeek, prizesOf, weekStart } from '../../../web/src/shared/copa';
+import { sortLiga } from '../../../web/src/shared/liga';
+import type { PublicPet } from '../../../web/src/lib/social/types';
 
 export const social = new Hono<AppEnv>();
 social.use('*', requireAuth);
@@ -328,6 +330,38 @@ social.get('/copa', (c) =>
         rows,
         today,
         last: { week: last, rows: prev.rows, prizes: prizesOf(prev.rows, me.id) },
+      },
+      optedOut: false,
+    });
+  }),
+);
+
+// ---------- Ligas por XP (grupos de até 30 na mesma divisão, sobe e desce toda semana) ----------
+
+social.get('/liga', (c) =>
+  asMe(c, async (db, me) => {
+    const day = await nearDay(db, c.req.query('day'));
+    const mine = (await db.query('SELECT ranked FROM profiles WHERE user_id = app.current_user_id()')).rows[0];
+    if (!mine) return c.json({ liga: null, optedOut: false });
+    if (!mine.ranked) return c.json({ liga: null, optedOut: true });
+    if (!(await db.query('SELECT app.league_bracket() AS b')).rows[0]?.b) return c.json({ liga: null, optedOut: false });
+    const start = weekStart(day);
+    const tier = (await db.query('SELECT app.league_join($1::date) AS t', [start])).rows[0]?.t ?? null;
+    const last = (await db.query('SELECT tier FROM league_entries WHERE user_id = $1 AND week < $2::date ORDER BY week DESC LIMIT 1', [me.id, start])).rows[0];
+    const toRows = (raw: { user_id: string; name: string; pet: PublicPet; xp: number }[]) =>
+      sortLiga(raw.map((r) => ({ userId: r.user_id, name: r.name, pet: r.pet, xp: Number(r.xp) || 0, me: r.user_id === me.id })));
+    const rows = tier === null ? [] : toRows((await db.query('SELECT * FROM app.league_board($1::date)', [start])).rows);
+    const friends = toRows((await db.query('SELECT * FROM app.league_friends($1::date)', [start])).rows);
+    return c.json({
+      liga: {
+        week: start,
+        day,
+        daysLeft: daysLeft(day),
+        tier,
+        lastTier: last ? Number(last.tier) : null,
+        myXp: friends.find((r) => r.me)?.xp ?? 0,
+        rows,
+        friends,
       },
       optedOut: false,
     });

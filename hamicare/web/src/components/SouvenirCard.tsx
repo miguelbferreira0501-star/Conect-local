@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { TripScene } from './TripScene';
 import { WalkLumbi } from './WalkLumbi';
 import { StickerDogFace } from './Stickers';
+import { Hamster } from './Hamster';
 import { gameCfg } from '../lib/game';
 import { ILUSTRA } from '../lib/ilustra';
 
@@ -79,7 +80,10 @@ export function SouvenirCard({ place, count, fur, flipped, big = true }: { place
             <span className="sv-rays" />
             <span className="sv-ring">
               <span className="sv-face-dog">
-                <StickerDogFace size={84} />
+                {/* retrato do Lumbi de verdade (com a cor de pelo da pessoa), do peito para cima */}
+                <span className="sv-portrait">
+                  <Hamster fur={fur} mood="feliz" size={big ? 200 : 150} label="" />
+                </span>
               </span>
             </span>
           </span>

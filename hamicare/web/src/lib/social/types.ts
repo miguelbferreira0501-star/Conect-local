@@ -3,6 +3,7 @@
 import type { House, Outfit, PetMood } from '../../types';
 import type { ReactionId } from '../../shared/moderation';
 import type { CopaDay, CopaPlayer, CopaPrize } from '../../shared/copa';
+import type { LigaRow } from '../../shared/liga';
 
 /** O que os amigos veem do Lumbi: nunca o peso. */
 export interface PublicPet {
@@ -35,6 +36,8 @@ export interface Profile {
   stats?: RankStats;
   /** Copa dos Lumbis: o que fez em cada dia (só na página de teste; no servidor quem calcula é ele). */
   copa?: Record<string, CopaDay>;
+  /** Ligas: XP da semana e divisão (só na página de teste; no servidor quem calcula é ele). */
+  liga?: { week: string; xp: number; lastWeek?: string; lastXp?: number };
   updatedAt: number;
 }
 
@@ -194,6 +197,24 @@ export interface CopaView {
   last: { week: string; rows: CopaPlayer<PublicPet>[]; prizes: CopaPrize[] };
 }
 
+/** Ligas vistas por você: o seu grupo da semana e o XP dos amigos. */
+export interface LigaView {
+  /** Segunda-feira da semana. */
+  week: string;
+  day: string;
+  /** Dias até domingo (0 = hoje é o último dia). */
+  daysLeft: number;
+  /** Sua divisão nesta semana (null = ainda não entrou: falta ganhar XP). */
+  tier: number | null;
+  /** Divisão da semana anterior (para mostrar que subiu ou desceu). */
+  lastTier: number | null;
+  myXp: number;
+  /** Seu grupo, já em ordem. */
+  rows: LigaRow<PublicPet>[];
+  /** Você e seus amigos, já em ordem. */
+  friends: LigaRow<PublicPet>[];
+}
+
 export const postKey = (p: Pick<Post, 'authorId' | 'id'>) => `${p.authorId}:${p.id}`;
 
 export interface SocialApi {
@@ -259,6 +280,8 @@ export interface SocialApi {
   nudgeDuo(day: string): Promise<'ok' | 'limite' | 'ja-fez'>;
   /** Copa dos Lumbis (null se você saiu do ranking). */
   copa(day: string): Promise<{ copa: CopaView | null; optedOut: boolean }>;
+  /** Ligas por XP (null se você saiu do ranking). */
+  liga(day: string): Promise<{ liga: LigaView | null; optedOut: boolean }>;
   /** Marca hoje como descanso (vale patinhas) ou "hoje não" (sem avisos de competição). */
   copaDay(day: string, flags: { rest?: boolean; quiet?: boolean }): Promise<void>;
 }

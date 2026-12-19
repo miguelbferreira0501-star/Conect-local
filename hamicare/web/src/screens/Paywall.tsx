@@ -15,7 +15,6 @@ import { canBuyHere } from '../lib/guardian';
 import { Glyph } from '../components/art';
 import { PlusWeeklyCard } from '../components/PlusWeekly';
 import { PLUS_WEEKLY } from '../lib/store';
-import { TEAM_MAX, TEAM_MAX_PLUS } from '../shared/team';
 import { buyPlan, iapAvailable, iapStore, loadStoreOffers, restorePlans, type IapPlan, type StorePrice, type StoreTrial } from '../lib/iap';
 import { buyPlayPlan, loadPlayPrices, playService, restorePlayPlans } from '../lib/playBilling';
 import { openLegal } from '../components/Legal';
@@ -37,7 +36,7 @@ const ROWS: Row[] = [
   ['Temporada do mês e coleções', true, true],
   ['Amigos e feed', true, true],
   ['Lumis de presente toda semana', false, `${PLUS_WEEKLY}`],
-  ['Pessoas na turma', `${TEAM_MAX}`, `${TEAM_MAX_PLUS}`],
+  ['Ligas semanais por XP', true, true],
   ['Martelinho grátis todo mês', false, true],
   ['Trilha Plus da temporada (lumis extras)', false, true],
   [`Fantasias, roupas e móveis exclusivos`, false, `${PLUS_COUNTS.items} itens`],
@@ -162,15 +161,6 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
             <span>
               <b>{PLUS_WEEKLY} lumis toda semana</b>
               Uma mesada de cerca de 2.000 lumis por mês, mais um martelinho grátis para salvar a sua sequência.
-            </span>
-          </li>
-          <li>
-            <span className="pw-ico">
-              <Glyph e="art:turma" size={44} />
-            </span>
-            <span>
-              <b>Turma com até {TEAM_MAX_PLUS} pessoas</b>
-              Chame mais amigos para cuidar dos Lumbis juntos (sem Plus, cabem {TEAM_MAX}).
             </span>
           </li>
           <li>

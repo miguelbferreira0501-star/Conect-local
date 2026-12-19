@@ -19,7 +19,7 @@ import { TREK_THEMES, Suitcase, TrekBar, TrekStart, TrekUnpack, finishTrek, trek
 import { TripScene } from '../components/TripScene';
 import { WalkLumbi } from '../components/WalkLumbi';
 import type { TrekResult } from '../lib/store';
-import { getState, introDay, startTrek, trekPlaceOf, trekReady } from '../lib/store';
+import { introDay, startTrek, trekPlaceOf, trekReady } from '../lib/store';
 import { isUnlocked } from '../lib/unlock';
 import { DestinationSheet, TrekGo } from '../components/Destinations';
 import { destById } from '../data/destinations';
@@ -30,10 +30,7 @@ import { SitPet } from '../components/SitPet';
 import { WALLPAPER_CSS } from '../components/Furniture';
 import { openCheckin } from '../components/MoodCheckin';
 import { WalletSheet } from './Collection';
-import { TeamHomeCard } from './social/Team';
-import { CopaRailButton } from './social/Copa';
-import { pawGain } from '../lib/copa';
-import { socialBlocked } from '../lib/social';
+import { LigaRailButton } from './social/Liga';
 import { JourneyCard, useKcalPop } from '../components/Journey';
 import { TaskRow, useDonePop } from '../components/TaskRow';
 import { TaskFocus } from '../components/TaskFocus';
@@ -78,7 +75,7 @@ const ROOM_H = 330;
 /** Largura do Lumbi sentado (adulto): a cabeça fica do mesmo tamanho de quando ele está em pé (LivePet 140). */
 const SIT_W = 152;
 
-export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, onCopa, onWorld, onBag, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onArenas: () => void; onPlus: () => void; onTeam: () => void; onCopa?: () => void; onWorld?: (tab?: 'arenas' | 'casa' | 'mapa') => void; onBag?: () => void; onInvite?: () => void }) {
+export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, onWorld, onBag, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onArenas: () => void; onPlus: () => void; onTeam?: () => void; onCopa?: () => void; onWorld?: (tab?: 'arenas' | 'casa' | 'mapa') => void; onBag?: () => void; onInvite?: () => void }) {
   const [areaOpen, setAreaOpen] = useState(false);
   const [wallet, setWallet] = useState(false);
   const [cal, setCal] = useState(false);
@@ -181,11 +178,9 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
   }, [cheer]);
   // Apertou, a tarefa sai da lista na hora; por cima fica um carimbo rápido (+lumis) e ele dá um pulinho.
   function onToggle(t: Task, el: HTMLElement | null) {
-    const before = getState();
     const r = toggleTask(t.id);
     if (!r) return;
-    const inCopa = s.onboarded && !socialBlocked(s) && s.privacy.ranking !== false && !(t.id in (before.days[today]?.done ?? {}));
-    donePop.pop(el, r.reward, inCopa ? pawGain(before, getState(), today) : 0);
+    donePop.pop(el, r.reward, 0);
     setCheer(Date.now());
     if (petRef.current && !prefersReducedMotion())
       petRef.current.animate(
@@ -374,7 +369,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             {mailN > 0 && <span className="stk-badge">{mailN}</span>}
           </button>
           <div className="hr-rail">
-            {onCopa && <CopaRailButton onOpen={onCopa} onInvite={onInvite} />}
+            {onCopa && <LigaRailButton onOpen={onCopa} />}
             {canChat && (
               <button
                 className="stk-btn"
@@ -582,7 +577,6 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
           {introDay(s) > 2 && <WeekReportCard />}
           <MealCard s={s} />
           <JourneyCard s={s} onOpen={onEvolution} onCalm={(a) => (requestTool(a), onGo('bem-estar'))} />
-          {introDay(s) > 3 && <TeamHomeCard onOpen={onTeam} />}
         </div>
       </details>
       <TaskCalendar open={cal} onClose={() => setCal(false)} />

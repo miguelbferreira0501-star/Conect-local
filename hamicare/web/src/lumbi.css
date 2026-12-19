@@ -1654,6 +1654,73 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 
 /* Banner de amigos: o título nunca passa por baixo do X nem sai do cartão em telas estreitas ou letra grande. */
 .fb { min-width: 0; max-width: 100%; }
-.fb h2 { padding-right: 34px; font-size: clamp(19px, 5.6vw, 24px); overflow-wrap: break-word; hyphens: auto; }
+.fb h2 { padding-right: 34px; font-size: clamp(19px, 5.6vw, 24px); overflow-wrap: break-word; hyphens: manual; }
 .fb p { font-size: clamp(13px, 3.6vw, 14.5px); }
 .fb-dog { width: clamp(84px, 26vw, 106px); }
+
+/* Ligas por XP: cabeçalho com os selos das divisões, placar com zonas de subida e de queda. */
+.lg { display: grid; gap: 14px; }
+.lg-loading { height: 280px; border-radius: 22px; background: var(--surface-2, #f4f2f8); }
+.lg-empty { padding: 22px 16px; border-radius: 20px; background: var(--surface, #fff); text-align: center; font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--muted, #6b6880); }
+.lg-head { display: grid; justify-items: center; gap: 4px; padding: 18px 14px 16px; border-radius: 24px; background: var(--surface, #fff); text-align: center; box-shadow: 0 1px 0 var(--line, #ebe8f1); }
+.lg-badges { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 70px; margin-bottom: 4px; }
+.lg-badges-i { display: grid; place-items: center; transition: transform 200ms var(--ease-out, ease-out); }
+.lg-badges-i.is-now { margin: 0 4px; filter: drop-shadow(0 6px 10px rgba(40, 30, 90, 0.18)); }
+.lg-badge { position: relative; display: inline-grid; place-items: center; flex: none; }
+.lg-badge svg { display: block; }
+.lg-badge-ico { position: absolute; inset: 0 0 8% 0; display: grid; place-items: center; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.18)); }
+.lg-head h2 { font-family: var(--font-display, inherit); font-size: 23px; font-weight: 800; line-height: 1.15; color: var(--ink, #1d1b2e); }
+.lg-head p { max-width: 30ch; font-size: 14.5px; font-weight: 600; line-height: 1.4; color: var(--muted, #6b6880); }
+.lg-ends { margin-top: 6px; padding: 5px 12px; border-radius: 99px; background: #fff3dc; color: #a2620b; font-size: 12.5px; font-weight: 800; }
+.lg-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.6); box-shadow: inset 0 0 0 1px var(--line, #ebe8f1); }
+.lg-seg button { min-height: 40px; border-radius: 99px; font-size: 15px; font-weight: 750; color: var(--muted, #6b6880); transition: background-color 160ms ease, color 160ms ease; }
+.lg-seg button.is-on { background: var(--surface, #fff); color: var(--ink, #1d1b2e); box-shadow: 0 2px 6px rgba(30, 20, 60, 0.1); }
+.lg-list { display: grid; overflow: hidden; border-radius: 22px; background: var(--surface, #fff); box-shadow: 0 1px 0 var(--line, #ebe8f1); }
+.lg-row + .lg-row { border-top: 1px solid var(--line, #f0eef4); }
+.lg-row-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 16px 8px 12px; color: inherit; text-align: left; transition: background-color 140ms ease; }
+.lg-row-btn:disabled { opacity: 1; cursor: default; }
+.lg-row-btn:not(:disabled):active { background: var(--surface-2, #f6f4fa); }
+.lg-row.is-me .lg-row-btn { background: #e8f6ec; }
+.lg-rank { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; font-size: 15px; font-weight: 800; color: var(--muted, #6b6880); }
+.lg-rank.is-up:not(.is-top) { color: #2f8a52; }
+.lg-rank.is-down { color: #c2453f; }
+.lg-rank.is-top { color: #fff; font-size: 14px; }
+.lg-rank.is-1 { background: linear-gradient(180deg, #ffd45a, #e9a514); }
+.lg-rank.is-2 { background: linear-gradient(180deg, #d6dbe4, #9aa3b2); }
+.lg-rank.is-3 { background: linear-gradient(180deg, #eab489, #bf7a45); }
+.lg-ava { display: grid; place-items: center; width: 42px; height: 42px; flex: none; overflow: hidden; border-radius: 50%; background: #fdf1df; }
+.lg-name { flex: 1; min-width: 0; overflow: hidden; font-size: 15.5px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.lg-name small { margin-left: 6px; padding: 2px 7px; border-radius: 99px; background: #2f8a52; color: #fff; font-size: 11px; font-weight: 800; vertical-align: 2px; }
+.lg-xp { flex: none; font-size: 14.5px; font-weight: 800; color: var(--ink, #1d1b2e); font-variant-numeric: tabular-nums; }
+.lg-zone { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.lg-zone.is-up { background: #eaf7ee; color: #2f8a52; }
+.lg-zone.is-down { background: #fdeceb; color: #c2453f; }
+.lg-join { display: grid; justify-items: center; gap: 8px; padding: 20px 18px 22px; border-radius: 22px; background: var(--surface, #fff); text-align: center; }
+.lg-join-pet { display: block; height: 112px; overflow: hidden; }
+.lg-join b { font-family: var(--font-display, inherit); font-size: 19px; font-weight: 800; line-height: 1.2; }
+.lg-join p { max-width: 32ch; font-size: 14.5px; font-weight: 600; line-height: 1.45; color: var(--muted, #6b6880); }
+.lg-foot { padding: 0 8px; text-align: center; font-size: 12.5px; font-weight: 600; line-height: 1.4; color: var(--muted, #6b6880); }
+.lg-result { position: fixed; inset: 0; z-index: 320; display: grid; place-items: center; padding: 24px; background: rgba(22, 18, 40, 0.6); animation: lg-fade 220ms ease-out; }
+.lg-result-card { display: grid; justify-items: center; gap: 10px; width: min(360px, 100%); padding: 26px 22px 20px; border-radius: 28px; background: var(--surface, #fff); text-align: center; animation: lg-pop 320ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)); }
+.lg-result-card h3 { font-family: var(--font-display, inherit); font-size: 22px; font-weight: 800; line-height: 1.2; }
+.lg-result-card p { font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--muted, #6b6880); }
+.lg-result-btn { width: 100%; min-height: 50px; margin-top: 6px; border-radius: 99px; background: var(--ink, #1d1b2e); color: #fff; font-size: 16px; font-weight: 800; transition: transform 140ms ease-out; }
+.lg-result-btn:active { transform: scale(0.97); }
+@keyframes lg-fade { from { opacity: 0; } }
+@keyframes lg-pop { from { opacity: 0; transform: scale(0.94) translateY(8px); } }
+.lg-rail .stk { display: grid; place-items: center; }
+@media (prefers-reduced-motion: reduce) { .lg-result, .lg-result-card { animation: none; } }
+/* Lumbi do banner de amigos em vetor: sempre nítido. */
+.fb-dog { position: relative; display: grid; place-items: end center; width: clamp(110px, 32vw, 140px); margin: 4px 2px -14px -6px; overflow: visible; }
+.fb-dog > svg, .fb-dog > .hamster { position: relative; z-index: 1; width: 100%; height: auto; }
+.fb-dog .fb-shadow { bottom: 10px; width: 70%; background: rgba(0, 60, 56, 0.16); }
+.fb-dog .fb-spark.is-a { top: 4px; left: 22%; }
+.fb-dog .fb-spark.is-b { top: -4px; left: 40%; }
+/* Cartão de lembrança: retrato nítido do Lumbi no medalhão (no lugar do adesivo achatado). */
+.sv-face-dog { position: relative; overflow: hidden; }
+.sv-portrait { position: absolute; left: 50%; top: 12%; display: block; width: 118%; transform: translateX(-50%); }
+.sv-portrait > svg { display: block; width: 100% !important; height: auto !important; }
+.sv-portrait { top: 9%; width: 108%; }
+.fb-dog { width: clamp(118px, 34vw, 150px); margin-top: -6px; }
+.fb-dog .fb-spark.is-a { top: 2px; left: 2%; transform: rotate(-50deg); }
+.fb-dog .fb-spark.is-b { top: -10px; left: 16%; transform: rotate(-25deg); }
