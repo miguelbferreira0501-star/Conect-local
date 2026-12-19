@@ -1,0 +1,552 @@
+[00:00] As you know, building apps in 2026 has never been easier.
+[00:03] But one of the questions we still get is how do you actually get people
+[00:07] to download your app?
+[00:08] There's a ton of info online, but I wanted to hear from some guys
+[00:12] who actually know what they're talking about.
+[00:14] We built an app called Gleam.
+[00:16] I hit top 10 in the App Store and we did over a million dollars in ARR.
+[00:21] So meet Charles and Calvin.
+[00:23] There are two guys who built an app to over a million dollars ARR,
+[00:26] and they've gotten a combined 500 million views on their apps online.
+[00:30] They are pretty much experts at distribution,
+[00:33] so I invited them onto the channel to break down their framework
+[00:36] for getting views and downloads on their apps.
+[00:38] In this episode, we're going to walk through what everyone gets
+[00:41] wrong when it comes to growing apps,
+[00:42] 10 specific examples of the type of content you should be posting
+[00:46] every single day, and ultimately their advice on what it takes
+[00:49] to grow an app here in 2026.
+[00:51] If you've built something and you're feeling stuck about getting users,
+[00:54] trust me, you do not want to skip this episode.
+[00:56] Let's dive in.
+[00:57] Welcome to Starter Story Build.
+[01:01] All right, Charles and Calvin, welcome to Starter Story Build.
+[01:04] Super excited to have you both on the channel.
+[01:05] Could you just share with us who you are,
+[01:07] what you built, and a little bit about your story?
+[01:09] We're Charles and Calvin.
+[01:10] We built an app called Gleam that hit top 10 on education at the App Store.
+[01:15] We did over a million dollars in ARR,
+[01:18] over 500 million views across socials.
+[01:21] Calvin and I both come from an engineering background,
+[01:23] so when we first started building apps,
+[01:25] we were good at the technical part,
+[01:27] but we sucked a lot when it came to distribution.
+[01:30] We were failing a ton.
+[01:31] We were extremely demotivated,
+[01:32] but eventually we found a framework that worked for us.
+[01:36] And the purpose of this video is we want to share that exact framework,
+[01:40] the exact playbook that took us from zero to over a million dollars in ARR,
+[01:44] so you guys can do the same.
+[01:45] Hey guys, I'm Calvin.
+[01:47] I do most of the product and design at Gleam,
+[01:49] also do some other distribution.
+[01:51] So Gleam is a way to learn and improve at communication skills,
+[01:56] whether it's getting better at conversation,
+[01:58] making friends, or preparing for an interview.
+[02:01] And we have bite-sized lessons as well as interactive practice
+[02:05] to help you get better at your communication skills.
+[02:09] Cool. So yeah, you have some crazy numbers, right?
+[02:11] Before I spoke to Charles initially,
+[02:13] he talked to me a little bit about this sort of like framework
+[02:15] and how you grew this through socials and whatnot.
+[02:18] So for people watching,
+[02:20] what are we going to get by the end of this video?
+[02:22] So we want to share our exact playbook
+[02:25] that we wish we knew when we first started out
+[02:28] that took us from zero to over a million dollars in ARR.
+[02:31] It was really helpful for us,
+[02:33] but hopefully we can take that and make something helpful for you guys as well.
+[02:36] All right, well, we're going to dive into in just a second.
+[02:38] It's going to be really awesome.
+[02:39] I think you're going to really enjoy hearing about all the different ways
+[02:42] that you can try and grow your app here in 2026.
+[02:45] If you're enjoying this conversation,
+[02:47] we have an extra resource for you at the link in the description.
+[02:49] It's called the Mobile App Growth Cheat Sheet.
+[02:52] Inside, you're going to find seven different tactics
+[02:54] that other successful app founders have used to grow their apps.
+[02:57] It's 100% free to download.
+[02:58] Just head to the link in the description and grab it.
+[03:00] All right, let's get back to the story.
+[03:02] Let's get into that framework.
+[03:03] What is kind of the first step or first place we're going to start?
+[03:06] This is explaining distribution like you are a 14-year-old.
+[03:09] The biggest difference between consumer apps and B2B SaaS
+[03:14] is that it is primarily a game of unit economics.
+[03:17] And the goal of all distribution is to optimize this one ratio called LTB to CAC.
+[03:23] It's basically how much lifetime value do I get
+[03:25] and how much does it cost to acquire that user, right?
+[03:27] So there's two main ways in which most apps scale.
+[03:30] The first is through organic, which is by making videos yourself,
+[03:35] posting them on TikTok or Instagram,
+[03:38] and then scaling that through UGC programs
+[03:40] or working with other creator agencies.
+[03:42] And it also tends to come with the best margins
+[03:45] if you have a video really hit.
+[03:47] And usually the cost of acquisition here is going to be relatively low,
+[03:50] but the lifetime value will also be a little bit lower.
+[03:53] On the other hand, you have paid ads.
+[03:55] And in this case, you're basically paying for eyeballs.
+[03:57] There are a lot of different channels of which you can do paid ads through.
+[04:01] You can do meta, which is probably the most famous one.
+[04:04] And paid ads tends to work really well
+[04:06] if you've had some experience in it before,
+[04:08] or if your app monetizes really well
+[04:10] and you have the entire funnel figured out.
+[04:13] And the question is, how do you decide which one to start with, right?
+[04:16] For most people, I would probably recommend starting with organic
+[04:20] because it is the cheapest.
+[04:22] And I assume that most people that are watching this podcast
+[04:26] are going to be Boost Draft founders,
+[04:27] and you're not going to be raising insane amounts of venture capital
+[04:30] or anything like that.
+[04:31] So for the rest of this video, we'll be primarily focusing on organic
+[04:35] because I think it is what will be most applicable for the audience.
+[04:38] If we were to start over again,
+[04:40] 99% of the time we would recommend organic to start off with,
+[04:43] primarily being that when you do start off with organic,
+[04:47] you can double dip.
+[04:48] You can make a video that can go viral and convert.
+[04:51] But if a video does convert and go viral on organic,
+[04:54] when you do come around to paid ads,
+[04:56] usually you can repurpose the same video for that.
+[04:58] That being said, though,
+[04:59] I do think a lot of people treat paid ads
+[05:01] as something that is intimidating.
+[05:03] And usually it is at the very beginning,
+[05:05] but it is also necessary and extremely important.
+[05:08] Like if you actually think about all the app studios
+[05:10] that have scaled to millions of dollars a year,
+[05:13] they usually scale with paid ads, right?
+[05:15] Like you look at Kalya, they start with organic,
+[05:17] they went to paid ads.
+[05:18] And that's for a reason, right?
+[05:19] Because paid ads, you can scale.
+[05:20] And the feedback loops over there are also really fast.
+[05:23] I feel like every app founder that we bring onto the channel,
+[05:26] it's like, these are the paths, you know?
+[05:28] Organic, spamming TikTok and Instagram,
+[05:31] or a version of that, or paid ads.
+[05:33] And we have featured a ton of founders on the channel
+[05:35] that have done like one or the other.
+[05:37] So yeah, let's take us to the next step.
+[05:38] So step two is really kind of understanding
+[05:41] what you're looking for, right?
+[05:42] So in middle school, I saw this diagram all the time.
+[05:44] A paradox between good grades,
+[05:47] getting enough sleep and having a social life,
+[05:48] and you can only choose two.
+[05:50] I think this is very similar to the consumer distribution game.
+[05:54] And there's three different things over here,
+[05:56] which I've put on like a Triforce, right?
+[05:58] There is virality, there's conversion,
+[06:00] and there's repeatability.
+[06:01] The thing to understand is that these basically
+[06:03] create a formula.
+[06:03] Your revenue is going to be equal to virality
+[06:07] multiplied by conversion rate multiplied by repeatability.
+[06:10] So if any one of these is zero,
+[06:12] then the whole thing will be zero.
+[06:14] So at a high level, it is,
+[06:15] can you get people to watch your content?
+[06:17] Can you get people to want the product?
+[06:20] And you continue doing it to scale.
+[06:21] And if you find all three,
+[06:23] then that's when you know you really have a winner.
+[06:25] So there's three common traps
+[06:27] that every consumer app founder falls in.
+[06:29] And these are mistakes that we made starting out as well.
+[06:31] The first trap over here is optimizing for view count, right?
+[06:35] You don't want to just put out a video that goes viral.
+[06:38] You don't want to confuse attention with demand.
+[06:40] You know, you can have a video that does a million views,
+[06:43] two million views, but only generates 20 app downloads.
+[06:46] The second trap I want to go into
+[06:47] is optimizing for repeatability.
+[06:49] And we're especially prone to this trap
+[06:51] because we're both engineers.
+[06:52] And one thing that engineers love doing
+[06:54] is creating systems, right?
+[06:55] And automating things.
+[06:56] We like writing scripts.
+[06:57] We like mass generating like TikTok carousels.
+[06:59] But the question here is,
+[07:01] if you've found something that is worth mass producing yet,
+[07:04] and you don't want to scale something
+[07:06] that you haven't proven to work yet,
+[07:07] and doing anything beyond that point
+[07:09] is just over engineering.
+[07:10] So what I would actually recommend is just like,
+[07:13] you know, take out your phone,
+[07:14] take out TikTok and just record videos of yourself.
+[07:17] Record skits, record content yourself.
+[07:18] Try and like get that feedback loop
+[07:20] to be as short as possible.
+[07:21] And when you have signals that something works,
+[07:24] then you can start to scale it up.
+[07:25] And the third mistake is around conversion.
+[07:28] And it's basically like not optimizing for conversion enough.
+[07:31] Conversion is something where it's like,
+[07:34] you're selling the app, right?
+[07:35] And the thing is like,
+[07:37] people really hate to be sold to.
+[07:39] So we've like played around
+[07:40] with a couple different formats over here.
+[07:42] One of the formats is this animated skit
+[07:45] of, you know, the average male experience.
+[07:47] It went viral with, I think like 15 million views or something,
+[07:51] but the conversion was not the best on the video
+[07:52] because it was primarily for entertainment
+[07:55] and the plug came like at the very end, very late.
+[07:58] Generally, apps that do better,
+[08:00] follow this principle, call, show, don't tell.
+[08:03] So it's not you vocally telling someone to download the app,
+[08:06] but you're basically showing what the app does, right?
+[08:08] And here, two apps that do this really well.
+[08:11] One of them is PushScroll,
+[08:13] which shows you doing pushups,
+[08:15] and then this adds minutes to your screen time.
+[08:17] And the other one is CalAI, which is a classic.
+[08:20] You just snap a photo and you see a loading screen
+[08:22] and you see the calories kind of pop up.
+[08:24] You don't need to explicitly mention
+[08:25] that it's CalAI or PushScroll.
+[08:27] You can just show the demo
+[08:28] and then people will look at the logo at the top
+[08:30] and then become curious and download the app.
+[08:32] Again, the goal over here is to get a format
+[08:35] that has all of these three.
+[08:36] You only need one format to scale to 100k MRR.
+[08:40] People think you need to do all these
+[08:42] like different experiments,
+[08:43] you need to do paid ads,
+[08:44] you need to work with like five different agencies,
+[08:47] but you just really need one format to take off.
+[08:49] So in the wise words of Alex Formozi,
+[08:52] you just got to do the boring thing
+[08:54] for an extended period of time,
+[08:55] often more than you would find comfortable.
+[08:59] And that's how you went.
+[09:00] Okay, so yeah, I think one of the things that's coming to mind is like
+[09:03] for someone who's just getting started
+[09:05] or trying to figure out this triangle virality, repeatability conversion,
+[09:10] what's like an approach or a way they should be thinking about it?
+[09:13] The way I've currently do it
+[09:15] and the way I've done it in the past
+[09:16] is to create a system around how you test.
+[09:19] The hard part is usually not intellectually
+[09:21] like finding formats,
+[09:22] the hard part is actually like executing well enough
+[09:24] and actually following through on what you know you should be doing.
+[09:28] So it's more of like an emotional bottleneck, right?
+[09:30] The way you get around that emotional bottleneck
+[09:32] is at the start of like a week,
+[09:34] you'll do an extensive research period
+[09:36] where you'll find like a ton of different formats
+[09:38] or a ton of different bets, right?
+[09:39] You're basically taking bets on what you think could work.
+[09:42] And then for the week following that,
+[09:45] you'll space out when you want to test a certain format, right?
+[09:48] And then at that point, it's just execution.
+[09:50] You become a robot.
+[09:51] It's just about you make a piece of content,
+[09:53] you focus on the inputs and then you get it out there.
+[09:55] So it's no set number.
+[09:56] It's like figure out all the bets that you feel like could work at the beginning
+[09:59] and then just keep shooting bets,
+[10:01] treat everything like an experiment until you find something that works.
+[10:04] Once you do find something that works, go deep, go super deep, go hard,
+[10:07] keep running it up because usually there's way more milk
+[10:10] that can't be squeezed than you would expect.
+[10:12] Cool. Let's go to step three then.
+[10:14] What do we do next here?
+[10:15] All right. So now that we found the secret of what makes a really good format,
+[10:20] it's time to find the different formats that can actually make your app make money.
+[10:24] So starting off the classic Talking Head, many different ways to do this,
+[10:27] I would say like with Talking Head to hit the holy trifecta,
+[10:30] you usually need good creators.
+[10:32] It's easy to start out with.
+[10:33] It's not too creatively hard,
+[10:35] but it does require finding really good creators, which is hard.
+[10:38] Next one is skits.
+[10:39] You can think of street interviews, what's your GPA,
+[10:41] ban switch videos, stuff like that.
+[10:43] Another format is animations.
+[10:45] Like Kelvin showed before, this is really good for entertaining the user.
+[10:49] If you do it well, you can actually get an animation team.
+[10:51] That's also a huge moat and you can get lots of views with this.
+[10:54] Pro tip, if you are making an animation with AI,
+[10:56] I recommend adding in the prompt, use Disney's 12 Rules of Animation.
+[11:01] Helped a lot when I was doing motion design and stuff.
+[11:03] So that's a pro tip.
+[11:04] And then motion design, this is kind of similar to animation.
+[11:07] This is also a little bit harder to do, but if you can do it well, it's also a moat.
+[11:10] Then you have challenges.
+[11:11] These go viral on Instagram and TikTok from time to time.
+[11:14] You can think stuff like public speaking challenges.
+[11:17] Challenges are really good if you like time with trends.
+[11:19] Another one, this is a classic wall of text.
+[11:22] Agencies love to do this because it's so easy to do
+[11:24] and they can say like creators pump out like a ton of videos every day.
+[11:27] That being said, a wall of text usually doesn't convert that well.
+[11:30] It used to be kind of good on views and kind of good on conversions,
+[11:33] but these saturate really quickly.
+[11:36] So I would say they're kind of good,
+[11:37] but you know, if you do want to test some sort of angle,
+[11:40] they're easy to test with.
+[11:41] Founder led, I would actually highly, highly recommend this.
+[11:44] There's a lot of founders that have done founder led content
+[11:47] like Yoni with Brain Rock or Ha Ha Priestess Sarah with her app Stella.
+[11:51] The other reason I really recommend this is this puts you in the game yourself.
+[11:55] Like you become your own creator and that forces you to think
+[11:58] from like a creator's perspective.
+[12:00] Also allows you to build an edge around your product.
+[12:03] Like people are going to start associating your face with product,
+[12:06] which creates another layer of like trust and authenticity.
+[12:09] Another one is series.
+[12:11] High quality series is actually really good for building brand.
+[12:14] Usually people on Instagram and TikTok,
+[12:15] it's so easy to scroll and forget what you're watching,
+[12:18] but if there's a high quality series, people will remember that.
+[12:21] And then memes.
+[12:22] If you're like young and you're like super culturally tapped in,
+[12:24] you could just pump these out and it's like great for volume.
+[12:27] Obviously it might not convert super well,
+[12:28] but anyone who can make someone laugh across is great.
+[12:31] Like I admire them.
+[12:32] The last one we have here, this is a product demo.
+[12:34] If your app is like viral and of itself,
+[12:37] and you can have the app work as a payoff for the video,
+[12:39] this is really good for conversions potentially going viral.
+[12:42] It hits like the whole track back just super well.
+[12:44] Cal AI basically ran this as its playbook with like influencers.
+[12:48] And now there's going to infinitely always be a running treadmill of like new ideas
+[12:52] where the idea of itself is viral.
+[12:54] I love all the different examples because I think something I read in the comments
+[12:58] or people mess with me about is like,
+[13:00] I don't know what to create or I don't know like where to get started.
+[13:03] And I think you just list it out like eight or 10 or whatever,
+[13:06] like very specific types of formats
+[13:09] that people can try and go like replicate for their app.
+[13:11] Do you have any sense of right now, you know, end of 2026,
+[13:14] what's the working, what's maybe fading?
+[13:17] That's a good question.
+[13:18] Like one of the key things to go viral is novelty.
+[13:21] So I would say all of these do kind of work.
+[13:23] You just have to come up like novel angles, right?
+[13:26] Obviously the ones that are going to work the best
+[13:28] are when your product in of itself is viral.
+[13:30] Like if someone just sees a product and within three seconds they go like,
+[13:33] this is phenomenal.
+[13:34] I need to get this product.
+[13:35] I understand what it does.
+[13:36] And I think it's a great idea, right?
+[13:38] And I can tell you a lot of my friends who do have successful apps,
+[13:41] they usually have an app that is viral in of itself.
+[13:44] And then that makes it so that marketing is already taken care of.
+[13:47] The thing is with Gleam, we didn't even get that.
+[13:49] We tried that, but we're an education app.
+[13:51] We're not naturally viral, right?
+[13:53] So we had to innovate on other departments like Talking Head or Animations and stuff.
+[13:57] And that's how we eventually got our conversions.
+[14:00] I'm sure it's possible with other formats.
+[14:01] But at the end of the day, like, yeah, you do want to copy
+[14:04] what's working from other people, but you need to innovate to some degree
+[14:08] if you really want to create a level of success for yourself.
+[14:11] Yeah, it's a really great list to run down.
+[14:12] If you want just a little bit more information on this with like examples
+[14:15] of TikToks and Instagrams, we do have a link in the description
+[14:19] for you to download that for free.
+[14:20] Those are our formats.
+[14:21] So what should people do with these formats
+[14:23] once they figure something out or once they decide to choose,
+[14:25] you know, one direction or another?
+[14:27] All right.
+[14:27] So execution.
+[14:28] Now, the analogy that I want you to think of
+[14:31] when it comes to execution is a general leading an army.
+[14:35] How can a general lead an army if the general doesn't know how to ride
+[14:40] a horse in of himself or herself?
+[14:42] Like, the reason why that's so important is your job as a founder
+[14:46] is inherently to try and find bottlenecks in a company
+[14:49] and try to unblock it yourself.
+[14:50] What a lot of people will often do is they'll ask me,
+[14:53] oh, should I hire a growth operator?
+[14:54] Should I outsource this, right?
+[14:55] But what they find out later is usually agencies
+[14:57] and other people don't care as much as they do.
+[14:59] And that's a fallacy to think that they will.
+[15:02] The other reason why it's important is before you outsource,
+[15:05] you need to know what good looks like.
+[15:06] If you don't know what good looks like,
+[15:08] you won't have a good gauge of who to hire
+[15:10] and if someone's actually good or not.
+[15:11] So let's say you're starting to do yourself.
+[15:13] And I don't know, maybe like pushing out videos yourself
+[15:16] and you land on a format it's working out, right?
+[15:18] Then what do you do?
+[15:19] Then it's about scaling, right?
+[15:20] How do you find creators?
+[15:21] One place is Reddit, rslashugccreators.
+[15:23] We used this before.
+[15:24] It's a little bit underrated.
+[15:25] Not everyone knows about this.
+[15:27] Reddit works.
+[15:28] Creator communities.
+[15:29] This is kind of like a thing where if you've been
+[15:31] in the game for a little bit,
+[15:32] you'll know different creator communities.
+[15:33] If not, just know that they do exist.
+[15:35] You can ask your creators if they are in any communities.
+[15:38] And if they are, they can like make intros
+[15:40] and they'll just be your network that compounds over time.
+[15:43] Universities, there's a lot of clubs,
+[15:44] returnees, sororities, those kinds of things that,
+[15:47] you know, as a university kid,
+[15:48] you're always looking to make money.
+[15:49] UGC platform, SideScript is one of them.
+[15:51] You can also recruit there.
+[15:53] And then my personal go-to, because it always works, right?
+[15:56] You find a good UGC creator on Instagram or TikTok.
+[15:59] Send them a DM, try and get hop on a call.
+[16:01] So now once you recruit them, right, how do you filter?
+[16:03] Because what's going to happen is,
+[16:05] you're going to get so many more applications
+[16:06] than you know what to do with it.
+[16:08] The way you qualify someone, you send them a doc
+[16:11] and then you try to verify
+[16:12] that they've previously gone viral before, right?
+[16:14] That's a really good filter that they can go viral again.
+[16:17] Once you do, right, compile a shortlist
+[16:19] and then hop on a call.
+[16:20] You want to create that personal intimate connection
+[16:22] so they know that you're real.
+[16:23] There's a person behind the brand.
+[16:25] And then that's going to make the relationship
+[16:26] so much stronger going forward.
+[16:27] And then this is another question that I get a lot
+[16:30] is like how much do I pay creators, stuff like that.
+[16:32] Depending on the format, you can do $10 to $25 a video.
+[16:35] You can also put like a minimum number of views
+[16:38] just to make sure that the video is quality.
+[16:39] So they only get the base payment.
+[16:41] They hit like 500 to 1,000 views.
+[16:43] And then it's around $2 to like $0.50
+[16:46] or $8 per CPM on like milestone bonuses.
+[16:49] And then instead of saying like,
+[16:51] oh, we pay out like every two weeks,
+[16:52] say we pay out after like 10 videos, right?
+[16:56] That way people are incentivized
+[16:58] to actually complete their retainer contract.
+[17:00] But at the same time, if they don't finish it,
+[17:02] you still pro rate them and do the ethical thing.
+[17:04] But it's just how you word it.
+[17:05] One quick question here.
+[17:07] I can imagine someone watching is like,
+[17:09] I don't have a lot of money.
+[17:10] Like, how much should I like put aside
+[17:11] for this kind of thing?
+[17:13] If you truly, truly do not have any money,
+[17:15] that shouldn't be a blocker.
+[17:15] Like it's free to create an account.
+[17:17] It's free to post videos.
+[17:18] Once you do have like some conversion on your app,
+[17:21] then you can use services like AppCap
+[17:23] or I think revenue cap does this as well
+[17:25] where you take out some of the money beforehand.
+[17:27] And then ideally you have a premium format
+[17:29] and then you reinvest it.
+[17:30] On your first campaign,
+[17:32] I would say you should have at least like probably a $2,000
+[17:35] if you're hiring like more than like, you know,
+[17:37] one day two creators.
+[17:38] It's a recommendation,
+[17:39] but I don't have like an exact dollar figure for you.
+[17:42] And this is the very last thing,
+[17:43] which is like how do you communicate with creators?
+[17:45] You do wanna really care about the culture
+[17:47] because what's gonna happen is once you have creators
+[17:50] who are like absolute killers,
+[17:51] once they do really well,
+[17:52] you're gonna get offers from so many other companies.
+[17:54] And a lot of these companies
+[17:55] are gonna be venture back and they're gonna offer
+[17:57] like triple the amount of money you're gonna offer.
+[17:59] But the way you retain them
+[18:01] is not through matching on price.
+[18:02] The way you retain them is by building
+[18:04] a really strong relationship with your creators, right?
+[18:06] So care about the culture at the beginning.
+[18:09] If you don't have that many creators,
+[18:10] just create a huge iMessage group chat,
+[18:11] like a family, just chat with them there.
+[18:13] It's the most intimate.
+[18:14] And then as you expand, you can systematize more
+[18:16] and like put people on the display group
+[18:18] if it's effective.
+[18:20] A lot of the app finance we've brought on the channel,
+[18:22] they kind of do a version of this,
+[18:25] but I really appreciate kind of like more in depth.
+[18:27] You're going for each of the steps.
+[18:29] Someone will say, oh yeah, I scaled with UGC.
+[18:31] And sometimes the question is like, well, how?
+[18:33] And I think what you're showing here
+[18:34] is more of like the how to do that.
+[18:36] So I think it's really cool.
+[18:37] Thanks for walking through that.
+[18:38] Let's start to wrap up.
+[18:39] What's kind of like final advice?
+[18:41] How do you wanna like close out this
+[18:42] like a little session here?
+[18:44] Yeah, so I would say that like the cost of building
+[18:46] and the cost of distributing is so low now.
+[18:49] It's really just about like
+[18:50] building the right feedback loops, right?
+[18:52] Like what is the fastest that you're able to turn out a video?
+[18:55] What's the fastest that you're able to build a prototype
+[18:57] to kind of validate a hypothesis that you have?
+[18:59] And I think like one mental framework
+[19:02] is like treating the entire consumer app game
+[19:05] as kind of like a maze.
+[19:06] You're over here at point A,
+[19:07] you have an exit at point B,
+[19:09] you don't really know where it's gonna be.
+[19:10] And then a strategy that you can do
+[19:12] is you can just like explore
+[19:14] a bunch of different directions, right?
+[19:15] You might find some like treasure chests
+[19:17] or like hints along the way that are like promising.
+[19:19] And you kind of go down that path a little bit more.
+[19:21] If it doesn't work, backtrack.
+[19:22] But it's really just about like getting the reps
+[19:24] and getting the steps in.
+[19:25] That's probably like the biggest piece of advice
+[19:27] that I could give.
+[19:28] No, I agree.
+[19:29] Yo, take action bro.
+[19:30] Like what are you doing?
+[19:30] Why are you sitting here watching?
+[19:31] I mean, yes, watching, sorry, sorry, it's like hell of a valid,
+[19:34] but why are you watching more videos on YouTube, right?
+[19:35] Just take action.
+[19:36] The smartest thing you could do this video
+[19:38] is follow us on socials.
+[19:40] For Instagram, Charles unemployed.
+[19:41] I also talk about like a lot of sauce
+[19:43] when it comes to building apps.
+[19:45] Kelvin.ZHG on Instagram too.
+[19:47] Then you can also follow us on X,
+[19:49] Charles Luna and Kelvin ZHG.
+[19:52] Yeah, 100%.
+[19:53] Give them a follow.
+[19:54] We'll also put those links in the description below.
+[19:56] Hopefully in this video, you've seen kind of the different
+[19:58] ways that you can think about distribution for your app.
+[20:01] Charles and Calvin, thanks so much for coming
+[20:03] on Star Story Build.
+[20:04] This was really awesome.
+[20:05] And we'll be excited to have you back
+[20:07] whether on this channel or the main channel
+[20:09] at some point, thanks.
+[20:10] It's our pleasure.
