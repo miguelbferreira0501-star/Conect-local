@@ -2,7 +2,7 @@ import { PlusWeeklyCard } from '../components/PlusWeekly';
 import { MoonTeaser } from '../components/MoonTeaser';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PetView } from '../components/Hamster';
-import { ChevronRight, Flame, Mail, Plus } from 'lucide-react';
+import { ChevronDown, ChevronRight, Flame, Mail, Plus } from 'lucide-react';
 import { StickerChat, StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
 import { FriendsBanner } from '../components/FriendsBanner';
@@ -76,6 +76,21 @@ const ROOM_H = HOME_ROOM_H;
 const SIT_W = 152;
 
 export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, onWorld, onBag, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onArenas: () => void; onPlus: () => void; onTeam?: () => void; onCopa?: () => void; onWorld?: (tab?: 'arenas' | 'casa' | 'mapa') => void; onBag?: () => void; onInvite?: () => void }) {
+  const [railOpen, setRailOpenRaw] = useState(() => {
+    try {
+      return localStorage.getItem('hamicare:trilho') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const setRailOpen = (v: boolean) => {
+    setRailOpenRaw(v);
+    try {
+      localStorage.setItem('hamicare:trilho', v ? '1' : '0');
+    } catch {
+      /* ok */
+    }
+  };
   const [areaOpen, setAreaOpen] = useState(false);
   const [wallet, setWallet] = useState(false);
   const [cal, setCal] = useState(false);
@@ -368,10 +383,13 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
             </span>
             {mailN > 0 && <span className="stk-badge">{mailN}</span>}
           </button>
-          <div className="hr-rail">
-            {onCopa && <LigaRailButton onOpen={onCopa} />}
-            {canChat && (
+          <div className={`hr-rail ${railOpen ? 'is-open' : 'is-closed'}`}>
+            {/* só o primeiro botão fica à mostra; a setinha embaixo abre (e fecha) os outros */}
+            {[
+            onCopa && <LigaRailButton key="liga" onOpen={onCopa} />,
+            canChat && (
               <button
+                key="chat"
                 className="stk-btn"
                 onClick={() => {
                   if (memo && !memoGone) seeMemory(memo.id), setMemoGone(true);
@@ -384,16 +402,17 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
                   <StickerChat size={30} />
                 </span>
               </button>
-            )}
-            {onWorld && isUnlocked(s, 'mundo') && (
-              <button className="stk-btn" onClick={() => onWorld()} aria-label="Mundo: arenas, casa e passeios">
+            ),
+            onWorld && isUnlocked(s, 'mundo') && (
+              <button key="mundo" className="stk-btn" onClick={() => onWorld()} aria-label="Mundo: arenas, casa e passeios">
                 <span className="stk">
                   <StickerGlobe size={30} />
                 </span>
               </button>
-            )}
-            {!s.trek && !adv && (
+            ),
+            !s.trek && !adv && (
               <button
+                key="fora"
                 className="stk-btn"
                 onClick={() => {
                   if (furniture.use) furniture.stop();
@@ -403,7 +422,23 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
               >
                 <span className="stk">{outside ? <StickerHouse size={30} /> : <StickerTree size={30} />}</span>
               </button>
-            )}
+            ),
+            ]
+              .filter(Boolean)
+              .concat(
+                <button
+                  key="setinha"
+                  className="hr-rail-toggle"
+                  onClick={() => {
+                    play(railOpen ? 'fechar' : 'abrir');
+                    setRailOpen(!railOpen);
+                  }}
+                  aria-expanded={railOpen}
+                  aria-label={railOpen ? 'Mostrar menos botões' : 'Mostrar todos os botões'}
+                >
+                  <ChevronDown size={18} strokeWidth={3} />
+                </button>,
+              )}
           </div>
         </div>
         {trekBack && (

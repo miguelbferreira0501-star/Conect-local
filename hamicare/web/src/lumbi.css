@@ -66,6 +66,13 @@
 .hr-rail.is-closed { padding-bottom: 6px; }
 .hr-rail.is-closed .hr-rail-toggle { margin: 0; }
 .hr-rail.is-closed .hr-rail-toggle svg { transform: rotate(180deg); }
+/* setinha embaixo: para baixo (fechado) abre todos; para cima (aberto) recolhe */
+.hr-rail .hr-rail-toggle { margin: 4px 0 2px; }
+.hr-rail.is-closed .hr-rail-toggle svg { transform: none; }
+.hr-rail.is-open .hr-rail-toggle svg { transform: rotate(180deg); }
+.hr-rail-toggle:active { transform: scale(0.94); }
+/* fechado: só o primeiro botão que aparece de verdade (a Liga só aparece depois de carregar) */
+.hr-rail.is-closed > .stk-btn ~ .stk-btn { display: none; }
 /* o balão de fala não passa por baixo do trilho */
 .home-room .hr-bubble { max-width: calc(100% - 150px); }
 

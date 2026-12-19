@@ -20,7 +20,8 @@ function Sofa(c1: string, c2: string, seats: number): ReactNode {
   return (
     <>
       {/* encosto (atrás do assento) */}
-      <path d={`M${x0 + ox - 4} ${yB + 2} V${yB - 34} Q${x0 + ox - 4} ${yB - 42} ${x0 + ox + 4} ${yB - 40} ${bumps} Q${x0 + ox + w + 8} ${yB - 42} ${x0 + ox + w + 6} ${yB - 30} V${yB + 2} Z`} fill={c1} />
+      {/* as pontas do encosto descem arredondadas até o rolo do braço (sem quina reta aparecendo em cima dele) */}
+      <path d={`M${x0 + ox - 2} ${yB + 2} V${yB - 16} C${x0 + ox - 4} ${yB - 34} ${x0 + ox - 4} ${yB - 41} ${x0 + ox + 4} ${yB - 40} ${bumps} C${x0 + ox + w + 4} ${yB - 41} ${x0 + ox + w + 4} ${yB - 34} ${x0 + ox + w + 2} ${yB - 16} V${yB + 2} Z`} fill={c1} />
       {Array.from({ length: seats }, (_, i) => (
         <path key={i} d={`M${x0 + ox + 10 + i * sw} ${yB} V${yB - 30} Q${x0 + ox + 4 + i * sw + sw / 2} ${yB - 42} ${x0 + ox - 2 + (i + 1) * sw} ${yB - 30} V${yB} Z`} fill={dk(c1, 0.07)} />
       ))}
