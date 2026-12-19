@@ -527,7 +527,7 @@ const ART: Record<string, (p: { uid: string }) => JSX.Element> = { centro: Centr
 /** Cenário de um lugar da cidade, com o Lumbi (children) em pé no meio da praça. */
 export function PlaceScene({ place, height = H, children, className = '', stroll = false }: { place: string; height?: number; children?: ReactNode; className?: string; stroll?: boolean }) {
   // o Lumbi no tamanho certo perto das lojas (bem menor que uma porta), acompanhando a altura do cenário
-  const pk = (0.5 * height) / H;
+  const pk = (0.68 * height) / H;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const Art = ART[place] ?? Centro;
   return (

@@ -1733,15 +1733,15 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .story-add { border: 1.5px dashed rgba(43, 34, 64, 0.22); color: var(--ink, #2b2240); transition: transform 140ms ease-out; }
 .story:active .story-add { transform: scale(0.95); }
 .story-name { font-weight: 700; }
-.place-pet { position: absolute; left: 50%; bottom: 8%; z-index: 3; transform: translateX(-50%) scale(var(--pk, 0.5)); transform-origin: 50% 100%; }
+.place-pet { position: absolute; left: 50%; bottom: 8%; z-index: 3; transform: translateX(-50%) scale(var(--pk, 0.68)); transform-origin: 50% 100%; }
 /* passeando pela praça: vai até um lado, vira e volta */
 .place-pet.is-stroll { animation: place-stroll 22s linear infinite; }
 @keyframes place-stroll {
-  0% { left: 34%; transform: translateX(-50%) scale(var(--pk, 0.5)) scaleX(1); }
-  45% { left: 66%; transform: translateX(-50%) scale(var(--pk, 0.5)) scaleX(1); }
-  50% { left: 66%; transform: translateX(-50%) scale(var(--pk, 0.5)) scaleX(-1); }
-  95% { left: 34%; transform: translateX(-50%) scale(var(--pk, 0.5)) scaleX(-1); }
-  100% { left: 34%; transform: translateX(-50%) scale(var(--pk, 0.5)) scaleX(1); }
+  0% { left: 34%; transform: translateX(-50%) scale(var(--pk, 0.68)) scaleX(1); }
+  45% { left: 66%; transform: translateX(-50%) scale(var(--pk, 0.68)) scaleX(1); }
+  50% { left: 66%; transform: translateX(-50%) scale(var(--pk, 0.68)) scaleX(-1); }
+  95% { left: 34%; transform: translateX(-50%) scale(var(--pk, 0.68)) scaleX(-1); }
+  100% { left: 34%; transform: translateX(-50%) scale(var(--pk, 0.68)) scaleX(1); }
 }
 @media (prefers-reduced-motion: reduce) { .place-pet.is-stroll { animation: none; } }
 /* luminárias: tocar acende e apaga */
