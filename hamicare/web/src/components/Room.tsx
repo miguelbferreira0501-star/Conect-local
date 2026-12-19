@@ -14,6 +14,10 @@ import { RoomWindow } from './room/RoomWindow';
 import { ILUSTRA } from '../lib/ilustra';
 import { trimOf, WALL_H } from './room/theme';
 
+/** Tamanho da casa no Início. A tela de decorar usa exatamente o mesmo, para os móveis ficarem onde foram postos. */
+export const HOME_ROOM_H = 330;
+export const HOME_WIDE = 1.45;
+
 interface Props {
   house: House;
   period?: Period;

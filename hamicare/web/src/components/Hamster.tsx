@@ -32,7 +32,7 @@ import {
   sleeveOf,
 } from "./Wear";
 import type { Outfit, PetMood } from "../types";
-import { NovaCapuz, NovaCorpo, NovaRabo, costumeLook, novaOf, novaSleeve } from "./novo/roupas";
+import { NovaCapuz, NovaCorpo, NovaRabo, costumeLook, novaOf, novaSleeve, skirtOf } from "./novo/roupas";
 import type { Condition, HamiProp } from "../lib/hamiDay";
 
 /** Tinta do rostinho (olhos, focinho e boca), tirada do desenho. */
@@ -711,7 +711,7 @@ export function Hamster({
         </clipPath>
         <clipPath id={`nc${uid}`}>
           <path d={B.vec.corpo.fill} />
-          {nova?.def.bottom === "saia" && <path d="M66 150 Q100 156 134 150 L146 184 Q100 192 54 184 Z" />}
+          {skirtOf(nova) && <path d={skirtOf(nova)!} />}
         </clipPath>
         <clipPath id={`ch${uid}`}>
           <path d={dress ? HEM_DRESS : HEM_TOP} />

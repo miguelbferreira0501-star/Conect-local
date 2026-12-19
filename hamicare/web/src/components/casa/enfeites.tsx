@@ -573,5 +573,118 @@ export const ENFEITES: Record<string, CasaPiece> = {
       </>
     ),
   },
+  // ------------------------------------------------------------------ peças novas: janela, cuco, pia, arandela
+  janela: {
+    // janela de arco com o céu e as nuvens, cortininhas presas dos lados e o parapeito com um vasinho
+    vb: [0, 0, 132, 128],
+    place: 'parede',
+    art: (c1, c2) => (
+      <>
+        <path d="M24 118 V48 Q24 12 66 12 Q108 12 108 48 V118 Z" fill={dk(WHITE, 0.14)} transform="translate(2 2)" opacity={0.5} />
+        <path d="M24 118 V48 Q24 12 66 12 Q108 12 108 48 V118 Z" fill={WHITE} />
+        <path d="M31 112 V49 Q31 19 66 19 Q101 19 101 49 V112 Z" fill="#BFE3F6" />
+        <path d="M31 80 H101 V112 H31 Z" fill="#D7EEFA" />
+        <path d="M42 46 q4 -7 11 -4 q4 -6 11 -1 q6 0 6 5 q-1 4 -6 4 h-20 q-5 0 -2 -4 Z" fill={WHITE} opacity={0.9} />
+        <path d="M70 70 q3 -5 8 -3 q3 -4 8 0 q4 0 4 4 h-18 Z" fill={WHITE} opacity={0.8} />
+        <path d="M66 19 V112 M31 66 H101" stroke={WHITE} strokeWidth={5} />
+        <path d="M38 30 L52 22" stroke={WHITE} strokeWidth={3} strokeLinecap="round" opacity={0.7} />
+        {/* cortininhas */}
+        <path d="M18 8 Q34 10 44 8 Q40 40 30 62 Q36 80 42 120 H18 Z" fill={c1} />
+        <path d="M114 8 Q98 10 88 8 Q92 40 102 62 Q96 80 90 120 H114 Z" fill={c1} />
+        <path d="M24 10 Q30 40 26 118 M108 10 Q102 40 106 118" stroke={dk(c1, 0.12)} strokeWidth={2} fill="none" opacity={0.6} />
+        {R(26, 58, 14, 6, 3, c2 === WHITE ? '#F49BB0' : c2)}
+        {R(92, 58, 14, 6, 3, c2 === WHITE ? '#F49BB0' : c2)}
+        {R(10, 4, 112, 6, 3, '#C9A27A')}
+        <circle cx={10} cy={7} r={4} fill="#B5875C" />
+        <circle cx={122} cy={7} r={4} fill="#B5875C" />
+        {/* parapeito com vasinho */}
+        {R(16, 114, 100, 8, 3, WHITE)}
+        {R(16, 120, 100, 3, 1.5, dk(WHITE, 0.12))}
+        <Pot cx={86} y={104} w={12} h={10} c="#F4A7BE" rim={false} />
+        <Leaf x={84} y={104} a={-24} s={0.32} c={LEAF_LT} vein={false} />
+        <Leaf x={88} y={104} a={22} s={0.34} c={LEAF} vein={false} />
+      </>
+    ),
+  },
+  cuco: {
+    // relógio cuco: casinha de telhado inclinado, mostrador, passarinho na portinha e os pesos de pinha
+    vb: [0, 0, 80, 140],
+    place: 'parede',
+    art: (c1, c2) => (
+      <>
+        <path d="M40 74 V112 M30 74 V124 M50 74 V104" stroke="#8A6A4E" strokeWidth={1.4} />
+        <path d="M26 124 q4 -10 8 0 q-4 8 -8 0 Z" fill="#B5875C" />
+        <path d="M46 104 q4 -10 8 0 q-4 8 -8 0 Z" fill="#B5875C" />
+        <path d="M40 112 L40 118" stroke="#8A6A4E" strokeWidth={1.4} />
+        <circle cx={40} cy={121} r={5} fill={c2 === WHITE ? '#FFD66B' : c2} />
+        {R(14, 30, 52, 46, 5, CREAM)}
+        {R(56, 30, 10, 46, 4, dk(CREAM, 0.08))}
+        <path d="M6 36 L40 6 L74 36 Q74 40 70 40 L40 16 L10 40 Q6 40 6 36 Z" fill={c1} stroke={c1} strokeWidth={3} strokeLinejoin="round" />
+        <path d="M40 6 L74 36 Q74 40 70 40 L40 16 Z" fill={dk(c1, 0.12)} />
+        {R(34, 20, 12, 12, 2, dk(CREAM, 0.2))}
+        <circle cx={40} cy={27} r={3.4} fill="#FFD66B" />
+        <circle cx={40} cy={54} r={15} fill={WHITE} />
+        <circle cx={40} cy={54} r={15} fill="none" stroke={dk(c1, 0.1)} strokeWidth={2.4} />
+        {Array.from({ length: 12 }, (_, i) => (
+          <circle key={i} cx={40 + Math.sin((i * Math.PI) / 6) * 11} cy={54 - Math.cos((i * Math.PI) / 6) * 11} r={i % 3 ? 0.8 : 1.4} fill={INK} />
+        ))}
+        <path d="M40 54 V45 M40 54 L46 57" stroke={INK} strokeWidth={1.8} strokeLinecap="round" />
+        <path d="M16 70 q24 6 48 0" stroke={dk(CREAM, 0.15)} strokeWidth={2} fill="none" />
+        <Leaf x={16} y={34} a={-60} s={0.22} c={LEAF} vein={false} />
+        <Leaf x={64} y={34} a={60} s={0.22} c={LEAF} vein={false} />
+      </>
+    ),
+  },
+  pia: {
+    // bancada de cozinha com pia, torneira, armarinhos e um vasinho de ervas
+    vb: [0, -46, 176, 158],
+    art: (c1, c2) => (
+      <>
+        {/* torneira e ervinhas */}
+        <path d="M70 8 V-14 Q70 -22 78 -22 H86 Q90 -22 90 -18 V-12" stroke={METAL} strokeWidth={4.4} fill="none" strokeLinecap="round" />
+        {R(66, 4, 10, 8, 2, dk(METAL, 0.12))}
+        <Pot cx={128} y={-6} w={14} h={12} c={c2 === WHITE ? '#E9875B' : c2} rim={false} />
+        <Leaf x={124} y={-6} a={-30} s={0.34} c={LEAF} vein={false} />
+        <Leaf x={128} y={-7} a={0} s={0.4} c={LEAF_LT} vein={false} />
+        <Leaf x={132} y={-6} a={30} s={0.34} c={LEAF_DK} vein={false} />
+        {R(100, -8, 9, 14, 3, WHITE)}
+        {R(102, -12, 5, 6, 2, '#F49BB0')}
+        {/* armário */}
+        <Box x={6} y={14} w={140} h={84} d={30} c={c1} top="#EFE6DA" side={dk(c1, 0.2)} />
+        {R(4, 10, 144, 8, 3, '#F6EFE6')}
+        {poly([[148, 10], [163, -2], [163, 6], [148, 18]], '#DCD2C4')}
+        {/* pia embutida no tampo */}
+        <path d="M54 6 H100 L106 1 H60 Z" fill={dk(METAL, 0.22)} />
+        {R(14, 22, 38, 66, 4, lt(c1, 0.06))}
+        {R(56, 22, 40, 66, 4, lt(c1, 0.06))}
+        {R(100, 22, 40, 30, 4, lt(c1, 0.06))}
+        {R(100, 58, 40, 30, 4, lt(c1, 0.06))}
+        <Knob x={46} y={56} c={c2 === WHITE ? '#E9C46A' : WHITE} r={3} />
+        <Knob x={62} y={56} c={c2 === WHITE ? '#E9C46A' : WHITE} r={3} />
+        <Knob x={120} y={34} c={c2 === WHITE ? '#E9C46A' : WHITE} r={3} />
+        <Knob x={120} y={70} c={c2 === WHITE ? '#E9C46A' : WHITE} r={3} />
+        {R(10, 98, 136, 6, 2, dk(c1, 0.3))}
+        <Shine x={18} y={28} h={24} />
+      </>
+    ),
+  },
+  arandela: {
+    // arandela de parede: plaquinha de madeira com a vela acesa e o brilhinho
+    vb: [0, 0, 50, 96],
+    place: 'parede',
+    art: (c1) => (
+      <>
+        <circle cx={25} cy={24} r={20} fill="#FFE9A8" opacity={0.45} />
+        <path d="M14 30 Q14 14 25 12 Q36 14 36 30 V78 Q36 86 25 88 Q14 86 14 78 Z" fill={c1} />
+        <path d="M30 14 Q36 16 36 30 V78 Q36 86 25 88 Q32 82 32 74 V30 Q32 20 30 14 Z" fill={dk(c1, 0.14)} />
+        <ellipse cx={25} cy={62} rx={8} ry={9} fill={WHITE} opacity={0.85} />
+        {R(8, 70, 34, 6, 3, '#8A6A4E')}
+        {R(19, 40, 12, 32, 3, CREAM)}
+        {R(28, 40, 3, 32, 1.5, dk(CREAM, 0.1))}
+        <path d="M25 40 V36" stroke={INK} strokeWidth={1.4} />
+        <path d="M25 36 Q19 30 25 20 Q31 30 25 36 Z" fill="#FFB347" />
+        <path d="M25 34 Q22 30 25 25 Q28 30 25 34 Z" fill="#FFE27A" />
+      </>
+    ),
+  },
 };
-

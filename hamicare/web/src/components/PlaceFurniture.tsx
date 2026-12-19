@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, Crown, FlipHorizontal2, Lock } from 'lucide-react';
 import { Hamster } from './Hamster';
-import { Room, placeOf } from './Room';
+import { HOME_ROOM_H, HOME_WIDE, Room, placeOf } from './Room';
 import { ItemIcon } from './ItemIcon';
 import { Seed, toast } from './ui';
 import { WALL_H } from './room/theme';
@@ -117,8 +117,8 @@ export function PlaceFurniture({ item, onPick, onClose, onPlus }: { item: Item; 
       <div className="pl-room">
         <div ref={scroller} className="pl-scroll">
           <div className="pl-wide">
-            <Room house={house} period={periodOf()} height={420} editing only={GHOST} ghost={{ uid: GHOST, ok }} onDrag={drag} onMove={move}>
-              <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={150} label={s.pet.name} />
+            <Room house={house} period={periodOf()} height={HOME_ROOM_H} wide={HOME_WIDE} editing only={GHOST} ghost={{ uid: GHOST, ok }} onDrag={drag} onMove={move}>
+              <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={158} label={s.pet.name} />
             </Room>
           </div>
         </div>

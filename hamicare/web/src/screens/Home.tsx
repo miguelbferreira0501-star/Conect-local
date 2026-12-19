@@ -11,7 +11,7 @@ import { ShareDay } from '../components/ShareDay';
 import { MOON_N } from '../data/arenas';
 import { MoonOutdoors, OUTDOOR_W, Outdoors, outdoorGround, type YardTheme } from '../components/Outdoors';
 import { gameCfg } from '../lib/game';
-import { Room, useKindOf } from '../components/Room';
+import { Room, useKindOf, HOME_ROOM_H } from '../components/Room';
 import { itemById } from '../data/items';
 import { play } from '../lib/sound';
 import { floorPalette, tonePalette } from '../components/Furniture';
@@ -71,7 +71,7 @@ export function useNow(ms: number) {
 }
 
 /** Altura do cenário do Início: mais baixo, para as tarefas aparecerem sem precisar rolar (como no app do gatinho). */
-const ROOM_H = 330;
+const ROOM_H = HOME_ROOM_H;
 /** Largura do Lumbi sentado (adulto): a cabeça fica do mesmo tamanho de quando ele está em pé (LivePet 140). */
 const SIT_W = 152;
 

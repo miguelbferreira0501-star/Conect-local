@@ -15,7 +15,7 @@ import { Accessory, Clothes, CostumeBack, CostumeFront, Glasses, Hat, NECK_ITEMS
 import { furById } from '../data/fur';
 import { itemById } from '../data/items';
 import type { Outfit } from '../types';
-import { NOVO_CHAPEU, NOVO_PESCOCO, NovaCapuz, NovaCorpo, NovaHatSide, NovaPescocoSide, NovaRabo, costumeLook, novaOf, novaSleeve, pantsOf } from './novo/roupas';
+import { NOVO_CHAPEU, NOVO_PESCOCO, NovaCapuz, NovaCorpo, NovaHatSide, NovaPescocoSide, NovaRabo, costumeLook, novaOf, novaSleeve, pantsOf, skirtOf } from './novo/roupas';
 
 
 // rosto sentado separado: bochechas, focinho e boca ficam parados; os olhos (2º e 3º traço do 'ink') se mexem sozinhos
@@ -144,7 +144,7 @@ export function DogPose({
   const shape = costume || nova ? null : garmentShape(roupa);
   const garment = nova ? null : costume ? costume.c1 : shape ? garmentColor(roupa) : (sleeveOf(roupa) ?? (roupa ? (itemById(roupa)?.c1 ?? null) : null));
   /** Calça/bermuda nas perninhas andando: a cor da calça por cima da perna, só onde a perna é desenhada. */
-  const pantsC = nova && !novaCl && nova.def.bottom && nova.def.bottom !== 'saia' ? pantsOf(nova) : null;
+  const pantsC = nova && !novaCl && nova.def.bottom && !skirtOf(nova) ? pantsOf(nova) : null;
   const legPants = (href: string, b: Box, id: string) =>
     pantsC || novaCl ? (
       <g>

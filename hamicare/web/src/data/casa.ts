@@ -53,7 +53,7 @@ export const CASA_SIZE: Record<string, number> = {
   'rack-tv': 33, piano: 30, lareira: 33, luminaria: 12, pendente: 9, cabideiro: 10, planta: 16, 'planta-alta': 15, cacto: 9,
   'vaso-flores': 10, 'planta-pendurada': 13, quadro: 16, 'quadro-coracao': 11, galeria: 30, relogio: 11, 'varal-luzes': 46,
   porta: 18, tapete: 50, 'tapete-redondo': 44, 'tapete-ret': 58, casinha: 26, torre: 22, tigelas: 16, bola: 6, ursinho: 11,
-  cesto: 12, caixa: 18, banheira: 32, geladeira: 18, fogao: 20, aquario: 22,
+  cesto: 12, caixa: 18, banheira: 32, geladeira: 18, fogao: 20, aquario: 22, janela: 22, cuco: 9, pia: 34, arandela: 5,
 };
 
 /** A chave do desenho novo de um item (pelo svg; "c-<chave>" é a coleção nova). */

@@ -1291,7 +1291,7 @@ span.tcal-ico { background: transparent; }
 .pl-own { position: absolute; top: 6px; right: 8px; font-size: 13px; font-weight: 900; color: #3E9C55; }
 .pl-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .pl-scroll::-webkit-scrollbar { display: none; }
-.pl-wide { width: 175%; }
+.pl-wide { width: 145%; }
 .room-foot { z-index: 299; }
 /* carinho tranquilo: uma amassadinha de alegria e o rabo abanando (sem pular) */
 .gest-pat { display: inline-block; transform-origin: 50% 100%; animation: gest-pat 1.1s ease-in-out both; }

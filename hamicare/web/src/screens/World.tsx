@@ -4,7 +4,8 @@ import { ArrowUpToLine, ChevronLeft, Frame, LayoutGrid, Lock, PackageOpen, Penci
 import { Hamster } from '../components/Hamster';
 import { TripDepart } from '../components/TripDepart';
 import { ISLAND_AT, MAP_H, MAP_W, TripMapArt } from '../components/TripMap';
-import { Room, placeOf } from '../components/Room';
+import { Room, placeOf, HOME_ROOM_H, HOME_WIDE } from '../components/Room';
+import { PanRoom } from '../components/PanRoom';
 import { casaKeyOf } from '../data/casa';
 import { FLOOR_CSS, WALLPAPER_CSS } from '../components/Furniture';
 import { Seg, Sheet, toast } from '../components/ui';
@@ -91,13 +92,17 @@ function HouseTab({ onArenas }: { onArenas: () => void }) {
           Trocar de casa
         </button>
       </div>
-      <Room house={s.house} period={periodOf()} height={400} editing={editing} selected={sel} onSelect={setSel} onMove={moveItem} onRemove={(uid) => (storeItem(uid), setSel(null), toast('Guardado nos seus móveis'))} onFront={bringFront}>
+      <div className="dec-room">
+      <PanRoom width={HOME_WIDE}>
+      <Room house={s.house} period={periodOf()} height={HOME_ROOM_H} wide={HOME_WIDE} editing={editing} selected={sel} onSelect={setSel} onMove={moveItem} onRemove={(uid) => (storeItem(uid), setSel(null), toast('Guardado nos seus móveis'))} onFront={bringFront}>
         {!s.adventure && (
           <div className="relative">
-            <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood={s.pet.sleeping ? 'dormindo' : 'feliz'} size={150} label={s.pet.name} />
+            <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood={s.pet.sleeping ? 'dormindo' : 'feliz'} size={158} label={s.pet.name} />
           </div>
         )}
       </Room>
+      </PanRoom>
+      </div>
       <div className="flex gap-2">
         <button className={`btn flex-1 ${editing ? 'btn-primary' : 'btn-soft'}`} onClick={() => (setEditing(!editing), setSel(null))}>
           <Pencil size={18} /> {editing ? 'Pronto' : 'Decorar'}
