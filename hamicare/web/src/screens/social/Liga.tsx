@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom';
 import { Bean, ChevronDown, ChevronUp, Flower2, Leaf, Moon, Sprout, Star, Sun, type LucideProps } from 'lucide-react';
 import { LumbiHead } from '../../components/Hamster';
 import { Hamster } from '../../components/Hamster';
-import { Lumbi3D, can3D } from '../../components/Lumbi3D';
 import { dayOf, todayKey, useApp } from '../../lib/store';
 import { socialBlocked, useSocial } from '../../lib/social';
 import type { LigaView, SocialApi } from '../../lib/social/types';
@@ -150,7 +149,7 @@ export function LigaTab({ api, onOpenProfile }: { api: SocialApi; onOpenProfile?
       {view === 'liga' && liga.tier === null ? (
         <div className="lg-join">
           <span className="lg-join-pet" aria-hidden="true">
-            {can3D(s.pet) ? <Lumbi3D clip="acenar" size={130} /> : <Hamster fur={s.pet.fur} outfit={s.pet.outfit} mood="feliz" size={120} label="" />}
+            <Hamster fur={s.pet.fur} outfit={s.pet.outfit} mood="feliz" size={120} label="" />
           </span>
           <b>Ganhe XP para entrar na liga desta semana</b>
           <p>Faça uma missão, cuide do Lumbi ou use o Bem-estar. Você entra num grupo com até {LIGA.tamanho} pessoas da sua divisão.</p>
@@ -179,7 +178,6 @@ export function LigaTab({ api, onOpenProfile }: { api: SocialApi; onOpenProfile?
         createPortal(
           <div className="lg-result" role="dialog" aria-modal="true" aria-label="Resultado da liga">
             <div className="lg-result-card">
-              {liga.tier > liga.lastTier && can3D(s.pet) && <Lumbi3D clip="pular" size={130} className="lg-result-pet" />}
               <DivisionBadge tier={liga.tier} size={96} />
               <h3>{liga.tier > liga.lastTier ? `Você subiu para a divisão ${divisionOf(liga.tier).name}!` : `Nova semana na divisão ${divisionOf(liga.tier).name}`}</h3>
               <p>

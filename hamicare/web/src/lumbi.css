@@ -1733,8 +1733,3 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .story-add { border: 1.5px dashed rgba(43, 34, 64, 0.22); color: var(--ink, #2b2240); transition: transform 140ms ease-out; }
 .story:active .story-add { transform: scale(0.95); }
 .story-name { font-weight: 700; }
-
-/* Lumbi 3D (clipes do Blender) */
-.lumbi3d { display: block; margin: 0 auto; object-fit: contain; }
-.lg-join-pet:has(.lumbi3d) { height: auto; overflow: visible; }
-.lg-result-pet { margin: -8px auto -6px; }

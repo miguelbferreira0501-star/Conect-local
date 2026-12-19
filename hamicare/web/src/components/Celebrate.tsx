@@ -14,7 +14,6 @@ import { isActive } from '../logic/evolution';
 import type { Photo } from '../types';
 import { Glyph } from './art';
 import { ILUSTRA, furLikeArt } from '../lib/ilustra';
-import { Lumbi3D, can3D } from './Lumbi3D';
 
 const DAY_FULL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 /** Fundo vivo e liso de cada dia da semana. */
@@ -302,13 +301,10 @@ export function CelebrationModal({ c, onClose }: { c: Celebration | undefined; o
   // e o presente do Lumbi+ usa a cena da coroa, com os lumis pintados.
   // Cresceu e conquista também ganham a cena pintada (o Lumbi comemorando), com a mesma regra da pelagem.
   const furArt = furLikeArt(s.pet.fur);
-  // Conquista, meta e resumo da semana: o Lumbi 3D pulando/acenando (se a pelagem e a roupa batem com o modelo).
-  const clip3d = c.type === 'achievement' || c.type === 'goal' ? 'pular' : c.type === 'weigh' ? 'acenar' : null;
-  const use3d = clip3d !== null && can3D(s.pet);
   const art =
     c.type === 'plus' ? ILUSTRA.plusHero
     : (c.type === 'phase' || c.type === 'grow') && furArt ? ILUSTRA.evolucao
-    : c.type === 'achievement' && furArt && !use3d ? ILUSTRA.missoesFeitas
+    : c.type === 'achievement' && furArt ? ILUSTRA.missoesFeitas
     : null;
   return (
     <Modal open onClose={onClose} label={content.title}>
@@ -325,7 +321,7 @@ export function CelebrationModal({ c, onClose }: { c: Celebration | undefined; o
         <div className="relative grid justify-items-center gap-2 p-6 text-center">
           {!art && (
             <div className="evolve-pop">
-              {use3d && clip3d ? <Lumbi3D clip={clip3d} size={190} /> : <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="animado" size={170} />}
+              <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="animado" size={170} />
             </div>
           )}
           {c.type === 'plus' && <LumiPile className="celebrate-gems" />}
