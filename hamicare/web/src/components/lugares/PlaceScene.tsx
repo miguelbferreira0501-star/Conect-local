@@ -525,7 +525,9 @@ function Predios({ uid }: { uid: string }) {
 const ART: Record<string, (p: { uid: string }) => JSX.Element> = { centro: Centro, shopping: Shopping, predios: Predios };
 
 /** Cenário de um lugar da cidade, com o Lumbi (children) em pé no meio da praça. */
-export function PlaceScene({ place, height = H, children, className = '' }: { place: string; height?: number; children?: ReactNode; className?: string }) {
+export function PlaceScene({ place, height = H, children, className = '', stroll = false }: { place: string; height?: number; children?: ReactNode; className?: string; stroll?: boolean }) {
+  // o Lumbi no tamanho certo perto das lojas (bem menor que uma porta), acompanhando a altura do cenário
+  const pk = (0.5 * height) / H;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const Art = ART[place] ?? Centro;
   return (
@@ -533,7 +535,11 @@ export function PlaceScene({ place, height = H, children, className = '' }: { pl
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} aria-hidden="true">
         <Art uid={uid} />
       </svg>
-      {children && <div className="place-pet">{children}</div>}
+      {children && (
+        <div className={`place-pet ${stroll ? 'is-stroll' : ''}`} style={{ ['--pk' as string]: pk.toFixed(3) }}>
+          {children}
+        </div>
+      )}
     </div>
   );
 }

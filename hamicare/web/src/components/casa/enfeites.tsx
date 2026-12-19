@@ -674,7 +674,7 @@ export const ENFEITES: Record<string, CasaPiece> = {
     place: 'parede',
     art: (c1) => (
       <>
-        <circle cx={25} cy={24} r={20} fill="#FFE9A8" opacity={0.45} />
+        <circle className="lamp-glow" cx={25} cy={24} r={20} fill="#FFE9A8" opacity={0.45} />
         <path d="M14 30 Q14 14 25 12 Q36 14 36 30 V78 Q36 86 25 88 Q14 86 14 78 Z" fill={c1} />
         <path d="M30 14 Q36 16 36 30 V78 Q36 86 25 88 Q32 82 32 74 V30 Q32 20 30 14 Z" fill={dk(c1, 0.14)} />
         <ellipse cx={25} cy={62} rx={8} ry={9} fill={WHITE} opacity={0.85} />
@@ -682,8 +682,8 @@ export const ENFEITES: Record<string, CasaPiece> = {
         {R(19, 40, 12, 32, 3, CREAM)}
         {R(28, 40, 3, 32, 1.5, dk(CREAM, 0.1))}
         <path d="M25 40 V36" stroke={INK} strokeWidth={1.4} />
-        <path d="M25 36 Q19 30 25 20 Q31 30 25 36 Z" fill="#FFB347" />
-        <path d="M25 34 Q22 30 25 25 Q28 30 25 34 Z" fill="#FFE27A" />
+        <g className="lamp-glow"><path d="M25 36 Q19 30 25 20 Q31 30 25 36 Z" fill="#FFB347" />
+        <path d="M25 34 Q22 30 25 25 Q28 30 25 34 Z" fill="#FFE27A" /></g>
       </>
     ),
   },

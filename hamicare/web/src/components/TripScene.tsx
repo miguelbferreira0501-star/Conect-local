@@ -616,7 +616,7 @@ function Path({ L }: { L: Look }) {
 }
 
 export function TripScene({ theme, height = 430, children, still = false }: { theme: string; height?: number; children?: ReactNode; still?: boolean }) {
-  if (isPlace(theme)) return <PlaceScene place={theme} height={height}>{children}</PlaceScene>;
+  if (isPlace(theme)) return <PlaceScene place={theme} height={height} stroll={!still}>{children}</PlaceScene>;
   const L = TRIP[theme] ?? TRIP.casinha;
   const mid = (
     <>

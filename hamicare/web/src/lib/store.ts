@@ -1647,6 +1647,11 @@ export function setItemSpot(itemUid: string, x: number, y: number, flip = false)
   commit({ ...state, house: { ...state.house, items: state.house.items.map((i) => (i.uid === itemUid ? { ...i, x: clamp(x, 3, 97), y: clamp(y, 6, 99), flip: flip || undefined } : i)) } });
 }
 
+/** Acende ou apaga uma luminária da casa. */
+export function toggleLamp(itemUid: string) {
+  commit({ ...state, house: { ...state.house, items: state.house.items.map((i) => (i.uid === itemUid ? { ...i, off: i.off ? undefined : true } : i)) } });
+}
+
 export function bringFront(itemUid: string) {
   const z = Math.max(0, ...state.house.items.map((i) => i.z)) + 1;
   commit({ ...state, house: { ...state.house, items: state.house.items.map((i) => (i.uid === itemUid ? { ...i, z } : i)) } });

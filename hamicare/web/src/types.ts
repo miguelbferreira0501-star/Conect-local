@@ -168,6 +168,8 @@ export interface HouseItem {
   z: number;
   /** Virado para o outro lado (espelhado). */
   flip?: boolean;
+  /** Luminária apagada. */
+  off?: boolean;
 }
 
 export interface House {

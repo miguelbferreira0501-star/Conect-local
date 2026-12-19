@@ -3,7 +3,7 @@ import { MoonTeaser } from '../components/MoonTeaser';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PetView } from '../components/Hamster';
 import { ChevronRight, Flame, Mail, Plus } from 'lucide-react';
-import { StickerChat, StickerClothes, StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
+import { StickerChat, StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
 import { FriendsBanner } from '../components/FriendsBanner';
 import { WidgetTip } from '../components/WidgetTip';
@@ -17,7 +17,6 @@ import { play } from '../lib/sound';
 import { floorPalette, tonePalette } from '../components/Furniture';
 import { TREK_THEMES, Suitcase, TrekBar, TrekStart, TrekUnpack, finishTrek, trekThemeOf } from '../components/Trek';
 import { TripScene } from '../components/TripScene';
-import { isPlace } from '../components/lugares/PlaceScene';
 import { WalkLumbi } from '../components/WalkLumbi';
 import type { TrekResult } from '../lib/store';
 import { introDay, startTrek, trekPlaceOf, trekReady } from '../lib/store';
@@ -54,7 +53,7 @@ import { useFurniturePlay } from '../components/FurniturePlay';
 import { TaskCalendar, byPart } from '../components/TaskCalendar';
 import { petMoodOf } from '../lib/petState';
 import { ACTIVITIES, askText, currentVisit, markVisitAwake, conditionNeed, conditionOf, CONDITIONS, cryEvery, type Activity } from '../lib/hamiDay';
-import { seeMemory, setBattery, deleteTask, skipTask, snoozeTask } from '../lib/store';
+import { seeMemory, setBattery, toggleLamp, deleteTask, skipTask, snoozeTask } from '../lib/store';
 import { memoryOf } from '../lib/memory';
 import { autoAskDue } from '../lib/chat';
 import { LumbiChat } from '../components/LumbiChat';
@@ -341,7 +340,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
       <section className={`home-room ${s.trek && trekTheme ? 'is-trek' : outside ? 'is-out' : 'is-in'}`} style={{ ['--hr-top' as string]: WALLPAPER_CSS[s.house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} aria-label={`Casa do ${s.pet.name}`}>
         {s.trek && trekTheme ? (
           <TripScene theme={trekTheme} height={ROOM_H}>
-            <WalkLumbi fur={s.pet.fur} width={84} walking={!isPlace(trekTheme)} />
+            <WalkLumbi fur={s.pet.fur} width={84} />
           </TripScene>
         ) : outside ? (
           <PanRoom key={onMoon ? 'lua' : 'fora'} width={onMoon ? 1.9 : OUTDOOR_W / 390}>
@@ -355,7 +354,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
           </PanRoom>
         ) : (
           <PanRoom key="casa" width={1.45}>
-            <Room house={s.house} period={period} height={ROOM_H} wide={1.45} onUse={(uid, kind) => (napping && furniture.use?.uid === uid && setAwake(true), furniture.useItem(uid, kind))} usage={furniture.usage} onWardrobe={onBag}>
+            <Room house={s.house} period={period} height={ROOM_H} wide={1.45} onUse={(uid, kind) => (napping && furniture.use?.uid === uid && setAwake(true), furniture.useItem(uid, kind))} usage={furniture.usage} onWardrobe={onBag} onLamp={(uid) => { const on = !!s.house.items.find((i) => i.uid === uid)?.off; toggleLamp(uid); play(on ? 'ligar' : 'desligar'); }}>
               {furniture.use ? null : duo}
             </Room>
           </PanRoom>
@@ -383,13 +382,6 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
               >
                 <span className="stk">
                   <StickerChat size={30} />
-                </span>
-              </button>
-            )}
-            {onBag && (
-              <button className="stk-btn" onClick={onBag} aria-label={`Roupinhas do ${s.pet.name}`}>
-                <span className="stk">
-                  <StickerClothes size={30} />
                 </span>
               </button>
             )}

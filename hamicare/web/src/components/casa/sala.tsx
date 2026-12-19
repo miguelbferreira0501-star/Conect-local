@@ -317,14 +317,14 @@ export const SALA: Record<string, CasaPiece> = {
     vb: [0, -10, 64, 186],
     art: (c1) => (
       <>
-        <ellipse cx={32} cy={26} rx={34} ry={30} fill="#FFF3C4" opacity={0.35} />
+        <ellipse className="lamp-glow" cx={32} cy={26} rx={34} ry={30} fill="#FFF3C4" opacity={0.35} />
         {R(30, 40, 4, 132, 2, INK)}
         <ellipse cx={32} cy={174} rx={18} ry={5} fill={INK} />
         <ellipse cx={32} cy={172} rx={18} ry={5} fill={dk(INK, -0.2)} />
         <path d="M10 42 L18 4 H46 L54 42 Z" fill={c1} />
         <path d="M38 4 H46 L54 42 H44 Z" fill={dk(c1, 0.14)} />
         <path d="M18 4 H46" stroke={lt(c1, 0.3)} strokeWidth={3} strokeLinecap="round" />
-        <ellipse cx={32} cy={42} rx={22} ry={4} fill="#FFE9A6" />
+        <ellipse className="lamp-bulb" cx={32} cy={42} rx={22} ry={4} fill="#FFE9A6" />
       </>
     ),
   },
@@ -336,11 +336,11 @@ export const SALA: Record<string, CasaPiece> = {
     art: (c1) => (
       <>
         {R(29, 0, 2, 70, 1, INK)}
-        <ellipse cx={30} cy={98} rx={24} ry={20} fill="#FFF3C4" opacity={0.45} />
+        <ellipse className="lamp-glow" cx={30} cy={98} rx={24} ry={20} fill="#FFF3C4" opacity={0.45} />
         <path d="M18 84 Q18 68 30 68 Q42 68 42 84 Z" fill={c1} />
         <path d="M34 69 Q42 72 42 84 H36 Z" fill={dk(c1, 0.14)} />
-        <circle cx={30} cy={92} r={10} fill="#FFFBE8" />
-        <path d="M30 86 L32 90 L36 91 L32.5 93.5 L33.5 98 L30 95.5 L26.5 98 L27.5 93.5 L24 91 L28 90 Z" fill="#FFCF4A" />
+        <circle className="lamp-bulb" cx={30} cy={92} r={10} fill="#FFFBE8" />
+        <path className="lamp-glow" d="M30 86 L32 90 L36 91 L32.5 93.5 L33.5 98 L30 95.5 L26.5 98 L27.5 93.5 L24 91 L28 90 Z" fill="#FFCF4A" />
         {R(16, 82, 28, 4, 2, lt(c1, 0.2))}
       </>
     ),

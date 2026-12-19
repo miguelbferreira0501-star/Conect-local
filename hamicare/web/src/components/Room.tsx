@@ -43,6 +43,14 @@ interface Props {
   onDrag?: (uid: string, x: number, y: number) => void;
   /** Tocar no guarda-roupa abre a Bolsa (roupas). */
   onWardrobe?: () => void;
+  /** Tocar numa luminária acende ou apaga. */
+  onLamp?: (uid: string) => void;
+}
+
+/** Luminárias, abajures e arandelas: dá para acender e apagar com um toque. */
+export function isLamp(svg?: string): boolean {
+  const ck = casaKeyOf(svg);
+  return ck === 'luminaria' || ck === 'pendente' || ck === 'arandela' || svg === 'n-luminaria' || svg === 'n-criado';
 }
 
 export type UseKind = 'deitar' | 'banho' | 'sentar' | 'correr' | 'balancar';
@@ -77,7 +85,7 @@ const depth = (y: number) => 0.8 + 0.2 * Math.min(1, Math.max(0, (y - WALL_H) / 
  * A casa do Lumbi: um cômodo de verdade (parede lisa de uma cor só até o chão, chão em perspectiva,
  * janela com cortina) e os móveis posicionados em % (arrastáveis no modo de edição).
  */
-export function Room({ house, period = 'tarde', height = 260, children, editing, selected, onSelect, onMove, onRemove, onFront, onUse, usage, only, ghost, onDrag, onWardrobe, wide = 1 }: Props & { wide?: number }) {
+export function Room({ house, period = 'tarde', height = 260, children, editing, selected, onSelect, onMove, onRemove, onFront, onUse, usage, only, ghost, onDrag, onWardrobe, onLamp, wide = 1 }: Props & { wide?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ uid: string; x: number; y: number } | null>(null);
   const grab = useRef({ dx: 0, dy: 0 });
@@ -92,6 +100,9 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
 
   // móveis antigos (antes da coleção nova) saíram do jogo: não aparecem nem nas casas de amigos
   const items = house.items.filter((i) => !isOldFurniture(i.itemId)).sort((a, b) => a.z - b.z);
+  // luminárias apagadas deixam a casa mais escurinha (todas apagadas: penumbra de fim de tarde)
+  const lamps = items.filter((i) => isLamp(itemById(i.itemId)?.svg));
+  const dim = lamps.length ? lamps.filter((i) => i.off).length / lamps.length : 0;
   // Chão em perspectiva: um plano deitado para trás que termina exatamente onde a parede acaba.
   // (perspectiva 1,4×altura, olho a 30% da altura, plano a 60°: a borda de trás cai em WALL_H = 60%)
 
@@ -163,17 +174,19 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
         const k = place === 'parede' ? 1 : depth(live.y);
         const kind = !editing && onUse ? useKindOf(it.itemId, item.svg) : null;
         const closet = !editing && !!onWardrobe && (item.svg === 'n-guarda-roupa' || item.svg === 'k-guarda-roupa' || /guarda-roupa/.test(it.itemId));
+        const lamp = !editing && !kind && !!onLamp && isLamp(item.svg);
         const use = usage?.uid === it.uid ? usage : null;
         const px = ((ref.current?.clientWidth ?? 390) * (item.size ?? 12)) / wide / 100;
         const movable = editing && (!only || only === it.uid);
         return (
           <div
             key={it.uid}
-            role={editing || kind || closet ? 'button' : 'img'}
-            aria-label={kind ? `${item.name}: levar o Lumbi até lá` : closet ? `${item.name}: abrir a Bolsa` : item.name}
-            tabIndex={editing || kind || closet ? 0 : -1}
-            onClick={kind ? () => onUse?.(it.uid, kind) : closet ? onWardrobe : undefined}
-            className={`room-item ${place === 'tapete' ? 'is-flat' : ''} ${movable ? 'is-editable' : ''} ${selected === it.uid ? 'is-selected' : ''} ${kind || closet ? 'is-usable' : ''} ${ghost?.uid === it.uid ? 'is-ghost' : ''}`}
+            role={editing || kind || closet || lamp ? 'button' : 'img'}
+            aria-label={kind ? `${item.name}: levar o Lumbi até lá` : closet ? `${item.name}: abrir a Bolsa` : lamp ? `${item.name}: ${it.off ? 'acender' : 'apagar'}` : item.name}
+            aria-pressed={lamp ? !it.off : undefined}
+            tabIndex={editing || kind || closet || lamp ? 0 : -1}
+            onClick={kind ? () => onUse?.(it.uid, kind) : closet ? onWardrobe : lamp ? () => onLamp?.(it.uid) : undefined}
+            className={`room-item ${place === 'tapete' ? 'is-flat' : ''} ${movable ? 'is-editable' : ''} ${selected === it.uid ? 'is-selected' : ''} ${kind || closet || lamp ? 'is-usable' : ''} ${isLamp(item.svg) ? `is-lamp ${it.off ? 'is-off' : 'is-on'}` : ''} ${ghost?.uid === it.uid ? 'is-ghost' : ''}`}
             style={{
               left: `${live.x}%`,
               top: `${live.y}%`,
@@ -236,6 +249,7 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
         </div>
       )}
       <div className="room-light" aria-hidden="true" />
+      {lamps.length > 0 && !editing && <div className="room-dim" aria-hidden="true" style={{ opacity: dim }} />}
     </div>
   );
 }
