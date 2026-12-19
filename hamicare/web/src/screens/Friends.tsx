@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Gift as GiftIcon, Heart, House, Plus, Share2, Target, Trophy, UserPlus, Users, X } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { Empty, Sheet, toast } from '../components/ui';
@@ -39,6 +39,29 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
   const [menu, setMenu] = useState(false);
   const [profile, setProfile] = useState<string | null>(null);
   const [profileErr, setProfileErr] = useState<string | null>(null);
+  // Veio de um botão (Liga, Convidar amigos…): rola direto até a seção, sem a pessoa ter que arrastar.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const jumped = useRef(false);
+  useEffect(() => {
+    if (!initialTab || jumped.current || !tabsRef.current) return;
+    const el = tabsRef.current;
+    let touched = false;
+    const stop = () => (touched = true);
+    window.addEventListener('touchstart', stop, { once: true, passive: true });
+    window.addEventListener('wheel', stop, { once: true, passive: true });
+    const go = () => {
+      if (!el.isConnected || touched) return;
+      el.scrollIntoView({ block: 'start', behavior: 'auto' });
+      // a pílula escolhida também aparece inteira na fileira (Amigos fica mais para a direita)
+      const on = el.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (on) el.scrollLeft = Math.max(0, on.offsetLeft - 16);
+    };
+    go();
+    // o topo (perfil, ofensiva) termina de carregar e empurra a página: ajusta de novo
+    // (se a pessoa já começou a rolar sozinha, não puxa a tela de volta)
+    [250, 700, 1400].forEach((ms) => window.setTimeout(go, ms));
+    jumped.current = true;
+  });
   // Convite por link (#amigo=…): abre "Adicionar amigo" com o código já procurado.
   const [invite, setInvite] = useState(() => pendingInvite());
 
@@ -114,7 +137,7 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
     <Shell>
       <DuoCard api={api} friends={fs?.friends ?? []} />
       <MyHeader me={me} api={api} postsCount={myPosts} friendsCount={fs?.friends.length ?? 0} onAdd={() => setMenu(true)} error={profileErr} onRetry={refreshFriends} />
-      <div className="fr-tabs" role="tablist" aria-label="Seções">
+      <div ref={tabsRef} className="fr-tabs" role="tablist" aria-label="Seções">
         {TABS.map((t) => (
           <button
             key={t.id}

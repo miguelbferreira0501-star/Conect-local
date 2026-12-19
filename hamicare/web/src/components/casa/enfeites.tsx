@@ -9,11 +9,26 @@ export const ENFEITES: Record<string, CasaPiece> = {
     vb: [0, -6, 96, 124],
     art: (c1) => (
       <>
-        <Monstera x={48} y={66} a={-58} s={0.9} c={LEAF_DK} />
-        <Monstera x={48} y={66} a={52} s={0.95} c={LEAF_DK} />
-        <Monstera x={48} y={66} a={-24} s={1.1} c={LEAF} />
-        <Monstera x={48} y={66} a={18} s={1.15} c={LEAF_LT} />
-        <Monstera x={48} y={68} a={-2} s={0.8} c={LEAF} />
+        {/* cada folha tem o seu cabinho saindo da terra do vaso */}
+        {(
+          [
+            [-58, 0.9, LEAF_DK, 10],
+            [52, 0.95, LEAF_DK, 10],
+            [-24, 1.1, LEAF, 13],
+            [18, 1.15, LEAF_LT, 13],
+            [-2, 0.8, LEAF, 9],
+          ] as [number, number, string, number][]
+        ).map(([a, sc, c, st]) => {
+          const r = (a * Math.PI) / 180;
+          const bx = 48 + Math.sin(r) * st;
+          const by = 72 - Math.cos(r) * st;
+          return (
+            <g key={a}>
+              <path d={`M48 73 L${bx} ${by}`} stroke={LEAF_DK} strokeWidth={2.6} strokeLinecap="round" />
+              <Monstera x={bx} y={by} a={a} s={sc} c={c} />
+            </g>
+          );
+        })}
         <Pot cx={48} y={74} w={40} h={40} c={c1} />
       </>
     ),
@@ -33,7 +48,7 @@ export const ENFEITES: Record<string, CasaPiece> = {
           [0, 1.9, LEAF],
         ].map(([a, s, c], i) => (
           <g key={i}>
-            <path d={`M43 120 L${43 + Math.sin(((a as number) * Math.PI) / 180) * 38 * (s as number)} ${120 - Math.cos(((a as number) * Math.PI) / 180) * 38 * (s as number)}`} stroke={LEAF_DK} strokeWidth={2.4} />
+            <path d={`M43 123 L${43 + Math.sin(((a as number) * Math.PI) / 180) * 38 * (s as number)} ${120 - Math.cos(((a as number) * Math.PI) / 180) * 38 * (s as number)}`} stroke={LEAF_DK} strokeWidth={2.4} />
             <Leaf x={43 + Math.sin(((a as number) * Math.PI) / 180) * 30 * (s as number)} y={120 - Math.cos(((a as number) * Math.PI) / 180) * 30 * (s as number)} a={a as number} s={(s as number) * 1.05} c={c as string} />
           </g>
         ))}
@@ -88,19 +103,22 @@ export const ENFEITES: Record<string, CasaPiece> = {
         {[-60, -30, 0, 30, 60].map((a, i) => (
           <Leaf key={a} x={40} y={62} a={a} s={0.5} c={i % 2 ? LEAF : LEAF_LT} />
         ))}
-        {[
-          ['M24 72 Q16 96 20 126', 120],
-          ['M56 72 Q66 100 58 140', 140],
-          ['M36 76 Q32 100 38 112', 110],
-        ].map(([d, y], i) => (
+        <Pot cx={40} y={64} w={36} h={24} c={c1} />
+        {/* ramas saindo da terra, passando por cima da borda do vaso e caindo (nunca pela lateral) */}
+        {(
+          [
+            ['M27 62 C19 61 16 70 17 84 C18 100 15 114 19 128', [[17, 90], [17, 106], [18, 122]], 150],
+            ['M53 62 C61 61 64 72 62 88 C61 106 64 124 59 140', [[62, 96], [62, 114], [60, 132]], 210],
+            ['M41 63 C35 66 33 78 34 92 C35 102 37 108 38 114', [[34, 94], [37, 108]], 160],
+          ] as [string, [number, number][], number][]
+        ).map(([d, leaves, a], i) => (
           <g key={i}>
-            <path d={d as string} stroke={LEAF_DK} strokeWidth={1.8} fill="none" />
-            {[0.3, 0.6, 0.9].map((t) => (
-              <Leaf key={t} x={i === 1 ? 60 - t * 2 : i === 0 ? 20 - t * 2 : 35} y={72 + ((y as number) - 72) * t} a={i === 1 ? 210 : 150} s={0.26} c={t > 0.5 ? LEAF : LEAF_LT} vein={false} />
+            <path d={d} stroke={LEAF_DK} strokeWidth={1.8} fill="none" strokeLinecap="round" />
+            {leaves.map(([x, y], j) => (
+              <Leaf key={j} x={x} y={y} a={a} s={0.26} c={j % 2 ? LEAF : LEAF_LT} vein={false} />
             ))}
           </g>
         ))}
-        <Pot cx={40} y={64} w={36} h={24} c={c1} />
       </>
     ),
   },
