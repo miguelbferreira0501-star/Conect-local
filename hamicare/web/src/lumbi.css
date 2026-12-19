@@ -1710,17 +1710,31 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 @keyframes lg-pop { from { opacity: 0; transform: scale(0.94) translateY(8px); } }
 .lg-rail .stk { display: grid; place-items: center; }
 @media (prefers-reduced-motion: reduce) { .lg-result, .lg-result-card { animation: none; } }
-/* Lumbi do banner de amigos em vetor: sempre nítido. */
-.fb-dog { position: relative; display: grid; place-items: end center; width: clamp(110px, 32vw, 140px); margin: 4px 2px -14px -6px; overflow: visible; }
-.fb-dog > svg, .fb-dog > .hamster { position: relative; z-index: 1; width: 100%; height: auto; }
-.fb-dog .fb-shadow { bottom: 10px; width: 70%; background: rgba(0, 60, 56, 0.16); }
-.fb-dog .fb-spark.is-a { top: 4px; left: 22%; }
-.fb-dog .fb-spark.is-b { top: -4px; left: 40%; }
 /* Cartão de lembrança: retrato nítido do Lumbi no medalhão (no lugar do adesivo achatado). */
 .sv-face-dog { position: relative; overflow: hidden; }
 .sv-portrait { position: absolute; left: 50%; top: 12%; display: block; width: 118%; transform: translateX(-50%); }
 .sv-portrait > svg { display: block; width: 100% !important; height: auto !important; }
 .sv-portrait { top: 9%; width: 108%; }
-.fb-dog { width: clamp(118px, 34vw, 150px); margin-top: -6px; }
-.fb-dog .fb-spark.is-a { top: 2px; left: 2%; transform: rotate(-50deg); }
-.fb-dog .fb-spark.is-b { top: -10px; left: 16%; transform: rotate(-25deg); }
+
+/* Página do Lumbi (social): abas em pílula e botões de perfil limpos, no padrão do resto do app. */
+.fr-tabs { gap: 8px; padding: 2px 16px 6px; scroll-snap-type: none; }
+.fr-tab { display: inline-flex; flex-direction: row; align-items: center; gap: 7px; width: auto; min-height: 42px; padding: 0 16px 0 13px; border: 1px solid rgba(43, 34, 64, 0.1); border-radius: 99px; background: var(--surface, #fff); color: var(--ink, #2b2240); box-shadow: 0 1px 2px rgba(43, 34, 64, 0.06); transform: none; transition: transform 140ms ease-out, background-color 160ms ease, color 160ms ease, border-color 160ms ease; }
+.fr-tab-ico { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; color: var(--muted, #6b6880); }
+.fr-tab-ico > * { filter: none; }
+.fr-tab-label { font-size: 14.5px; font-weight: 750; letter-spacing: 0; }
+.fr-tab[aria-selected='true'] { background: var(--ink, #2b2240); border-color: transparent; color: #fff; box-shadow: 0 4px 12px -4px rgba(43, 34, 64, 0.45); transform: none; }
+.fr-tab[aria-selected='true'] .fr-tab-ico { background: none; box-shadow: none; color: #fff; }
+.fr-tab[aria-selected='true'] .fr-tab-label { text-shadow: none; }
+.fr-tab:active, .fr-tab[aria-selected='true']:active { transform: scale(0.96); box-shadow: 0 1px 2px rgba(43, 34, 64, 0.06); }
+.fr-tab-badge { top: -6px; right: -4px; min-width: 20px; height: 20px; border-width: 2px; font-size: 11px; }
+.pf-btn { min-height: 44px; padding: 10px 6px; border: 1px solid rgba(43, 34, 64, 0.12); border-radius: 99px; background: var(--surface, #fff); color: var(--ink, #2b2240); font-size: 14px; font-weight: 750; box-shadow: 0 1px 2px rgba(43, 34, 64, 0.06); transition: transform 140ms ease-out; }
+.pf-btn.is-main { border-color: transparent; background: var(--ink, #2b2240); color: #fff; box-shadow: 0 4px 12px -4px rgba(43, 34, 64, 0.45); }
+.pf-btn:active { transform: scale(0.97); }
+.story-add { border: 1.5px dashed rgba(43, 34, 64, 0.22); color: var(--ink, #2b2240); transition: transform 140ms ease-out; }
+.story:active .story-add { transform: scale(0.95); }
+.story-name { font-weight: 700; }
+
+/* Lumbi 3D (clipes do Blender) */
+.lumbi3d { display: block; margin: 0 auto; object-fit: contain; }
+.lg-join-pet:has(.lumbi3d) { height: auto; overflow: visible; }
+.lg-result-pet { margin: -8px auto -6px; }

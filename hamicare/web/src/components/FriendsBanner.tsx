@@ -2,7 +2,7 @@
 // para a área de amigos. O X esconde por 7 dias (fica guardado só neste aparelho).
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import { Hamster } from './Hamster';
+import dog from '../assets/banner-amigos-lumbi.webp';
 import { useApp } from '../lib/store';
 
 const KEY = 'hamicare:amigos-banner';
@@ -41,13 +41,8 @@ export function FriendsBanner({ onInvite }: { onInvite?: () => void }) {
           Vamos lá
         </button>
       </div>
-      {/* o Lumbi em vetor (nítido em qualquer tela), acenando, com a roupa e a cor de pelo da pessoa */}
-      <span className="fb-dog" aria-hidden="true">
-        <span className="fb-spark is-a" />
-        <span className="fb-spark is-b" />
-        <Hamster fur={s.pet.fur} outfit={s.pet.outfit} mood="risada" pose="tchau" size={150} label="" />
-        <span className="fb-shadow" />
-      </span>
+      {/* arte fixa (sem animação), igual ao modelo */}
+      <img className="fb-dog" src={dog} alt="" draggable={false} />
       <span className="sr-only">{s.pet.name} quer conhecer seus amigos.</span>
     </section>
   );

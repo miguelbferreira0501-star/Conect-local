@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Gift as GiftIcon, Plus, Share2, UserPlus, X } from 'lucide-react';
-import { Hamster, LumbiHead } from '../components/Hamster';
+import { Gift as GiftIcon, Heart, House, Plus, Share2, Target, Trophy, UserPlus, Users, X } from 'lucide-react';
+import { Hamster } from '../components/Hamster';
 import { Empty, Sheet, toast } from '../components/ui';
 import { itemById } from '../data/items';
 import { checkKindness, REASON_TEXT } from '../shared/moderation';
@@ -12,7 +12,7 @@ import { isNativeApp } from '../lib/native';
 import { openUi } from '../lib/bus';
 import { codeKey, isServerKey } from '../shared/friendCode';
 import { VisitsCard } from './social/Ranking';
-import { LigaTab, DivisionBadge } from './social/Liga';
+import { LigaTab } from './social/Liga';
 import { DuoCard } from '../components/Duo';
 import { postKey, type Feed, type FriendState, type Gift, type GroupChallenge, type Profile, type SocialApi } from '../lib/social/types';
 import { Avatar, Composer, PostCard, type ShareDraft } from './social/Post';
@@ -101,14 +101,14 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
   }
 
   const myId = me?.id ?? '';
-  // cada seção tem a sua cor: bolha do ícone clarinha, e a selecionada fica toda pintada (com relevo)
-  const TABS: { id: Tab; label: string; icon: React.ReactNode; c: [string, string, string]; badge?: number }[] = [
-    { id: 'liga', icon: <DivisionBadge tier={3} size={30} />, label: 'Liga', c: ['#7C8CF0', '#E5E8FD', '#5060C8'] },
-    { id: 'feed', icon: <Glyph e="🏡" size={28} />, label: 'Feed', c: ['#FF8A5B', '#FFE6DA', '#D9623A'] },
-    { id: 'grupos', icon: <Glyph e="👥" size={28} />, label: 'Grupos', c: ['#38AEE0', '#DFF3FC', '#1D86B6'] },
-    { id: 'amigos', icon: <LumbiHead fur={s.pet.fur} size={34} />, label: 'Amigos', c: ['#E9A23B', '#FDF0D8', '#BD7A1C'], badge: fs?.incoming.length },
-    { id: 'desafios', icon: <Glyph e="🎯" size={28} />, label: 'Desafios', c: ['#FF6F91', '#FFE3EA', '#D94B70'] },
-    { id: 'presentes', icon: <Glyph e="🎁" size={28} />, label: 'Presentes', c: ['#45BE76', '#DEF6E7', '#2A9656'] },
+  // abas em pílula, com ícone de linha; a selecionada fica escura
+  const TABS: { id: Tab; label: string; icon: React.ReactNode; badge?: number }[] = [
+    { id: 'liga', icon: <Trophy size={17} strokeWidth={2.2} />, label: 'Liga' },
+    { id: 'feed', icon: <House size={17} strokeWidth={2.2} />, label: 'Feed' },
+    { id: 'grupos', icon: <Users size={17} strokeWidth={2.2} />, label: 'Grupos' },
+    { id: 'amigos', icon: <Heart size={17} strokeWidth={2.2} />, label: 'Amigos', badge: fs?.incoming.length },
+    { id: 'desafios', icon: <Target size={17} strokeWidth={2.2} />, label: 'Desafios' },
+    { id: 'presentes', icon: <GiftIcon size={17} strokeWidth={2.2} />, label: 'Presentes' },
   ];
   return (
     <Shell>
@@ -121,7 +121,6 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
             role="tab"
             aria-selected={tab === t.id}
             className="fr-tab"
-            style={{ '--c': t.c[0], '--c2': t.c[1], '--c3': t.c[2] } as React.CSSProperties}
             onClick={() => setTab(t.id)}
           >
             <span className="fr-tab-ico">{t.icon}</span>

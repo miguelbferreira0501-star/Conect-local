@@ -179,7 +179,8 @@ function Playground({ onBack, onStore }: { onBack: () => void; onStore?: () => v
     play(/suco|água|agua|leite|chá|cha|vitamina/i.test(item.name) ? 'gole' : 'nhac');
     later(() => {
       run({ mood: 'amor', ms: 1500 });
-      play('coracao');
+      play('feliz');
+      later(() => play('coracao'), 450);
       const n = addHearts(heartsOf(id), 'petisco');
       burst(n);
     }, 1500);
@@ -241,7 +242,8 @@ function Playground({ onBack, onStore }: { onBack: () => void; onStore?: () => v
                 setStick({ x: 67, y: 3, mode: 'chao' });
                 fetching.current = false;
                 run({ mood: 'amor', ms: 1500 });
-                play('coracao');
+                play('feliz');
+                later(() => play('coracao'), 450);
                 care('brincar');
                 const got = addHearts(1, 'toque');
                 if (got) burst(1);
