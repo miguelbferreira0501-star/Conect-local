@@ -9,7 +9,7 @@ import { burstConfetti } from '../lib/confetti';
 import type { Direction, Task } from '../types';
 import { Glyph } from './art';
 
-export function TaskRow({ task, done, kcal, dir, sub, onToggle, onEdit, className = '', quiet }: {
+export function TaskRow({ task, done, kcal, dir, sub, onToggle, onEdit, onOpen, className = '', quiet }: {
   task: Task;
   done: boolean;
   kcal: number;
@@ -17,6 +17,8 @@ export function TaskRow({ task, done, kcal, dir, sub, onToggle, onEdit, classNam
   sub?: string;
   onToggle: (el: HTMLElement) => void;
   onEdit?: () => void;
+  /** Tocar na missão (fora do botão de concluir) abre o cartão com Pular · Concluir · Adiar. */
+  onOpen?: (rect: DOMRect) => void;
   className?: string;
   /** Sem animação nem confete (no Início a tarefa sai na hora). */
   quiet?: boolean;
@@ -24,6 +26,16 @@ export function TaskRow({ task, done, kcal, dir, sub, onToggle, onEdit, classNam
   const ref = useRef<HTMLButtonElement>(null);
   return (
     <li className={`task ${className}`} data-done={done}>
+      {onOpen && (
+        <button
+          className="task-open"
+          aria-label={`Opções: ${task.title}`}
+          onClick={(e) => {
+            play('toque');
+            onOpen((e.currentTarget.parentElement ?? e.currentTarget).getBoundingClientRect());
+          }}
+        />
+      )}
       <span className="task-emoji" data-cat={task.cat} aria-hidden="true">
         <Glyph e={task.emoji} size={40} />
       </span>

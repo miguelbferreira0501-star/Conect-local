@@ -12,7 +12,8 @@ import { TEAM_MAX, TEAM_MAX_PLUS, TEAM_MISSIONS_MAX, dayComplete, isTeamMission,
 import { postKey } from './types';
 import { duoBest, duoBoth, duoStreak, duoWeek } from '../../shared/duo';
 import { daysLeft, emptyDay, prevWeek, prizesOf, standings, weekDays, weekPoints, weekStart, type CopaDay } from '../../shared/copa';
-import type { CopaView } from './types';
+import type { CopaView, LigaView } from './types';
+import { nextTier, sortLiga, LIGA } from '../../shared/liga';
 
 /** Regras de acesso declaradas na publicação (ver scripts/artifact.mjs). */
 export const DB_RULES = [
@@ -60,6 +61,8 @@ interface SocialDoc {
   duoNudged?: string;
   /** Copa: dias marcados como descanso. */
   copaRest?: string[];
+  /** Ligas: divisão de cada semana em que a pessoa entrou (as últimas 8). */
+  liga?: { week: string; tier: number }[];
 }
 interface TeamDoc {
   id: string;
@@ -452,6 +455,39 @@ export function createArtifactSocial(db: Db, myId: string): SocialApi {
         last: { week: last, rows: lastRows, prizes: prizesOf(lastRows, myId) },
       };
       return { copa, optedOut: false };
+    },
+    async liga(day) {
+      const [st, docs] = await Promise.all([state(), all<SocialDoc>('social')]);
+      const me = st.profiles[myId];
+      if (!me) return { liga: null, optedOut: false };
+      if (me.ranked === false) return { liga: null, optedOut: true };
+      const start = weekStart(day);
+      const xpOf = (id: string, week: string) => {
+        const l = st.profiles[id]?.liga;
+        return l?.week === week ? l.xp : l?.lastWeek === week ? (l.lastXp ?? 0) : 0;
+      };
+      const tierIn = (id: string, week: string) => docs[id]?.liga?.find((e) => e.week === week)?.tier;
+      // mesma faixa de idade (adolescentes só com adolescentes), fora do ranking não entra
+      const pool = Object.keys(st.profiles).filter((id) => st.profiles[id].ranked !== false && !!st.profiles[id].teen === !!me.teen);
+      const rowOf = (id: string, week: string) => ({ userId: id, name: st.profiles[id].name, pet: st.profiles[id].pet, xp: xpOf(id, week), me: id === myId });
+      const hist = [...(docs[myId]?.liga ?? [])].sort((a, b) => (a.week < b.week ? 1 : -1));
+      const prev = hist.find((e) => e.week < start) ?? null;
+      let tier = tierIn(myId, start);
+      if (tier === undefined && xpOf(myId, start) > 0) {
+        tier = prev?.tier ?? 0;
+        if (prev && prev.week === prevWeek(start)) {
+          const board = sortLiga(pool.filter((id) => tierIn(id, prev.week) === prev.tier).map((id) => rowOf(id, prev.week)));
+          const rank = board.findIndex((r) => r.me) + 1;
+          if (rank > 0) tier = nextTier(rank, board.length, prev.tier);
+        }
+        const doc = await mySocial();
+        await write(`social/${myId}`, { ...doc, liga: [{ week: start, tier }, ...(doc.liga ?? []).filter((e) => e.week !== start)].slice(0, 8) });
+        docs[myId] = { ...doc, liga: [{ week: start, tier }] };
+      }
+      const rows = tier === undefined ? [] : sortLiga(pool.filter((id) => id === myId || tierIn(id, start) === tier).map((id) => rowOf(id, start))).slice(0, LIGA.tamanho);
+      const friends = sortLiga([myId, ...st.friends].filter((id) => st.profiles[id] && st.profiles[id].ranked !== false).map((id) => rowOf(id, start)));
+      const liga: LigaView = { week: start, day, daysLeft: daysLeft(day), tier: tier ?? null, lastTier: prev?.tier ?? null, myXp: xpOf(myId, start), rows, friends };
+      return { liga, optedOut: false };
     },
     async copaDay(day, flags) {
       if (flags.rest === undefined) return; // a página de teste não manda avisos

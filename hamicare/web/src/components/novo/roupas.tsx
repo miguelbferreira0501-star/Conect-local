@@ -252,7 +252,7 @@ export function NovaCorpo({ n, pose, w = 200, h = 200, uid }: { n: NonNullable<R
           <rect x={(pose === 'anda' ? 34 : cx) - 6 * k} y={(pose === 'anda' ? 128 : cy + 14 * k) - 1.5 * k} width={12 * k} height={11 * k} rx={2 * k} fill="none" stroke="#F6C445" strokeWidth={2.6 * k} />
         </g>
       )}
-      {top && pose === 'anda' && <path d={`M${nx - 14} ${ny - 1} Q${nx} ${ny + 6} ${nx + 18} ${ny - 2}`} fill="none" stroke={top.pelo ? c2 : dk(topC, 0.14)} strokeWidth={top.pelo ? 9 : 5} strokeLinecap="round" />}
+      {top && pose === 'anda' && <path d={`M${nx - 6} ${ny + 1} Q${nx + 4} ${ny + 6} ${nx + 18} ${ny - 2}`} fill="none" stroke={top.pelo ? c2 : dk(topC, 0.14)} strokeWidth={top.pelo ? 9 : 5} strokeLinecap="round" />}
       {/* frente: botões, zíper, bolso e o desenhinho */}
       {top && pose !== 'anda' &&
         top.front?.map((f) =>

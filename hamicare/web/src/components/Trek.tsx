@@ -3,7 +3,7 @@
 import { LumiIcon } from './art/lumi';
 import { WalkLumbi } from './WalkLumbi';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Zap } from 'lucide-react';
+import { RotateCw, Zap } from 'lucide-react';
 import { furById } from '../data/fur';
 import { itemById } from '../data/items';
 import { gameCfg } from '../lib/game';
@@ -612,7 +612,7 @@ export function TrekUnpack({ result, onClose }: { result: TrekResult | null; onC
               window.setTimeout(() => setStep('frente'), 1300);
             }}
           >
-            Virar
+            <RotateCw size={18} strokeWidth={2.4} /> Virar o cartão
           </button>
         </div>
       )}

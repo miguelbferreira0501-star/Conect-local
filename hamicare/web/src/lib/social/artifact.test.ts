@@ -253,3 +253,38 @@ describe('ofensiva em dupla na página publicada', () => {
     expect(await ana.duo(day)).toBeNull();
   });
 });
+
+describe('ligas na página publicada', () => {
+  it('entra com XP, sobe de divisão depois de terminar entre os 7 primeiros e separa adolescentes', async () => {
+    const db = fakeDb();
+    const day = '2026-12-16'; // quarta
+    const week = '2026-12-14';
+    const last = '2026-12-07';
+    const ana = createArtifactSocial(db, 'u_ana');
+    await ana.saveProfile({ ...profile('Ana'), liga: { week, xp: 0, lastWeek: last, lastXp: 300 } });
+    for (const [i, n] of ['Bia', 'Caio', 'Duda'].entries()) {
+      const api = createArtifactSocial(db, `u_${n}`);
+      await api.saveProfile({ ...profile(n), liga: { week, xp: 50 * (i + 1), lastWeek: last, lastXp: 10 } });
+    }
+    const teen = createArtifactSocial(db, 'u_teen');
+    await teen.saveProfile({ ...profile('Teen'), teen: true, liga: { week, xp: 999, lastWeek: last, lastXp: 0 } });
+    await db.doc('social/u_ana').set({ liga: [{ week: last, tier: 1 }] });
+    for (const n of ['Bia', 'Caio', 'Duda']) await db.doc(`social/u_${n}`).set({ liga: [{ week: last, tier: 1 }, { week, tier: 2 }] });
+
+    // Sem XP na semana: ainda não entrou.
+    const before = (await ana.liga(day)).liga!;
+    expect(before.tier).toBeNull();
+    expect(before.lastTier).toBe(1);
+
+    await ana.saveProfile({ ...profile('Ana'), liga: { week, xp: 120, lastWeek: last, lastXp: 300 } });
+    const l = (await ana.liga(day)).liga!;
+    expect(l.tier).toBe(2);
+    expect(l.rows.map((r) => [r.name, r.xp])).toEqual([
+      ['Duda', 150],
+      ['Ana', 120],
+      ['Caio', 100],
+      ['Bia', 50],
+    ]);
+    expect(l.daysLeft).toBe(4);
+  });
+});

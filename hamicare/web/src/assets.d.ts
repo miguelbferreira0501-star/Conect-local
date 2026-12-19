@@ -9,3 +9,7 @@ declare module '*.png' {
 interface ImportMeta {
   glob: (pattern: string, options?: { eager?: boolean; import?: string }) => Record<string, unknown>;
 }
+declare module '*.mp3' {
+  const src: string;
+  export default src;
+}

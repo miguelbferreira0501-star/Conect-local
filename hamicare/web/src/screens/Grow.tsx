@@ -479,12 +479,15 @@ function TestsPage({ open, onClose, onRoutine }: { open: boolean; onClose: () =>
           <p className="gw-note">Testes rápidos para você se observar com carinho. Não são diagnóstico, só um jeito de se conhecer um pouco mais.</p>
           <div className="gw-tests">
             {list.map((t) => (
-              <button key={t.id} className="gw-test" style={{ background: t.tone }} onClick={() => begin(t)}>
-                <span className="gw-test-art">
+              <button key={t.id} className="gw-test" onClick={() => begin(t)}>
+                <span className="gw-test-art" style={{ background: t.tone }}>
                   <TestArt id={t.id} emoji={t.emoji} />
                 </span>
-                <b>{t.title}</b>
-                <small>{results[t.id] ? `Feito · ${testResult(t, results[t.id].score).title}` : `${t.questions.length} perguntas · 1 min`}</small>
+                <span className="gw-test-text">
+                  <b>{t.title}</b>
+                  <small>{results[t.id] ? `Último resultado: ${testResult(t, results[t.id].score).title}` : `${t.questions.length} perguntas · cerca de 1 min`}</small>
+                </span>
+                <ChevronRight className="gw-test-chev" size={18} aria-hidden="true" />
               </button>
             ))}
           </div>

@@ -7,6 +7,8 @@ import { streakOf } from '../../logic/streak';
 import { addDays, dayKey } from '../util';
 import { currentArena, homeArenaOf } from '../store';
 import { copaDaysOf } from '../copa';
+import { weekXpOf } from '../../shared/liga';
+import { prevWeek, weekStart } from '../../shared/copa';
 import type { State } from '../../types';
 import { createArtifactSocial } from './artifact';
 import { createApiSocial, serverAvailable } from './api';
@@ -79,6 +81,7 @@ export function publicProfileOf(s: State): Omit<Profile, 'id' | 'code' | 'update
     ranked: s.privacy.ranking !== false,
     stats: rankStatsOf(s),
     copa: copaDaysOf(s, dayKey(new Date())),
+    liga: ligaXpOf(s, dayKey(new Date())),
   };
 }
 
@@ -117,4 +120,12 @@ export async function syncProfile(s: State): Promise<string | null> {
     lastSent = '';
     return e instanceof Error && e.message ? e.message : 'Não deu certo agora.';
   }
+}
+
+/** XP desta semana e da anterior, para as ligas da página de teste (no servidor quem soma é ele). */
+export function ligaXpOf(s: State, today: string): { week: string; xp: number; lastWeek: string; lastXp: number } {
+  const week = weekStart(today);
+  const lastWeek = prevWeek(week);
+  const ms = (d: string) => new Date(`${d}T00:00:00`).getTime();
+  return { week, xp: weekXpOf(s.game.ledger, ms(week)), lastWeek, lastXp: weekXpOf(s.game.ledger, ms(lastWeek)) };
 }

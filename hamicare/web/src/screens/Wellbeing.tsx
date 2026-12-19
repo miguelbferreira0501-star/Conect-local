@@ -2,7 +2,7 @@ import { play } from '../lib/sound';
 import { MoodSlider } from '../components/MoodSlider';
 import { PlusCard } from '../components/PlusCard';
 import { useEffect, useRef, useState } from 'react';
-import { Copy, Lock, Phone, Shuffle, Trash2, X } from 'lucide-react';
+import { Copy, Lock, Maximize2, Minimize2, Pause, Phone, Play, RotateCcw, Shuffle, Square, Trash2, X } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { LineChart, toast } from '../components/ui';
 import { AFFIRMATIONS, EMOTIONS, MOODS, REFLECTIONS } from '../data/lines';
@@ -752,62 +752,284 @@ function Meditate({ onClose }: { onClose: () => void }) {
   );
 }
 
-// ---------- Foco ----------
+// ---------- Foco: o Lumbi medita no gramado enquanto o tempo corre ----------
+
+const FOCUS_PLANS = [
+  { id: 'curto', focus: 15, rest: 3, label: 'Leve' },
+  { id: 'classico', focus: 25, rest: 5, label: 'Clássico' },
+  { id: 'longo', focus: 50, rest: 10, label: 'Profundo' },
+] as const;
+type FocusPlan = (typeof FOCUS_PLANS)[number];
+
+/** Relógio que pode pausar: guarda quando acaba e, pausado, quanto falta. */
+function usePausableTimer(onEnd: () => void) {
+  const [endAt, setEndAt] = useState<number | null>(null);
+  const [frozen, setFrozen] = useState<number | null>(null);
+  const [now, setNow] = useState(Date.now());
+  const end = useRef(onEnd);
+  end.current = onEnd;
+  useEffect(() => {
+    if (endAt === null) return;
+    const id = setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      if (t >= endAt) {
+        setEndAt(null);
+        end.current();
+      }
+    }, 250);
+    return () => clearInterval(id);
+  }, [endAt]);
+  const left = frozen ?? (endAt === null ? 0 : Math.max(0, Math.ceil((endAt - now) / 1000)));
+  return {
+    left,
+    paused: frozen !== null,
+    start: (sec: number) => (setFrozen(null), setNow(Date.now()), setEndAt(Date.now() + sec * 1000)),
+    pause: () => (setFrozen(left), setEndAt(null)),
+    resume: () => frozen !== null && (setNow(Date.now()), setEndAt(Date.now() + frozen * 1000), setFrozen(null)),
+    stop: () => (setFrozen(null), setEndAt(null)),
+  };
+}
 
 function Focus({ onClose }: { onClose: () => void }) {
+  const [plan, setPlan] = useState<FocusPlan>(FOCUS_PLANS[1]);
   const [phase, setPhase] = useState<'pronto' | 'foco' | 'pausa' | 'fim'>('pronto');
-  const total = phase === 'foco' ? 25 * 60 : phase === 'pausa' ? 5 * 60 : null;
-  const left = useCountdown(total, () => setPhase((p) => (p === 'foco' ? 'pausa' : 'fim')));
+  const [blocks, setBlocks] = useState(0);
+  const [full, setFull] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const timer = usePausableTimer(() => {
+    play('conquista');
+    if (phase === 'foco') {
+      setBlocks((b) => b + 1);
+      logEvent('respirar');
+      setPhase('pausa');
+      timer.start(plan.rest * 60);
+    } else setPhase('fim');
+  });
+  const total = (phase === 'pausa' ? plan.rest : plan.focus) * 60;
+  const running = phase === 'foco' || phase === 'pausa';
+  const progress = running ? 1 - timer.left / total : phase === 'fim' ? 1 : 0;
+
+  // tela sempre acesa enquanto o foco corre (quando o aparelho deixa)
+  useEffect(() => {
+    if (!running || timer.paused) return;
+    let lock: { release: () => Promise<void> } | null = null;
+    const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } };
+    nav.wakeLock?.request('screen').then((l) => (lock = l)).catch(() => {});
+    return () => void lock?.release().catch(() => {});
+  }, [running, timer.paused]);
+
+  // tela cheia de verdade quando o navegador deixa; se não deixar, o modo imersivo já esconde tudo
+  const toggleFull = () => {
+    const next = !full;
+    setFull(next);
+    try {
+      if (next && !document.fullscreenElement) root.current?.requestFullscreen?.().catch(() => {});
+      if (!next && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    } catch {
+      /* sem tela cheia neste aparelho */
+    }
+  };
+  useEffect(() => {
+    const onFs = () => !document.fullscreenElement && setFull(false);
+    document.addEventListener('fullscreenchange', onFs);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFs);
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    };
+  }, []);
+
+  const begin = () => {
+    setPhase('foco');
+    timer.start(plan.focus * 60);
+  };
+  const finish = () => {
+    timer.stop();
+    setPhase('fim');
+    setFull(false);
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  };
+
   return (
-    <ToolScreen title="Foco" sub={phase === 'foco' ? 'Celular de lado. O Lumbi cuida do tempo.' : phase === 'pausa' ? 'Pausa: estica as pernas!' : 'Pomodoro com o Lumbi'} theme="foco" onClose={onClose}>
-      <div className="grid justify-items-center gap-4 text-center">
+    <div ref={root} className={`fullscreen fx ${full ? 'is-full' : ''} is-${phase}`} role="dialog" aria-modal="true" aria-label="Foco">
+      <FocusScene meditating={phase !== 'pausa'} paused={timer.paused} />
+
+      <header className="fx-top">
+        <div className="min-w-0">
+          <h2 className="fx-title">Foco</h2>
+          <p className="fx-sub">
+            {phase === 'pronto' ? 'Escolha o ritmo e deixe o celular de lado.' : phase === 'foco' ? (timer.paused ? 'Pausado. Volte quando quiser.' : 'O Lumbi medita enquanto você foca.') : phase === 'pausa' ? 'Pausa: levante, beba água, respire.' : 'Bloco concluído.'}
+          </p>
+        </div>
+        <div className="fx-actions">
+          {running && (
+            <button className="fx-icon" onClick={toggleFull} aria-label={full ? 'Sair da tela cheia' : 'Tela cheia'}>
+              {full ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
+            </button>
+          )}
+          <button className="fx-icon" onClick={onClose} aria-label="Sair">
+            <X size={20} />
+          </button>
+        </div>
+      </header>
+
+      {running && (
+        <section className="fx-clock" aria-live="off">
+          <p className="fx-phase">{phase === 'foco' ? 'Foco' : 'Pausa'}{blocks > 0 && ` · ${blocks} ${blocks === 1 ? 'bloco feito' : 'blocos feitos'}`}</p>
+          <p className="fx-time" role="timer" aria-label={`${Math.floor(timer.left / 60)} minutos restantes`}>{mmss(timer.left)}</p>
+          <span className="fx-track" aria-hidden="true">
+            <i style={{ transform: `scaleX(${progress})` }} />
+          </span>
+        </section>
+      )}
+
+      {full && running && (
+        <button className="fx-exit" onClick={toggleFull}>
+          <Minimize2 size={16} /> Sair da tela cheia
+        </button>
+      )}
+
+      <footer className="fx-panel">
         {phase === 'pronto' && (
           <>
-            <div className="relative">
-              <PetBig mood="feliz" size={180} oculos="redondos" />
-              <span className="focus-book" aria-hidden="true">
-                <Glyph e="📖" size={44} />
-              </span>
+            <div className="fx-plans" role="radiogroup" aria-label="Ritmo do foco">
+              {FOCUS_PLANS.map((p) => (
+                <button key={p.id} role="radio" aria-checked={plan.id === p.id} className={`fx-plan ${plan.id === p.id ? 'is-on' : ''}`} onClick={() => setPlan(p)}>
+                  <b>{p.focus} min</b>
+                  <small>{p.label}</small>
+                  <small className="fx-rest">pausa de {p.rest}</small>
+                </button>
+              ))}
             </div>
-            <p className="tool-text text-[16px]">25 minutos de foco e 5 de pausa. O Lumbi estuda junto (de óculos e tudo).</p>
-            <button className="btn btn-primary w-full" onClick={() => setPhase('foco')}>
-              Começar foco
+            <button className="fx-main" onClick={begin}>
+              <Play size={18} fill="currentColor" /> Começar
             </button>
           </>
         )}
-        {(phase === 'foco' || phase === 'pausa') && total && (
-          <>
-            <Ring progress={(total - left) / total} color={phase === 'foco' ? '#FF6A3D' : '#5FBF77'}>
-              <div className="relative">
-                <PetBig mood={phase === 'foco' ? 'calmo' : 'animado'} size={160} oculos={phase === 'foco' ? 'redondos' : undefined} className={phase === 'foco' ? 'reading' : 'stretch-loop'} />
-                {phase === 'foco' && (
-                  <span className="focus-book" aria-hidden="true">
-                    <Glyph e="📖" size={44} />
-                  </span>
-                )}
-              </div>
-            </Ring>
-            <p className="eyebrow !text-current"><Glyph e={phase === 'foco' ? '🍅' : '🌿'} size={18} className="gi" /> {phase === 'foco' ? 'Foco' : 'Pausa'}</p>
-            <p className="tool-text font-display text-[52px] font-bold leading-none tabular-nums">{mmss(left)}</p>
-            <button className="btn btn-ghost w-full" onClick={() => setPhase('fim')}>
-              Encerrar
+        {running && (
+          <div className="fx-row">
+            <button className="fx-main" onClick={() => (timer.paused ? timer.resume() : timer.pause())}>
+              {timer.paused ? <Play size={18} fill="currentColor" /> : <Pause size={18} fill="currentColor" />} {timer.paused ? 'Continuar' : 'Pausar'}
             </button>
-          </>
+            <button className="fx-ghost" onClick={finish}>
+              <Square size={15} fill="currentColor" /> Encerrar
+            </button>
+          </div>
         )}
         {phase === 'fim' && (
           <>
-            <div className="relative">
-              <PetBig mood="animado" size={180} className="hop-loop" />
-              <Burst emoji="🍅" k={1} />
+            <p className="fx-done">{blocks > 0 ? `${blocks * plan.focus} minutos de foco hoje. Bom trabalho.` : 'Tudo bem parar. Cada minuto conta.'}</p>
+            <div className="fx-row">
+              <button className="fx-main" onClick={begin}>
+                <RotateCcw size={17} /> Mais um bloco
+              </button>
+              <button className="fx-ghost" onClick={onClose}>
+                Voltar
+              </button>
             </div>
-            <p className="tool-text font-display text-[26px] font-bold">Bloco concluído. Orgulho!</p>
-            <button className="btn btn-primary w-full" onClick={onClose}>
-              Voltar
-            </button>
           </>
         )}
+      </footer>
+    </div>
+  );
+}
+
+/** Céu azul, sol, nuvens passando e um gramado em camadas; o Lumbi sentado na grama, de olhos fechados. */
+function FocusScene({ meditating, paused }: { meditating: boolean; paused: boolean }) {
+  const s = useApp();
+  return (
+    <div className={`fx-scene ${paused ? 'is-paused' : ''}`} aria-hidden="true">
+      <svg className="fx-sky" viewBox="0 0 400 860" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="fxSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#3F8FE6" />
+            <stop offset="0.45" stopColor="#7DBDF5" />
+            <stop offset="0.72" stopColor="#CDE9FF" />
+          </linearGradient>
+          <radialGradient id="fxSun" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stopColor="#FFFBE8" />
+            <stop offset="0.28" stopColor="#FFF3C4" stopOpacity="0.95" />
+            <stop offset="0.6" stopColor="#FFF3C4" stopOpacity="0.25" />
+            <stop offset="1" stopColor="#FFF3C4" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="fxFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#A9D9C0" />
+            <stop offset="1" stopColor="#8CCBA6" />
+          </linearGradient>
+          <linearGradient id="fxMid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#7FC88A" />
+            <stop offset="1" stopColor="#5FB06F" />
+          </linearGradient>
+          <linearGradient id="fxNear" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#5DB56A" />
+            <stop offset="1" stopColor="#3F9554" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="860" fill="url(#fxSky)" />
+        <circle cx="318" cy="500" r="150" fill="url(#fxSun)" />
+        <circle cx="318" cy="500" r="34" fill="#FFF8DC" />
+        <g className="fx-cloud fx-cloud-a">
+          <Cloud x={40} y={390} s={1} />
+        </g>
+        <g className="fx-cloud fx-cloud-b">
+          <Cloud x={230} y={372} s={0.7} />
+        </g>
+        <g className="fx-cloud fx-cloud-c">
+          <Cloud x={-40} y={420} s={0.55} />
+        </g>
+        {/* morros: longe (pálido), meio e perto */}
+        <path d="M0 560 C70 520 140 530 210 548 S330 520 400 536 V860 H0 Z" fill="url(#fxFar)" />
+        <path d="M0 610 C90 572 170 584 250 600 S360 590 400 598 V860 H0 Z" fill="url(#fxMid)" />
+        <path d="M0 652 C80 628 170 622 240 634 S360 650 400 640 V860 H0 Z" fill="url(#fxNear)" />
+        <path d="M0 652 C80 628 170 622 240 634 S360 650 400 640" fill="none" stroke="#8ED68E" strokeWidth="3" opacity="0.7" />
+        {/* tufos de grama e florzinhas */}
+        {[18, 64, 112, 300, 352, 386].map((x, i) => (
+          <path key={i} d={`M${x} ${662 + (i % 3) * 14} q2 -12 4 -16 q1 9 3 12 q2 -10 5 -14 q0 11 2 16 z`} fill="#3E9A52" />
+        ))}
+        {[
+          [40, 720, '#FFFFFF'],
+          [92, 770, '#FFD86B'],
+          [330, 708, '#FFFFFF'],
+          [362, 790, '#FFB7C9'],
+          [268, 800, '#FFFFFF'],
+        ].map(([x, y, c], i) => (
+          <g key={i} transform={`translate(${x} ${y})`}>
+            {[0, 72, 144, 216, 288].map((a) => (
+              <circle key={a} cx={Math.cos((a * Math.PI) / 180) * 3.4} cy={Math.sin((a * Math.PI) / 180) * 3.4} r="2.6" fill={c as string} />
+            ))}
+            <circle r="1.9" fill="#F5B83A" />
+          </g>
+        ))}
+      </svg>
+      <div className="fx-pet">
+        <svg className="fx-cushion is-back" viewBox="0 0 160 70">
+          <ellipse cx="80" cy="66" rx="78" ry="6" fill="rgba(30,80,40,0.28)" />
+          <ellipse cx="80" cy="24" rx="74" ry="20" fill="#8E83E8" />
+          <ellipse cx="80" cy="22" rx="60" ry="13" fill="#9D93EE" />
+        </svg>
+        <div className="fx-pet-body">
+          <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood={meditating ? 'calmo' : 'feliz'} pose={meditating ? 'meditar' : undefined} size={190} idle={!meditating} label="" />
+        </div>
+        {/* frente da almofada: cobre as patinhas, ele fica afundadinho nela */}
+        <svg className="fx-cushion is-front" viewBox="0 0 160 70">
+          <path d="M6 24 C6 36 38 44 80 44 C122 44 154 36 154 24 L154 40 C154 54 122 64 80 64 C38 64 6 54 6 40 Z" fill="#5B4FB8" />
+          <path d="M6 24 C6 36 38 44 80 44 C122 44 154 36 154 24 L154 29 C150 40 120 48 80 48 C40 48 10 40 6 29 Z" fill="#6C60CC" />
+          <path d="M22 50 C48 58 112 58 138 50" fill="none" stroke="#8B80E4" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
+        </svg>
       </div>
-    </ToolScreen>
+    </div>
+  );
+}
+
+function Cloud({ x, y, s }: { x: number; y: number; s: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="60" cy="38" rx="62" ry="16" fill="#E6F2FF" />
+      <circle cx="30" cy="28" r="20" fill="#FFFFFF" />
+      <circle cx="58" cy="18" r="26" fill="#FFFFFF" />
+      <circle cx="90" cy="28" r="20" fill="#FFFFFF" />
+      <rect x="12" y="26" width="96" height="16" rx="8" fill="#FFFFFF" />
+    </g>
   );
 }
 

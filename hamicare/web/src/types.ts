@@ -64,6 +64,10 @@ export interface DayLog {
   kcal?: Record<string, number>;
   /** Cardápio do dia: o que a pessoa vai comer (privado, nunca compartilhado). */
   meals?: MealEntry[];
+  /** Missões puladas hoje (saem da lista do dia, sem prêmio). */
+  skipped?: string[];
+  /** Missões adiadas: id → quando voltam para a lista (ms). */
+  snoozed?: Record<string, number>;
 }
 
 export interface MealEntry {

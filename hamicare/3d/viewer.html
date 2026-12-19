@@ -1,0 +1,56 @@
+<meta charset="utf-8">
+<title>Lumbi em 3D</title>
+<meta name="claude:search" content="Visualizador 3D do mascote Lumbi, um cachorrinho creme de orelhas marrons. Gire o modelo com o dedo ou o mouse e toque nos botões para ver as animações: parado, tchau, andando, pulando, apaixonado, sentado, comendo, surpreso, triste, chorando, bravo e dormindo. Parece uma vitrine de personagem 3D.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efff,#1b1530);--stage:light-dark(#7a5be0,#3d2c86);--stage2:light-dark(#9d85f0,#5a45b0);--ink:light-dark(#2a2140,#f1ecff);--soft:light-dark(#6a5f86,#b9aee0);--chip:light-dark(#fff,#2a2148);--chipEdge:light-dark(#d9cff7,#4a3c80);--on:#ffd166;--onInk:#3a2a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+.stage{position:relative;flex:1 1 auto;min-height:58vh;background:radial-gradient(120% 90% at 50% 35%,var(--stage2),var(--stage));margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+model-viewer{width:100%;height:100%;min-height:58vh;--poster-color:transparent;background:transparent}
+.head{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 18px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));color:#fff;pointer-events:none}
+h1{font:800 clamp(32px,6vw,48px)/1.05 'Baloo 2',Nunito,sans-serif;margin:0}
+.head p{margin:4px 0 0;opacity:.88;font-size:15px}
+#now{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(255,255,255,.95);color:#2a2140;font:800 18px/1 'Baloo 2',Nunito,sans-serif;padding:10px 18px 8px;border-radius:999px;box-shadow:0 4px 0 rgba(40,20,90,.25)}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:700}
+.bar{padding-block:18px 22px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+.bar h2{font:800 20px/1.1 'Baloo 2',Nunito,sans-serif;margin:0 0 12px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-width:1240px}
+.chips button{font:700 16px/1.1 Nunito,sans-serif;color:var(--ink);background:var(--chip);border:2px solid var(--chipEdge);border-radius:16px;min-height:48px;padding:10px 12px;box-shadow:0 4px 0 var(--chipEdge);cursor:pointer;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
+.chips button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--chipEdge)}
+.chips button[aria-pressed=true]{background:var(--on);color:var(--onInk);border-color:#e0a800;box-shadow:0 4px 0 #c99400}
+.chips button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tip{color:var(--soft);font-size:14px;margin:14px 0 0}
+@media (prefers-reduced-motion:reduce){.chips button{transition:none}}
+</style>
+<div class="stage">
+  <div id="load">Carregando o Lumbi…</div>
+  <model-viewer id="mv" src="lumbi.glb" alt="Lumbi, cachorrinho creme de orelhas marrons, em 3D" camera-controls touch-action="pan-y" autoplay animation-name="parado" shadow-intensity="1" shadow-softness="0.8" exposure="1.05" environment-image="neutral" camera-orbit="-22deg 80deg 6m" camera-target="0m 1.05m 0m" field-of-view="30deg" min-camera-orbit="auto 20deg 3.5m" max-camera-orbit="auto 100deg 10m" interaction-prompt="none"></model-viewer>
+  <div class="head"><h1>Lumbi em 3D</h1><p>Arraste para girar · pinça para aproximar</p></div>
+  <div id="now">Parado</div>
+</div>
+<div class="bar">
+  <h2>Animações</h2>
+  <div class="chips" id="chips"></div>
+  <p class="tip">Modelo feito no Blender, com esqueleto e 12 animações.</p>
+</div>
+<script src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer-umd.min.js"></script>
+<script>
+{
+  const A = [['parado','Parado'],['acenar','Tchau'],['andar','Andando'],['pular','Pulando'],['amor','Apaixonado'],['sentar','Sentado'],['comer','Comendo'],['surpreso','Surpreso'],['triste','Triste'],['chorar','Chorando'],['bravo','Bravo'],['dormir','Dormindo']];
+  const mv = document.getElementById('mv'), box = document.getElementById('chips'), now = document.getElementById('now');
+  box.innerHTML = A.map(([id, l]) => `<button id="a-${id}" data-a="${id}" aria-pressed="${id === 'parado'}">${l}</button>`).join('');
+  const pick = (id) => {
+    mv.animationName = id; mv.currentTime = 0; mv.play();
+    for (const b of box.children) b.setAttribute('aria-pressed', b.dataset.a === id);
+    now.textContent = A.find((a) => a[0] === id)[1];
+  };
+  box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(b.dataset.a); });
+  mv.addEventListener('load', () => { document.getElementById('load').hidden = true; });
+  mv.addEventListener('progress', (e) => { const p = Math.round((e.detail.totalProgress || 0) * 100); document.getElementById('load').textContent = p < 100 ? `Carregando o Lumbi… ${p}%` : ''; });
+}
+</script>

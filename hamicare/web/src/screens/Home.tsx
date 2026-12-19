@@ -19,7 +19,7 @@ import { TREK_THEMES, Suitcase, TrekBar, TrekStart, TrekUnpack, finishTrek, trek
 import { TripScene } from '../components/TripScene';
 import { WalkLumbi } from '../components/WalkLumbi';
 import type { TrekResult } from '../lib/store';
-import { getState, introDay, startTrek, trekPlaceOf, trekReady } from '../lib/store';
+import { introDay, startTrek, trekPlaceOf, trekReady } from '../lib/store';
 import { isUnlocked } from '../lib/unlock';
 import { DestinationSheet, TrekGo } from '../components/Destinations';
 import { destById } from '../data/destinations';
@@ -30,12 +30,11 @@ import { SitPet } from '../components/SitPet';
 import { WALLPAPER_CSS } from '../components/Furniture';
 import { openCheckin } from '../components/MoodCheckin';
 import { WalletSheet } from './Collection';
-import { TeamHomeCard } from './social/Team';
-import { CopaRailButton } from './social/Copa';
-import { pawGain } from '../lib/copa';
-import { socialBlocked } from '../lib/social';
+import { LigaRailButton } from './social/Liga';
 import { JourneyCard, useKcalPop } from '../components/Journey';
 import { TaskRow, useDonePop } from '../components/TaskRow';
+import { TaskFocus } from '../components/TaskFocus';
+import { TaskSheet } from './Activities';
 import { MealCard } from '../components/MealPlan';
 import { Modal, Sheet, toast } from '../components/ui';
 import { MOODS, periodOf } from '../data/lines';
@@ -54,7 +53,7 @@ import { useFurniturePlay } from '../components/FurniturePlay';
 import { TaskCalendar, byPart } from '../components/TaskCalendar';
 import { petMoodOf } from '../lib/petState';
 import { ACTIVITIES, askText, currentVisit, markVisitAwake, conditionNeed, conditionOf, CONDITIONS, cryEvery, type Activity } from '../lib/hamiDay';
-import { seeMemory, setBattery } from '../lib/store';
+import { seeMemory, setBattery, deleteTask, skipTask, snoozeTask } from '../lib/store';
 import { memoryOf } from '../lib/memory';
 import { autoAskDue } from '../lib/chat';
 import { LumbiChat } from '../components/LumbiChat';
@@ -76,7 +75,7 @@ const ROOM_H = 330;
 /** Largura do Lumbi sentado (adulto): a cabeça fica do mesmo tamanho de quando ele está em pé (LivePet 140). */
 const SIT_W = 152;
 
-export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, onCopa, onWorld, onBag, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onArenas: () => void; onPlus: () => void; onTeam: () => void; onCopa?: () => void; onWorld?: (tab?: 'arenas' | 'casa' | 'mapa') => void; onBag?: () => void; onInvite?: () => void }) {
+export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, onWorld, onBag, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onArenas: () => void; onPlus: () => void; onTeam?: () => void; onCopa?: () => void; onWorld?: (tab?: 'arenas' | 'casa' | 'mapa') => void; onBag?: () => void; onInvite?: () => void }) {
   const [areaOpen, setAreaOpen] = useState(false);
   const [wallet, setWallet] = useState(false);
   const [cal, setCal] = useState(false);
@@ -151,6 +150,17 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
   const petRef = useRef<HTMLDivElement>(null);
   const mood: PetMood | null = null;
   const [addOpen, setAddOpen] = useState(false);
+  // tocar numa missão: cartão com Pular · Concluir · Adiar; e o editor quando a pessoa escolhe Editar
+  const [focusTask, setFocusTask] = useState<{ task: Task; rect: DOMRect } | null>(null);
+  const [editTask, setEditTask] = useState<Task | null>(null);
+  // uma missão adiada volta sozinha para a lista quando chega a hora
+  const [, setTick] = useState(0);
+  const snoozedNext = Math.min(Infinity, ...Object.values(dayOf(s, todayKey()).snoozed ?? {}).filter((t) => t > Date.now()));
+  useEffect(() => {
+    if (!Number.isFinite(snoozedNext)) return;
+    const id = window.setTimeout(() => setTick((n) => n + 1), Math.min(2 ** 31 - 1, snoozedNext - Date.now() + 500));
+    return () => clearTimeout(id);
+  }, [snoozedNext]);
   const { layer } = useKcalPop();
   const dir = s.journey.dir;
 
@@ -168,11 +178,9 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
   }, [cheer]);
   // Apertou, a tarefa sai da lista na hora; por cima fica um carimbo rápido (+lumis) e ele dá um pulinho.
   function onToggle(t: Task, el: HTMLElement | null) {
-    const before = getState();
     const r = toggleTask(t.id);
     if (!r) return;
-    const inCopa = s.onboarded && !socialBlocked(s) && s.privacy.ranking !== false && !(t.id in (before.days[today]?.done ?? {}));
-    donePop.pop(el, r.reward, inCopa ? pawGain(before, getState(), today) : 0);
+    donePop.pop(el, r.reward, 0);
     setCheer(Date.now());
     if (petRef.current && !prefersReducedMotion())
       petRef.current.animate(
@@ -361,7 +369,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             {mailN > 0 && <span className="stk-badge">{mailN}</span>}
           </button>
           <div className="hr-rail">
-            {onCopa && <CopaRailButton onOpen={onCopa} onInvite={onInvite} />}
+            {onCopa && <LigaRailButton onOpen={onCopa} />}
             {canChat && (
               <button
                 className="stk-btn"
@@ -476,6 +484,19 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
       <DestinationSheet open={destOpen} onClose={() => setDestOpen(false)} />
       <DayGoalSheet open={areaOpen} onClose={() => setAreaOpen(false)} total={tasks.length} />
       <WalletSheet open={wallet} onClose={() => setWallet(false)} />
+      {focusTask && (
+        <TaskFocus
+          task={focusTask.task}
+          from={focusTask.rect}
+          onClose={() => setFocusTask(null)}
+          onDone={(el) => onToggle(focusTask.task, el)}
+          onSkip={() => (skipTask(focusTask.task.id), toast('Pulada hoje. Tudo bem descansar.'))}
+          onSnooze={() => (snoozeTask(focusTask.task.id, 3600e3), toast('Volta para a lista daqui a 1 hora'))}
+          onEdit={() => setEditTask(focusTask.task)}
+          onDelete={() => (deleteTask(focusTask.task.id), toast('Missão excluída'))}
+        />
+      )}
+      <TaskSheet task={editTask} onClose={() => setEditTask(null)} />
 
       <section className="grid gap-3 hc-tasks" aria-label="Suas tarefas de hoje">
         <div className="hc-head">
@@ -502,7 +523,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
             <p className="hc-part">{label}</p>
             <ul className="grid gap-2.5">
               {items.map((t) => (
-                <TaskRow key={t.id} task={t} done={t.id in day.done} kcal={kcalOf(s, t)} dir={dir} sub={t.at} onToggle={(el) => onToggle(t, el)} quiet />
+                <TaskRow key={t.id} task={t} done={t.id in day.done} kcal={kcalOf(s, t)} dir={dir} sub={t.at} onToggle={(el) => onToggle(t, el)} onOpen={(r) => setFocusTask({ task: t, rect: r })} quiet />
               ))}
             </ul>
           </div>
@@ -556,7 +577,6 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onTeam, 
           {introDay(s) > 2 && <WeekReportCard />}
           <MealCard s={s} />
           <JourneyCard s={s} onOpen={onEvolution} onCalm={(a) => (requestTool(a), onGo('bem-estar'))} />
-          {introDay(s) > 3 && <TeamHomeCard onOpen={onTeam} />}
         </div>
       </details>
       <TaskCalendar open={cal} onClose={() => setCal(false)} />

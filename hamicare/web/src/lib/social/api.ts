@@ -1,7 +1,7 @@
 // Parte social e conta usando o servidor do Lumbi (hamicare/server).
 import type { ReactionId } from '../../shared/moderation';
 import { apiBase } from '../native';
-import type { CommentResult, CopaView, Duo, Feed, FriendState, Gift, GroupChallenge, Profile, RankRow, ReportTarget, SocialApi, Team, Visit } from './types';
+import type { CommentResult, CopaView, Duo, LigaView, Feed, FriendState, Gift, GroupChallenge, Profile, RankRow, ReportTarget, SocialApi, Team, Visit } from './types';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public details?: unknown) {
@@ -103,6 +103,7 @@ export function createApiSocial(): SocialApi {
     duoCheckin: (day, done) => http<{ duo: Duo | null }>('POST', '/social/duo/checkin', { day, done }).then((r) => r.duo),
     nudgeDuo: (day) => http<{ result: 'ok' | 'limite' | 'ja-fez' }>('POST', '/social/duo/nudge', { day }).then((r) => r.result),
     copa: (day) => http<{ copa: CopaView | null; optedOut: boolean }>('GET', `/social/copa?day=${day}`),
+    liga: (day) => http<{ liga: LigaView | null; optedOut: boolean }>('GET', `/social/liga?day=${day}`),
     copaDay: (day, flags) => http('POST', '/social/copa/dia', { day, ...flags }).then(() => undefined),
   };
 }

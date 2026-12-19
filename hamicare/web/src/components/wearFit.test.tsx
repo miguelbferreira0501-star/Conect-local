@@ -10,15 +10,17 @@ import { Hamster } from './Hamster';
 
 const NONE = { chapeu: null, oculos: null, roupa: null, acessorio: null };
 const WEAR = ['roupa', 'chapeu', 'oculos', 'acessorio'];
-const forSale = ITEMS.filter((i) => WEAR.includes(i.kind) && !i.souvenir && !i.chestOnly && i.price > 0);
+const forSaleAll = ITEMS.filter((i) => WEAR.includes(i.kind) && !i.souvenir && !i.chestOnly && i.price > 0);
+const forSale = forSaleAll.filter((i) => i.base?.startsWith('n-'));
 
 describe('coleção nova de roupas (feita do zero)', () => {
-  it('na loja só tem peça da coleção nova, e toda peça tem molde', () => {
+  it('a coleção nova está toda à venda (com molde) e as peças antigas continuam na loja', () => {
     expect(forSale.length).toBeGreaterThan(40);
-    for (const it of forSale) {
-      expect(it.base?.startsWith('n-'), it.id).toBe(true);
-      if (it.kind === 'roupa') expect(novaOf(it.id), it.id).toBeTruthy();
-    }
+    for (const it of forSale) if (it.kind === 'roupa') expect(novaOf(it.id), it.id).toBeTruthy();
+    // as antigas voltaram junto com as novas
+    for (const id of ['moletom-urso', 'pijama-lua', 'laco', 'cartola', 'redondos', 'chapeu-cogumelo']) expect(forSaleAll.some((i) => i.id === id), id).toBe(true);
+    // peças tiradas do jogo
+    for (const id of ['chapeu-cogumelo-rosa', 'asas-anjo', 'm-guarda-chuva']) expect(ITEMS.some((i) => i.id === id), id).toBe(false);
   });
   it('toda peça veste o Lumbi em pé e em todas as poses', () => {
     const seen = new Set<string>();

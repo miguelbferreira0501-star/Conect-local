@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Gift as GiftIcon, Plus, Share2, UserPlus, X } from 'lucide-react';
-import { Hamster, LumbiHead } from '../components/Hamster';
+import { Gift as GiftIcon, Heart, House, Plus, Share2, Target, Trophy, UserPlus, Users, X } from 'lucide-react';
+import { Hamster } from '../components/Hamster';
 import { Empty, Sheet, toast } from '../components/ui';
 import { itemById } from '../data/items';
 import { checkKindness, REASON_TEXT } from '../shared/moderation';
@@ -12,8 +12,7 @@ import { isNativeApp } from '../lib/native';
 import { openUi } from '../lib/bus';
 import { codeKey, isServerKey } from '../shared/friendCode';
 import { VisitsCard } from './social/Ranking';
-import { CopaTab } from './social/Copa';
-import { TeamTab } from './social/Team';
+import { LigaTab } from './social/Liga';
 import { DuoCard } from '../components/Duo';
 import { postKey, type Feed, type FriendState, type Gift, type GroupChallenge, type Profile, type SocialApi } from '../lib/social/types';
 import { Avatar, Composer, PostCard, type ShareDraft } from './social/Post';
@@ -26,13 +25,13 @@ import { ILUSTRA } from '../lib/ilustra';
 
 export type { ShareDraft };
 
-export type FriendsTab = 'copa' | 'feed' | 'turma' | 'grupos' | 'amigos' | 'desafios' | 'ranking' | 'presentes';
+export type FriendsTab = 'liga' | 'copa' | 'feed' | 'turma' | 'grupos' | 'amigos' | 'desafios' | 'ranking' | 'presentes';
 type Tab = FriendsTab;
 
 export function Friends({ share, onShareDone, giftItem, onGiftDone, account, initialTab }: { share: ShareDraft; onShareDone: () => void; giftItem: string | null; onGiftDone: () => void; account: React.ReactNode; initialTab?: Tab }) {
   const s = useApp();
   const { api, loading } = useSocial();
-  const [tab, setTab] = useState<Tab>(initialTab === 'ranking' ? 'copa' : (initialTab ?? 'copa'));
+  const [tab, setTab] = useState<Tab>(!initialTab || initialTab === 'ranking' || initialTab === 'copa' || initialTab === 'turma' ? 'liga' : initialTab);
   const [me, setMe] = useState<Profile | null>(null);
   const [fs, setFs] = useState<FriendState | null>(null);
   const [myPosts, setMyPosts] = useState(0);
@@ -102,15 +101,14 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
   }
 
   const myId = me?.id ?? '';
-  // cada seção tem a sua cor: bolha do ícone clarinha, e a selecionada fica toda pintada (com relevo)
-  const TABS: { id: Tab; label: string; icon: React.ReactNode; c: [string, string, string]; badge?: number }[] = [
-    { id: 'copa', icon: <Glyph e="🏆" size={28} />, label: 'Copa', c: ['#F2B705', '#FFF4CC', '#C48F00'] },
-    { id: 'feed', icon: <Glyph e="🏡" size={28} />, label: 'Feed', c: ['#FF8A5B', '#FFE6DA', '#D9623A'] },
-    { id: 'turma', icon: <Glyph e="art:turma" size={30} />, label: 'Turma', c: ['#8C7CF0', '#ECE8FF', '#6A58D0'] },
-    { id: 'grupos', icon: <Glyph e="👥" size={28} />, label: 'Grupos', c: ['#38AEE0', '#DFF3FC', '#1D86B6'] },
-    { id: 'amigos', icon: <LumbiHead fur={s.pet.fur} size={34} />, label: 'Amigos', c: ['#E9A23B', '#FDF0D8', '#BD7A1C'], badge: fs?.incoming.length },
-    { id: 'desafios', icon: <Glyph e="🎯" size={28} />, label: 'Desafios', c: ['#FF6F91', '#FFE3EA', '#D94B70'] },
-    { id: 'presentes', icon: <Glyph e="🎁" size={28} />, label: 'Presentes', c: ['#45BE76', '#DEF6E7', '#2A9656'] },
+  // abas em pílula, com ícone de linha; a selecionada fica escura
+  const TABS: { id: Tab; label: string; icon: React.ReactNode; badge?: number }[] = [
+    { id: 'liga', icon: <Trophy size={17} strokeWidth={2.2} />, label: 'Liga' },
+    { id: 'feed', icon: <House size={17} strokeWidth={2.2} />, label: 'Feed' },
+    { id: 'grupos', icon: <Users size={17} strokeWidth={2.2} />, label: 'Grupos' },
+    { id: 'amigos', icon: <Heart size={17} strokeWidth={2.2} />, label: 'Amigos', badge: fs?.incoming.length },
+    { id: 'desafios', icon: <Target size={17} strokeWidth={2.2} />, label: 'Desafios' },
+    { id: 'presentes', icon: <GiftIcon size={17} strokeWidth={2.2} />, label: 'Presentes' },
   ];
   return (
     <Shell>
@@ -123,7 +121,6 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
             role="tab"
             aria-selected={tab === t.id}
             className="fr-tab"
-            style={{ '--c': t.c[0], '--c2': t.c[1], '--c3': t.c[2] } as React.CSSProperties}
             onClick={() => setTab(t.id)}
           >
             <span className="fr-tab-ico">{t.icon}</span>
@@ -137,8 +134,7 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
       {tab === 'amigos' && <FriendsTab api={api} fs={fs} me={me} refresh={refreshFriends} onOpenProfile={setProfile} onAdd={() => setMenu(true)} />}
       {tab === 'desafios' && <ChallengesTab api={api} profiles={fs ? Object.fromEntries([...fs.friends, ...(me ? [me] : [])].map((p) => [p.id, p])) : {}} myId={myId} />}
       {tab === 'presentes' && <GiftsTab api={api} />}
-      {(tab === 'copa' || tab === 'ranking') && <CopaTab api={api} onOpenProfile={setProfile} onInvite={() => setMenu(true)} />}
-      {tab === 'turma' && <TeamTab api={api} friends={fs?.friends ?? []} onOpenProfile={setProfile} />}
+      {(tab === 'liga' || tab === 'copa' || tab === 'ranking' || tab === 'turma') && <LigaTab api={api} onOpenProfile={setProfile} />}
       <GiftSheet api={api} itemId={giftItem} friends={fs?.friends ?? []} onClose={onGiftDone} />
       <AddFriendMenu open={menu} me={me} server={api.kind === 'servidor'} onClose={() => setMenu(false)} onCode={() => (setMenu(false), setAdding(true))} />
       <AddFriend

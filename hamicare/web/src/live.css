@@ -5013,3 +5013,70 @@
 .sp-tile.is-plus small { padding-right: 0; }
 .pw-legal { font-size: 12px; font-weight: 700; line-height: 1.4; text-align: center; opacity: 0.85; }
 .pw-legal button { font-weight: 800; }
+
+/* ---------- Tocar na missão: cartão com Pular · Concluir · Adiar ---------- */
+.task { position: relative; }
+.task-open { position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: transparent; -webkit-tap-highlight-color: transparent; }
+.task-open:active { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.task > :not(.task-open) { position: relative; z-index: 1; }
+.task > .min-w-0, .task > .task-emoji { pointer-events: none; }
+
+.tf { position: fixed; inset: 0; z-index: 300; }
+.tf-dim { position: absolute; inset: 0; width: 100%; background: rgba(22, 18, 40, 0.74); animation: tf-fade 220ms var(--ease-out) both; }
+.tf.is-leaving .tf-dim { animation: tf-fade-out 170ms ease-in both; }
+.tf-stack {
+  position: absolute; left: 50%; translate: -50% 0; width: min(420px, calc(100% - 32px));
+  display: grid; justify-items: center; gap: 12px;
+}
+.tf.is-leaving .tf-stack { animation: tf-out 170ms ease-in both; }
+.tf-tools { display: flex; align-items: center; justify-content: flex-end; gap: 8px; width: 100%; min-height: 40px; animation: tf-up 260ms var(--ease-out) 60ms both; }
+.tf-tool {
+  display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 14px; font-weight: 800; border: 1px solid rgba(255, 255, 255, 0.28);
+  transition: transform 140ms var(--ease-out), background 160ms ease;
+}
+.tf-tool.is-icon { width: 40px; padding: 0; justify-content: center; }
+.tf-tool.is-danger { background: #E5484D; border-color: #E5484D; }
+.tf-tool:active { transform: scale(0.96); }
+.tf-ask { margin-right: auto; color: #fff; font-size: 14px; font-weight: 800; }
+.tf-card {
+  position: relative; display: grid; justify-items: center; gap: 4px; width: 100%;
+  padding: 22px 18px 20px; border-radius: 26px; background: var(--surface); color: var(--ink);
+  box-shadow: 0 18px 48px rgba(10, 6, 30, 0.35); text-align: center;
+}
+.tf-reward { position: absolute; top: 12px; right: 14px; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 800; color: var(--muted); }
+.tf-emoji { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 22px; background: var(--surface-2); margin-bottom: 6px; }
+.tf-emoji[data-cat='fitness'] { background: #ffd9bf; }
+.tf-emoji[data-cat='autocuidado'] { background: #ffd8e2; }
+.tf-emoji[data-cat='habitos'] { background: #c9ecfb; }
+.tf-emoji[data-cat='emocional'] { background: #e1d7ff; }
+.tf-title { font-family: var(--font-display); font-size: 22px; font-weight: 800; line-height: 1.15; }
+.tf-meta { font-size: 13.5px; font-weight: 700; color: var(--muted); }
+.tf-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; width: 100%; margin-top: 6px; }
+.tf-act {
+  display: grid; justify-items: center; gap: 8px; color: #fff; font-size: 14px; font-weight: 800;
+  animation: tf-pop 300ms var(--ease-out) both; -webkit-tap-highlight-color: transparent;
+}
+.tf-act-ico {
+  display: grid; place-items: center; width: 58px; height: 58px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16); border: 1.5px solid rgba(255, 255, 255, 0.35); color: #fff;
+  transition: transform 140ms var(--ease-out);
+}
+.tf-act.is-main .tf-act-ico { width: 78px; height: 78px; background: #fff; border-color: #fff; color: #2FA866; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28); }
+.tf-act:active .tf-act-ico { transform: scale(0.94); }
+.tf-close {
+  display: grid; place-items: center; width: 44px; height: 44px; margin-top: 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14); color: #fff; animation: tf-up 260ms var(--ease-out) 140ms both;
+}
+@keyframes tf-fade { from { opacity: 0; } }
+@keyframes tf-fade-out { to { opacity: 0; } }
+@keyframes tf-up { from { opacity: 0; transform: translateY(8px); } }
+@keyframes tf-pop { from { opacity: 0; transform: translateY(-14px) scale(0.92); } }
+@keyframes tf-out { to { opacity: 0; transform: scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .tf-dim, .tf-tools, .tf-act, .tf-close, .tf.is-leaving .tf-stack, .tf.is-leaving .tf-dim { animation: none !important; } }
+
+/* Botões do cartão de lembrança (Virar e escolhas): pílula limpa, toque com escala em vez de "afundar". */
+.unp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; max-width: 380px; padding: 14px 20px; border: 0; border-radius: 999px; background: #fff; color: #2b2340; font-size: 16.5px; font-weight: 800; line-height: 1.25; box-shadow: 0 8px 20px rgba(40, 20, 90, 0.18); transition: transform 140ms var(--ease-out, ease-out), opacity 140ms ease; }
+.unp-btn:active { transform: scale(0.97); box-shadow: 0 4px 12px rgba(40, 20, 90, 0.18); }
+.unp-btn:disabled { opacity: 0.6; }
+.unp-body .grid > .unp-btn { justify-self: center; width: 100%; }
