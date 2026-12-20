@@ -96,7 +96,7 @@ export function Wellbeing({ onPlus }: { onPlus: () => void }) {
               })}
             </div>
             <LineChart points={moodPoints} label="Seu humor" min={1} max={5} tone="var(--accent)" />
-            <p className="text-[12px] text-muted">1 = muito difícil · 5 = muito bem. Últimos {range} dias.</p>
+            <p className="text-[12px] text-muted">1 = muito mal · 5 = muito bem. Últimos {range} dias.</p>
           </section>
           <PlusCard onOpen={onPlus} title="Seu humor em 6 meses" text="Com o Plus, os gráficos de humor e de bem-estar mostram 6 meses, não só 30 dias." />
         </ToolScreen>

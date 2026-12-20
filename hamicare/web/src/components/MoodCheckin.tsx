@@ -118,7 +118,7 @@ export function MoodCheckinHost() {
             }}
           />
           <div className="ci-ends" aria-hidden="true">
-            <span>Muito difícil</span>
+            <span>Muito mal</span>
             <span>Muito bem</span>
           </div>
         </div>

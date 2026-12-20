@@ -57,8 +57,8 @@ export const LIKES = [
 ];
 
 export const MOODS = [
-  { value: 1, emoji: '😣', label: 'Muito difícil' },
-  { value: 2, emoji: '😕', label: 'Difícil' },
+  { value: 1, emoji: '😣', label: 'Muito mal' },
+  { value: 2, emoji: '😕', label: 'Mal' },
   { value: 3, emoji: '😐', label: 'Mais ou menos' },
   { value: 4, emoji: '🙂', label: 'Bem' },
   { value: 5, emoji: '😄', label: 'Muito bem' },
