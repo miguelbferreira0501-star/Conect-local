@@ -210,6 +210,8 @@ const PAW_LINE = {
   r: "M128.4 128.2 C129.5 132.6 131.7 137.6 133.0 142.3 C134.6 146.6 138.2 150.6 141.9 152.7 C146 154 150.6 151.8 153.8 147.3 C155.2 145.6 156.4 144 156.9 142.5 M145.2 152.9 C145.6 151.3 145.6 149.9 145.2 148.7",
   feet: "M63.9 183.3 C64.6 188.6 69 191.3 77 191.8 C83.9 192.3 91.6 191.2 94.4 187.6 C95.6 186 96.1 184.8 96.2 183.6 M103.9 183.6 C104.6 189 109 191.8 117 192.3 C124 192.5 131.5 191.5 134.4 187.7 C135.8 186 136.5 184.8 136.6 183.8 M75.6 191.6 C75.9 190 75.9 188.6 75.5 187.4 M85.6 191.6 C85.9 190 85.9 188.6 85.5 187.4 M115.7 192.1 C116 190.5 116 189.1 115.6 187.9 M125.6 191.9 C125.9 190.3 125.9 188.9 125.5 187.7",
 };
+/** Patinha direita com manga: o traço de dentro do braço começa logo abaixo do punho (antes subia por fora da manga). */
+const PAW_LINE_SLEEVE_R = PAW_LINE.r.replace("M128.4 128.2 C129.5 132.6 131.7 137.6 133.0 142.3", "M131.2 136.4 C131.9 138.4 132.5 140.4 133.0 142.3");
 /** No três-quartos a orelha de lá (atrás da cabeça) ganha uma base escondida embaixo da cabeça, no mesmo
  *  desenho da orelha: quando ela balança, não abre um vão nem aparece corte entre a orelha e a cabeça. */
 const DOG_VEC_3Q: typeof DOG_VEC = {
@@ -253,11 +255,12 @@ const GEO_FRONT: DogGeo = {
   skirt: "M66 146 C60 160 54 172 50 183 Q100 191 150 183 C146 172 140 160 134 146 Z",
   sleeve: {
     l: "M20 90 L80 90 L80 126 L56 141.5 L28 128 Z",
-    r: "M120 90 L180 90 L172 128 L142.5 141.5 L118 126 Z",
+    // a barra da manga direita atravessa o bracinho inteiro (de dentro até fora) numa curva só, sem bico
+    r: "M120 90 L180 90 L176 131 L158 135 Q141 144 124 132 Z",
   },
   cuff: {
     l: "M41.5 134.5 Q49 142 58 139.8",
-    r: "M139.5 139.6 Q148.5 142 156 134",
+    r: "M126.5 133.4 Q141 142.6 158.5 134.4",
   },
   headBox: { cx: FACE_CX, cy: 58, rx: 58, top: 12 },
   eyes: [
@@ -657,7 +660,7 @@ export function Hamster({
               style={pivot(s === "l" ? B.piv.armL : B.piv.armR)}
             >
               {part(s === "l" ? "bracoE" : "bracoD", wetStyle)}
-              <path d={PAW_LINE[s]} fill="none" stroke={shadeHex(dogC.ear, 0.08)} strokeWidth="1.15" strokeLinecap="round" opacity="0.9" />
+              <path d={sleeve && s === "r" ? PAW_LINE_SLEEVE_R : PAW_LINE[s]} fill="none" stroke={shadeHex(dogC.ear, 0.08)} strokeWidth="1.15" strokeLinecap="round" opacity="0.9" />
               {sleeve && (
                 <g clipPath={`url(#a${s}${uid})`}>
                   <g clipPath={`url(#sl${s}${uid})`} filter={`url(#t${uid})`}>
@@ -995,7 +998,7 @@ export function Hamster({
             )}
             <g filter={`url(#t${uid})`}>
               <g transform={`${G.face} ${FACE_T}`}>
-                {<Glasses id={outfit.oculos} eyeY={FACE.eyeY} ex={FACE.ex} />}
+                {<Glasses id={outfit.oculos} eyeY={FACE.eyeY} ex={FACE.ex} temple={G.is3q} />}
               </g>
               <g transform={`${G.head} ${FACE_T}`}>
                 <CostumeFront id={headCostumeId} geo={HEAD_GEO} />

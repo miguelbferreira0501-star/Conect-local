@@ -450,13 +450,31 @@ export function Hat({ id, geo }: { id: string | null; geo: Geo }) {
   }
 }
 
+/** Quanto cada óculos novo vai do meio da lente até a beirada de fora (a haste nasce ali). */
+const NOVA_RIM: Record<string, number> = { 'n-redondo': 16, 'n-quadrado': 18, 'n-coracao': 19, 'n-estrela': 17 };
+/**
+ * Haste dos óculos, só do lado direito: sai da beirada da lente, vai um pouquinho para trás subindo de leve
+ * e acaba antes da orelha (não passa por cima dela). Fininha, na cor da armação.
+ */
+function Temple({ x, y, col }: { x: number; y: number; col: string }) {
+  // a ponta fica sempre no mesmo lugar (x 148.5, onde a orelha começa), qualquer que seja a largura da lente
+  const end = Math.max(x + 3, 148.5);
+  return <path d={`M${x - 2.5} ${y - 4} Q${(x + end) / 2} ${y - 5.5} ${end} ${y - 7}`} stroke={col} strokeWidth="2.6" strokeLinecap="round" fill="none" />;
+}
+
 /**
  * Óculos que encaixam nos olhos do Lumbi (olhos em 100 ± ex): armação fina, lente com brilho,
- * ponte curvinha (sem hastes, que ficariam por cima das orelhas).
+ * ponte curvinha. Com `temple` (Lumbi de três-quartos) ganha uma haste discreta só do lado direito.
  */
-export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number; ex?: number }) {
+export function Glasses({ id, eyeY, ex = 27, temple = false }: { id: string | null; eyeY: number; ex?: number; temple?: boolean }) {
   const nv = nova(id, NOVO_OCULOS);
-  if (nv) return <g transform={`translate(0 ${eyeY - 80})`}><NovaGlasses {...nv} /></g>;
+  if (nv)
+    return (
+      <g transform={`translate(0 ${eyeY - 80})`}>
+        {temple && <Temple x={125 + NOVA_RIM[nv.base]} y={80} col={nv.c1} />}
+        <NovaGlasses {...nv} />
+      </g>
+    );
   const it = id ? itemById(id) : undefined;
   const base = it?.base ?? id;
   const c1 = it?.c1;
@@ -467,8 +485,8 @@ export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number
   const y = eyeY;
   // brilho diagonal da lente
   const shine = (x: number, r: number) => <path d={`M${x - r * 0.55} ${y - r * 0.1} L${x - r * 0.05} ${y - r * 0.6}`} stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" opacity="0.7" />;
-  // sem hastes: elas ficavam por cima das orelhas
-  const temples = (_col: string, _r: number) => null;
+  // só a haste do lado direito, e só quando o rosto está de três-quartos (o lado de lá fica escondido)
+  const temples = (col: string, r: number) => (temple ? <Temple x={R + r} y={y} col={col} /> : null);
   const bridge = (col: string, r: number, w = 2.4) => <path d={`M${L + r - 1} ${y - 2} Q100 ${y - 8} ${R - r + 1} ${y - 2}`} stroke={col} strokeWidth={w} strokeLinecap="round" fill="none" />;
   switch (base) {
     case 'redondos': {
