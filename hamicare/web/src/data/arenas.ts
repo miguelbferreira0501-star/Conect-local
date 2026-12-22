@@ -8,21 +8,18 @@ type Spot = { itemId: string; x: number; y: number };
 export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; items: Spot[] }> = {
   // Casinha Inicial: quartinho aconchegante
   1: {
-    // parede azul clarinha e chão turquesa, lisinhos e de cor viva (como os quartos dos apps de pet)
-    wallpaper: 'p-azulzinho',
-    floor: 'f-azul',
+    // começo clean (como o primeiro quarto dos apps de bichinho): parede rosinha e chão lilás quase vazios, só o
+    // essencial: a porta, a janela (da própria sala), o tapetinho embaixo do Lumbi, a caminha, o criado-mudo com
+    // abajur, uma planta e o sofazinho com a mesinha de centro, tudo arrumado dentro do pedaço da sala que
+    // aparece na tela (de ~16% a ~84% da largura). O resto ele ganha com o tempo, nas missões, na Loja e nos baús.
+    wallpaper: 'p-rosinha',
+    floor: 'f-pervinca',
     items: [
-      // coleção nova, feita do zero: pouca coisa e com espaço. A cômoda embaixo da janela, a planta alta e o
-      // guarda-roupa do outro lado da luminária, a caminha na frente à esquerda e o tapete embaixo do Lumbi; a
-      // banheira e a bolinha nas pontas (aparecem ao arrastar para os lados)
-      { itemId: 'n-tapete-amarelo', x: 50, y: 95 },
-      { itemId: 'n-comoda-menta', x: 34, y: 66 },
-      { itemId: 'n-planta-alta-branco', x: 58, y: 66 },
-      { itemId: 'n-guarda-roupa-rosa', x: 71, y: 66 },
-      { itemId: 'n-relogio-amarelo', x: 60, y: 24 },
-      { itemId: 'n-caminha-rosa', x: 27, y: 90 },
-      { itemId: 'n-banheira-branco', x: 7, y: 90 },
-      { itemId: 'n-bola-vermelho', x: 80, y: 94 },
+      { itemId: 'c-porta-azul', x: 16, y: 61 },
+      { itemId: 'n-criado-rosa', x: 34, y: 64 },
+      { itemId: 'n-sofa-lilas', x: 59, y: 67 },
+      { itemId: 'n-planta-alta-terracota', x: 81, y: 66 },
+      { itemId: 'c-mesa-centro-madeira', x: 53, y: 80 },
     ],
   },
   // Jardim: cantinho verde com casinha e flores
@@ -187,6 +184,27 @@ export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; item
   },
 };
 
+/** Móveis das casas das arenas: só a coleção nova, montados a partir dos quartos prontos (com as cores de cada lugar).
+ *  A parede e o piso continuam os da arena. */
+const fromSet = (id: string, swap: Record<string, string> = {}, extra: Spot[] = []): Spot[] => [
+  ...(STYLES.find((st) => st.id === id)?.items ?? []).map((it) => ({ itemId: swap[it.itemId] ?? it.itemId, x: it.x, y: it.y })),
+  ...extra,
+];
+const NEW_ARENA_ITEMS: Record<number, Spot[]> = {
+  2: fromSet('sala-menta', {}, [{ itemId: 'c-planta-pendurada-terracota', x: 88, y: 28 }]),
+  3: fromSet('cozinha-docinha'),
+  4: fromSet('cantinho-leitura', { 'n-tapete-amarelo': 'n-tapete-ret-verde' }),
+  5: fromSet('sala-menta', { 'n-sofa-verde': 'n-sofa-coral', 'n-tapete-ret-verde': 'n-tapete-ret-coral', 'c-porta-verde': 'c-porta-azul', 'c-pendente-salvia': 'c-pendente-rosa', 'c-lareira-branca': 'c-aquario-branco' }),
+  6: fromSet('sala-menta', { 'n-sofa-verde': 'n-sofa-lilas', 'c-lareira-branca': 'c-lareira-tijolo', 'n-tapete-ret-verde': 'n-tapete-ret-rosa', 'c-porta-verde': 'c-porta-madeira' }),
+  7: fromSet('quarto-lavanda', { 'n-tapete-lilas': 'n-tapete-ret-azul', 'c-pufe-lilas': 'c-pufe-azul', 'c-arandela-lilas': 'c-arandela-madeira', 'n-poltrona-lilas': 'n-poltrona-verde' }),
+  8: fromSet('banheiro-azul'),
+  9: fromSet('quarto-lavanda'),
+  10: fromSet('quarto-princesa'),
+  11: fromSet('quarto-lavanda', { 'n-poltrona-lilas': 'n-poltrona-amarelo', 'n-tapete-lilas': 'n-tapete-amarelo' }, [{ itemId: 'n-estrelinhas-amarelo', x: 46, y: 22 }]),
+  12: fromSet('cantinho-leitura'),
+};
+for (const [n, items] of Object.entries(NEW_ARENA_ITEMS)) ARENA_HOME[+n] = { ...ARENA_HOME[+n], items };
+
 /** Casa na Lua (fora das arenas: comprada com 5.000 lumis). */
 export const MOON_N = 13;
 export const MOON_PRICE = 5000;
@@ -290,6 +308,9 @@ const STARTER_BEFORE_TUB = ['k-tapete-rosa', 'k-cama-rosa', 'k-criado-branco', '
 /** A casinha inicial de antes (caminha e plantinha; a rodinha que vinha junto já saiu). */
 const OLD_STARTER = ['caminha', 'planta'];
 
+/** A casinha inicial da coleção nova de antes da casa decorada (8 peças, parede azul e chão turquesa). */
+const N_STARTER = ['n-tapete-amarelo', 'n-comoda-menta', 'n-planta-alta-branco', 'n-guarda-roupa-rosa', 'n-relogio-amarelo', 'n-caminha-rosa', 'n-banheira-branco', 'n-bola-vermelho'];
+
 /** A casinha inicial da coleção antiga (móveis de antes da coleção nova). */
 const KIT_STARTER = ['k-tapete-rosa', 'k-cama-rosa', 'k-criado-branco', 'k-planta-grande-terracota', 'k-guarda-roupa-rosa', 'k-relogio-madeira', 'k-banheira-madeira', 'k-ursinho-caramelo'];
 
@@ -336,12 +357,14 @@ export function upgradeHouse(raw: House, n: number): House {
   // A casinha inicial de fábrica (a marrom antiga e a verdinha) ganha a parede azul clarinha e o piso creme;
   // quem escolheu outra parede ou piso fica como está.
   const factory = (input.wallpaper === 'p-creme' && input.floor === 'f-madeira') || (input.wallpaper === 'p-menta' && input.floor === 'f-pistache');
-  const h = n === 1 && factory ? { ...input, wallpaper: 'p-azulzinho', floor: 'f-azul' } : input;
+  // A casa de fábrica (a marrom, a verdinha e a azul com chão turquesa) ganha o quarto rosinha com chão lilás.
+  const blue = input.wallpaper === 'p-azulzinho' && (input.floor === 'f-azul' || input.floor === 'f-creme');
+  const h = n === 1 && (factory || blue) ? { ...input, wallpaper: ARENA_HOME[1].wallpaper, floor: ARENA_HOME[1].floor } : input;
   const ids = h.items.map((i) => i.itemId);
   const old = OLD_ARENA_ITEMS[n] ?? [];
   // Casinha inicial ainda com os móveis da coleção antiga (sem nada a mais): ganha a coleção nova inteira.
   // As peças antigas continuam na Bolsa de quem tinha.
-  if (n === 1 && (same(ids, KIT_STARTER) || same(ids, STARTER_BEFORE_TUB))) return { ...h, items: arenaHouse(1).items };
+  if (n === 1 && (same(ids, KIT_STARTER) || same(ids, STARTER_BEFORE_TUB) || same(ids, N_STARTER))) return { ...h, items: arenaHouse(1).items };
   // Casa inicial com os móveis ainda no lugar de fábrica antigo: chegam mais perto do Lumbi.
   const at = (pos: Record<string, [number, number]>) => h.items.every((i) => pos[i.itemId]?.[0] === i.x && pos[i.itemId]?.[1] === i.y);
   if (n === 1 && h.items.length && (at(OLD_STARTER_POS) || at(PREV_STARTER_POS) || at(PREV2_STARTER_POS))) {

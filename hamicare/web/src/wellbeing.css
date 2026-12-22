@@ -375,12 +375,64 @@
   opacity: 0.75;
 }
 
-/* Lumbi meditando: patinhas juntas na barriga, respiração bem lenta */
-.dog-med-l { transform: rotate(-42deg) translate(2px, 2px); }
-.dog-med-r { transform: rotate(42deg) translate(-2px, 2px); }
+/* Lumbi meditando: perninhas cruzadas e as patinhas descansando nos joelhos, respiração bem lenta */
+.dog-med-l { transform: rotate(-6deg) translate(4px, 12px); }
+.dog-med-r { transform: rotate(6deg) translate(-4px, 12px); }
 .dog-med-breathe { animation: fx-med 6s cubic-bezier(0.45, 0, 0.55, 1) infinite !important; transform-origin: 50% 100%; }
 @keyframes fx-med { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(1.018, 1.028); } }
 
+/* brilhinhos subindo em volta do Lumbi meditando */
+.zen-sparks { position: absolute; inset: 10% 6% 30%; pointer-events: none; }
+.zen-sparks i { position: absolute; bottom: 0; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.7); opacity: 0; animation: zen-rise 8s ease-in-out infinite; }
+@keyframes zen-rise { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 20% { opacity: 0.9; } 80% { opacity: 0.6; } 100% { transform: translateY(-120px) scale(1); opacity: 0; } }
+.fx-scene.is-paused .zen-sparks i { animation-play-state: paused; }
+
+/* ---------- Foco com o celular deitado ---------- */
+.fx { container-type: size; }
+.fx-land svg { transition: transform 200ms var(--ease-out); transform: rotate(90deg); }
+.fx-land.is-on { background: #fff; color: #2f6fb8; }
+.fx-land.is-on svg { transform: rotate(0deg); }
+/* o aparelho não gira sozinho: a tela gira por dentro do app (a pessoa vira o celular de lado) */
+.fx.is-land { inset: auto; top: 50%; left: 50%; width: 100dvh; height: 100dvw; transform: translate(-50%, -50%) rotate(90deg); animation: none; }
+.fx.is-land.is-land-r { transform: translate(-50%, -50%) rotate(-90deg); }
+@supports not (height: 100dvw) { .fx.is-land { width: 100vh; height: 100vw; } }
+/* deitado: relógio e botões à esquerda, o Lumbi à direita no gramado */
+.fx.is-wide .fx-top { padding-top: 14px; }
+.fx.is-wide .fx-title { font-size: 22px; }
+.fx.is-wide .fx-sub { display: none; }
+.fx.is-wide .fx-clock { position: absolute; left: 5cqw; top: 50%; translate: 0 -58%; width: 48cqw; margin: 0; }
+.fx.is-wide .fx-time { font-size: min(30cqh, 14cqw); }
+.fx.is-wide .fx-panel { left: 5cqw; right: auto; width: 48cqw; max-width: none; margin: 0; padding: 0 0 max(14px, 4cqh); }
+.fx.is-wide .fx-main, .fx.is-wide .fx-ghost { min-height: 46px; font-size: 16px; }
+.fx.is-wide .fx-plan { padding: 8px 4px; }
+.fx.is-wide.is-pronto .fx-panel { bottom: 50%; translate: 0 50%; }
+.fx.is-wide .fx-pet { left: 75%; bottom: 8%; scale: 0.82; transform-origin: 50% 100%; }
+.fx.is-wide.is-full .fx-clock { margin: 0; }
+.fx.is-wide .fx-exit { left: 29cqw; }
+
 @media (prefers-reduced-motion: reduce) {
-  .fx-cloud, .fx-pet-body, .fx-pet-shadow, .dog-med-breathe { animation: none !important; }
+  .fx-cloud, .fx-pet-body, .fx-pet-shadow, .dog-med-breathe, .zen-sparks i { animation: none !important; }
 }
+
+/* ---------- Meditação: o Lumbi de perninhas cruzadas na almofada ---------- */
+.zen { position: relative; display: grid; justify-items: center; padding-bottom: 18px; }
+.zen-cushion { position: absolute; bottom: 2px; left: 50%; width: 86%; translate: -50% 0; }
+.zen-float { position: relative; animation: fx-float 6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.zen-halo { position: absolute; left: 50%; top: 48%; width: 92%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 170, 0.5) 0%, rgba(185, 166, 255, 0.35) 45%, rgba(185, 166, 255, 0) 70%);
+  animation: zen-breath 10s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes zen-breath { 0% { transform: scale(0.72); opacity: 0.55; } 40% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(0.72); opacity: 0.55; } }
+.zen-cue { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: #fff3c9; min-height: 30px; animation: fade-in 600ms ease; }
+@media (prefers-reduced-motion: reduce) { .zen-float, .zen-halo { animation: none; } }
+
+/* Foco: vídeo do Lumbi lendo na sombra (em loop, sem som) */
+.fx-vscene { background: #9fd3f2; overflow: hidden; }
+.fx-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; background: #9fd3f2; }
+.fx-scrim { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(25, 60, 110, 0.42) 0%, rgba(25, 60, 110, 0.12) 22%, transparent 34%, transparent 70%, rgba(20, 60, 30, 0.35) 100%); }
+/* deitado: o vídeo fica encostado à direita (Lumbi do lado direito) e a esquerda, onde ficam o relógio e os
+   botões, mostra a mesma paisagem desfocada e mais escura, para o texto ler bem e nada ficar por cima dele */
+.fx-vbg { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(22px) saturate(1.1) brightness(0.8); }
+.fx.is-wide .fx-video { left: auto; right: -16%; width: auto; aspect-ratio: 16 / 9; height: 100%; object-position: 50% 50%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 6%, #000 36%); mask-image: linear-gradient(90deg, transparent 6%, #000 36%); }
+.fx.is-wide .fx-scrim { background: linear-gradient(90deg, rgba(20, 40, 70, 0.45) 0%, rgba(20, 40, 70, 0.25) 45%, transparent 62%); }

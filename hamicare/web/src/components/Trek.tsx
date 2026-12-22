@@ -13,6 +13,7 @@ import { Glyph } from './art';
 import { PetAct } from './LivePet';
 import { SouvenirCard } from './SouvenirCard';
 import { TripScene } from './TripScene';
+import { PlaceScene, isPlace } from './lugares/PlaceScene';
 import type { State } from '../types';
 import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
@@ -42,7 +43,9 @@ type Prop =
   | 'planeta'
   | 'cratera'
   | 'foguete'
-  | 'templo';
+  | 'templo'
+  | 'cerejeira'
+  | 'cristal';
 interface Theme {
   sky: [string, string];
   far: string;
@@ -59,16 +62,22 @@ export const TREK_THEMES: Record<string, Theme> = {
   tropical: { sky: ['#7FD6FF', '#D9F6FF'], far: '#6EC6D8', ground: '#E7C984', props: ['palmeira', 'pedra', 'palmeira', 'concha'] },
   neve: { sky: ['#A9C8F5', '#EEF5FF'], far: '#D5E4F7', ground: '#C9D9EE', props: ['pinheiro-neve', 'boneco', 'pinheiro-neve', 'pedra'], extra: 'neve' },
   cidade: { sky: ['#8FA6D8', '#DBE4F7'], far: '#7D8DB0', ground: '#8E98B0', props: ['predio', 'poste', 'predio', 'arvore'] },
+  centro: { sky: ['#8FD0FF', '#E3F5FF'], far: '#C7D0F2', ground: '#CFC8DC', props: ['casa', 'poste', 'arvore', 'casa'] },
+  shopping: { sky: ['#FFF6F1', '#F7ECF4'], far: '#E3D6E6', ground: '#EAE2F3', props: ['predio', 'arvore', 'predio', 'poste'] },
+  predios: { sky: ['#9CC9FF', '#FFE3EE'], far: '#B9C4EE', ground: '#D3CFE0', props: ['predio', 'poste', 'predio', 'arvore'] },
   mar: { sky: ['#2F7FB8', '#7FD3E8'], far: '#2A6F9F', ground: '#CDB57A', props: ['coral', 'alga', 'concha', 'coral'], extra: 'bolhas' },
   sonhos: { sky: ['#C9A8FF', '#FFD5EC'], far: '#F2D9FF', ground: '#EFA9D2', props: ['nuvem', 'estrela', 'nuvem', 'flor'] },
   castelo: { sky: ['#9D8BE0', '#E9DDFF'], far: '#B9A3E6', ground: '#9A7FD6', props: ['torre', 'arvore', 'bandeira', 'torre'] },
   espaco: { sky: ['#14183F', '#3B2F73'], far: '#2A2F6B', ground: '#5A4F9A', props: ['planeta', 'estrela', 'cratera', 'foguete'], night: true, extra: 'estrelas' },
   celeste: { sky: ['#9FD6FF', '#FFF3C9'], far: '#DFF1FF', ground: '#E3CB93', props: ['nuvem', 'templo', 'estrela', 'nuvem'] },
+  cerejeiras: { sky: ['#FFC2DA', '#FFF2F7'], far: '#F5B5D0', ground: '#A6D48C', props: ['cerejeira', 'arbusto', 'cerejeira', 'flor'] },
+  aurora: { sky: ['#14214F', '#49B4A2'], far: '#2E4C7C', ground: '#BCD0EA', props: ['pinheiro-neve', 'cristal', 'pinheiro-neve', 'pedra'], night: true, extra: 'estrelas' },
+  cristais: { sky: ['#4A3492', '#A98CE6'], far: '#6A4FB0', ground: '#8C73CC', props: ['cristal', 'pedra', 'cristal', 'cogumelo'], night: true },
   lua: { sky: ['#0D1030', '#262A5C'], far: '#3A3F73', ground: '#8E94AE', props: ['cratera', 'pedra', 'bandeira', 'foguete'], night: true, extra: 'terra' },
 };
 
 /** Temas com vegetação (moitas e flores entre as árvores). */
-const GREEN = new Set(['casinha', 'jardim', 'vila', 'floresta', 'castelo']);
+const GREEN = new Set(['casinha', 'jardim', 'vila', 'floresta', 'castelo', 'cerejeiras']);
 /** O que passa em primeiro plano em cada tema. */
 const NEAR: Record<string, 'grama' | 'praia' | 'neve' | 'pedra' | 'nuvem'> = {
   casinha: 'grama',
@@ -80,10 +89,16 @@ const NEAR: Record<string, 'grama' | 'praia' | 'neve' | 'pedra' | 'nuvem'> = {
   mar: 'praia',
   neve: 'neve',
   cidade: 'pedra',
+  centro: 'pedra',
+  shopping: 'pedra',
+  predios: 'pedra',
   espaco: 'pedra',
   lua: 'pedra',
   sonhos: 'nuvem',
   celeste: 'nuvem',
+  cerejeiras: 'grama',
+  aurora: 'neve',
+  cristais: 'pedra',
 };
 
 /** Tema da viagem: a arena onde o Lumbi mora (ou a Lua). */
@@ -271,6 +286,33 @@ function PropArt({ kind, x, t }: { kind: Prop; x: number; t: Theme }) {
           <path d="M0 -96 C8 -86 10 -80 11 -74 H-11 C-10 -80 -8 -86 0 -96 Z" fill="#E0554F" />
         </>,
       );
+    case 'cerejeira':
+      // cerejeira florida: tronco torto e a copa cor-de-rosa em bolinhas, com pétalas caindo
+      return g(
+        <>
+          <path d="M-5 0 C-6 -30 -2 -48 -10 -66 M2 -40 C10 -52 16 -58 24 -66" stroke="#8C5A4A" strokeWidth="10" strokeLinecap="round" fill="none" />
+          <circle cx="-4" cy="-96" r="34" fill="#F7A8C8" />
+          <circle cx="-30" cy="-78" r="22" fill="#FBBED6" />
+          <circle cx="24" cy="-80" r="24" fill="#F296BB" />
+          <circle cx="-12" cy="-110" r="14" fill="#FFD3E4" />
+          <circle cx="14" cy="-100" r="8" fill="#FFE3EE" />
+          <ellipse cx="34" cy="-36" rx="4" ry="2.6" fill="#FBBED6" transform="rotate(30 34 -36)" />
+          <ellipse cx="-34" cy="-30" rx="4" ry="2.6" fill="#F7A8C8" transform="rotate(-20 -34 -30)" />
+        </>,
+      );
+    case 'cristal':
+      // tufo de cristais: três pontas com uma face clara e outra escura
+      return g(
+        <>
+          <path d="M-26 0 L-30 -34 L-20 -50 L-12 -30 L-12 0 Z" fill="#B9A2FF" />
+          <path d="M-20 -50 L-12 -30 L-12 0 L-18 0 Z" fill="#8F75E8" />
+          <path d="M-10 0 L-12 -60 L2 -88 L14 -58 L12 0 Z" fill="#D8C9FF" />
+          <path d="M2 -88 L14 -58 L12 0 L2 0 Z" fill="#A890F5" />
+          <path d="M14 0 L16 -28 L28 -42 L34 -22 L30 0 Z" fill="#9FE3F2" />
+          <path d="M28 -42 L34 -22 L30 0 L24 0 Z" fill="#6FC6DC" />
+          <path d="M-4 -64 L0 -76" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+        </>,
+      );
     case 'templo':
       return g(
         <>
@@ -286,6 +328,7 @@ function PropArt({ kind, x, t }: { kind: Prop; x: number; t: Theme }) {
 
 /** Cenário com três camadas que passam em velocidades diferentes (o Lumbi fica no meio, andando). */
 export function TrekScene({ theme, height = 430, children, still = false }: { theme: string; height?: number; children?: ReactNode; still?: boolean }) {
+  if (isPlace(theme)) return <PlaceScene place={theme} height={height} stroll={!still}>{children}</PlaceScene>;
   const t = TREK_THEMES[theme] ?? TREK_THEMES.casinha;
   const W = 800;
   const hills = `M0 60 Q100 10 200 44 T400 40 T600 46 T800 60 V120 H0 Z`;

@@ -28,19 +28,22 @@ describe('áreas da vida', () => {
 });
 
 describe('casa inicial colorida', () => {
-  it('a casa nova começa azul clarinha com o chão turquesa, tudo liso (sem estampa)', () => {
+  it('a casa nova começa rosinha com o chão lilás, clean: só o essencial e um sofá (todos existem)', () => {
     const h = arenaHouse(1);
-    expect(h.wallpaper).toBe('p-azulzinho');
-    expect(h.floor).toBe('f-azul');
+    expect(h.wallpaper).toBe('p-rosinha');
+    expect(h.floor).toBe('f-pervinca');
+    expect(h.items.length).toBeGreaterThanOrEqual(4);
+    expect(h.items.length).toBeLessThanOrEqual(8);
+    for (const i of h.items) expect(itemById(i.itemId), i.itemId).toBeTruthy();
     for (const id of [h.wallpaper, h.floor]) expect(itemById(id)).toBeTruthy();
-    expect(FLOOR_CSS['f-azul'] && FLOOR_TONE['f-azul']).toBeTruthy();
+    expect(FLOOR_CSS['f-pervinca'] && FLOOR_TONE['f-pervinca']).toBeTruthy();
     // parede e chão de uma cor só: nada de degradê, listra, bolinha ou desenho
     for (const css of [...Object.values(WALLPAPER_CSS), ...Object.values(FLOOR_TONE)]) expect(css).toMatch(/^#[0-9A-F]{6}$/i);
   });
-  it('quem estava com a casa de fábrica (marrom ou verdinha) ganha a nova; quem escolheu outra parede fica como está', () => {
-    for (const [wallpaper, floor] of [['p-creme', 'f-madeira'], ['p-menta', 'f-pistache']]) {
+  it('quem estava com a casa de fábrica (marrom, verdinha ou azul) ganha a nova; quem escolheu outra parede fica como está', () => {
+    for (const [wallpaper, floor] of [['p-creme', 'f-madeira'], ['p-menta', 'f-pistache'], ['p-azulzinho', 'f-azul']]) {
       const up = upgradeHouse({ ...arenaHouse(1), wallpaper, floor }, 1);
-      expect([up.wallpaper, up.floor]).toEqual(['p-azulzinho', 'f-azul']);
+      expect([up.wallpaper, up.floor]).toEqual(['p-rosinha', 'f-pervinca']);
     }
     const mine = { ...arenaHouse(1), wallpaper: 'p-lavanda', floor: 'f-madeira' };
     expect(upgradeHouse(mine, 1)).toBe(mine);
@@ -50,9 +53,16 @@ describe('casa inicial colorida', () => {
     const old = { ...arenaHouse(1), items: KIT.map((itemId, i) => ({ uid: `o${i}`, itemId, x: 10 + i * 10, y: 70, z: i + 1 })) };
     const up = upgradeHouse(old, 1);
     expect(up.items.map((i) => i.itemId)).toEqual(arenaHouse(1).items.map((i) => i.itemId));
-    expect(up.items.every((i) => i.itemId.startsWith('n-'))).toBe(true);
+    expect(up.items.every((i) => /^[nc]-/.test(i.itemId))).toBe(true);
     const mine = { ...old, items: [...old.items, { uid: 'x', itemId: 'k-sofa-azul', x: 50, y: 80, z: 9 }] };
     expect(upgradeHouse(mine, 1).items).toEqual(mine.items);
     expect(upgradeHouse(up, 1)).toBe(up);
+  });
+  it('a casinha de 8 peças de antes (parede azul) vira o quarto decorado', () => {
+    const N = ['n-tapete-amarelo', 'n-comoda-menta', 'n-planta-alta-branco', 'n-guarda-roupa-rosa', 'n-relogio-amarelo', 'n-caminha-rosa', 'n-banheira-branco', 'n-bola-vermelho'];
+    const before = { wallpaper: 'p-azulzinho', floor: 'f-azul', items: N.map((itemId, i) => ({ uid: `b${i}`, itemId, x: 10 + i * 10, y: 70, z: i + 1 })) };
+    const up = upgradeHouse(before, 1);
+    expect(up.items.map((i) => i.itemId)).toEqual(arenaHouse(1).items.map((i) => i.itemId));
+    expect([up.wallpaper, up.floor]).toEqual(['p-rosinha', 'f-pervinca']);
   });
 });

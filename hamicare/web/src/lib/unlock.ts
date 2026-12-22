@@ -1,5 +1,5 @@
 // Primeiro dia simples (lição do Finch): quem acabou de chegar vê só o essencial (o Lumbi, as tarefas,
-// Crescer, Bem-estar e Amigos). A Loja e a Bolsa abrem no 2º dia e o Mundo no 3º, com uma bolinha na aba
+// Crescer, Bem-estar, Amigos, a Loja e a Bolsa, onde ficam as coisas dele). O Mundo abre no 3º dia, com uma bolinha na aba
 // até a pessoa visitar. Quem já usa o app há mais tempo vê tudo como antes. Bem-estar nunca fica escondido.
 import { introDay } from './store';
 import type { State } from '../types';
@@ -7,7 +7,7 @@ import type { State } from '../types';
 export type Unlockable = 'loja' | 'bolsa' | 'mundo';
 
 /** Em que dia de uso cada parte abre (dia 1 = dia do cadastro). */
-export const UNLOCK_DAY: Record<Unlockable, number> = { loja: 2, bolsa: 2, mundo: 3 };
+export const UNLOCK_DAY: Record<Unlockable, number> = { loja: 1, bolsa: 1, mundo: 3 };
 /** Por quantos dias depois de abrir a novidade ainda ganha a bolinha. */
 const NEW_FOR = 5;
 const KEY = 'hamicare:liberado-visto';

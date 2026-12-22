@@ -1,19 +1,41 @@
-// Menu do Lumbi (estilo Finch): cartão do Lumbi, widget, atalhos em grade, Plus e comunidade.
+// Cantinho do Lumbi (menu dos três pontinhos): a carteirinha da dupla (Lumbi e você, há quantos dias juntos e o
+// código de amigo), o atalho do widget, os atalhos em grade de três com ícones de traço em quadradinhos de cor
+// e as listas de comunidade e ajustes. Visual próprio: creme quentinho, rosa e lilás.
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Copy } from 'lucide-react';
+import { type LucideIcon, CalendarHeart, ChevronLeft, ChevronRight, Clapperboard, Copy, Crown, FileText, Heart, Lightbulb, Lock, Mail, Map, Orbit, PawPrint, Plus, Rainbow, Settings, ShieldCheck, Smartphone, Target, TrendingUp, UserPlus, Wallet, Wind } from 'lucide-react';
 import { Hamster } from './Hamster';
 import { WidgetGallery } from './WidgetGallery';
 import { openGuardian } from './Guardian';
 import { guardiansHere } from '../lib/native';
 import { openLegal } from './Legal';
 import { showPlusOffers } from './PlusCard';
-import { Glyph } from './art';
 import { toast } from './ui';
 import { openUi } from '../lib/bus';
 import { unreadMail } from '../lib/mail';
 import { getSocial } from '../lib/social';
-import { isPremium, useApp } from '../lib/store';
-import { copyText } from '../lib/util';
+import { isPremium, todayKey, useApp } from '../lib/store';
+import { copyText, dayDiff } from '../lib/util';
+
+type Ico = LucideIcon;
+/** Cores dos quadradinhos: fundo clarinho e o traço do ícone. */
+const TONE = {
+  rosa: ['#FCE3E6', '#C9546E'],
+  pessego: ['#FFE7D6', '#C96A33'],
+  manteiga: ['#FFF1C9', '#B38A12'],
+  menta: ['#DDF2E3', '#3B8F5C'],
+  ceu: ['#DDEEFB', '#3478B8'],
+  lilas: ['#ECE5FB', '#7356C2'],
+} as const;
+type Tone = keyof typeof TONE;
+
+function Chip({ icon: I, tone, size = 46 }: { icon: Ico; tone: Tone; size?: number }) {
+  const [bg, ink] = TONE[tone];
+  return (
+    <span className="menu-chip" style={{ width: size, height: size, background: bg, color: ink }} aria-hidden="true">
+      <I size={Math.round(size * 0.5)} strokeWidth={2.3} />
+    </span>
+  );
+}
 
 export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => void }) {
   const s = useApp();
@@ -34,36 +56,40 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
   const go = (t: Parameters<typeof openUi>[0]) => (onClose(), openUi(t));
   const mail = unreadMail(s);
   const widget = () => setGallery(true);
-  const tiles: { ico: string; label: string; on: () => void; badge?: number }[] = [
-    { ico: '💗', label: `Perfil do ${s.pet.name}`, on: () => go('hami') },
-    { ico: '🎾', label: 'Interações', on: () => go('interacoes') },
-    { ico: '⚡', label: 'Missões', on: () => go('missoes') },
-    { ico: '🌍', label: 'Mundo', on: () => go('mundo') },
-    { ico: '🌬️', label: 'Bem-estar', on: () => go('bemestar') },
-    { ico: '🌈', label: 'Áreas da vida', on: () => go('areas') },
-    { ico: '📋', label: 'Temporada', on: () => go('temporada') },
-    { ico: '📊', label: 'Evolução', on: () => go('evolucao') },
-    { ico: '🎞️', label: 'Retrospectiva do mês', on: () => go('retrospectiva') },
-    { ico: '💌', label: 'Correio', on: () => go('correio'), badge: mail },
-    { ico: '📅', label: 'Carteira e histórico', on: () => go('carteira') },
+  const tiles: { icon: Ico; tone: Tone; label: string; on: () => void; badge?: number }[] = [
+    { icon: Heart, tone: 'rosa', label: `Perfil do ${s.pet.name}`, on: () => go('hami') },
+    { icon: PawPrint, tone: 'pessego', label: 'Interações', on: () => go('interacoes') },
+    { icon: Target, tone: 'manteiga', label: 'Missões', on: () => go('missoes') },
+    { icon: Orbit, tone: 'lilas', label: 'Planetas', on: () => go('planetas') },
+    { icon: Map, tone: 'menta', label: 'Mundo', on: () => go('mundo') },
+    { icon: Wind, tone: 'ceu', label: 'Bem-estar', on: () => go('bemestar') },
+    { icon: Rainbow, tone: 'rosa', label: 'Áreas da vida', on: () => go('areas') },
+    { icon: CalendarHeart, tone: 'pessego', label: 'Temporada', on: () => go('temporada') },
+    { icon: TrendingUp, tone: 'menta', label: 'Evolução', on: () => go('evolucao') },
+    { icon: Clapperboard, tone: 'lilas', label: 'Retrospectiva', on: () => go('retrospectiva') },
+    { icon: Mail, tone: 'ceu', label: 'Cartinhas', on: () => go('correio'), badge: mail },
+    { icon: Wallet, tone: 'manteiga', label: 'Carteira', on: () => go('carteira') },
   ];
+  const days = Math.max(1, dayDiff(s.createdAt.slice(0, 10), todayKey()) + 1);
   return (
     <div className="menu" role="dialog" aria-modal="true" aria-label="Menu">
       <WidgetGallery open={gallery} onClose={() => setGallery(false)} />
       <button className="menu-back" onClick={onClose} aria-label="Voltar">
         <ChevronLeft size={34} strokeWidth={3.5} />
       </button>
-      <section className="menu-card menu-id">
+      <p className="menu-head">Cantinho do {s.pet.name}</p>
+      <section className="menu-id">
         <span className="menu-id-pet" aria-hidden="true">
-          <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={64} idle={false} label="" />
+          <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={70} idle={false} label="" />
         </span>
         <span className="min-w-0 flex-1">
           <b>
             {s.pet.name} <i>&</i> {s.profile.name || 'você'}
           </b>
+          <span className="menu-days">juntinhos há {days} {days === 1 ? 'dia' : 'dias'}</span>
           {code ? (
             <button className="menu-code" onClick={async () => toast((await copyText(code)) ? 'Código copiado!' : code)} aria-label={`Copiar código ${code}`}>
-              {code} <Copy size={15} />
+              {code} <Copy size={14} />
             </button>
           ) : (
             <small>Entre na conta (em Ajustes) para ter um código de amigo.</small>
@@ -71,21 +97,21 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
         </span>
       </section>
 
-      <button className="menu-banner menu-widget" onClick={widget}>
-        <span className="menu-banner-ico" aria-hidden="true">
-          <Glyph e="💗" size={34} />
-        </span>
+      <button className="menu-widget" onClick={widget}>
+        <Chip icon={Smartphone} tone="lilas" size={40} />
         <span className="min-w-0 flex-1 text-left">
-          <b>Adicione o widget</b>
-          <small>Fique perto do {s.pet.name} na tela inicial do celular!</small>
+          <b>{s.pet.name} na tela do celular</b>
+          <small>Adicione o widget</small>
         </span>
-        <span className="menu-pill">Adicionar</span>
+        <span className="menu-plus-btn" aria-hidden="true">
+          <Plus size={20} strokeWidth={3} />
+        </span>
       </button>
 
       <div className="menu-grid">
         {tiles.map((t) => (
           <button key={t.label} className="menu-tile" onClick={t.on}>
-            <Glyph e={t.ico} size={38} />
+            <Chip icon={t.icon} tone={t.tone} />
             <b>{t.label}</b>
             {!!t.badge && <span className="menu-badge">{t.badge}</span>}
           </button>
@@ -93,7 +119,10 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
       </div>
 
       {(showPlusOffers(s) || isPremium(s)) && (
-        <button className="menu-banner menu-plus" onClick={() => go('plus')}>
+        <button className="menu-plus" onClick={() => go('plus')}>
+          <span className="menu-plus-crown" aria-hidden="true">
+            <Crown size={22} strokeWidth={2.4} />
+          </span>
           <span className="min-w-0 flex-1 text-left">
             <b>
               Lumbi <em>PLUS</em>
@@ -107,14 +136,14 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
       <p className="menu-label">Comunidade</p>
       <div className="menu-list">
         <button onClick={() => go('amigos')}>
-          <Glyph e="💌" size={30} /> <span className="menu-t">Convidar amigos</span> <ChevronRight size={22} />
+          <Chip icon={UserPlus} tone="rosa" size={36} /> <span className="menu-t">Convidar amigos</span> <ChevronRight size={20} />
         </button>
         <button onClick={() => go('ideias')}>
-          <Glyph e="💡" size={30} /> <span className="menu-t">Ideias para o Lumbi</span> <ChevronRight size={22} />
+          <Chip icon={Lightbulb} tone="manteiga" size={36} /> <span className="menu-t">Ideias para o Lumbi</span> <ChevronRight size={20} />
         </button>
         {s.profile.ageGroup !== 'ate12' && guardiansHere() && (
           <button onClick={() => (onClose(), openGuardian())}>
-            <Glyph e="🛡️" size={30} /> <span className="menu-t">Guardiões do Lumbi</span> <ChevronRight size={22} />
+            <Chip icon={ShieldCheck} tone="menta" size={36} /> <span className="menu-t">Guardiões do Lumbi</span> <ChevronRight size={20} />
           </button>
         )}
       </div>
@@ -122,13 +151,13 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
       <p className="menu-label">Ajustes</p>
       <div className="menu-list">
         <button onClick={() => go('ajustes')}>
-          <Glyph e="⚙️" size={30} /> <span className="menu-t">Preferências, conta e lembretes</span> <ChevronRight size={22} />
+          <Chip icon={Settings} tone="lilas" size={36} /> <span className="menu-t">Preferências, conta e lembretes</span> <ChevronRight size={20} />
         </button>
         <button onClick={() => openLegal('termos')}>
-          <Glyph e="📄" size={30} /> <span className="menu-t">Termos de uso</span> <ChevronRight size={22} />
+          <Chip icon={FileText} tone="ceu" size={36} /> <span className="menu-t">Termos de uso</span> <ChevronRight size={20} />
         </button>
         <button onClick={() => openLegal('privacidade')}>
-          <Glyph e="🔒" size={30} /> <span className="menu-t">Privacidade</span> <ChevronRight size={22} />
+          <Chip icon={Lock} tone="pessego" size={36} /> <span className="menu-t">Privacidade</span> <ChevronRight size={20} />
         </button>
       </div>
     </div>

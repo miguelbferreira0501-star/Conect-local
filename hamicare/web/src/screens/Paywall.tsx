@@ -1,10 +1,11 @@
+import { Alive } from '../components/LivePet';
 import { useEffect, useState } from 'react';
 import { Check, ChevronLeft, Crown } from 'lucide-react';
 import { PLUS_COUNTS, PLUS_PRICE } from '../components/PlusCard';
 import { Hamster } from '../components/Hamster';
 import { ItemIcon } from '../components/ItemIcon';
 import { itemById } from '../data/items';
-import { Seed, toast } from '../components/ui';
+import { toast } from '../components/ui';
 import { isPremium, useApp } from '../lib/store';
 import { useAccount } from '../lib/account';
 import { ApiError } from '../lib/social/api';
@@ -14,6 +15,7 @@ import { openGuardian } from '../components/Guardian';
 import { canBuyHere } from '../lib/guardian';
 import { Glyph } from '../components/art';
 import { PlusWeeklyCard } from '../components/PlusWeekly';
+import { PlusSlides } from '../components/PlusSlides';
 import { PLUS_WEEKLY } from '../lib/store';
 import { buyPlan, iapAvailable, iapStore, loadStoreOffers, restorePlans, type IapPlan, type StorePrice, type StoreTrial } from '../lib/iap';
 import { buyPlayPlan, loadPlayPrices, playService, restorePlayPlans } from '../lib/playBilling';
@@ -32,6 +34,8 @@ const ROWS: Row[] = [
   ['Câmera que conta seus movimentos', false, true],
   ['Estatísticas de evolução e humor', '30 dias', '6 meses'],
   ['Lumbi, missões, arenas e baús', true, true],
+  ['Planetas para o Lumbi explorar', '3', '4'],
+  ['Quartos temáticos completos', false, '3'],
   ['SOS, respiração, diário e humor', true, true],
   ['Temporada do mês e coleções', true, true],
   ['Amigos e feed', true, true],
@@ -126,43 +130,8 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
         <h2 className="pw-title">
           Com o Plus, seus hábitos <span className="pw-hl">ficam de verdade</span>
         </h2>
+        <PlusSlides fur={petFur} pet={pet} />
         <ul className="pw-benefits">
-          <li>
-            <span className="pw-ico">
-              <Glyph e="🌱" size={44} />
-            </span>
-            <span>
-              <b>Hábito que fica, em 21 dias</b>
-              Uma trilha guiada, um passo curto por dia, para transformar uma missão em hábito de verdade.
-            </span>
-          </li>
-          <li>
-            <span className="pw-ico">
-              <Glyph e="📊" size={44} />
-            </span>
-            <span>
-              <b>Seu relatório toda semana</b>
-              Dias ativos, missões, água e humor comparados com a semana passada, para você ver o que está mudando.
-            </span>
-          </li>
-          <li>
-            <span className="pw-ico">
-              <Hamster growth={1} fur={petFur} outfit={{ chapeu: null, oculos: null, roupa: 'fantasia-urso-rosa', acessorio: null, efeito: null }} size={56} idle={false} mood="feliz" label="Lumbi de ursinho" />
-            </span>
-            <span>
-              <b>Deixe o {pet} do seu jeito</b>
-              Fantasias, roupas e móveis exclusivos: são {PLUS_COUNTS.items} itens só do Plus.
-            </span>
-          </li>
-          <li>
-            <span className="pw-ico">
-              <Seed size={34} />
-            </span>
-            <span>
-              <b>{PLUS_WEEKLY} lumis toda semana</b>
-              Uma mesada de cerca de 2.000 lumis por mês, mais um martelinho grátis para salvar a sua sequência.
-            </span>
-          </li>
           <li>
             <span className="pw-ico">{itemById('k-cama-dossel-rosa') && <ItemIcon item={itemById('k-cama-dossel-rosa')!} size={30} />}</span>
             <span>
@@ -172,7 +141,7 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
           </li>
           <li>
             <span className="pw-ico">
-              <Hamster growth={1} fur={petFur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: 'm-pelucia', efeito: null }} size={56} idle={false} mood="animado" label="Lumbi com pelúcia" />
+              <Alive><Hamster growth={1} fur={petFur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null }} size={56} mood="feliz" label="Lumbi" /></Alive>
             </span>
             <span>
               <b>Apoie nossa missão</b>

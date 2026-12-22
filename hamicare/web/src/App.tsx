@@ -1,3 +1,4 @@
+import { PlanetMap } from './components/Planets';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DuoSync } from './components/Duo';
 import { BackButton } from './components/BackButton';
@@ -87,6 +88,7 @@ export default function App() {
   /** De onde a pessoa abriu as Missões pelo menu do Crescer: o voltar leva de volta para lá. */
   const [missionsFrom, setMissionsFrom] = useState<Tab | null>(null);
   const [settings, setSettings] = useState(false);
+  const [planets, setPlanets] = useState(false);
   const [menu, setMenu] = useState(false);
   // Mural de ideias (pelo menu ou pelo link #ideias dos e-mails).
   const [ideas, setIdeas] = useState(() => location.hash === '#ideias');
@@ -173,6 +175,7 @@ export default function App() {
         else if (t === 'evolucao') setEvolution(true);
         else if (t === 'carteira') setWalletOpen(true);
         else if (t === 'amigos') setTab('amigos');
+        else if (t === 'planetas') setPlanets(true);
         else if (t === 'missoes') setTab('atividades');
         else if (t === 'bemestar') setTab('bem-estar');
         else if (t === 'mundo') setTab('mundo');
@@ -290,6 +293,7 @@ export default function App() {
       <GrowMenu open={growMenu} onClose={() => setGrowMenu(false)} onGo={(t) => (setMissionsFrom(t === 'atividades' && tab !== 'atividades' ? tab : null), go(t))} />
       <GrowHost onPlus={() => setPlus(true)} />
       <MenuScreen open={menu} onClose={() => setMenu(false)} />
+      <PlanetMap open={planets} onClose={() => setPlanets(false)} />
       <IdeasSheet open={ideas} onClose={() => (setIdeas(false), location.hash === '#ideias' && history.replaceState(null, '', location.pathname + location.search))} />
       <MailScreen open={mail} onClose={() => setMail(false)} />
       <PetProfile open={petProfile} onClose={() => setPetProfile(false)} />

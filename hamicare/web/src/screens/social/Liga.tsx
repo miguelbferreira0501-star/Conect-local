@@ -229,7 +229,6 @@ export function LigaRailButton({ onOpen }: { onOpen: () => void }) {
       <span className="stk">
         <DivisionBadge tier={tier} size={30} />
       </span>
-      {rank > 0 && <span className="copa-rail-badge">{rank}º</span>}
     </button>
   );
 }

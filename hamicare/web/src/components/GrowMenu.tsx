@@ -1,8 +1,9 @@
 // Menu do Crescer: abre ao tocar em "Crescer" na barra de abas, por cima da tela atual.
-// Visual sóbrio (público adulto): cartões claros, ícones de traço fino em quadradinhos de cor suave, sem emoji.
+// Visual profissional (público adulto): cada cartão tem a sua cor (um tom só, suave), ícone de traço num
+// quadradinho cheio dessa cor e uma setinha; sem emoji.
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Activity, CalendarClock, ClipboardCheck, Compass, ListChecks, Lock, NotebookPen, TrendingUp, type LucideIcon } from 'lucide-react';
+import { Activity, CalendarClock, ChevronRight, ClipboardCheck, Compass, ListChecks, Lock, NotebookPen, TrendingUp, type LucideIcon } from 'lucide-react';
 import { useApp } from '../lib/store';
 import { openUi, requestGrow, type GrowAction } from '../lib/bus';
 import { canSeeMove, moveUnlocked } from '../screens/Grow';
@@ -63,16 +64,17 @@ export function GrowMenu({ open, onClose, onGo }: { open: boolean; onClose: () =
           {items.map((it, i) => (
             <button
               key={it.id}
-              className="gm-tile"
+              className={`gm-tile is-${it.tone}`}
               style={{ animationDelay: `${30 + i * 25}ms` }}
               onClick={() => {
                 play('toque');
                 it.act();
               }}
             >
-              <span className={`gm-ico is-${it.tone}`} aria-hidden="true">
-                <it.Icon size={22} strokeWidth={2} />
+              <span className="gm-ico" aria-hidden="true">
+                <it.Icon size={21} strokeWidth={2.2} />
               </span>
+              <ChevronRight className="gm-go" size={18} strokeWidth={2.4} aria-hidden="true" />
               <span className="gm-text">
                 <span className="gm-label">{it.label}</span>
                 <span className="gm-desc">{it.desc}</span>

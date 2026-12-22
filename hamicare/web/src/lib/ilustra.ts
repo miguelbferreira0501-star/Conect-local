@@ -27,9 +27,17 @@ import iconeMaca from '../assets/ilustra/icone-maca.webp';
 import iconeBau from '../assets/ilustra/icone-bau.webp';
 import iconeCartao from '../assets/ilustra/icone-cartao.webp';
 import cartaoVerso from '../assets/ilustra/cartao-verso.webp';
+import plusPlanetas from '../assets/ilustra/plus-planetas.webp';
+import plusRoupas from '../assets/ilustra/plus-roupas.webp';
+import plusHabito from '../assets/ilustra/plus-habito.webp';
+import plusLumis from '../assets/ilustra/plus-lumis.webp';
 
 export const ILUSTRA = {
   plusHero,
+  plusPlanetas,
+  plusRoupas,
+  plusHabito,
+  plusLumis,
   missoes,
   missoesFeitas,
   boasVindas1,

@@ -66,6 +66,13 @@
 .hr-rail.is-closed { padding-bottom: 6px; }
 .hr-rail.is-closed .hr-rail-toggle { margin: 0; }
 .hr-rail.is-closed .hr-rail-toggle svg { transform: rotate(180deg); }
+/* setinha embaixo: para baixo (fechado) abre todos; para cima (aberto) recolhe */
+.hr-rail .hr-rail-toggle { margin: 4px 0 2px; }
+.hr-rail.is-closed .hr-rail-toggle svg { transform: none; }
+.hr-rail.is-open .hr-rail-toggle svg { transform: rotate(180deg); }
+.hr-rail-toggle:active { transform: scale(0.94); }
+/* fechado: só o primeiro botão que aparece de verdade (a Liga só aparece depois de carregar) */
+.hr-rail.is-closed > .stk-btn ~ .stk-btn { display: none; }
 /* o balão de fala não passa por baixo do trilho */
 .home-room .hr-bubble { max-width: calc(100% - 150px); }
 
@@ -1018,7 +1025,7 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 @keyframes trip-rise { from { background-position: 0 0; } to { background-position: 20px -160px; } }
 .trip.is-still .trip-layer, .trip.is-still .trip-snow, .trip.is-still .trip-bubbles { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .trip-layer, .trip-snow, .trip-bubbles, .trip-fireflies { animation: none; } }
-.home-room .trip { margin-top: calc(-1 * var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); }
+.home-room .trip, .home-room .place-scene { margin-top: calc(-1 * var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); }
 
 /* ===== Banners do Plus no Início: iguais aos modelos (arte fixa, sem animação) ===== */
 .pb-slide.pb-yellow, .pb-slide.pb-pink { min-height: 84px; padding: 9px 46px 13px 14px; border-radius: 22px; }
@@ -1086,8 +1093,8 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .sv-stars svg { width: 15px; height: 15px; fill: #e8dcc8; }
 .sv-stars svg.is-on { fill: #f6b82e; filter: drop-shadow(0 1px 0 #b8771f); }
 .sv-art { position: relative; z-index: 1; overflow: hidden; border-radius: 10px; box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #e8c88a; }
-.sv-art .trip { border-radius: 10px; }
-.sv-art .trip-pet { bottom: 6%; }
+.sv-art .trip, .sv-art .place-scene { border-radius: 10px; }
+.sv-art .trip-pet, .sv-art .place-pet { bottom: 6%; }
 .sv-art-shine { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(160deg, rgba(255, 255, 255, 0.35), transparent 40%); }
 .sv-stamp { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 54px; height: 40px; transform: rotate(8deg); border: 2px dashed rgba(122, 63, 168, 0.75); border-radius: 50%; color: rgba(122, 63, 168, 0.85); font-size: 9.5px; font-weight: 900; letter-spacing: 0.5px; background: rgba(255, 255, 255, 0.35); }
 .sv-stamp i { font-style: normal; }
@@ -1733,3 +1740,54 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .story-add { border: 1.5px dashed rgba(43, 34, 64, 0.22); color: var(--ink, #2b2240); transition: transform 140ms ease-out; }
 .story:active .story-add { transform: scale(0.95); }
 .story-name { font-weight: 700; }
+.place-pet { position: absolute; left: 50%; bottom: 8%; z-index: 3; transform: translateX(-50%) scale(var(--pk, 0.68)); transform-origin: 50% 100%; }
+/* passeando pela praça: vai até um lado, vira e volta */
+.place-pet.is-stroll { animation: place-stroll 22s linear infinite; }
+@keyframes place-stroll {
+  0% { left: 34%; transform: translateX(-50%) scale(var(--pk, 0.68)) scaleX(1); }
+  45% { left: 66%; transform: translateX(-50%) scale(var(--pk, 0.68)) scaleX(1); }
+  50% { left: 66%; transform: translateX(-50%) scale(var(--pk, 0.68)) scaleX(-1); }
+  95% { left: 34%; transform: translateX(-50%) scale(var(--pk, 0.68)) scaleX(-1); }
+  100% { left: 34%; transform: translateX(-50%) scale(var(--pk, 0.68)) scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) { .place-pet.is-stroll { animation: none; } }
+/* luminárias: tocar acende e apaga */
+.room-item.is-lamp .lamp-glow, .room-item.is-lamp .lamp-bulb { transition: opacity 220ms ease, fill 220ms ease; }
+.room-item.is-lamp.is-off .lamp-glow { opacity: 0; }
+.room-item.is-lamp.is-off .lamp-bulb { fill: #E4DFE8; }
+.room-item.is-lamp.is-on .room-item-art { filter: drop-shadow(0 0 10px rgba(255, 226, 140, 0.55)); }
+.room-dim { position: absolute; inset: 0; z-index: 99; pointer-events: none; background: radial-gradient(120% 90% at 50% 40%, rgba(34, 24, 74, 0.42), rgba(22, 14, 52, 0.6)); transition: opacity 260ms ease; }
+.room-cone, .room-lamp .lamp-bulb { transition: opacity 220ms ease, fill 220ms ease; }
+.room-cone.is-off { opacity: 0; }
+.room-lamp.is-off .lamp-bulb { fill: #E4DFE8; }
+.room-lamp-hit { position: absolute; left: 50%; top: 0; width: 12%; height: 17%; translate: -50% 0; z-index: 6; border: 0; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fr-tabs { scroll-margin-top: 10px; }
+.alive { position: relative; display: inline-grid; justify-items: center; }
+/* Planetas e Passeios: logo abaixo do menu do Início, sempre à mostra (só o desenho) */
+.hr-top .hr-left { justify-items: center; gap: 8px; }
+.hr-explore { position: relative; height: auto !important; display: grid; justify-items: center; gap: 1px; }
+
+
+/* vitrine só da peça (sem o Lumbi): a imagem recortada enche o quadradinho */
+.still-pet.is-ghost > img { left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; }
+.piece-art { display: grid; place-items: center; flex: none; }
+.piece-art > svg { width: 100%; height: 100%; }
+.sm-art.is-piece { place-items: center; padding: 14px 10px 26px; }
+.sm-art.is-piece .still-pet, .sm-art.is-piece .piece-art { width: 74% !important; height: auto; aspect-ratio: 1; margin: 0; }
+.fit-pick .sm-art.is-piece, .cz-thumb { display: grid; place-items: center; }
+.fit-pick .sm-art.is-piece { padding: 6px; }
+.fit-pick .sm-art.is-piece .still-pet, .fit-pick .sm-art.is-piece .piece-art { width: 100% !important; }
+.sm-looks .sm-art .still-pet.is-ghost { width: 70% !important; margin: 0 0 10%; }
+/* peça sozinha na Bolsa (grade e janelinha): cabe e fica no meio do quadrado */
+.bag2-tile .icon-still, .bag2-sheet-art .icon-still { display: grid; place-items: center; width: 100%; height: 100%; }
+.bag2-tile .icon-still > .still-pet, .bag2-tile .icon-still > .piece-art,
+.bag2-sheet-art .icon-still > .still-pet, .bag2-sheet-art .icon-still > .piece-art { width: 100% !important; height: 100% !important; margin: 0; }
+
+/* Chaminé e cordão que vão até o teto: só dentro do quarto (nos ícones da loja ficam de fora) */
+.casa-reach { display: none; }
+.room-item .casa-reach { display: inline; }
+/* Bolsa: todas as peças do mesmo tamanho, pequenas e no meio do quadrado (laço, florzinha, coroa, vestido...) */
+.bag2-tile .piece-fit > .still-pet, .bag2-tile .piece-fit > .piece-art { width: 64% !important; height: 64% !important; }
+.bag2-tile .piece-fit > .still-pet.is-ghost img { width: 100%; height: 100%; object-fit: contain; }
+.bag2-sheet-art .piece-fit > .still-pet, .bag2-sheet-art .piece-fit > .piece-art { width: 78% !important; height: 78% !important; }
+.bag2-sheet-art .piece-fit > .still-pet.is-ghost img { width: 100%; height: 100%; object-fit: contain; }

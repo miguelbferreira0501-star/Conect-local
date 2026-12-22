@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ITEMS } from '../data/items';
 import { NovaThumb, novaOf } from './novo/roupas';
-import { NOVO } from './novo/moveis';
+import { CASA, casaKey } from './casa';
 import { DogPose } from './DogPose';
 import { Hamster } from './Hamster';
 
@@ -40,14 +40,18 @@ describe('coleção nova de roupas (feita do zero)', () => {
   });
 });
 
-describe('coleção nova de móveis (feita do zero)', () => {
-  it('na loja só tem móvel desenhado da coleção nova, e todo móvel novo tem desenho', () => {
+describe('coleção Casa de móveis (feita do zero, em 3/4)', () => {
+  it('todo móvel desenhado à venda usa o desenho novo da coleção Casa', () => {
     const drawn = ITEMS.filter((i) => ['movel', 'decor', 'brinquedo'].includes(i.kind) && i.svg && !i.souvenir && i.price > 0);
-    expect(drawn.length).toBeGreaterThan(50);
+    expect(drawn.length).toBeGreaterThan(80);
     for (const it of drawn) {
-      expect(it.svg!.startsWith('n-'), it.id).toBe(true);
-      expect(NOVO[it.svg!], it.id).toBeTruthy();
+      const k = casaKey(it.svg);
+      expect(k, it.id).toBeTruthy();
+      expect(CASA[k!], it.id).toBeTruthy();
     }
+  });
+  it('os móveis comuns antigos (cama, sofá, cômoda…) também passam a usar o desenho novo', () => {
+    for (const svg of ['n-cama', 'k-cama', 'k-sofa', 'n-guarda-roupa', 'k-comoda', 'estante']) expect(CASA[casaKey(svg)!], svg).toBeTruthy();
   });
 });
 

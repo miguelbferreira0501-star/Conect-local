@@ -19,11 +19,17 @@ export const DESTINATIONS: Destination[] = [
   { id: 'tropical', name: 'Praia Ensolarada', line: 'Sol, areia e água fresquinha. Partiu praia!', price: 1000, souvenir: { name: 'Conchinha', emoji: '🐚' } },
   { id: 'neve', name: 'Montanha de Neve', line: 'Vou fazer um bonequinho de neve lá no alto da montanha!', price: 1500, souvenir: { name: 'Floco de neve', emoji: '❄️' } },
   { id: 'cidade', name: 'Cidade das Luzes', line: 'A cidade fica tão bonita com as luzes acesas. Vamos?', price: 1500, souvenir: { name: 'Balãozinho', emoji: '🎈' } },
+  { id: 'centro', name: 'Centro da Cidade', line: 'Vou passear na praça do centro: padaria, cafezinho e a fonte!', price: 1200, souvenir: { name: 'Cafezinho', emoji: '☕' } },
+  { id: 'shopping', name: 'Shopping', line: 'Dia de passear no shopping e olhar as vitrines!', price: 1500, souvenir: { name: 'Sacolinha', emoji: '🛍️' } },
+  { id: 'predios', name: 'Avenida dos Arranha-céus', line: 'Vou ver os prédios gigantes lá do centro. Que altura!', price: 1800, souvenir: { name: 'Predinho', emoji: '🏙️' } },
   { id: 'mar', name: 'Fundo do Mar', line: 'Vou mergulhar e conhecer os peixinhos coloridos!', price: 2000, souvenir: { name: 'Flor do mar', emoji: '🌺' } },
   { id: 'sonhos', name: 'Terra dos Sonhos', line: 'Uma terra de nuvens macias… parece um sonho!', price: 2000, souvenir: { name: 'Nuvenzinha', emoji: '☁️' } },
   { id: 'castelo', name: 'Reino Encantado', line: 'Fui convidado para um chá no castelo. Que chique!', price: 2500, plus: true, souvenir: { name: 'Coroinha', emoji: '👑' } },
   { id: 'espaco', name: 'Estação Espacial', line: 'Contagem regressiva: 3, 2, 1… rumo às estrelas!', price: 3000, plus: true, souvenir: { name: 'Planetinha', emoji: '🪐' } },
   { id: 'celeste', name: 'Ilha Celeste', line: 'Uma ilha flutuando no céu. Vou de pena em pena!', price: 3000, plus: true, souvenir: { name: 'Pena dourada', emoji: '🪶' } },
+  { id: 'cerejeiras', name: 'Vale das Cerejeiras', line: 'As cerejeiras floriram! Vou ver a chuva de pétalas cor-de-rosa.', price: 3000, plus: true, souvenir: { name: 'Pétala', emoji: '🌸' } },
+  { id: 'aurora', name: 'Lago da Aurora', line: 'Dizem que o céu dança em cores lá no lago. Vou olhar bem quietinho.', price: 3500, plus: true, souvenir: { name: 'Gota de aurora', emoji: '💧' } },
+  { id: 'cristais', name: 'Caverna de Cristal', line: 'Uma caverna que brilha sozinha… vou levar minha lanterninha!', price: 3500, plus: true, souvenir: { name: 'Cristal', emoji: '💎' } },
   { id: 'lua', name: 'Lua', line: 'Vou visitar a Lua de novo. Será que tem queijo?', price: 0, souvenir: { name: 'Estrelinha', emoji: '⭐' } },
 ];
 

@@ -1,6 +1,6 @@
 // Perfis no estilo rede social: o meu (com bio editável) e o de amigos (grade de posts, casa e ações).
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, Copy, Flag, Grid3x3, Home as HomeIcon, Lock, Pencil, Share2, ShieldBan, UserPlus } from 'lucide-react';
+import { ChevronLeft, Flag, Grid3x3, Home as HomeIcon, Lock, Pencil, Share2, ShieldBan, UserPlus } from 'lucide-react';
 import { Modal, Sheet, toast } from '../../components/ui';
 import { checkKindness, REASON_TEXT } from '../../shared/moderation';
 import { logEvent, setBio, useApp } from '../../lib/store';
@@ -10,8 +10,6 @@ import { postKey, type Feed, type Post, type Profile, type SocialApi, type UserP
 import { Avatar, PostCard, PostMedia } from './Post';
 import { VisitView } from './Ranking';
 import { Glyph } from '../../components/art';
-import { Hamster } from '../../components/Hamster';
-import { copyText } from '../../lib/util';
 
 function Counter({ value, label, icon }: { value: number | string; label: string; icon?: string }) {
   return (
@@ -26,7 +24,7 @@ function Counter({ value, label, icon }: { value: number | string; label: string
 }
 
 /** Topo da aba Amigos: o meu perfil, com código, bio e contadores. */
-export function MyHeader({ me, api, postsCount, friendsCount, onAdd, error, onRetry }: { me: Profile | null; api: SocialApi; postsCount: number; friendsCount: number; onAdd: () => void; error?: string | null; onRetry?: () => void }) {
+export function MyHeader({ me, api, onAdd, error, onRetry }: { me: Profile | null; api: SocialApi; postsCount?: number; friendsCount?: number; onAdd: () => void; error?: string | null; onRetry?: () => void }) {
   const s = useApp();
   const [edit, setEdit] = useState(false);
   const [bio, setBioText] = useState(s.bio);
@@ -46,31 +44,6 @@ export function MyHeader({ me, api, postsCount, friendsCount, onAdd, error, onRe
   if (!me) return <div className="card h-40 animate-pulse" />;
   return (
     <section className="pf" aria-label="Seu perfil">
-      <div className="pf-card">
-        <span className="pf-clip" aria-hidden="true" />
-        <span className="pf-stamp" aria-hidden="true" />
-        <div className="pf-top">
-          <span className="pf-photo" role="img" aria-label={`Lumbi de ${me.name}`}>
-            <Hamster fur={me.pet.fur} phase={me.pet.phase} outfit={me.pet.outfit} size={112} idle={false} neutral label="" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="pf-name">{me.name}</p>
-            <p className="pf-sub">
-              {me.pet.name} · nível {me.level}
-            </p>
-            <p className="pf-label">Código de amigo</p>
-            <button className="pf-code" onClick={async () => toast((await copyText(me.code)) ? 'Código copiado!' : me.code)} aria-label={`Copiar código ${me.code}`}>
-              {me.code} <Copy size={15} />
-            </button>
-          </div>
-        </div>
-        <p className="pf-bio">{me.bio || <span className="opacity-60">Escreva uma bio curtinha e gentil.</span>}</p>
-        <div className="pf-strip">
-          <Counter value={postsCount} label="posts" />
-          <Counter value={friendsCount} label="amigos" />
-          <Counter value={me.streak ?? 0} icon="🔥" label="ofensiva" />
-        </div>
-      </div>
       <div className="pf-streak">
         <span className="pf-sun" aria-hidden="true">✓</span>
         <span className="min-w-0 flex-1">

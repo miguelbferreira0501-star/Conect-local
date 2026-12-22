@@ -35,7 +35,7 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 /** Valor da barra (0 a 100) → humor de 1 a 5. */
 export const moodOf = (v: number) => (Math.round(v / 25) + 1) as Mood;
 
-/** A carinha: cor, boca, olhos, sobrancelhas, lágrima e bochechas mudam com t (0 = muito difícil, 1 = muito bem). */
+/** A carinha: cor, boca, olhos, sobrancelhas, lágrima e bochechas mudam com t (0 = muito mal, 1 = muito bem). */
 export function MoodFace({ t, size = 96 }: { t: number; size?: number }) {
   const color = moodColor(t);
   const ink = '#3A2E4A';
@@ -156,7 +156,7 @@ export function MoodSlider({ value, onCommit }: { value: Mood | undefined; onCom
         }}
       />
       <div className="flex justify-between text-[12px] font-bold text-muted" aria-hidden="true">
-        <span>Muito difícil</span>
+        <span>Muito mal</span>
         <span>Muito bem</span>
       </div>
     </div>

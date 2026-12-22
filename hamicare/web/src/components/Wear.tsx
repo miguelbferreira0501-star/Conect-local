@@ -450,13 +450,31 @@ export function Hat({ id, geo }: { id: string | null; geo: Geo }) {
   }
 }
 
+/** Quanto cada óculos novo vai do meio da lente até a beirada de fora (a haste nasce ali). */
+const NOVA_RIM: Record<string, number> = { 'n-redondo': 16, 'n-quadrado': 18, 'n-coracao': 19, 'n-estrela': 17 };
+/**
+ * Haste dos óculos, só do lado direito: sai da beirada da lente, vai um pouquinho para trás subindo de leve
+ * e acaba antes da orelha (não passa por cima dela). Fininha, na cor da armação.
+ */
+function Temple({ x, y, col }: { x: number; y: number; col: string }) {
+  // a ponta fica sempre no mesmo lugar (x 148.5, onde a orelha começa), qualquer que seja a largura da lente
+  const end = Math.max(x + 3, 148.5);
+  return <path d={`M${x - 2.5} ${y - 4} Q${(x + end) / 2} ${y - 5.5} ${end} ${y - 7}`} stroke={col} strokeWidth="2.6" strokeLinecap="round" fill="none" />;
+}
+
 /**
  * Óculos que encaixam nos olhos do Lumbi (olhos em 100 ± ex): armação fina, lente com brilho,
- * ponte curvinha e hastes que vão até a lateral da cabeça.
+ * ponte curvinha. Com `temple` (Lumbi de três-quartos) ganha uma haste discreta só do lado direito.
  */
-export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number; ex?: number }) {
+export function Glasses({ id, eyeY, ex = 27, temple = false }: { id: string | null; eyeY: number; ex?: number; temple?: boolean }) {
   const nv = nova(id, NOVO_OCULOS);
-  if (nv) return <g transform={`translate(0 ${eyeY - 80})`}><NovaGlasses {...nv} /></g>;
+  if (nv)
+    return (
+      <g transform={`translate(0 ${eyeY - 80})`}>
+        {temple && <Temple x={125 + NOVA_RIM[nv.base]} y={80} col={nv.c1} />}
+        <NovaGlasses {...nv} />
+      </g>
+    );
   const it = id ? itemById(id) : undefined;
   const base = it?.base ?? id;
   const c1 = it?.c1;
@@ -467,7 +485,8 @@ export function Glasses({ id, eyeY, ex = 27 }: { id: string | null; eyeY: number
   const y = eyeY;
   // brilho diagonal da lente
   const shine = (x: number, r: number) => <path d={`M${x - r * 0.55} ${y - r * 0.1} L${x - r * 0.05} ${y - r * 0.6}`} stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" opacity="0.7" />;
-  const temples = (col: string, r: number) => <path d={`M${L - r} ${y - 3} Q${L - r - 7} ${y - 5} ${L - r - 12} ${y - 2} M${R + r} ${y - 3} Q${R + r + 7} ${y - 5} ${R + r + 12} ${y - 2}`} stroke={col} strokeWidth="2.4" strokeLinecap="round" fill="none" />;
+  // só a haste do lado direito, e só quando o rosto está de três-quartos (o lado de lá fica escondido)
+  const temples = (col: string, r: number) => (temple ? <Temple x={R + r} y={y} col={col} /> : null);
   const bridge = (col: string, r: number, w = 2.4) => <path d={`M${L + r - 1} ${y - 2} Q100 ${y - 8} ${R - r + 1} ${y - 2}`} stroke={col} strokeWidth={w} strokeLinecap="round" fill="none" />;
   switch (base) {
     case 'redondos': {
@@ -1252,14 +1271,27 @@ export function Accessory({ id, geo, paw, head }: { id: string | null; geo: Geo;
           <circle cx={100 + w * 0.34 + 10} cy={y + 21} r="2.2" fill="#F6C445" />
         </g>
       );
-    case 'pochete':
+    case 'pochete': {
+      // pochete: a alça contorna a barriga (curva para baixo e as pontas somem nas laterais do corpo) e a bolsinha
+      // fica de lado, com o zíper e a fivela
+      const hw = w * 0.74;
+      const by = y + 30;
+      const bag = c1 ?? '#2B2224';
+      const strap = c2 ?? '#2B2224';
       return (
         <g>
-          <path d={`M${100 - w * 0.95} ${y + 30} Q100 ${y + 36} ${100 + w * 0.95} ${y + 30}`} fill="none" stroke={c2} strokeWidth="4" />
-          <rect x="86" y={y + 24} width="28" height="15" rx="7" fill={c1} />
-          <path d={`M90 ${y + 29} L110 ${y + 29}`} stroke="#FFFFFF" strokeWidth="1.6" opacity="0.8" />
+          <path d={`M${100 - hw} ${by - 3} Q100 ${by + 9} ${100 + hw} ${by - 3}`} fill="none" stroke={strap} strokeWidth="4.2" strokeLinecap="round" />
+          <path d={`M${100 - hw + 4} ${by - 4} Q100 ${by + 6.6} ${100 + hw - 4} ${by - 4}`} fill="none" stroke="#FFFFFF" strokeWidth="1" opacity="0.25" />
+          <rect x={100 - hw * 0.62} y={by - 0.6} width="7" height="6" rx="1.6" fill={darkenHex(strap, 0.2)} transform={`rotate(-8 ${100 - hw * 0.62} ${by})`} />
+          <g transform={`translate(${100 + w * 0.22} ${by + 3}) rotate(-6)`}>
+            <path d="M-15 -7 Q-15 -10 -11 -10 H11 Q15 -10 15 -7 V5 Q15 10 9 10 H-9 Q-15 10 -15 5 Z" fill={bag} />
+            <path d="M-15 -1 H15 V5 Q15 10 9 10 H-9 Q-15 10 -15 5 Z" fill={darkenHex(bag, 0.18)} />
+            <path d="M-12 -4.4 H12" stroke="#FFFFFF" strokeWidth="1.4" opacity="0.55" strokeLinecap="round" />
+            <rect x="8" y="-6.4" width="3" height="5" rx="1" fill="#D9D3E6" />
+          </g>
         </g>
       );
+    }
     case 'colar-perolas':
       return (
         <g>

@@ -17,7 +17,7 @@ type Motif = 'osso' | 'coracao' | 'patinha' | 'estrela' | 'raio' | 'nuvem' | 'ar
 type Front = 'botoes' | 'ziper' | 'bolso' | 'listras' | 'cinto' | Motif;
 interface Top {
   /** Gola: redonda (tricô), camisa (golinha branca), capuz (capuz caído nas costas), alta, polo. */
-  collar?: 'redonda' | 'camisa' | 'capuz' | 'alta' | 'polo';
+  collar?: 'redonda' | 'camisa' | 'capuz' | 'alta' | 'polo' | 'babado';
   front?: Front[];
   sleeves?: boolean;
   /** Barra mais comprida (vestido/capa). */
@@ -26,11 +26,20 @@ interface Top {
   vest?: boolean;
   /** Barra e gola de pelúcia branca (c2), como a roupinha de Papai Noel. */
   pelo?: boolean;
+  /** Barra de babado (ondinhas) na saia: num tom claro da roupa ('claro') ou do detalhe ('c2'). */
+  ruffle?: 'claro' | 'c2';
+  /** Risquinho branco na cintura, onde a saia começa. */
+  waistLine?: boolean;
+  /** Vestido de princesa: babador de ondinhas com lacinho, bolinhas e a bolsinha de coração (tudo em c2). */
+  princesa?: boolean;
+  /** Modelos de luxo (Plus), cada um com a sua silhueta e os seus enfeites. */
+  estilo?: 'bailarina' | 'gala' | 'kimono' | 'sereia';
 }
 export interface NovaDef {
   top?: Top;
-  bottom?: 'bermuda' | 'calca' | 'jardineira' | 'saia';
-  costume?: 'raposa' | 'urso' | 'sapo' | 'abelha' | 'coelho';
+  /** salopete: saia com peitilho e alças (c1) por cima de uma camisa branca, com um lencinho (c2) no pescoço. */
+  bottom?: 'bermuda' | 'calca' | 'jardineira' | 'saia' | 'salopete';
+  costume?: 'raposa' | 'urso' | 'sapo' | 'abelha' | 'coelho' | 'elefante';
   /** Calça da mesma cor da blusa (pijama). */
   matching?: boolean;
 }
@@ -56,7 +65,63 @@ export const NOVA_ROUPA: Record<string, NovaDef> = {
   'n-sapo': { costume: 'sapo' },
   'n-abelha': { costume: 'abelha' },
   'n-coelho': { costume: 'coelho' },
+  // vestidinhos e conjuntos de babado (tons pastel, cada um em seis cores)
+  'n-babado': { top: { collar: 'babado', front: ['botoes'], sleeves: true, ruffle: 'claro', waistLine: true }, bottom: 'saia' },
+  'n-princesa': { top: { collar: 'redonda', sleeves: true, ruffle: 'c2', princesa: true }, bottom: 'saia' },
+  'n-salopete': { top: { collar: 'redonda', sleeves: true }, bottom: 'salopete' },
+  'n-elefante': { costume: 'elefante' },
+  // luxo (Plus)
+  'n-bailarina': { top: { sleeves: false, estilo: 'bailarina' }, bottom: 'saia' },
+  'n-gala': { top: { sleeves: true, estilo: 'gala', ruffle: 'c2' }, bottom: 'saia' },
+  'n-kimono': { top: { sleeves: true, long: true, estilo: 'kimono' } },
+  'n-sereia': { top: { sleeves: false, estilo: 'sereia' }, bottom: 'saia' },
 };
+
+/** Saia que abre para fora do corpo (em pé): lisa ou com a barra de ondinhas. */
+const SKIRT = 'M66 150 Q100 156 134 150 L146 184 Q100 192 54 184 Z';
+const SKIRT_RUFFLE =
+  'M66 150 Q100 156 134 150 L146 184 A6.11 6.11 0 0 1 134.50 185.75 A6.07 6.07 0 0 1 123.00 187.00 A6.05 6.05 0 0 1 111.50 187.75 A6.04 6.04 0 0 1 100.00 188.00 A6.04 6.04 0 0 1 88.50 187.75 A6.05 6.05 0 0 1 77.00 187.00 A6.07 6.07 0 0 1 65.50 185.75 A6.11 6.11 0 0 1 54.00 184.00 Z';
+/** A mesma saia um pouco mais curta: o que fica abaixo dela é a faixa do babado. */
+const SKIRT_UP = 'M66 150 Q100 156 134 150 L143.4 176.5 Q100 184.5 56.6 176.5 Z';
+/** Tutu de tule: abre bem para os lados e acaba em ondinhas. */
+const scallops = (x0: number, x1: number, y: number, n: number, r: number) => {
+  let d = '';
+  for (let i = 1; i <= n; i++) d += ` A${r} ${r} 0 0 1 ${(x1 - ((x1 - x0) * i) / n).toFixed(2)} ${y}`;
+  return d;
+};
+const TUTU = `M66 147 Q100 153 134 147 L164 170${scallops(36, 164, 170, 8, 8.6)} Z`;
+const TUTU_IN = `M68 147 Q100 153 132 147 L154 164${scallops(46, 154, 164, 7, 8.2)} Z`;
+/** Vestido de gala: saia longa em A até os pezinhos. */
+const GALA = `M66 149 Q100 155 134 149 L154 194${scallops(46, 154, 194, 9, 6.4)} Z`;
+const GALA_UP = 'M66 149 Q100 155 134 149 L150 186 Q100 194 50 186 Z';
+/** Sereia: saia justinha até os joelhos e a nadadeira abrindo embaixo. */
+const SEREIA = 'M66 149 Q100 155 134 149 L134 174 Q146 180 156 196 Q128 190 100 196 Q72 190 44 196 Q54 180 66 174 Z';
+const SEREIA_FIN = 'M66 174 Q100 182 134 174 Q146 180 156 196 Q128 190 100 196 Q72 190 44 196 Q54 180 66 174 Z';
+/** O desenho da saia (para recortar a roupa em pé), ou null se a peça não tem saia. */
+export function skirtOf(n: ReturnType<typeof novaOf>): string | null {
+  if (!n || n.def.costume) return null;
+  const e = n.def.top?.estilo;
+  if (e === 'bailarina') return TUTU;
+  if (e === 'gala') return GALA;
+  if (e === 'sereia') return SEREIA;
+  const b = n.def.bottom;
+  if (b !== 'saia' && b !== 'salopete') return null;
+  return n.def.top?.ruffle ? SKIRT_RUFFLE : SKIRT;
+}
+const isSkirt = (b: NovaDef['bottom']) => b === 'saia' || b === 'salopete';
+/** Ponto na curva (quadrática) entre a e c, puxada por b. */
+const qpt = (t: number, a: readonly [number, number], b: readonly [number, number], c: readonly [number, number]) =>
+  [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * b[0] + t * t * c[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * b[1] + t * t * c[1]] as const;
+/** Lacinho (gravata-borboleta) chapado. */
+function Bow({ x, y, k, c }: { x: number; y: number; k: number; c: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${k})`}>
+      <path d="M0 0 L-13 -8 Q-16 0 -13 8 Z" fill={c} stroke={c} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M0 0 L13 -8 Q16 0 13 8 Z" fill={c} stroke={c} strokeWidth="3" strokeLinejoin="round" />
+      <circle r="4" fill={dk(c, 0.16)} />
+    </g>
+  );
+}
 
 /** A peça nova que o Lumbi está vestindo (ou null se for uma roupa antiga). */
 export function novaOf(id: string | null | undefined): { def: NovaDef; base: string; c1: string; c2: string } | null {
@@ -73,9 +138,11 @@ interface CostumeLook {
   body: string;
   belly: string;
   /** Orelhas/antenas do capuz (quadro do rosto). */
-  ears: 'ponta' | 'redonda' | 'olhos' | 'antena' | 'comprida';
+  ears: 'ponta' | 'redonda' | 'olhos' | 'antena' | 'comprida' | 'elefante';
   tail?: 'fofa' | 'bolinha' | 'ferrao';
   stripes?: string;
+  /** Gravatinha borboleta no pescoço. */
+  bow?: string;
 }
 const COSTUME: Record<NonNullable<NovaDef['costume']>, (c1: string, c2: string) => CostumeLook> = {
   raposa: (c1, c2) => ({ body: c1, belly: c2, ears: 'ponta', tail: 'fofa' }),
@@ -83,6 +150,7 @@ const COSTUME: Record<NonNullable<NovaDef['costume']>, (c1: string, c2: string) 
   sapo: (c1, c2) => ({ body: c1, belly: c2, ears: 'olhos' }),
   abelha: (c1, c2) => ({ body: c1, belly: c1, ears: 'antena', tail: 'ferrao', stripes: c2 }),
   coelho: (c1, c2) => ({ body: c1, belly: c2, ears: 'comprida', tail: 'bolinha' }),
+  elefante: (c1, c2) => ({ body: c1, belly: '#F8F6FB', ears: 'elefante', tail: 'bolinha', bow: c2 }),
 };
 export function costumeLook(n: ReturnType<typeof novaOf>): CostumeLook | null {
   return n?.def.costume ? COSTUME[n.def.costume](n.c1, n.c2) : null;
@@ -174,14 +242,17 @@ export function NovaCorpo({ n, pose, w = 200, h = 200, uid }: { n: NonNullable<R
             : [0, 1, 2].map((i) => <rect key={i} x="0" y={cy - 8 + i * 22 * k} width={w} height={10 * k} fill={cl.stripes} />))}
         {!cl.stripes && (pose === 'pe' || pose === 'senta') && <ellipse cx={cx} cy={cy + 14 * k} rx={25 * k} ry={30 * k} fill={cl.belly} />}
         {!cl.stripes && pose === 'anda' && <ellipse cx={cx - 20} cy={cy + 6} rx={14} ry={22} fill={cl.belly} />}
+        {cl.bow && (pose === 'pe' || pose === 'senta') && <Bow x={nx} y={ny + 6 * k} k={k} c={cl.bow} />}
+        {cl.bow && pose === 'anda' && <Bow x={nx - 22} y={ny + 4} k={0.7} c={cl.bow} />}
       </g>
     );
   }
   const top = def.top;
   const shirt = top?.vest ? c2 : c1;
-  const pantsC = def.bottom === 'jardineira' || def.matching ? c1 : def.bottom ? (top?.vest ? dk(c1, 0.05) : c2) : null;
-  const topC = def.bottom === 'jardineira' ? c2 : shirt;
-  const hem = top?.long || def.bottom === 'saia' ? P.hemLong : P.hem;
+  const pantsC = isSkirt(def.bottom) ? null : def.bottom === 'jardineira' || def.matching ? c1 : def.bottom ? (top?.vest ? dk(c1, 0.05) : c2) : null;
+  const topC = def.bottom === 'jardineira' ? c2 : def.bottom === 'salopete' ? WHITE : shirt;
+  const ruffleC = top?.ruffle === 'c2' ? lt(c2, 0.2) : top?.ruffle ? lt(c1, 0.38) : null;
+  const hem = top?.long || isSkirt(def.bottom) ? P.hemLong : P.hem;
 
   // ---------- dormindo: deitado de lado, sem frente; a blusa veste o tronco e a calça a parte de trás
   if (pose === 'dorme') {
@@ -189,8 +260,10 @@ export function NovaCorpo({ n, pose, w = 200, h = 200, uid }: { n: NonNullable<R
       <g>
         <rect x="0" y="0" width={w} height={h} fill={top?.vest ? c1 : topC} />
         {top?.front?.includes('listras') && [100, 118, 136].map((x) => <rect key={x} x={x} y="0" width="7" height={h} fill={c2} />)}
-        {pantsC && def.bottom !== 'saia' && <rect x="146" y="0" width={w} height={h} fill={pantsC} />}
-        {pantsC && def.bottom !== 'saia' && <rect x="143" y="0" width="5" height={h} fill={dk(pantsC, 0.12)} />}
+        {top?.princesa && [[108, 70], [132, 96], [160, 74], [150, 118]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="8" fill={lt(c2, 0.7)} />)}
+        {def.bottom === 'salopete' && <rect x="112" y="0" width={w} height={h} fill={c1} />}
+        {pantsC && <rect x="146" y="0" width={w} height={h} fill={pantsC} />}
+        {pantsC && <rect x="143" y="0" width="5" height={h} fill={dk(pantsC, 0.12)} />}
       </g>
     );
   }
@@ -206,7 +279,7 @@ export function NovaCorpo({ n, pose, w = 200, h = 200, uid }: { n: NonNullable<R
         </clipPath>
       </defs>
       {/* calça, bermuda, saia ou jardineira (embaixo da blusa) */}
-      {pantsC && def.bottom !== 'saia' && (
+      {pantsC && (
         <g>
           <rect x="0" y={P.waist} width={w} height={(def.bottom === 'bermuda' ? P.shorts : P.pants) - P.waist} fill={pantsC} />
           {pose !== 'senta' && <rect x="0" y={(def.bottom === 'bermuda' ? P.shorts : P.pants) - 3.4} width={w} height="3.4" fill={dk(pantsC, 0.14)} />}
@@ -218,12 +291,35 @@ export function NovaCorpo({ n, pose, w = 200, h = 200, uid }: { n: NonNullable<R
         <g clipPath={`url(#${clipId})`}>
           <rect x="0" y="0" width={w} height={h} fill={topC} />
           {top.front?.includes('listras') && [0, 1, 2, 3].map((i) => <rect key={i} x="0" y={cy - 18 * k + i * 15 * k} width={w} height={6 * k} fill={c2} />)}
+          {top.princesa &&
+            [[-27, 4], [24, 14], [-14, 34], [30, 44], [-34, 50], [6, 52]].map(([dx, dy], i) => <circle key={i} cx={cx + dx * k} cy={cy + dy * k} r={8 * k} fill={lt(c2, 0.72)} />)}
           {/* barra: um tom mais escuro */}
           <path d={hem} fill="none" stroke={top.pelo ? c2 : dk(topC, 0.14)} strokeWidth={top.pelo ? 11 : 6} />
         </g>
       )}
-      {/* saia: abre embaixo da blusa */}
-      {def.bottom === 'saia' && pose === 'pe' && <path d="M66 150 Q100 156 134 150 L146 184 Q100 192 54 184 Z" fill={c1} />}
+      {/* saia: abre embaixo da blusa (com a barra de babado, se tiver) */}
+      {isSkirt(def.bottom) && pose === 'pe' && !top?.estilo && (
+        <g>
+          {ruffleC && <path d={SKIRT_RUFFLE} fill={ruffleC} />}
+          <path d={ruffleC ? SKIRT_UP : SKIRT} fill={c1} />
+          {top?.princesa && [[-26, 166], [18, 172], [36, 160]].map(([dx, y], i) => <circle key={i} cx={100 + dx} cy={y} r="7" fill={lt(c2, 0.72)} />)}
+          {def.bottom === 'salopete' && <path d="M78 164 h14 v9 q-7 4 -14 0 Z" fill={dk(c1, 0.1)} />}
+        </g>
+      )}
+      {/* sentado ou andando: o babado vira uma barra de ondinhas na bainha */}
+      {ruffleC && pose !== 'pe' && hem && (
+        <g>
+          <path d={hem} fill="none" stroke={ruffleC} strokeWidth={7 * k} />
+          {Array.from({ length: 14 }, (_, i) => {
+            const t = (i + 0.5) / 14;
+            const [x, y] = pose === 'senta' ? qpt(t, [0, 146], [94, 156], [189, 146]) : ([t * 165, 160] as const);
+            return <circle key={i} cx={x} cy={y + 3.2 * k} r={4.4 * k} fill={ruffleC} />;
+          })}
+        </g>
+      )}
+      {/* risquinho branco na cintura */}
+      {top?.waistLine && pose === 'pe' && <path d="M66 150 Q100 156 134 150" fill="none" stroke={WHITE} strokeWidth="3" />}
+      {top?.waistLine && pose === 'senta' && <path d={`M0 ${P.waist} Q${cx} ${P.waist + 9 * k} ${w} ${P.waist}`} fill="none" stroke={WHITE} strokeWidth={3 * k} />}
       {/* colete: a frente da camisa aparece num V, o colete (c1) dos lados */}
       {top?.vest && pose !== 'anda' && (
         <g clipPath={`url(#${clipId})`}>
@@ -242,8 +338,38 @@ export function NovaCorpo({ n, pose, w = 200, h = 200, uid }: { n: NonNullable<R
         </g>
       )}
       {def.bottom === 'jardineira' && pose === 'anda' && <path d="M30 104 L44 140" stroke={c1} strokeWidth="6" strokeLinecap="round" />}
+      {/* salopete: peitilho com bolso e as alças por cima da camisa branca */}
+      {def.bottom === 'salopete' && pose !== 'anda' && (
+        <g>
+          <rect x={0} y={pose === 'pe' ? 148 : P.waist} width={w} height={h} fill={c1} />
+          <path d={`M${cx - 19 * k} ${cy - 4 * k} H${cx + 19 * k} L${cx + 21 * k} ${(pose === 'pe' ? 152 : P.waist + 2)} H${cx - 21 * k} Z`} fill={c1} stroke={c1} strokeWidth={3 * k} strokeLinejoin="round" />
+          <path d={`M${cx - 10 * k} ${cy + 4 * k} h${20 * k} v${10 * k} q${-10 * k} ${5 * k} ${-20 * k} 0 Z`} fill={dk(c1, 0.1)} />
+          <path d={`M${cx - 16 * k} ${cy - 3 * k} L${nx - 25 * k} ${ny} M${cx + 16 * k} ${cy - 3 * k} L${nx + 25 * k} ${ny}`} stroke={c1} strokeWidth={6 * k} strokeLinecap="round" />
+          <circle cx={cx - 14 * k} cy={cy} r={2.4 * k} fill={WHITE} />
+          <circle cx={cx + 14 * k} cy={cy} r={2.4 * k} fill={WHITE} />
+        </g>
+      )}
+      {def.bottom === 'salopete' && pose === 'anda' && (
+        <g>
+          <rect x="0" y="136" width={w} height={h} fill={c1} />
+          <path d="M30 104 L44 140" stroke={c1} strokeWidth="6" strokeLinecap="round" />
+        </g>
+      )}
       {/* gola */}
-      {top && pose !== 'anda' && !top.pelo && <Collar kind={top.collar} x={nx} y={ny} k={k} c={topC} c2={top.vest ? WHITE : c2} vest={!!top.vest} />}
+      {top?.estilo && <Luxo estilo={top.estilo} pose={pose} P={P} nx={nx} ny={ny} cx={cx} cy={cy} k={k} c1={c1} c2={c2} clip={clipId} w={w} h={h} />}
+      {top && pose !== 'anda' && !top.pelo && !top.princesa && !top.estilo && <Collar kind={top.collar} x={nx} y={ny} k={k} c={topC} c2={top.vest ? WHITE : c2} vest={!!top.vest} />}
+      {/* salopete: lencinho amarrado no pescoço */}
+      {def.bottom === 'salopete' && pose !== 'anda' && (
+        <g>
+          <path d={`M${nx - 27 * k} ${ny - 1} Q${nx} ${ny + 12 * k} ${nx + 27 * k} ${ny - 1}`} fill="none" stroke={c2} strokeWidth={7 * k} strokeLinecap="round" />
+          <path d={`M${nx - 9 * k} ${ny + 6 * k} L${nx} ${ny + 22 * k} L${nx + 9 * k} ${ny + 6 * k} Z`} fill={c2} stroke={c2} strokeWidth={3 * k} strokeLinejoin="round" />
+          <path d={`M${nx + 4 * k} ${ny + 8 * k} l${7 * k} ${13 * k} M${nx - 2 * k} ${ny + 8 * k} l${-6 * k} ${12 * k}`} stroke={dk(c2, 0.12)} strokeWidth={4 * k} strokeLinecap="round" />
+        </g>
+      )}
+      {def.bottom === 'salopete' && pose === 'anda' && <path d={`M${nx - 6} ${ny + 1} Q${nx + 4} ${ny + 6} ${nx + 18} ${ny - 2}`} fill="none" stroke={c2} strokeWidth="6" strokeLinecap="round" />}
+      {/* vestido de princesa: babador de ondinhas com lacinho e a bolsinha de coração a tiracolo */}
+      {top?.princesa && pose !== 'anda' && <PrincesaFront nx={nx} ny={ny} cx={cx} cy={cy} k={k} c2={c2} />}
+      {top?.princesa && pose === 'anda' && <Bow x={nx - 18} y={ny + 4} k={0.6} c={c2} />}
       {top?.pelo && pose !== 'anda' && <path d={`M${nx - 28 * k} ${ny - 2} Q${nx} ${ny + 13 * k} ${nx + 28 * k} ${ny - 2}`} fill="none" stroke={c2} strokeWidth={11 * k} strokeLinecap="round" />}
       {/* cinto (roupinha de Papai Noel): de frente e de lado */}
       {top?.front?.includes('cinto') && (
@@ -273,6 +399,197 @@ export function NovaCorpo({ n, pose, w = 200, h = 200, uid }: { n: NonNullable<R
   );
 }
 
+/** Flor de cerejeira (cinco pétalas) para o quimono. */
+function Sakura({ x, y, r, c }: { x: number; y: number; r: number; c: string }) {
+  return (
+    <g>
+      {[0, 72, 144, 216, 288].map((a) => (
+        <circle key={a} cx={x + Math.cos(((a - 90) * Math.PI) / 180) * r} cy={y + Math.sin(((a - 90) * Math.PI) / 180) * r} r={r * 0.72} fill={c} />
+      ))}
+      <circle cx={x} cy={y} r={r * 0.42} fill="#F6C453" />
+    </g>
+  );
+}
+const sparkleP = (x: number, y: number, r: number) => `M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r} Z`;
+
+/** Os enfeites das roupas de luxo (Plus), por cima da blusa, em cada pose. */
+function Luxo({ estilo, pose, P, nx, ny, cx, cy, k, c1, c2, clip, w, h }: {
+  estilo: NonNullable<Top['estilo']>; pose: NovaPose; P: (typeof PTS)[NovaPose]; nx: number; ny: number; cx: number; cy: number; k: number; c1: string; c2: string; clip: string; w: number; h: number;
+}) {
+  const pe = pose === 'pe';
+  const waistY = pe ? 150 : pose === 'anda' ? 136 : P.waist;
+  const pearls = (n: number, rx: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const t = i / (n - 1);
+      return <circle key={i} cx={nx - rx * k + t * rx * 2 * k} cy={ny + 1 + Math.sin(t * Math.PI) * 9 * k} r={2.6 * k} fill={WHITE} stroke="#E9E1F2" strokeWidth={0.8} />;
+    });
+  if (estilo === 'bailarina') {
+    const tule = lt(c1, 0.42);
+    return (
+      <g>
+        {pe && (
+          <g>
+            <path d={TUTU} fill={tule} />
+            <path d={TUTU_IN} fill={lt(c1, 0.2)} />
+            {[[-40, 162], [-20, 158], [0, 163], [22, 158], [42, 162], [-30, 168], [32, 168]].map(([dx, y], i) => (
+              <path key={i} d={sparkleP(100 + dx, y, 2.6)} fill={WHITE} opacity={0.9} />
+            ))}
+            {[-46, -26, -6, 14, 34].map((dx) => <path key={dx} d={`M${100 + dx} 152 L${100 + dx * 1.5} 168`} stroke={WHITE} strokeWidth="1.2" opacity="0.4" />)}
+          </g>
+        )}
+        {pose === 'senta' && (
+          <g>
+            <path d={P.hem} fill="none" stroke={tule} strokeWidth={12 * k} />
+            {Array.from({ length: 12 }, (_, i) => {
+              const [x, y] = qpt((i + 0.5) / 12, [0, 130], [94, 141], [189, 130]);
+              return <circle key={i} cx={x} cy={y + 6 * k} r={6 * k} fill={tule} />;
+            })}
+          </g>
+        )}
+        {/* corpete: costura do corpete em V e um laço de cetim (c2) na cintura */}
+        {pose !== 'dorme' && pose !== 'anda' && (
+          <g>
+            <path d={`M${cx - 22 * k} ${waistY - 4 * k} L${cx} ${waistY + 4 * k} L${cx + 22 * k} ${waistY - 4 * k}`} fill="none" stroke={dk(c1, 0.12)} strokeWidth={4 * k} strokeLinejoin="round" />
+            <path d={`M${cx - 6 * k} ${ny + 8 * k} V${waistY - 6 * k} M${cx + 6 * k} ${ny + 8 * k} V${waistY - 6 * k}`} stroke={lt(c1, 0.25)} strokeWidth={1.6 * k} />
+            <Bow x={cx} y={waistY - 2 * k} k={k * 0.8} c={c2} />
+            <path d={`M${nx - 24 * k} ${ny - 1} Q${nx} ${ny + 10 * k} ${nx + 24 * k} ${ny - 1}`} fill="none" stroke={lt(c1, 0.2)} strokeWidth={4 * k} strokeLinecap="round" />
+          </g>
+        )}
+        {pose === 'anda' && <Bow x={nx - 20} y={waistY - 4} k={0.6} c={c2} />}
+      </g>
+    );
+  }
+  if (estilo === 'gala') {
+    const sash = c2;
+    return (
+      <g>
+        {pe && (
+          <g>
+            <path d={GALA} fill={lt(sash, 0.35)} />
+            <path d={GALA_UP} fill={c1} />
+            <path d="M84 156 Q80 172 74 188 M116 156 Q120 172 126 188 M100 157 V190" stroke={dk(c1, 0.08)} strokeWidth="2.4" fill="none" opacity="0.7" />
+            {[[-30, 170], [26, 166], [-12, 180], [38, 182], [-40, 184], [8, 172]].map(([dx, y], i) => (
+              <path key={i} d={sparkleP(100 + dx, y, 3)} fill={WHITE} opacity={0.85} />
+            ))}
+          </g>
+        )}
+        {pose !== 'dorme' && (
+          <g clipPath={`url(#${clip})`}>
+            <rect x="0" y={waistY - 7 * k} width={w} height={9 * k} fill={sash} />
+            <rect x="0" y={waistY - 7 * k} width={w} height={2.4 * k} fill={WHITE} opacity="0.3" />
+          </g>
+        )}
+        {pose !== 'dorme' && pose !== 'anda' && (
+          <g>
+            <Bow x={cx + 18 * k} y={waistY - 2.5 * k} k={k * 0.9} c={sash} />
+            <path d={`M${cx + 18 * k} ${waistY} l${-6 * k} ${16 * k} M${cx + 18 * k} ${waistY} l${6 * k} ${15 * k}`} stroke={sash} strokeWidth={4 * k} strokeLinecap="round" />
+            {pearls(9, 22)}
+          </g>
+        )}
+        {pose === 'anda' && <Bow x={44} y={waistY - 3} k={0.65} c={sash} />}
+      </g>
+    );
+  }
+  if (estilo === 'kimono') {
+    const obiY = pe ? 136 : pose === 'anda' ? 124 : cy + 6 * k;
+    const flowers: [number, number][] = pe
+      ? [[72, 118], [126, 128], [84, 164], [118, 172], [66, 178], [134, 152]]
+      : pose === 'senta'
+        ? [[60, 112], [130, 116], [76, 142], [116, 144]]
+        : pose === 'anda'
+          ? [[40, 112], [96, 118], [70, 150], [120, 150]]
+          : [[110, 70], [140, 100], [160, 70]];
+    return (
+      <g>
+        <g clipPath={pose === 'dorme' ? undefined : `url(#${clip})`}>
+          {flowers.map(([x, y], i) => <Sakura key={i} x={x} y={y} r={4.4 * k} c={i % 2 ? WHITE : lt(c2, 0.35)} />)}
+          {pose !== 'dorme' && (
+            <g>
+              <rect x="0" y={obiY - 9 * k} width={w} height={18 * k} fill={c2} />
+              <rect x="0" y={obiY - 2 * k} width={w} height={3.4 * k} fill={dk(c2, 0.2)} />
+              <rect x="0" y={obiY - 9 * k} width={w} height={2.4 * k} fill={WHITE} opacity="0.3" />
+            </g>
+          )}
+        </g>
+        {/* gola transpassada: faixa clara por baixo e a do quimono por cima, cruzando em V */}
+        {pose !== 'dorme' && pose !== 'anda' && (
+          <g>
+            <path d={`M${nx - 20 * k} ${ny - 2} L${cx + 4 * k} ${obiY - 9 * k}`} stroke={WHITE} strokeWidth={9 * k} strokeLinecap="round" />
+            <path d={`M${nx + 20 * k} ${ny - 2} L${cx - 6 * k} ${obiY - 9 * k}`} stroke={WHITE} strokeWidth={9 * k} strokeLinecap="round" />
+            <path d={`M${nx + 22 * k} ${ny - 2} L${cx - 2 * k} ${obiY - 9 * k}`} stroke={dk(c1, 0.16)} strokeWidth={5 * k} strokeLinecap="round" />
+            <circle cx={cx + 22 * k} cy={obiY} r={5 * k} fill={dk(c2, 0.12)} />
+            <path d={`M${cx + 22 * k} ${obiY} l${-4 * k} ${12 * k} M${cx + 22 * k} ${obiY} l${5 * k} ${11 * k}`} stroke="#F6C453" strokeWidth={2.4 * k} strokeLinecap="round" />
+          </g>
+        )}
+        {pose === 'anda' && <path d={`M${nx - 4} ${ny + 2} L${nx + 22} ${obiY - 8}`} stroke={WHITE} strokeWidth="6" strokeLinecap="round" />}
+      </g>
+    );
+  }
+  // sereia: top de conchinhas, colar de pérolas, saia de escamas e a nadadeira
+  const scale = (x0: number, y0: number, x1: number, y1: number, r: number) => {
+    const out: ReactNode[] = [];
+    for (let y = y0, row = 0; y < y1; y += r * 1.1, row++)
+      for (let x = x0 + (row % 2 ? r : 0); x < x1; x += r * 2) out.push(<path key={`${x}-${y}`} d={`M${x - r} ${y} A${r} ${r} 0 0 0 ${x + r} ${y}`} fill="none" stroke={lt(c1, 0.35)} strokeWidth={1.8 * k} />);
+    return out;
+  };
+  return (
+    <g>
+      {pe && (
+        <g>
+          <path d={SEREIA} fill={c1} />
+          <g clipPath={`url(#${clip}sk)`}>{scale(60, 152, 142, 176, 6)}</g>
+          <defs>
+            <clipPath id={`${clip}sk`}>
+              <path d={SEREIA} />
+            </clipPath>
+          </defs>
+          <path d={SEREIA_FIN} fill={lt(c1, 0.3)} />
+          {[-38, -20, 0, 20, 38].map((dx) => <path key={dx} d={`M${100 + dx * 0.5} 178 L${100 + dx} 192`} stroke={lt(c1, 0.55)} strokeWidth="2" strokeLinecap="round" />)}
+          <path d="M66 174 Q100 182 134 174" stroke={c2} strokeWidth="3" fill="none" />
+        </g>
+      )}
+      {pose === 'senta' && <g clipPath={`url(#${clip})`}>{scale(0, cy + 18 * k, w, h, 6 * k)}</g>}
+      {pose !== 'dorme' && pose !== 'anda' && (
+        <g>
+          {[-1, 1].map((sd) => (
+            <g key={sd} transform={`translate(${cx + sd * 13 * k} ${cy - 4 * k}) scale(${k})`}>
+              <path d="M-11 6 Q-13 -8 0 -11 Q13 -8 11 6 Q0 9 -11 6 Z" fill={c2} />
+              {[-6, -2, 2, 6].map((x) => <path key={x} d={`M0 5 L${x * 1.3} -8`} stroke={dk(c2, 0.14)} strokeWidth="1.4" />)}
+            </g>
+          ))}
+          {pearls(9, 22)}
+        </g>
+      )}
+      {pose === 'anda' && <g clipPath={`url(#${clip})`}>{scale(0, 130, w, h, 6)}</g>}
+    </g>
+  );
+}
+
+function PrincesaFront({ nx, ny, cx, cy, k, c2 }: { nx: number; ny: number; cx: number; cy: number; k: number; c2: string }) {
+  const bib = lt(c2, 0.5);
+  const top = ny + 4 * k;
+  const bot = cy + 6 * k;
+  const half = 20 * k;
+  // a borda de baixo do babador: quatro ondinhas
+  let d = `M${cx - half} ${top} Q${cx} ${top + 8 * k} ${cx + half} ${top} V${bot}`;
+  const n = 4;
+  for (let i = 1; i <= n; i++) d += ` A${(half / n) * 1.04} ${(half / n) * 1.04} 0 0 1 ${cx + half - (2 * half * i) / n} ${bot}`;
+  d += ' Z';
+  return (
+    <g>
+      <path d={d} fill={bib} stroke={bib} strokeWidth={2 * k} strokeLinejoin="round" />
+      <path d={`M${nx - 26 * k} ${ny - 1} Q${nx} ${ny + 12 * k} ${nx + 26 * k} ${ny - 1}`} fill="none" stroke={bib} strokeWidth={6 * k} strokeLinecap="round" />
+      <Bow x={cx} y={top + 9 * k} k={k * 0.95} c={c2} />
+      {/* alça da bolsinha (do ombro até o quadril) e a bolsinha de coração */}
+      <path d={`M${nx - 24 * k} ${ny + 1} L${cx + 22 * k} ${cy + 24 * k}`} stroke={dk(c2, 0.08)} strokeWidth={2.4 * k} strokeLinecap="round" />
+      <g transform={`translate(${cx + 24 * k} ${cy + 33 * k}) scale(${k})`}>
+        <path d="M0 10 C-16 0 -12 -12 -5 -11 C-2.4 -10.6 -0.7 -9 0 -7 C0.7 -9 2.4 -10.6 5 -11 C12 -12 16 0 0 10 Z" fill={c2} stroke={c2} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M0 4.5 C-6 0.8 -4.4 -4 -1.8 -3.7 C-0.9 -3.5 -0.3 -2.9 0 -2.2 C0.3 -2.9 0.9 -3.5 1.8 -3.7 C4.4 -4 6 0.8 0 4.5 Z" fill={WHITE} opacity="0.9" />
+      </g>
+    </g>
+  );
+}
+
 function Collar({ kind, x, y, k, c, c2, vest }: { kind: Top['collar']; x: number; y: number; k: number; c: string; c2: string; vest: boolean }) {
   const band = dk(c, 0.14);
   switch (kind) {
@@ -280,6 +597,21 @@ function Collar({ kind, x, y, k, c, c2, vest }: { kind: Top['collar']; x: number
       return <path d={`M${x - 26 * k} ${y - 1} Q${x} ${y + 12 * k} ${x + 26 * k} ${y - 1}`} fill="none" stroke={band} strokeWidth={6 * k} strokeLinecap="round" />;
     case 'alta':
       return <path d={`M${x - 28 * k} ${y - 2} Q${x} ${y + 13 * k} ${x + 28 * k} ${y - 2}`} fill="none" stroke={band} strokeWidth={10 * k} strokeLinecap="round" />;
+    case 'babado': {
+      // gola redonda larga com a beirada de ondinhas (c2, um tom clarinho da roupa)
+      const a = [x - 30 * k, y - 2] as const;
+      const b = [x, y + 22 * k] as const;
+      const e = [x + 30 * k, y - 2] as const;
+      return (
+        <g fill={c2}>
+          <path d={`M${a[0]} ${a[1]} Q${b[0]} ${b[1]} ${e[0]} ${e[1]}`} fill="none" stroke={c2} strokeWidth={11 * k} strokeLinecap="round" />
+          {Array.from({ length: 7 }, (_, i) => {
+            const [px, py] = qpt(0.1 + (i * 0.8) / 6, a, b, e);
+            return <circle key={i} cx={px} cy={py + 5 * k} r={5.4 * k} />;
+          })}
+        </g>
+      );
+    }
     case 'capuz':
       return (
         <g>
@@ -312,6 +644,7 @@ export function novaSleeve(n: ReturnType<typeof novaOf>): string | null {
   if (cl) return cl.body;
   if (!n.def.top?.sleeves) return null;
   if (n.def.top.vest) return n.c2;
+  if (n.def.bottom === 'salopete') return WHITE;
   return n.def.bottom === 'jardineira' ? n.c2 : n.c1;
 }
 
@@ -362,6 +695,28 @@ export function NovaCapuz({ n }: { n: NonNullable<ReturnType<typeof novaOf>> }) 
               <circle cx={100 + s * 17} cy="28" r="3" fill="#2B2224" />
             </g>
           ))}
+        </g>
+      );
+    case 'elefante':
+      // capuz de elefantinho: cobre o alto da cabeça, com as orelhonas abertas dos lados, os olhinhos e a
+      // tromba caindo na testa (enroladinha na ponta)
+      return (
+        <g>
+          {[-1, 1].map((s) => (
+            <g key={s} transform={`rotate(${s * 22} ${100 + s * 40} 34)`}>
+              <ellipse cx={100 + s * 44} cy="34" rx="18" ry="21" fill={c} />
+              <ellipse cx={100 + s * 46} cy="35" rx="11" ry="14" fill={mix(c, '#F6B8C8', 0.45)} />
+            </g>
+          ))}
+          <path d="M62 52 C57 8 143 8 138 52 Q100 44 62 52 Z" fill={c} />
+          <path d="M63 50 Q100 42 137 50" fill="none" stroke={dk(c, 0.1)} strokeWidth="5" strokeLinecap="round" />
+          <path d="M84 16 Q86 9 92 9 M96 13 Q99 5 105 7" fill="none" stroke={dk(c, 0.12)} strokeWidth="3" strokeLinecap="round" />
+          <circle cx="86" cy="31" r="3" fill="#2B2224" />
+          <circle cx="114" cy="31" r="3" fill="#2B2224" />
+          <circle cx="80" cy="38" r="3.4" fill="#F6A8B8" opacity="0.8" />
+          <circle cx="120" cy="38" r="3.4" fill="#F6A8B8" opacity="0.8" />
+          <path d="M100 30 Q99 44 101 52 Q103 59 109 58 Q113 57 112 52" fill="none" stroke={c} strokeWidth="10" strokeLinecap="round" />
+          <path d="M95.5 40 h9 M96 46 h9" stroke={dk(c, 0.14)} strokeWidth="1.8" strokeLinecap="round" />
         </g>
       );
     case 'antena':
@@ -415,8 +770,15 @@ export function NovaRabo({ n, pose }: { n: NonNullable<ReturnType<typeof novaOf>
 }
 
 // --------------------------------------------------------------------------- chapéus e óculos (quadro do rosto)
-export const NOVO_CHAPEU = new Set(['n-gorro', 'n-bone', 'n-balde', 'n-boina', 'n-laco', 'n-flores', 'n-festa', 'n-coroa', 'n-noel', 'n-rena']);
-export const NOVO_OCULOS = new Set(['n-redondo', 'n-coracao', 'n-estrela']);
+/** Estrelinha de cinco pontas (para os enfeites dos chapéus). */
+const starP = (x: number, y: number, r: number) =>
+  Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 ? r * 0.45 : r;
+    return `${i ? 'L' : 'M'}${(x + Math.cos(a) * rr).toFixed(1)} ${(y + Math.sin(a) * rr).toFixed(1)}`;
+  }).join(' ') + ' Z';
+export const NOVO_CHAPEU = new Set(['n-gorro', 'n-bone', 'n-balde', 'n-boina', 'n-laco', 'n-flores', 'n-festa', 'n-coroa', 'n-noel', 'n-rena', 'n-fedora', 'n-tiara', 'n-mago']);
+export const NOVO_OCULOS = new Set(['n-redondo', 'n-coracao', 'n-estrela', 'n-quadrado']);
 export const NOVO_PESCOCO = new Set(['n-cachecol', 'n-bandana', 'n-gravata', 'n-coleira', 'n-sininho']);
 
 /**
@@ -518,6 +880,46 @@ export function NovaHat({ base, c1, c2 }: { base: string; c1: string; c2: string
           <path d="M64 47 Q100 22 136 47" fill="none" stroke={c2} strokeWidth="5" strokeLinecap="round" />
         </g>
       );
+    case 'n-mago':
+      // chapéu de mago(a): aba larga encaixada no alto da cabeça (passa por cima da raiz das orelhas), cone alto
+      // que tomba de leve para o lado, faixa (c2), estrelinhas e uma lua
+      return (
+        <g>
+          <path d="M70 47 Q76 20 92 -2 Q104 -20 124 -26 Q114 -12 116 6 Q120 26 130 47 Z" fill={c1} />
+          <path d="M104 -12 Q114 -20 124 -26 Q114 -12 116 6 Q120 26 130 47 H118 Q110 20 104 -12 Z" fill={dk(c1, 0.12)} />
+          <path d="M80 30 Q84 14 94 2" stroke={WHITE} strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.35" />
+          <path d="M71 41 Q100 34 129 41 L130 47 Q100 40 70 47 Z" fill={c2} />
+          <path d="M46 53 Q52 43 100 43 Q148 43 154 53 Q150 59 100 56 Q50 59 46 53 Z" fill={dk(c1, 0.05)} />
+          <path d="M56 51 Q100 46 144 51" stroke={WHITE} strokeWidth="1.6" fill="none" opacity="0.3" />
+          <path d={starP(96, 20, 6)} fill={c2} />
+          <path d={starP(110, 0, 4)} fill={c2} />
+          <path d="M84 30 a5 5 0 1 0 5 6 a4 4 0 1 1 -5 -6 Z" fill={c2} />
+          <circle cx="124" cy="-26" r="4.4" fill={c2} />
+        </g>
+      );
+    case 'n-fedora':
+      // chapéu fedora: copa reta em cima (cantinhos arredondados), faixa (c2) e aba larga
+      return (
+        <g>
+          <path d="M70 46 L72.5 24 Q73.5 18 80 18 H120 Q126.5 18 127.5 24 L130 46 Z" fill={c1} />
+          <rect x="69.5" y="36" width="61" height="9" fill={c2} />
+          <path d="M48 52 Q54 42 100 42 Q146 42 152 52 Q148 57 100 54 Q52 57 48 52 Z" fill={dk(c1, 0.07)} />
+          <path d="M80 22 Q76 28 76 34" stroke={WHITE} strokeWidth="2.6" fill="none" strokeLinecap="round" opacity="0.35" />
+        </g>
+      );
+    case 'n-tiara':
+      // tiara: um arquinho fino com três pontas arredondadas e uma pedrinha de coração no meio
+      return (
+        <g>
+          <path d="M72 46 Q100 30 128 46" fill="none" stroke={dk(c1, 0.06)} strokeWidth="5" strokeLinecap="round" />
+          <path d="M80 42 L82 28 L90 36 L100 20 L110 36 L118 28 L120 42 Q100 34 80 42 Z" fill={c1} stroke={c1} strokeWidth="3.4" strokeLinejoin="round" />
+          {[[82, 27], [118, 27]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="3" fill={c1} />)}
+          <circle cx="100" cy="19" r="3.4" fill={c1} />
+          <path d="M100 39 C92 34 94 27 97.5 28 C98.8 28.3 99.6 29.2 100 30.3 C100.4 29.2 101.2 28.3 102.5 28 C106 27 108 34 100 39 Z" fill={c2} />
+          <circle cx="86" cy="37" r="1.8" fill={WHITE} opacity="0.8" />
+          <circle cx="114" cy="37" r="1.8" fill={WHITE} opacity="0.8" />
+        </g>
+      );
     case 'n-coroa':
       return (
         <g>
@@ -540,7 +942,6 @@ export function NovaGlasses({ base, c1, c2 }: { base: string; c1: string; c2: st
           <circle cx="75" cy="80" r="15" fill={WHITE} fillOpacity="0.18" />
           <circle cx="125" cy="80" r="15" fill={WHITE} fillOpacity="0.18" />
           <path d="M90 79 Q100 73 110 79" />
-          <path d="M60 79 L53 80 M140 79 L147 80" strokeLinecap="round" />
         </g>
       );
     case 'n-coracao': {
@@ -553,6 +954,15 @@ export function NovaGlasses({ base, c1, c2 }: { base: string; c1: string; c2: st
         </g>
       );
     }
+    case 'n-quadrado':
+      // óculos de armação grossa, lentes quadradinhas de cantos redondos
+      return (
+        <g fill="none" stroke={c1} strokeWidth="4.6">
+          <rect x="58" y="69" width="34" height="25" rx="7" fill={WHITE} fillOpacity="0.2" />
+          <rect x="108" y="69" width="34" height="25" rx="7" fill={WHITE} fillOpacity="0.2" />
+          <path d="M92 77 Q100 73 108 77" />
+        </g>
+      );
     case 'n-estrela': {
       const st = (x: number) => `M${x} 62 L${x + 5.6} 74 L${x + 19} 75 L${x + 9} 84 L${x + 12} 97 L${x} 90 L${x - 12} 97 L${x - 9} 84 L${x - 19} 75 L${x - 5.6} 74 Z`;
       return (
@@ -618,6 +1028,12 @@ export function NovaPescoco({ base, c1, c2 }: { base: string; c1: string; c2: st
   }
 }
 
+/** A peça tem miniatura própria (é da coleção nova)? */
+export function hasNovaThumb(id: string): boolean {
+  const base = itemById(id)?.base ?? '';
+  return NOVO_CHAPEU.has(base) || NOVO_OCULOS.has(base) || NOVO_PESCOCO.has(base) || !!novaOf(id);
+}
+
 /** Miniatura da peça sozinha (vitrine da loja e da Bolsa): a roupa dobradinha de frente, sem o Lumbi. */
 export function NovaThumb({ id }: { id: string }) {
   const it = itemById(id);
@@ -649,6 +1065,7 @@ export function NovaThumb({ id }: { id: string }) {
 
 /** Cor da calça/bermuda do conjunto. */
 export function pantsOf(n: NonNullable<ReturnType<typeof novaOf>>): string {
+  if (n.def.bottom === 'salopete') return n.c1;
   return n.def.bottom === 'jardineira' || n.def.matching ? n.c1 : n.def.top?.vest ? dk(n.c1, 0.05) : n.c2;
 }
 
@@ -658,13 +1075,14 @@ function GarmentFlat({ n }: { n: NonNullable<ReturnType<typeof novaOf>> }) {
   const sleeve = novaSleeve(n);
   const cl = costumeLook(n);
   const bodyD = 'M72 98 Q100 92 128 98 L138 112 Q144 150 136 186 Q100 194 64 186 Q56 150 62 112 Z';
-  const hasBottom = !!n.def.bottom && n.def.bottom !== 'saia' && !cl;
+  const hasBottom = !!n.def.bottom && !isSkirt(n.def.bottom) && !cl;
+  const skirt = skirtOf(n);
   return (
     <svg viewBox="40 84 120 112" className="block h-full w-full overflow-visible" aria-hidden="true">
       <defs>
         <clipPath id={`b${uid}`}>
           <path d={bodyD} />
-          {n.def.bottom === 'saia' && <path d="M66 150 Q100 156 134 150 L146 184 Q100 192 54 184 Z" />}
+          {skirt && <path d={skirt} />}
         </clipPath>
       </defs>
       {cl && n.def.costume && <NovaRabo n={n} pose="pe" />}
@@ -701,8 +1119,8 @@ function itemColors(id: string | null, set: Set<string>) {
   return { base, c1: it?.c1 ?? '#2B2224', c2: it?.c2 ?? WHITE };
 }
 
-/** Óculos de lado: a lente fica na frente do olho, vista quase de quina (fininha), e a haste vai para trás até a
- *  orelha. Óculos antigos não aparecem de perfil. */
+/** Óculos de lado: a lente fica na frente do olho, vista quase de quina (fininha), sem haste (ela não aparece por
+ *  cima da orelha). Óculos antigos não aparecem de perfil. */
 export function NovaGlassesSide({ id }: { id: string | null }) {
   const v = itemColors(id, NOVO_OCULOS);
   if (!v) return null;
@@ -720,6 +1138,7 @@ export function NovaGlassesSide({ id }: { id: string | null }) {
       }).join(' ');
       return <polygon key={key} points={pts} fill={c2} fillOpacity="0.85" stroke={c1} strokeWidth="2.2" strokeLinejoin="round" />;
     }
+    if (base === 'n-quadrado') return <rect key={key} x={cx - 13 * sx} y={cy - 10 * sy} width={26 * sx} height={20 * sy} rx={5 * sx} fill={WHITE} fillOpacity="0.2" stroke={c1} strokeWidth="3" />;
     return <ellipse key={key} cx={cx} cy={cy} rx={11 * sx} ry={11 * sy} fill={WHITE} fillOpacity="0.2" stroke={c1} strokeWidth="2.6" />;
   };
   return (
@@ -727,8 +1146,6 @@ export function NovaGlassesSide({ id }: { id: string | null }) {
       {/* lente de lá (atrás do focinho, quase toda escondida pela perspectiva) e a ponte por cima do nariz */}
       {lente(25, 58, 0.3, 0.86, 'la')}
       <path d="M28 55 Q35 51 43 55" stroke={c1} strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      {/* haste: da lente de cá até a orelha */}
-      <path d="M52 54 Q69 50 85 51" stroke={c1} strokeWidth="2.6" fill="none" strokeLinecap="round" />
       {lente(48, 59, 0.55, 1, 'ca')}
     </g>
   );
@@ -880,6 +1297,38 @@ export function NovaHatSide({ id }: { id: string | null }) {
           <path d="M52 14 Q72 6 92 12 L70 -36 Z" fill={c1} stroke={c1} strokeWidth="3" strokeLinejoin="round" />
           <path d="M61 -9 Q71 -12 80 -10 M56 3 Q72 -2 86 1" stroke={c2} strokeWidth="3.4" fill="none" />
           <circle cx="70" cy="-38" r="5.5" fill={c2} />
+        </g>
+      );
+    case 'n-mago':
+      // de lado: aba larga por cima da raiz da orelha e o cone tombando para trás
+      return (
+        <g>
+          <path d="M30 36 Q40 0 64 -22 Q82 -38 108 -40 Q92 -26 92 -6 Q96 16 120 32 Z" fill={c1} />
+          <path d="M84 -30 Q96 -38 108 -40 Q92 -26 92 -6 Q96 16 120 32 H106 Q86 10 84 -30 Z" fill={dk(c1, 0.12)} />
+          <path d="M29 28 Q74 18 121 24 L121 32 Q74 27 30 36 Z" fill={c2} />
+          <path d="M2 42 Q60 24 144 26 Q152 31 146 36 Q74 33 10 50 Q0 48 2 42 Z" fill={dk(c1, 0.05)} />
+          <path d={starP(58, 6, 5.5)} fill={c2} />
+          <path d={starP(76, -14, 3.6)} fill={c2} />
+          <circle cx="108" cy="-40" r="4.2" fill={c2} />
+        </g>
+      );
+    case 'n-fedora':
+      // fedora de lado: copa reta em cima, faixa e a aba larga passando por cima da raiz da orelha
+      return (
+        <g>
+          <path d="M28 36 L32 4 Q33 -2 40 -2 H108 Q115 -2 116 4 L122 32 Z" fill={c1} />
+          <path d="M27 26 Q74 16 123 22 L123 31 Q74 26 28 36 Z" fill={c2} />
+          <path d="M4 42 Q60 26 142 28 Q150 32 144 37 Q74 34 12 50 Q2 48 4 42 Z" fill={dk(c1, 0.07)} />
+        </g>
+      );
+    case 'n-tiara':
+      // tiara de lado: o arquinho em volta da cabeça e as pontinhas (a do meio, com a pedrinha, na frente)
+      return (
+        <g>
+          <path d="M40 22 Q74 6 112 14" fill="none" stroke={dk(c1, 0.06)} strokeWidth="5" strokeLinecap="round" />
+          <path d="M44 19 L46 4 L56 12 L64 -4 L74 9 L86 2 L92 14 Q70 10 44 19 Z" fill={c1} stroke={c1} strokeWidth="3.4" strokeLinejoin="round" />
+          <circle cx="64" cy="-5" r="3.2" fill={c1} />
+          <path d="M66 16 C59 12 60 6 63 6.6 C64.2 6.9 65 7.6 65.4 8.6 C65.9 7.7 66.7 7 68 6.9 C71 6.7 72.6 12.3 66 16 Z" fill={c2} />
         </g>
       );
     case 'n-coroa':

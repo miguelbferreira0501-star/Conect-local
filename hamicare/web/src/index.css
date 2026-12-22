@@ -973,3 +973,19 @@ h3 {
 @media (prefers-reduced-motion: reduce) { .pet-ear, .pet-tail, .pet-arm { animation: none; } }
 .pet-wave { animation: pet-wave 0.42s ease-in-out infinite alternate; }
 @keyframes pet-wave { from { rotate: -105deg; } to { rotate: -140deg; } }
+
+/* Parede com listrinhas suaves e rodapé (quartos ilustrados, cheios de vida) */
+.room-wall {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0 3.2cqw, transparent 3.2cqw 6.4cqw);
+}
+.room-baseboard {
+  position: absolute;
+  inset-inline: 0;
+  height: 2.6%;
+  z-index: 2;
+  box-shadow: 0 2px 0 rgba(60, 40, 80, 0.08), inset 0 -2px 0 rgba(60, 40, 80, 0.06);
+  pointer-events: none;
+}

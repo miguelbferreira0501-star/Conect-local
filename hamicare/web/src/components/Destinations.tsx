@@ -3,51 +3,13 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronRight, Lock, X } from 'lucide-react';
-import { Glyph } from './art';
 import { Seed, toast } from './ui';
 import { TrekScene, TREK_THEMES, inkOn } from './Trek';
 import { WalkLumbi } from './WalkLumbi';
-import { CARDS_GOAL, DESTINATIONS, SOUVENIR_GOAL, destById, souvenirPieces, type Destination } from '../data/destinations';
+import { DESTINATIONS, destById, type Destination } from '../data/destinations';
+import { PlanetMap, Progress } from './Planets';
 import { buyDestination, chooseDestination, destinationOwned, isPremium, trekPlaceOf, useApp } from '../lib/store';
 import { play } from '../lib/sound';
-import type { State } from '../types';
-
-function Progress({ d, s }: { d: Destination; s: State }) {
-  const cards = s.trekCards?.[d.id] ?? 0;
-  const pieces = souvenirPieces(cards);
-  return (
-    <div className="dst-prog">
-      <div>
-        <span className="dst-prog-ico">
-          <Glyph e={d.souvenir.emoji} size={30} />
-        </span>
-        <span className="dst-prog-txt">
-          <b>{d.souvenir.name}</b>
-          <span className="dst-bar is-pink">
-            <i style={{ width: `${Math.max(6, (pieces / SOUVENIR_GOAL) * 100)}%` }} />
-            <em>
-              {pieces}/{SOUVENIR_GOAL}
-            </em>
-          </span>
-        </span>
-      </div>
-      <div>
-        <span className="dst-prog-ico">
-          <Glyph e="💌" size={28} />
-        </span>
-        <span className="dst-prog-txt">
-          <b>Cartões de lembrança</b>
-          <span className="dst-bar is-blue">
-            <i style={{ width: `${Math.max(6, (Math.min(cards, CARDS_GOAL) / CARDS_GOAL) * 100)}%` }} />
-            <em>
-              {Math.min(cards, CARDS_GOAL)}/{CARDS_GOAL}
-            </em>
-          </span>
-        </span>
-      </div>
-    </div>
-  );
-}
 
 /** Lista dos destinos: os que a pessoa tem (para escolher) e os bloqueados (para comprar). */
 export function DestinationSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -175,7 +137,7 @@ export function TrekGo({ open, onClose, onGo }: { open: boolean; onClose: () => 
       <button className="tgo-go" onClick={onGo}>
         Ir
       </button>
-      <DestinationSheet open={pick} onClose={() => setPick(false)} />
+      <PlanetMap open={pick} onClose={() => setPick(false)} />
     </div>,
     document.body,
   );

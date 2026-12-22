@@ -1,13 +1,15 @@
 // A Loja: a rua das lojinhas (portas grandes coloridas) e a loja em tela cheia, como um cantinho próprio:
 // o Lumbi vendedor no alto, fundo marrom, quadradinhos só com o desenho e o preço (o nome aparece ao tocar)
 // e abas da loja embaixo (Vendinha, Roupas, Casa, Comida e Baús).
-import { StillPet } from '../components/StillPet';
+import { Alive } from '../components/LivePet';
+import { PieceArt, StillPet } from '../components/StillPet';
 import type { Outfit } from '../types';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronLeft, ChevronRight, Crown, Gift, Heart, Lock } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Crown, Gift, Heart, Lock, RefreshCw } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { Room } from '../components/Room';
+import { RoomPreview } from '../components/RoomPreview';
 import { ItemIcon } from '../components/ItemIcon';
 import { PlaceFurniture } from '../components/PlaceFurniture';
 import { Glyph } from '../components/art';
@@ -16,10 +18,13 @@ import { SHOP_COLORS, SHOPS, ShopFront, ShopIcon, type ShopId } from '../compone
 import { PLUS_COUNTS } from '../components/PlusCard';
 import { KIT_PLACE } from '../components/room/kit';
 import { PAINT_PLACE } from '../components/art/moveis';
+import { STYLES, stylePrice } from '../data/items';
 import { ITEMS, KIND_LABEL, LOOKS, SEASONS, WEARABLE_KINDS, currentSeason, inSeason, itemById, retired, type Item, type ItemKind } from '../data/items';
 import { periodOf } from '../data/lines';
 import { levelOf } from '../logic/progress';
 import { hashStr, mulberry32 } from '../lib/util';
+import { applySet, buyStyle, currentSet, owned, spinShop, spinsToday } from '../lib/store';
+import { SPIN_MAX, spinPrice } from '../shared/game';
 import { buy, buyLook, canBuy, claimDailyGift, isPremium, lookPrice, todayKey, toggleWish, useApp, wear as wearItem } from '../lib/store';
 import { play } from '../lib/sound';
 import { ChestShopView } from './Chests';
@@ -32,6 +37,28 @@ const AISLES: Record<'roupas' | 'casa' | 'comida', ItemKind[]> = {
   comida: ['comida'],
 };
 const forSale = () => ITEMS.filter((i) => !i.souvenir && !i.chestOnly && inSeason(i) && i.price > 0);
+/** As cores do mesmo modelo de roupa (mesmo desenho, cores diferentes), na ordem da loja. */
+export function variantsOf(item: Item): Item[] {
+  if (!item.base || !WEARABLE_KINDS.includes(item.kind)) return [item];
+  const all = ITEMS.filter((i) => i.base === item.base && i.kind === item.kind && !i.souvenir && !i.chestOnly && inSeason(i) && i.price > 0);
+  return all.length ? all : [item];
+}
+/** Uma vitrine por modelo: cada roupa aparece uma vez só (as cores ficam lá dentro, na hora de escolher). */
+function oneOfEach(items: Item[]): { item: Item; colors: Item[] }[] {
+  const seen = new Map<string, { item: Item; colors: Item[] }>();
+  const out: { item: Item; colors: Item[] }[] = [];
+  for (const it of items) {
+    const key = it.base && WEARABLE_KINDS.includes(it.kind) ? `${it.kind}:${it.base}` : it.id;
+    const g = seen.get(key);
+    if (g) g.colors.push(it);
+    else {
+      const ng = { item: it, colors: [it] };
+      seen.set(key, ng);
+      out.push(ng);
+    }
+  }
+  return out;
+}
 
 // ---------- A rua das lojinhas ----------
 
@@ -63,7 +90,7 @@ export function ShopHub({ onPlus, onGift }: { onPlus: () => void; onGift: (itemI
               </span>
               {badge > 0 && <span className="shop-door-badge">{id === 'baus' ? badge : '!'}</span>}
               <span className="shop-door-art" aria-hidden="true">
-                <Hamster growth={1} fur={s.pet.fur} outfit={SHOPS[id].outfit} size={id === 'vendinha' ? 120 : 84} idle={false} mood="feliz" />
+                <Alive><Hamster growth={1} fur={s.pet.fur} outfit={SHOPS[id].outfit} size={id === 'vendinha' ? 120 : 84} mood="feliz" /></Alive>
               </span>
             </button>
           );
@@ -109,7 +136,7 @@ function ShopMode({ shop, onShop, onClose, onPlus, onGift }: { shop: ShopId; onS
         </div>
         <div className="sm-body">
           {!kids && !isPremium(s) && <PlusBanner onPlus={onPlus} />}
-          {shop === 'vendinha' && <VendinhaBody onTry={openTry} kids={kids} />}
+          {shop === 'vendinha' && <VendinhaBody onTry={openTry} kids={kids} onPlus={onPlus} />}
           {/* as coleções temáticas e as casas prontas eram da coleção antiga de móveis: saíram junto com ela */}
           {(shop === 'roupas' || shop === 'casa' || shop === 'comida') && <AisleBody key={shop} kinds={AISLES[shop]} looks={shop === 'roupas'} onTry={openTry} onPlus={onPlus} />}
           {shop === 'baus' && (
@@ -145,7 +172,7 @@ function PlusBanner({ onPlus }: { onPlus: () => void }) {
         <small>{PLUS_COUNTS.items} itens lindos só para o {s.pet.name || 'Lumbi'}</small>
       </span>
       <span className="sm-plus-art" aria-hidden="true">
-        <Hamster growth={1} fur={s.pet.fur} outfit={{ chapeu: 'coroa-rei', oculos: null, roupa: null, acessorio: null, efeito: null }} size={74} idle={false} mood="animado" />
+        <Alive><Hamster growth={1} fur={s.pet.fur} outfit={{ chapeu: 'coroa-rei', oculos: null, roupa: null, acessorio: null, efeito: null }} size={74} mood="feliz" /></Alive>
       </span>
       <span className="sm-plus-go" aria-hidden="true">
         <ChevronRight size={18} />
@@ -164,7 +191,7 @@ function Title({ children, side }: { children: React.ReactNode; side?: React.Rea
 }
 
 /** Quadradinho de um item: só o desenho e o preço. */
-function ShopTile({ item, onTry }: { item: Item; onTry: (item: Item, list?: Item[]) => void }) {
+function ShopTile({ item, onTry, colors }: { item: Item; onTry: (item: Item, list?: Item[]) => void; colors?: Item[] }) {
   const s = useApp();
   const res = canBuy(s, item.id);
   const wished = s.wishlist.includes(item.id);
@@ -185,8 +212,15 @@ function ShopTile({ item, onTry }: { item: Item; onTry: (item: Item, list?: Item
           </span>
         )}
         {count > 0 && <span className="sm-badge sm-badge-count" aria-hidden="true">x{count}</span>}
-        <span className={`sm-art ${item.kind === 'chapeu' || item.kind === 'oculos' ? 'is-head' : item.kind === 'roupa' ? 'is-body' : ''}`} aria-hidden="true">
-          {wear ? <StillPet fur={s.pet.fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [item.kind]: item.id }} size={86} /> : <ItemIcon item={item} size={item.svg ? 44 : 36} />}
+        {colors && colors.length > 1 && (
+          <span className="sm-dots" aria-hidden="true">
+            {colors.slice(0, 6).map((c) => (
+              <i key={c.id} style={{ background: c.c1 === '#FFFFFF' && c.c2 ? c.c2 : c.c1 }} />
+            ))}
+          </span>
+        )}
+        <span className={`sm-art ${wear ? 'is-piece' : ''}`} aria-hidden="true">
+          {wear ? <PieceArt fur={s.pet.fur} kind={item.kind} id={item.id} size={78} /> : <ItemIcon item={item} size={item.svg ? 44 : 36} />}
         </span>
         <span className="sm-price" aria-hidden="true">
           {res === 'ja-tem' ? (
@@ -206,12 +240,14 @@ function ShopTile({ item, onTry }: { item: Item; onTry: (item: Item, list?: Item
   );
 }
 
-function TileGrid({ items, onTry }: { items: Item[]; onTry: (item: Item, list?: Item[]) => void }) {
+function TileGrid({ items, onTry }: { items: Item[]; onTry: (item: Item, list?: Item[]) => void; group?: boolean }) {
+  // roupas: um quadradinho por modelo; tocando, aparecem todas as cores daquela peça para escolher
   return (
     <ul className="sm-grid">
-      {items.map((item) => (
-        <ShopTile key={item.id} item={item} onTry={(it) => onTry(it, items)} />
-      ))}
+      {oneOfEach(items).map(({ item, colors }) => {
+        const all = WEARABLE_KINDS.includes(item.kind) ? variantsOf(item) : colors;
+        return <ShopTile key={item.id} item={item} colors={all} onTry={(it) => onTry(it, all.length > 1 ? all : WEARABLE_KINDS.includes(it.kind) ? [it] : items)} />;
+      })}
     </ul>
   );
 }
@@ -222,10 +258,26 @@ function shelf(items: Item[], s: ReturnType<typeof useApp>) {
   return [...items].sort((a, b) => rank(a) - rank(b) || a.price - b.price);
 }
 
-function VendinhaBody({ onTry, kids }: { onTry: (item: Item, list?: Item[]) => void; kids: boolean }) {
+function VendinhaBody({ onTry, kids, onPlus }: { onTry: (item: Item, list?: Item[]) => void; kids: boolean; onPlus: () => void }) {
   const s = useApp();
   const today = todayKey();
-  const daily = dailyCollection(today).filter((i) => !kids || !i.plus);
+  const spins = spinsToday(s);
+  const daily = dailyCollection(today, spins).filter((i) => !kids || !i.plus);
+  const room = roomOfDay(today, spins, kids);
+  const [rolling, setRolling] = useState(false);
+  const cost = spinPrice(spins);
+  const spin = () => {
+    if (rolling) return;
+    if (spins >= SPIN_MAX) return toast('A vitrine já girou bastante hoje. Amanhã tem mais!');
+    if (s.coins < cost) return toast(`Faltam lumis: este giro custa ${cost}.`);
+    setRolling(true);
+    play('magia');
+    window.setTimeout(() => {
+      const r = spinShop();
+      if (r === 'ok') play('pronto');
+      setRolling(false);
+    }, 650);
+  };
   const giftReady = s.lastGift !== today;
   const season = currentSeason();
   const wishes = forSale().filter((i) => s.wishlist.includes(i.id));
@@ -235,7 +287,24 @@ function VendinhaBody({ onTry, kids }: { onTry: (item: Item, list?: Item[]) => v
   return (
     <>
       <Title side={<span className="sm-chip">Renova em {Math.floor(mins / 60)}h{String(mins % 60).padStart(2, '0')}</span>}>Coleção do dia</Title>
-      <TileGrid items={daily} onTry={onTry} />
+      <button className={`sm-spin ${rolling ? 'is-rolling' : ''}`} onClick={spin} disabled={spins >= SPIN_MAX} aria-label={cost ? `Girar a vitrine por ${cost} lumis` : 'Girar a vitrine de graça'}>
+        <span className="sm-spin-wheel" aria-hidden="true">
+          <RefreshCw size={22} strokeWidth={2.6} />
+        </span>
+        <span className="min-w-0 flex-1 text-left">
+          <b>Girar a vitrine</b>
+          <small>{spins >= SPIN_MAX ? 'Volte amanhã para girar de novo' : 'Roupas, móveis e quarto novos'}</small>
+        </span>
+        <span className={`sm-spin-cost ${cost ? '' : 'is-free'}`}>{spins >= SPIN_MAX ? '—' : cost ? <><Seed size={17} /> {cost}</> : 'Grátis'}</span>
+      </button>
+      <div key={spins} className={`sm-roll ${rolling ? 'is-out' : ''}`}>
+        <TileGrid items={daily} onTry={onTry} />
+        {room && (
+          <ul className="rs-list sm-room-day">
+            <RoomSetCard st={room} onPlus={onPlus} />
+          </ul>
+        )}
+      </div>
       <button
         className={`sm-gift ${giftReady ? '' : 'is-done'}`}
         disabled={!giftReady}
@@ -276,31 +345,97 @@ function VendinhaBody({ onTry, kids }: { onTry: (item: Item, list?: Item[]) => v
 function AisleBody({ kinds, looks, onTry, onPlus }: { kinds: ItemKind[]; looks?: boolean; onTry: (item: Item, list?: Item[]) => void; onPlus: () => void }) {
   const s = useApp();
   const kids = s.profile.ageGroup === 'ate12';
-  const [kind, setKind] = useState<ItemKind | 'looks' | 'identidade'>(looks ? 'looks' : kinds[0]);
+  const rooms = kinds.includes('movel');
+  const [kind, setKind] = useState<ItemKind | 'looks' | 'identidade' | 'quartos'>(looks ? 'looks' : rooms ? 'quartos' : kinds[0]);
   // Para menores de 13 anos, nada do Plus aparece nas prateleiras.
   const items = useMemo(
-    () => (kind === 'looks' ? [] : shelf(forSale().filter((i) => (kind === 'identidade' ? i.tag === 'identidade' : i.kind === kind) && !(kids && i.plus)), s)),
+    () => (kind === 'looks' || kind === 'quartos' ? [] : shelf(forSale().filter((i) => (kind === 'identidade' ? i.tag === 'identidade' : i.kind === kind) && !(kids && i.plus)), s)),
     [kind, s, kids],
   );
   // Roupas: a prateleira "Sou assim" junta os itens de identidade (bandeiras, cordões, bomba de insulina, cadeira de rodas…).
   const wear = kinds.includes('acessorio');
-  const chips: (ItemKind | 'looks' | 'identidade')[] = [...(looks ? (['looks'] as const) : []), ...kinds, ...(wear ? (['identidade'] as const) : [])];
+  const chips: (ItemKind | 'looks' | 'identidade' | 'quartos')[] = [...(looks ? (['looks'] as const) : []), ...(rooms ? (['quartos'] as const) : []), ...kinds, ...(wear ? (['identidade'] as const) : [])];
   return (
     <>
       {chips.length > 1 && (
         <div className="sm-chips" role="tablist" aria-label="Prateleiras">
           {chips.map((k) => (
             <button key={k} role="tab" aria-selected={kind === k} className={`sm-chip-btn ${kind === k ? 'is-on' : ''}`} onClick={() => setKind(k)}>
-              {k === 'looks' ? 'Looks' : k === 'identidade' ? 'Sou assim' : KIND_LABEL[k]}
+              {k === 'looks' ? 'Looks' : k === 'quartos' ? 'Quartos' : k === 'identidade' ? 'Sou assim' : KIND_LABEL[k]}
             </button>
           ))}
         </div>
       )}
-      {kind === 'looks' ? <LookTiles onPlus={onPlus} /> : <TileGrid items={items} onTry={onTry} />}
+      {kind === 'looks' ? <LookTiles onPlus={onPlus} /> : kind === 'quartos' ? <RoomSets onPlus={onPlus} /> : <TileGrid items={items} onTry={onTry} group={wear} />}
     </>
   );
 }
 
+/** Quartos prontos da coleção nova: parede, piso e móveis já arrumados (compra tudo com desconto e monta na casa). */
+const ROOM_SETS = STYLES.filter((st) => !st.base && st.items.every((it) => /^[nc]-/.test(it.itemId))).sort((a, b) => +!!b.plus - +!!a.plus);
+function RoomSets({ onPlus }: { onPlus: () => void }) {
+  const s = useApp();
+  const kids = s.profile.ageGroup === 'ate12';
+  return (
+    <ul className="rs-list">
+      {ROOM_SETS.filter((st) => !(kids && st.plus)).map((st) => (
+        <RoomSetCard key={st.id} st={st} onPlus={onPlus} />
+      ))}
+    </ul>
+  );
+}
+
+/** Um quarto completo à venda: a cena desenhada, o nome e o botão (montar, comprar ou Plus). */
+function RoomSetCard({ st, onPlus }: { st: (typeof ROOM_SETS)[number]; onPlus: () => void }) {
+  const s = useApp();
+  const price = stylePrice(st, (id) => owned(s, id));
+  const locked = !!st.plus && !isPremium(s);
+  const mine = price === 0;
+  const on = currentSet(s) === st.id;
+  return (
+    <li className={`rs-card ${st.plus ? 'is-plus' : ''}`} style={{ ['--rs-tone' as string]: st.tone ?? '#FBEFE3' }}>
+      <RoomPreview st={st} />
+      {st.plus && (
+        <span className="rs-plus">
+          <Crown size={13} /> Lumbi+
+        </span>
+      )}
+      <div className="rs-foot">
+        <span className="min-w-0">
+          <b>{st.name}</b>
+          <small>
+            {st.items.length} peças, parede e piso{st.outfit ? ' + roupinha' : ''}
+          </small>
+        </span>
+        {on ? (
+          <span className="rs-btn is-on">
+            <Check size={16} strokeWidth={3} /> Na casa
+          </span>
+        ) : mine ? (
+          <button className="rs-btn" onClick={() => applySet(st.id) && (play('colocar'), toast(`${st.name} montado!`))}>
+            Montar
+          </button>
+        ) : locked ? (
+          <button className="rs-btn is-plus" onClick={onPlus}>
+            <Crown size={15} /> Plus
+          </button>
+        ) : (
+          <button
+            className="rs-btn"
+            disabled={s.coins < price}
+            onClick={() => {
+              const r = buyStyle(st.id);
+              if (r === 'ok') play('compra');
+              toast(r === 'ok' ? `${st.name} montado na casa!` : r === 'sem-sementes' ? 'Faltam lumis para esse quarto.' : 'Esse quarto é do Lumbi+.');
+            }}
+          >
+            <Seed size={18} /> {price}
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}
 /** Looks prontos: o Lumbi vestido e o preço do conjunto (o nome do look aparece para leitores de tela). */
 export function LookTiles({ onPlus }: { onPlus: () => void }) {
   const s = useApp();
@@ -326,7 +461,7 @@ export function LookTiles({ onPlus }: { onPlus: () => void }) {
                 </span>
               )}
               <span className="sm-art" aria-hidden="true">
-                <StillPet fur={s.pet.fur} outfit={outfit} size={118} />
+                <StillPet fur={s.pet.fur} outfit={outfit} size={104} ghost />
               </span>
               <span className="sm-price" aria-hidden="true">
                 {all ? (
@@ -408,6 +543,8 @@ export function TryOn({ item, list, onPick, onClose, onPlus, onGift }: { item: I
   if (['movel', 'decor', 'brinquedo'].includes(item.kind) && !['pisca', 'bandeirinhas'].includes(item.id)) return <PlaceFurniture item={item} onPick={onPick} onClose={onClose} onPlus={onPlus} />;
   const res = canBuy(s, item.id);
   const wear = WEARABLE_KINDS.includes(item.kind);
+  // Ateliê: a roupa no Lumbi e, embaixo, todas as cores e opções daquela peça
+  if (wear) return <ColorRoom item={item} list={list.length > 1 ? list : variantsOf(item)} onPick={onPick} onClose={onClose} onPlus={onPlus} onGift={onGift} />;
   const outfit = wear ? { ...s.pet.outfit, [item.kind]: item.id } : s.pet.outfit;
   const home = !wear && ['movel', 'decor', 'brinquedo', 'parede', 'piso'].includes(item.kind);
   const preview = home ? previewHouse(s.house, item) : null;
@@ -427,7 +564,7 @@ export function TryOn({ item, list, onPick, onClose, onPlus, onGift }: { item: I
         {preview ? (
           <div className="fit-room">
             <Room house={preview} period={periodOf()} height={300}>
-              <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="animado" size={120} label={s.pet.name} />
+              <Alive><Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={120} label={s.pet.name} /></Alive>
             </Room>
           </div>
         ) : wear ? (
@@ -482,8 +619,8 @@ export function TryOn({ item, list, onPick, onClose, onPlus, onGift }: { item: I
             const r = canBuy(s, it.id);
             return (
               <button key={it.id} className={`fit-pick ${it.id === item.id ? 'is-on' : ''}`} onClick={() => (play('vestir'), onPick(it))} aria-label={it.name} data-sound="none">
-                <span className={`sm-art ${it.kind === 'chapeu' || it.kind === 'oculos' ? 'is-head' : ''}`}>
-                  {WEARABLE_KINDS.includes(it.kind) ? <StillPet fur={s.pet.fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [it.kind]: it.id }} size={70} /> : <ItemIcon item={it} size={30} />}
+                <span className={`sm-art ${WEARABLE_KINDS.includes(it.kind) ? 'is-piece' : ''}`}>
+                  {WEARABLE_KINDS.includes(it.kind) ? <PieceArt fur={s.pet.fur} kind={it.kind} id={it.id} size={54} /> : <ItemIcon item={it} size={30} />}
                 </span>
                 {r === 'plus' && <span className="fit-pick-tag">PLUS</span>}
                 {r === 'ja-tem' && <span className="fit-pick-tag is-own">✓</span>}
@@ -496,13 +633,105 @@ export function TryOn({ item, list, onPick, onClose, onPlus, onGift }: { item: I
   );
 }
 
+/**
+ * Provador de roupa: o Lumbi vestindo a peça num tapetinho redondo e, embaixo, a folha creme com as cores do
+ * mesmo modelo ("escolha a cor que você mais gosta"), o botão de comprar e as miniaturas de cada cor.
+ */
+function ColorRoom({ item, list, onPick, onClose, onPlus, onGift }: { item: Item; list: Item[]; onPick: (item: Item) => void; onClose: () => void; onPlus: () => void; onGift?: (itemId: string) => void }) {
+  const s = useApp();
+  const res = canBuy(s, item.id);
+  const outfit = { ...s.pet.outfit, [item.kind]: item.id } as Outfit;
+  const kids = s.profile.ageGroup === 'ate12';
+  const wished = s.wishlist.includes(item.id);
+  const wearing = s.pet.outfit[item.kind as WearSlot] === item.id;
+  const many = list.length > 1;
+  return (
+    <div className="fitting fit-cz" role="dialog" aria-modal="true" aria-label={item.name}>
+      <div className="cz-stage">
+        <div className="fit-top cz-top">
+          <button className="sm-back !static" onClick={onClose} aria-label="Voltar">
+            <ChevronLeft size={24} />
+          </button>
+          <span className="cz-right">
+            <button className={`fit-wish ${wished ? 'is-on' : ''}`} onClick={() => toggleWish(item.id)} aria-label={wished ? 'Tirar dos desejos' : 'Guardar nos desejos'} aria-pressed={wished}>
+              <Heart size={18} />
+            </button>
+            <Coins value={s.coins} />
+          </span>
+        </div>
+        <div className="cz-floor" aria-hidden="true" />
+        <span className="cz-rug" aria-hidden="true" />
+        <div key={item.id} className="cz-pet">
+          <span className="fit-float">
+            <StillPet fur={s.pet.fur} outfit={outfit} mood="feliz" size={176} label={`${s.pet.name} com ${item.name}`} />
+          </span>
+        </div>
+      </div>
+      <div className="cz-sheet">
+        <p className="cz-title">{many ? 'Escolha a cor que você mais gosta!' : item.name}</p>
+        {many && <p className="cz-sub">{item.name}</p>}
+        {res === 'ja-tem' ? (
+          <button className="cz-buy" disabled={wearing} onClick={() => (wearItem(item.id), toast('Vestido!'))}>
+            <Check size={18} strokeWidth={3} /> {wearing ? 'Vestindo' : 'Vestir agora'}
+          </button>
+        ) : res === 'plus' ? (
+          <button className="cz-buy is-plus" onClick={kids ? undefined : onPlus} disabled={kids}>
+            <Crown size={18} /> {kids ? 'Exclusivo do Lumbi+' : 'Liberar com o Plus'}
+          </button>
+        ) : res === 'nivel' ? (
+          <span className="cz-buy is-off">
+            <Lock size={16} /> Libera no nível {item.level}
+          </span>
+        ) : (
+          <button className="cz-buy" disabled={res === 'sem-sementes'} onClick={() => buy(item.id) === 'ok' && toast('É seu! Já tá vestindo')}>
+            <Seed size={22} /> {item.price}
+          </button>
+        )}
+        {res === 'sem-sementes' && <p className="cz-note">Faltam {item.price - s.coins} lumis</p>}
+        {many && (
+          <div className="cz-grid" role="radiogroup" aria-label="Cores">
+            {list.map((it) => {
+              const r = canBuy(s, it.id);
+              return (
+                <button key={it.id} role="radio" aria-checked={it.id === item.id} className={`cz-pick ${it.id === item.id ? 'is-on' : ''}`} onClick={() => (play('vestir'), onPick(it))} aria-label={it.name} data-sound="none">
+                  <span className="cz-thumb">
+                    <PieceArt fur={s.pet.fur} kind={it.kind} id={it.id} size={56} />
+                  </span>
+                  {r === 'ja-tem' && (
+                    <span className="cz-own" aria-hidden="true">
+                      <Check size={12} strokeWidth={3.4} />
+                    </span>
+                  )}
+                  {r === 'plus' && <span className="cz-tag">PLUS</span>}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {onGift && res !== 'plus' && !kids && (
+          <button className="cz-link" onClick={() => (onClose(), onGift(item.id))}>
+            <Gift size={14} /> Presentear um amigo
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** Seis destaques que mudam todo dia (um deles do Lumbi+, quando houver). */
-function dailyCollection(today: string): Item[] {
-  const rnd = mulberry32(hashStr(`colecao:${today}`));
+function dailyCollection(today: string, spin = 0): Item[] {
+  const rnd = mulberry32(hashStr(spin ? `colecao:${today}:${spin}` : `colecao:${today}`));
   const pool = ITEMS.filter((i) => !i.souvenir && !i.chestOnly && i.price > 0 && inSeason(i) && i.kind !== 'comida' && i.kind !== 'parede' && i.kind !== 'piso');
   const free = pool.filter((i) => !i.plus).sort(() => rnd() - 0.5);
   const plus = pool.filter((i) => i.plus).sort(() => rnd() - 0.5);
   return [...free.slice(0, plus.length ? 5 : 6), ...plus.slice(0, 1)];
+}
+
+/** O quarto completo da vitrine: muda a cada giro. */
+function roomOfDay(today: string, spin: number, kids: boolean) {
+  const pool = ROOM_SETS.filter((st) => !(kids && st.plus));
+  if (!pool.length) return null;
+  return pool[hashStr(`quarto:${today}:${spin}`) % pool.length];
 }
 
 /** A casa da pessoa com a peça escolhida (parede e piso trocam; móvel entra num cantinho livre). */
@@ -548,7 +777,7 @@ export function PlusShowcase({ onTry, onAll }: { onTry: (item: Item, list?: Item
               <button className="plus-tile" onClick={() => onTry(item)} aria-label={`${wear ? 'Provar' : 'Ver na casa'}: ${item.name}`}>
                 <span className="plus-tile-art">
                   {wear ? (
-                    <StillPet fur={s.pet.fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [item.kind]: item.id }} size={92} label={item.name} />
+                    <PieceArt fur={s.pet.fur} kind={item.kind} id={item.id} size={76} label={item.name} />
                   ) : (
                     <ItemIcon item={item} size={44} />
                   )}

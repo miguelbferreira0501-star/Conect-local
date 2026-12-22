@@ -157,6 +157,11 @@ export interface Profile {
   feeling: Mood;
   /** Áreas da vida escolhidas no começo: saude, estudo, casa, calma. */
   lifeAreas?: ('calma' | 'agua' | 'estudo' | 'movimento' | 'carinho' | 'sono' | 'alegria' | 'higiene' | 'casa' | 'saude')[];
+  /** Respostas do plano de hábitos do começo. */
+  challenges?: string[];
+  sleep?: string;
+  routine?: string;
+  bestTime?: string;
 }
 
 export interface HouseItem {
@@ -168,12 +173,16 @@ export interface HouseItem {
   z: number;
   /** Virado para o outro lado (espelhado). */
   flip?: boolean;
+  /** Luminária apagada. */
+  off?: boolean;
 }
 
 export interface House {
   wallpaper: string;
   floor: string;
   items: HouseItem[];
+  /** Luz do teto do cômodo apagada. */
+  lightOff?: boolean;
 }
 
 export interface Adventure {
@@ -329,6 +338,8 @@ export interface State {
   themeV?: number;
   /** Casa inicial com o chão de cor viva (uma vez). */
   roomV?: number;
+  /** Móveis antigos já tirados das casas e da Bolsa (1). */
+  furnV?: number;
   /** Lista de missões já completada até o mínimo do plano (migração única). */
   missionsV?: number;
   /** Alimentos que a pessoa criou (para adicionar de novo rapidinho). */
@@ -336,6 +347,8 @@ export interface State {
   /** Referência diária de calorias escolhida pela pessoa (opcional). */
   mealRef?: number | null;
   lastGift: string | null;
+  /** Giros da Vendinha no dia (0 = a coleção do dia ainda não girou). */
+  shopSpin?: { day: string; n: number };
   /** Economia do jogo (níveis, carteira, baús). */
   game: GameState;
   /** Arena onde o Lumbi mora (a casa principal). */

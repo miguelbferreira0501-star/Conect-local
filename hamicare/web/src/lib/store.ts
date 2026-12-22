@@ -3,10 +3,11 @@ import type { CopaPrize } from '../shared/copa';
 import { careDays, growthOf } from '../logic/growth';
 import { useSyncExternalStore } from 'react';
 import { AREA_GOAL, AREA_PLAN, areaOf, isWeightArea, type Area } from '../logic/areas';
+import { habitPlan, type BestTime, type Challenge, type RoutineAns, type SleepAns } from '../logic/habitPlan';
 import type { AgeGroup, Battery, BodyStart, CareId, Category, DayLog, DayPart, PetGender, Direction, Freq, GoalId, Incentive, Journey, MealEntry, Mood, Outfit, PetMood, Photo, QuestPlan, State, Task, TraitId, WearSlot } from '../types';
 import { LIBRARY, LIFE_AREAS, libById, rewardFor, type LifeArea } from '../data/tasks';
 import { destById } from '../data/destinations';
-import { ITEMS, LOOKS, RECIPES, STYLES, WEARABLE_KINDS, itemById, REMOVED_WEAR, stylePrice, styleIds } from '../data/items';
+import { ITEMS, LOOKS, RECIPES, STYLES, WEARABLE_KINDS, itemById, REMOVED_WEAR, isOldFurniture, stylePrice, styleIds } from '../data/items';
 import { PLACES, placeById } from '../data/world';
 import { FACTS } from '../data/lines';
 import { FURS } from '../data/fur';
@@ -19,7 +20,7 @@ import {
 } from '../logic/evolution';
 import { HAMMER_MAX, repairPlan, streakOf, type RepairPlan } from '../logic/streak';
 import { activeQuests, claimKey, levelOf, newAchievements, periodStart, questProgress, QUESTS } from '../logic/progress';
-import { addUsage, arenaItemsOf, arenaOf, baseGrant, canCraft, capGrant, chestPool, collectionProgress, emptyPity, emptyUsage, FRIEND_LADDER, HAMMER_PRICE, JOGO, PLUS_GAMES, PLUS_WEEKLY, gameCoins, type GameId, SEASON_PLUS, TREK, levelUps, migrateXp, openChest, reflectionCoins, xpAt, type ChestId, type DayUsage, type Pity, type QuickId, type Rarity, type Source } from '../shared/game';
+import { addUsage, arenaItemsOf, arenaOf, baseGrant, canCraft, capGrant, chestPool, collectionProgress, emptyPity, emptyUsage, FRIEND_LADDER, HAMMER_PRICE, JOGO, SPIN_MAX, spinPrice, PLUS_GAMES, PLUS_WEEKLY, gameCoins, type GameId, SEASON_PLUS, TREK, levelUps, migrateXp, openChest, reflectionCoins, xpAt, type ChestId, type DayUsage, type Pity, type QuickId, type Rarity, type Source } from '../shared/game';
 import { arenaHouse, isWheel, MOON_ITEMS, MOON_N, MOON_PRICE, upgradeHouse } from '../data/arenas';
 import { companionById, eggWarmth, HATCH_DAYS, withEggs } from '../data/companions';
 import { KIT_PLACE } from '../components/room/kit';
@@ -175,6 +176,9 @@ function upgradeHouses(input: State): State {
 /** Itens que saíram do jogo. */
 const REMOVED_ITEMS = new Set(['caminha']);
 
+/** Distância mínima da porta até a quina da parede (em % da largura do cômodo). */
+const DOOR_MIN = 16;
+
 function normalizeRest(s: State, raw: State): State {
   // Só a área de hábitos saudáveis por enquanto: quem estava numa área de peso ou calma passa para hábitos (o Lumbi para de mudar de peso).
   if (s.profile.goal !== 'habitos') {
@@ -197,6 +201,8 @@ function normalizeRest(s: State, raw: State): State {
   if (s.tasks.some((t) => FOOD_TASKS.includes(t.id))) s.tasks = s.tasks.filter((t) => !FOOD_TASKS.includes(t.id));
   // A garrafa de água ganhou desenho de garrafa (antes era um copo de refrigerante).
   if (s.tasks.some((t) => t.id === 'garrafa' && t.emoji === '🥤')) s.tasks = s.tasks.map((t) => (t.id === 'garrafa' && t.emoji === '🥤' ? { ...t, emoji: '🚰' } : t));
+  // "Dar um sorriso" ficou mais curtinho.
+  if (s.tasks.some((t) => t.id === 'sorrir' && t.title === 'Dar um sorriso pra mim no espelho')) s.tasks = s.tasks.map((t) => (t.id === 'sorrir' && t.title === 'Dar um sorriso pra mim no espelho' ? { ...t, title: 'Dar um sorriso' } : t));
   // Uma vez: listas que ficaram curtas ganham hábitos do plano até ter pelo menos 7 missões.
   if (!raw.missionsV && s.onboarded && s.tasks.length < PLAN_MIN) {
     const have = new Set(s.tasks.map((t) => t.id));
@@ -221,6 +227,28 @@ function normalizeRest(s: State, raw: State): State {
   if (Object.values(s.pet.outfit).some((v) => gone(v as string))) s.pet = { ...s.pet, outfit: clean(s.pet.outfit) };
   if (s.myLooks?.some((l) => Object.values(l.outfit).some((v) => gone(v as string)))) s.myLooks = s.myLooks.map((l) => ({ ...l, outfit: clean(l.outfit) }));
   if (Object.keys(s.inventory).some(gone)) s.inventory = Object.fromEntries(Object.entries(s.inventory).filter(([k]) => !gone(k)));
+  // Porta colada na quina da parede parecia atravessar a parede: fica um pouco mais para dentro.
+  const doorIn = (h: State['house']) => (h.items.some((i) => i.itemId.startsWith('c-porta') && (i.x < DOOR_MIN || i.x > 100 - DOOR_MIN)) ? { ...h, items: h.items.map((i) => (i.itemId.startsWith('c-porta') ? { ...i, x: Math.min(100 - DOOR_MIN, Math.max(DOOR_MIN, i.x)) } : i)) } : h);
+  if (doorIn(s.house) !== s.house) s = { ...s, house: doorIn(s.house) };
+  if (s.houses && Object.values(s.houses).some((h) => doorIn(h) !== h)) s = { ...s, houses: Object.fromEntries(Object.entries(s.houses).map(([n, h]) => [n, doorIn(h)])) };
+  // Móveis de antes da coleção nova saíram do jogo: somem das casas e da Bolsa. Casa que ficou quase vazia ganha os
+  // móveis novos da sua arena (uma vez só; depois a pessoa arruma como quiser).
+  const stripOld = (h: State['house'], n: number): { h: State['house']; refilled: boolean } => {
+    if (!h.items.some((i) => isOldFurniture(i.itemId))) return { h, refilled: false };
+    const items = h.items.filter((i) => !isOldFurniture(i.itemId));
+    if (items.length >= 3 || s.furnV) return { h: { ...h, items }, refilled: false };
+    return { h: { ...h, items: arenaHouse(n).items }, refilled: true };
+  };
+  {
+    const r = stripOld(s.house, s.homeArena ?? 1);
+    if (r.h !== s.house) s = r.refilled ? withHouseFurniture({ ...s, house: r.h }, r.h) : { ...s, house: r.h };
+  }
+  for (const [n, h] of Object.entries(s.houses ?? {})) {
+    const r = stripOld(h, Number(n));
+    if (r.h !== h) s = r.refilled ? withHouseFurniture({ ...s, houses: { ...s.houses, [n]: r.h } }, r.h) : { ...s, houses: { ...s.houses, [n]: r.h } };
+  }
+  if (Object.keys(s.inventory).some(isOldFurniture)) s.inventory = Object.fromEntries(Object.entries(s.inventory).filter(([k]) => !isOldFurniture(k)));
+  if (!s.furnV) s = { ...s, furnV: 1 };
   return s;
 }
 
@@ -468,7 +496,9 @@ export function applyServerWallet(w: { coins: number; xp: number; fragments: num
 }
 
 /** Itens novos: entram no inventário com a origem e o selo "Novo". */
-function gainItems(s: State, ids: string[], from: ItemOrigin, opts: { stack?: boolean } = {}): State {
+function gainItems(s: State, ids0: string[], from: ItemOrigin, opts: { stack?: boolean } = {}): State {
+  // móveis antigos saíram do jogo: nenhum presente, baú ou casa devolve eles para a Bolsa
+  const ids = ids0.filter((id) => !isOldFurniture(id));
   if (!ids.length) return s;
   const inventory = { ...s.inventory };
   const itemMeta = { ...(s.itemMeta ?? {}) };
@@ -757,11 +787,41 @@ export interface OnboardingAnswers {
   /** Áreas escolhidas nos cartões do começo (Saúde, Trabalho e estudo, Casa, Calma). */
   lifeAreas?: LifeArea[];
   petGender?: PetGender;
+  /** Perguntas do plano de hábitos: o que mais pesa, sono, rotina e melhor hora do dia. */
+  challenges?: Challenge[];
+  sleep?: SleepAns;
+  routine?: RoutineAns;
+  bestTime?: BestTime;
 }
 
 /** Plano inicial: 4 a 6 atividades escolhidas pelas respostas. */
 /** Plano inicial: 7 a 8 hábitos escolhidos pelas respostas (missões nunca têm comida). */
+/** O plano do começo é pequenininho de propósito (para quem está num momento difícil): cada missão puxada vira
+ *  a versão bem leve dela, e sempre entra um sorriso no espelho. As versões maiores continuam na lista de ideias. */
+function gentleOf(id: string): string {
+  const GENTLE: Record<string, string> = {
+  caminhada: 'caminhar-5', corrida: 'caminhar-5', bike: 'caminhar-5', academia: 'caminhar-5', esporte: 'caminhar-5', passos: 'caminhar-5', escada: 'caminhar-5',
+  danca: 'dancar-1', corda: 'dancar-1', yoga: 'alongar-leve', alongar: 'alongar-leve', casa: 'alongar-leve', forca: 'espreguicar', mobilidade: 'espreguicar',
+  levantar: 'espreguicar', quarto: 'cama-arrumar', garrafa: 'agua', 'tarefa-chave': 'planejar', estudar: 'planejar', meditar: 'respirar', diario: 'sentir',
+  sol: 'janela', natureza: 'janela', descansar: 'pausa', sono: 'agua-acordar', 'sem-tela-noite': 'pausa', 'acordar-hora': 'agua-acordar', conversar: 'elogio', louca: 'lixo',
+  };
+  return GENTLE[id] ?? id;
+}
 export function starterPlan(a: Pick<OnboardingAnswers, 'goal' | 'focus' | 'minutes' | 'likes' | 'ageGroup' | 'lifeAreas'>): string[] {
+  const raw = starterPlanRaw(a);
+  const soft = [...new Set(raw.map(gentleOf))].filter((id) => libById(id));
+  // o sorriso entra logo depois da água (ou no começo)
+  const at = soft[0] === 'agua' ? 1 : 0;
+  const out = soft.includes('sorrir') ? soft : [...soft.slice(0, at), 'sorrir', ...soft.slice(at)];
+  // juntar as versões leves pode repetir: completa com outras bem pequenas até o tamanho de antes
+  const size = Math.max(raw.length, 4);
+  for (const id of ['agua', 'respirar', 'janela', 'espreguicar', 'alongar-leve', 'gratidao', 'dentes', 'cama-arrumar', 'pausa', 'musica', 'agua-acordar', 'caminhar-5']) {
+    if (out.length >= size) break;
+    if (!out.includes(id)) out.push(id);
+  }
+  return out.slice(0, size);
+}
+function starterPlanRaw(a: Pick<OnboardingAnswers, 'goal' | 'focus' | 'minutes' | 'likes' | 'ageGroup' | 'lifeAreas'>): string[] {
   const easy = a.minutes <= 10;
   // Com áreas escolhidas: as missões de cada área se revezam (uma de cada, depois a segunda…), mais água.
   if (a.lifeAreas?.length) {
@@ -805,7 +865,12 @@ export function completeOnboarding(a: OnboardingAnswers) {
   const goal: GoalId = isMinorAge && (a.goal === 'emagrecer' || a.goal === 'ganhar' || a.goal === 'manter') ? 'habitos' : a.goal;
   const dir = directionOf(goal, isMinorAge);
   const bodyStart: BodyStart = dir === 'perder' ? 'fofinho' : dir === 'ganhar' ? 'mignon' : 'equilibrado';
-  const tasks = state.from && state.tasks.length ? state.tasks : (starterPlan(a).map((id) => libTask(id, today)).filter(Boolean) as Task[]);
+  const tasks =
+    state.from && state.tasks.length
+      ? state.tasks
+      : (habitPlan(a, starterPlan(a))
+          .map((p) => { const t = libTask(p.id, today); return t && (p.part ? { ...t, part: p.part } : t); })
+          .filter(Boolean) as Task[]);
   const tracking = !isMinorAge && a.tracking;
   const kg = tracking && a.weightKg ? a.weightKg : null;
   const goalKg = tracking && kg && a.goalKg && checkJourneyGoal(kg, a.goalKg, dir, a.heightCm, false).ok ? a.goalKg : null;
@@ -815,7 +880,7 @@ export function completeOnboarding(a: OnboardingAnswers) {
     ...base,
     onboarded: true,
     journey,
-    profile: { name: a.userName.trim(), ageGroup: a.ageGroup, goal, focus: a.focus, minutes: a.minutes, likes: a.likes, incentive: a.incentive, feeling: a.feeling, lifeAreas: a.lifeAreas },
+    profile: { name: a.userName.trim(), ageGroup: a.ageGroup, goal, focus: a.focus, minutes: a.minutes, likes: a.likes, incentive: a.incentive, feeling: a.feeling, lifeAreas: a.lifeAreas, challenges: a.challenges, sleep: a.sleep, routine: a.routine, bestTime: a.bestTime },
     pet: { ...base.pet, name: a.petName.trim() || 'Lumbi', fur: a.fur, trait: a.trait, gender: a.petGender, body: bodyStart, grams, startGrams: grams, lastWeighIn: today, weighIns: [{ date: today, grams }] },
     body: {
       ...base.body,
@@ -1036,6 +1101,17 @@ export function updateTask(id: string, patch: Partial<TaskInput>) {
   });
 }
 
+/** Muda a missão de lugar na lista: vai para antes (subindo) ou depois (descendo) da missão `toId`. */
+export function moveTask(id: string, toId: string) {
+  const from = state.tasks.findIndex((t) => t.id === id);
+  const to = state.tasks.findIndex((t) => t.id === toId);
+  if (from < 0 || to < 0 || from === to) return;
+  const list = [...state.tasks];
+  const [t] = list.splice(from, 1);
+  list.splice(list.findIndex((x) => x.id === toId) + (from < to ? 1 : 0), 0, t);
+  commit({ ...state, tasks: list });
+}
+
 export function deleteTask(id: string) {
   commit({ ...state, tasks: state.tasks.filter((t) => t.id !== id) });
 }
@@ -1150,6 +1226,23 @@ export function quickReflection(text: string, prompt?: string): number {
 /** Todo mundo começa com 1 martelinho. */
 export const hammersOf = (s: State) => s.hammers ?? 1;
 export const streakRepair = (s: State, today = todayKey()): RepairPlan | null => repairPlan(s.days, today, s.createdAt);
+
+/** Quantas vezes a Vendinha já girou hoje. */
+export function spinsToday(s: State = state): number {
+  return s.shopSpin?.day === todayKey() ? s.shopSpin.n : 0;
+}
+
+/** Gira a Vendinha: aparece outra coleção (roupas, móveis e um quarto). O 1º giro do dia é grátis. */
+export function spinShop(): 'ok' | 'sem-sementes' | 'max' {
+  const day = todayKey();
+  const n = spinsToday();
+  if (n >= SPIN_MAX) return 'max';
+  const price = spinPrice(n);
+  if (state.coins < price) return 'sem-sementes';
+  const base = price ? spend(state, price, `Girou a Vendinha (${n + 1}º giro)`, `giro:${day}:${n}`) : state;
+  commit({ ...base, shopSpin: { day, n: n + 1 } });
+  return 'ok';
+}
 
 export function buyHammer(): 'ok' | 'sem-sementes' | 'cheio' {
   if (hammersOf(state) >= HAMMER_MAX) return 'cheio';
@@ -1468,7 +1561,7 @@ export function houseSets(s: State): HouseSet[] {
   const top = currentArena(s);
   for (const a of gameCfg().arenas) if (a.n <= top) out.push({ id: `arena-${a.n}`, name: a.name, house: arenaHouse(a.n), from: 'arena' });
   for (const st of STYLES) {
-    if (!styleIds(st).every((id) => owned(s, id))) continue;
+    if (st.items.some((it) => isOldFurniture(it.itemId)) || !styleIds(st).every((id) => owned(s, id))) continue;
     out.push({ id: st.id, name: st.name, house: { wallpaper: st.wallpaper, floor: st.floor, items: st.items.map((it, i) => ({ uid: `${st.id}-${i}`, itemId: it.itemId, x: it.x, y: it.y, z: i + 1 })) }, from: 'colecao' });
   }
   return out;
@@ -1612,6 +1705,29 @@ export function moveHome(n: number): boolean {
 
 export function moveItem(itemUid: string, x: number, y: number) {
   commit({ ...state, house: { ...state.house, items: state.house.items.map((i) => (i.uid === itemUid ? { ...i, x: clamp(x, 4, 96), y: clamp(y, 8, 96) } : i)) } });
+}
+
+/** Põe o móvel na casa (ou traz da outra casa) e devolve qual peça foi colocada, para a pessoa já arrastar para o lugar. */
+export function placeForEdit(itemId: string): { res: ReturnType<typeof placeItem>; uid: string | null } {
+  const before = new Set(state.house.items.map((i) => i.uid));
+  const res = placeItem(itemId);
+  const added = state.house.items.find((i) => i.itemId === itemId && !before.has(i.uid));
+  return { res, uid: added?.uid ?? null };
+}
+
+/** Lugar escolhido para uma peça que já está na casa (e para que lado ela fica virada). */
+export function setItemSpot(itemUid: string, x: number, y: number, flip = false) {
+  commit({ ...state, house: { ...state.house, items: state.house.items.map((i) => (i.uid === itemUid ? { ...i, x: clamp(x, 3, 97), y: clamp(y, 6, 99), flip: flip || undefined } : i)) } });
+}
+
+/** Acende ou apaga uma luminária da casa. */
+export function toggleLamp(itemUid: string) {
+  commit({ ...state, house: { ...state.house, items: state.house.items.map((i) => (i.uid === itemUid ? { ...i, off: i.off ? undefined : true } : i)) } });
+}
+
+/** Acende ou apaga a luz do teto do cômodo. */
+export function toggleCeiling() {
+  commit({ ...state, house: { ...state.house, lightOff: state.house.lightOff ? undefined : true } });
 }
 
 export function bringFront(itemUid: string) {

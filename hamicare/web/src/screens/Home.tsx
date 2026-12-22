@@ -1,9 +1,9 @@
 import { PlusWeeklyCard } from '../components/PlusWeekly';
 import { MoonTeaser } from '../components/MoonTeaser';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
 import { PetView } from '../components/Hamster';
-import { ChevronRight, Flame, Mail, Plus } from 'lucide-react';
-import { StickerChat, StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
+import { ChevronDown, ChevronRight, Flame, Mail, Plus } from 'lucide-react';
+import { StickerChat, StickerGlobe, StickerHouse, StickerLines, StickerMap, StickerPlanet, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
 import { FriendsBanner } from '../components/FriendsBanner';
 import { WidgetTip } from '../components/WidgetTip';
@@ -11,7 +11,7 @@ import { ShareDay } from '../components/ShareDay';
 import { MOON_N } from '../data/arenas';
 import { MoonOutdoors, OUTDOOR_W, Outdoors, outdoorGround, type YardTheme } from '../components/Outdoors';
 import { gameCfg } from '../lib/game';
-import { Room, useKindOf } from '../components/Room';
+import { Room, useKindOf, HOME_ROOM_H } from '../components/Room';
 import { itemById } from '../data/items';
 import { play } from '../lib/sound';
 import { floorPalette, tonePalette } from '../components/Furniture';
@@ -21,7 +21,8 @@ import { WalkLumbi } from '../components/WalkLumbi';
 import type { TrekResult } from '../lib/store';
 import { introDay, startTrek, trekPlaceOf, trekReady } from '../lib/store';
 import { isUnlocked } from '../lib/unlock';
-import { DestinationSheet, TrekGo } from '../components/Destinations';
+import { TrekGo } from '../components/Destinations';
+import { PlanetMap } from '../components/Planets';
 import { destById } from '../data/destinations';
 import { TrailCard, WeekReportCard } from '../components/Trail';
 import { unreadMail } from '../lib/mail';
@@ -40,7 +41,7 @@ import { Modal, Sheet, toast } from '../components/ui';
 import { MOODS, periodOf } from '../data/lines';
 import { placeById } from '../data/world';
 import { streakOf } from '../logic/streak';
-import { homeArenaOf, dayGoalOf, setDayGoal, dayOf, finishAdventure, kcalOf, care as doCare, todayKey, todayTasks, toggleTask, useApp, type AdventureResult } from '../lib/store';
+import { moveTask, homeArenaOf, dayGoalOf, setDayGoal, dayOf, finishAdventure, kcalOf, care as doCare, todayKey, todayTasks, toggleTask, useApp, type AdventureResult } from '../lib/store';
 import { prefersReducedMotion } from '../lib/util';
 import type { PetMood, Task } from '../types';
 import { Glyph } from '../components/art';
@@ -53,7 +54,7 @@ import { useFurniturePlay } from '../components/FurniturePlay';
 import { TaskCalendar, byPart } from '../components/TaskCalendar';
 import { petMoodOf } from '../lib/petState';
 import { ACTIVITIES, askText, currentVisit, markVisitAwake, conditionNeed, conditionOf, CONDITIONS, cryEvery, type Activity } from '../lib/hamiDay';
-import { seeMemory, setBattery, deleteTask, skipTask, snoozeTask } from '../lib/store';
+import { seeMemory, setBattery, toggleCeiling, toggleLamp, deleteTask, skipTask, snoozeTask } from '../lib/store';
 import { memoryOf } from '../lib/memory';
 import { autoAskDue } from '../lib/chat';
 import { LumbiChat } from '../components/LumbiChat';
@@ -71,11 +72,28 @@ export function useNow(ms: number) {
 }
 
 /** Altura do cenário do Início: mais baixo, para as tarefas aparecerem sem precisar rolar (como no app do gatinho). */
-const ROOM_H = 330;
+const ROOM_H = HOME_ROOM_H;
 /** Largura do Lumbi sentado (adulto): a cabeça fica do mesmo tamanho de quando ele está em pé (LivePet 140). */
 const SIT_W = 152;
+/** Dormindo deitado: a cabecinha fica do mesmo tamanho da dele em pé (antes ficava bem maior). */
+const SLEEP_W = 98;
 
 export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, onWorld, onBag, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onArenas: () => void; onPlus: () => void; onTeam?: () => void; onCopa?: () => void; onWorld?: (tab?: 'arenas' | 'casa' | 'mapa') => void; onBag?: () => void; onInvite?: () => void }) {
+  const [railOpen, setRailOpenRaw] = useState(() => {
+    try {
+      return localStorage.getItem('hamicare:trilho') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const setRailOpen = (v: boolean) => {
+    setRailOpenRaw(v);
+    try {
+      localStorage.setItem('hamicare:trilho', v ? '1' : '0');
+    } catch {
+      /* ok */
+    }
+  };
   const [areaOpen, setAreaOpen] = useState(false);
   const [wallet, setWallet] = useState(false);
   const [cal, setCal] = useState(false);
@@ -150,6 +168,53 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
   const petRef = useRef<HTMLDivElement>(null);
   const mood: PetMood | null = null;
   const [addOpen, setAddOpen] = useState(false);
+  /** Arrastar a missão pela alça: o cartão segue o dedo e troca de lugar com o vizinho quando passa da metade dele. */
+  const dragTask = (id: string, e: ReactPointerEvent<HTMLElement>) => {
+    const li = e.currentTarget.closest('li') as HTMLElement | null;
+    const ul = li?.parentElement;
+    if (!li || !ul) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    let base = e.clientY;
+    let last = e.clientY;
+    let wait = false;
+    li.classList.add('is-drag');
+    play('toque');
+    const place = () => (li.style.transform = `translateY(${last - base}px)`);
+    const move = (ev: PointerEvent) => {
+      last = ev.clientY;
+      place();
+      if (wait) return;
+      const dy = last - base;
+      const sibs = [...ul.children] as HTMLElement[];
+      const i = sibs.indexOf(li);
+      const next = dy > 0 ? sibs[i + 1] : sibs[i - 1];
+      if (!next?.dataset.id) return;
+      const r = next.getBoundingClientRect();
+      const me = li.getBoundingClientRect();
+      if (dy > 0 ? me.bottom < r.top + r.height / 2 : me.top > r.top + r.height / 2) return;
+      // troca de lugar; quando a lista se reorganiza, desconta o pulo para o cartão continuar embaixo do dedo
+      const top = li.offsetTop;
+      wait = true;
+      moveTask(id, next.dataset.id);
+      requestAnimationFrame(() => {
+        base += li.offsetTop - top;
+        wait = false;
+        place();
+      });
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      li.classList.remove('is-drag');
+      li.style.transform = '';
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  };
   // tocar numa missão: cartão com Pular · Concluir · Adiar; e o editor quando a pessoa escolhe Editar
   const [focusTask, setFocusTask] = useState<{ task: Task; rect: DOMRect } | null>(null);
   const [editTask, setEditTask] = useState<Task | null>(null);
@@ -292,11 +357,11 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
     </div>
   ) : s.pet.sleeping ? (
     <button className="sleep-spot" onClick={() => toast(`${s.pet.name} está dormindo. Shhh…`)} aria-label={`${s.pet.name} dormindo`} data-sound="none">
-      <SleepingHami fur={s.pet.fur} size={152} place="chao" outfit={s.pet.outfit} />
+      <SleepingHami fur={s.pet.fur} size={SLEEP_W} place="chao" outfit={s.pet.outfit} />
     </button>
   ) : napping && !inBed ? (
     <button className="sleep-spot" onClick={wake} aria-label={`${s.pet.name} cochilando. Toque para acordar`} data-sound="none">
-      <SleepingHami fur={s.pet.fur} size={152} place="chao" outfit={s.pet.outfit} />
+      <SleepingHami fur={s.pet.fur} size={SLEEP_W} place="chao" outfit={s.pet.outfit} />
     </button>
   ) : sittingNow ? (
     <button className="sleep-spot sit-spot" onClick={() => (setAwake(true), play('latido'))} aria-label={`${s.pet.name} sentadinho. Toque para ele levantar`} data-sound="none">
@@ -354,7 +419,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
           </PanRoom>
         ) : (
           <PanRoom key="casa" width={1.45}>
-            <Room house={s.house} period={period} height={ROOM_H} wide={1.45} onUse={(uid, kind) => (napping && furniture.use?.uid === uid && setAwake(true), furniture.useItem(uid, kind))} usage={furniture.usage} onWardrobe={onBag}>
+            <Room house={s.house} period={period} height={ROOM_H} wide={1.45} onUse={(uid, kind) => (napping && furniture.use?.uid === uid && setAwake(true), furniture.useItem(uid, kind))} usage={furniture.usage} onWardrobe={onBag} onLamp={(uid) => { const on = !!s.house.items.find((i) => i.uid === uid)?.off; toggleLamp(uid); play(on ? 'ligar' : 'desligar'); }} onCeiling={() => { play(s.house.lightOff ? 'ligar' : 'desligar'); toggleCeiling(); }}>
               {furniture.use ? null : duo}
             </Room>
           </PanRoom>
@@ -362,16 +427,34 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
         {/* Botões do cenário, em estilo adesivo: o menu (três tracinhos, com as cartas) e, no trilho
             da direita, conversar com o Lumbi, o Mundo e sair pra fora / voltar pra casa. */}
         <div className="hr-top">
-          <button className="stk-btn" onClick={onSettings} aria-label={`Menu${mailN ? `: ${mailN} cartas novas` : ''}`}>
-            <span className="stk">
-              <StickerLines size={30} />
-            </span>
-            {mailN > 0 && <span className="stk-badge">{mailN}</span>}
-          </button>
-          <div className="hr-rail">
-            {onCopa && <LigaRailButton onOpen={onCopa} />}
-            {canChat && (
+          <div className="hr-left">
+            <button className="stk-btn" onClick={onSettings} aria-label={`Menu${mailN ? `: ${mailN} cartas novas` : ''}`}>
+              <span className="stk">
+                <StickerLines size={30} />
+              </span>
+              {mailN > 0 && <span className="stk-badge">{mailN}</span>}
+            </button>
+            {/* mundos e passeios sempre à mostra, logo abaixo do menu */}
+            <button className="stk-btn hr-explore" onClick={() => setDestOpen(true)} aria-label={`Planetas: escolher para onde o ${s.pet.name} vai explorar`}>
+              <span className="stk">
+                <StickerPlanet size={30} />
+              </span>
+            </button>
+            {onWorld && (
+              <button className="stk-btn hr-explore" onClick={() => onWorld('mapa')} aria-label="Passeios: lugares para viajar">
+                <span className="stk">
+                  <StickerMap size={30} />
+                </span>
+              </button>
+            )}
+          </div>
+          <div className={`hr-rail ${railOpen ? 'is-open' : 'is-closed'}`}>
+            {/* só o primeiro botão fica à mostra; a setinha embaixo abre (e fecha) os outros */}
+            {[
+            onCopa && <LigaRailButton key="liga" onOpen={onCopa} />,
+            canChat && (
               <button
+                key="chat"
                 className="stk-btn"
                 onClick={() => {
                   if (memo && !memoGone) seeMemory(memo.id), setMemoGone(true);
@@ -384,16 +467,17 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
                   <StickerChat size={30} />
                 </span>
               </button>
-            )}
-            {onWorld && isUnlocked(s, 'mundo') && (
-              <button className="stk-btn" onClick={() => onWorld()} aria-label="Mundo: arenas, casa e passeios">
+            ),
+            onWorld && isUnlocked(s, 'mundo') && (
+              <button key="mundo" className="stk-btn" onClick={() => onWorld()} aria-label="Mundo: arenas, casa e passeios">
                 <span className="stk">
                   <StickerGlobe size={30} />
                 </span>
               </button>
-            )}
-            {!s.trek && !adv && (
+            ),
+            !s.trek && !adv && (
               <button
+                key="fora"
                 className="stk-btn"
                 onClick={() => {
                   if (furniture.use) furniture.stop();
@@ -403,7 +487,23 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
               >
                 <span className="stk">{outside ? <StickerHouse size={30} /> : <StickerTree size={30} />}</span>
               </button>
-            )}
+            ),
+            ]
+              .filter(Boolean)
+              .concat(
+                <button
+                  key="setinha"
+                  className="hr-rail-toggle"
+                  onClick={() => {
+                    play(railOpen ? 'fechar' : 'abrir');
+                    setRailOpen(!railOpen);
+                  }}
+                  aria-expanded={railOpen}
+                  aria-label={railOpen ? 'Mostrar menos botões' : 'Mostrar todos os botões'}
+                >
+                  <ChevronDown size={18} strokeWidth={3} />
+                </button>,
+              )}
           </div>
         </div>
         {trekBack && (
@@ -481,7 +581,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
       </section>
       <PlusBanner onOpen={onPlus} />
       <TrekGo open={trekGo && !s.trek} onClose={() => setTrekGo(false)} onGo={() => (setTrekGo(false), startTrek() && setTrekStart(true))} />
-      <DestinationSheet open={destOpen} onClose={() => setDestOpen(false)} />
+      <PlanetMap open={destOpen} onClose={() => setDestOpen(false)} />
       <DayGoalSheet open={areaOpen} onClose={() => setAreaOpen(false)} total={tasks.length} />
       <WalletSheet open={wallet} onClose={() => setWallet(false)} />
       {focusTask && (
@@ -523,7 +623,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
             <p className="hc-part">{label}</p>
             <ul className="grid gap-2.5">
               {items.map((t) => (
-                <TaskRow key={t.id} task={t} done={t.id in day.done} kcal={kcalOf(s, t)} dir={dir} sub={t.at} onToggle={(el) => onToggle(t, el)} onOpen={(r) => setFocusTask({ task: t, rect: r })} quiet />
+                <TaskRow key={t.id} task={t} done={t.id in day.done} kcal={kcalOf(s, t)} dir={dir} sub={t.at} onToggle={(el) => onToggle(t, el)} onOpen={(r) => setFocusTask({ task: t, rect: r })} onGrip={items.length > 1 ? (e) => dragTask(t.id, e) : undefined} quiet />
               ))}
             </ul>
           </div>

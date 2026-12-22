@@ -1,5 +1,6 @@
 // Catálogo da loja. Roupas são desenhadas no próprio Lumbi (Hamster.tsx); móveis e decoração
 // vão para a casa (Room.tsx); comidas são consumíveis.
+import { CASA_EMOJI, CASA_SIZE, casaKeyOf } from './casa';
 export type ItemKind = 'chapeu' | 'oculos' | 'roupa' | 'acessorio' | 'efeito' | 'movel' | 'decor' | 'brinquedo' | 'comida' | 'parede' | 'piso';
 export type Season = 'natal' | 'junina' | 'halloween';
 
@@ -96,9 +97,144 @@ const N_VERDE: Cor = ['verde', 'verde', '#7CCB8E', '#FFFFFF'];
 const N_BRANCO: Cor = ['branco', 'branco', '#F6F3FA', '#F7A6B8'];
 const N_MAD: Cor = ['madeira', 'de madeira', '#D59A63', '#FFE7C2'];
 const N_CORAL: Cor = ['coral', 'coral', '#F28C74', '#FFFFFF'];
+/** Coleção "Casa" (components/casa), feita do zero no estilo dos quartos ilustrados: cada cor é um item. */
+function casa(base: string, nome: string, kind: ItemKind, price: number, lista: Cor[], extra: Partial<Item> = {}): Item[] {
+  return lista.map(([suf, cor, c1, c2]) => W(`c-${base}-${suf}`, cor ? `${nome} ${cor}` : nome, kind, price, { svg: `c-${base}`, c1, c2, ...extra }));
+}
+const C_ROSA: Cor = ['rosa', 'rosa', '#F4A7BE', '#F7D27A'];
+const C_AZUL: Cor = ['azul', 'azul', '#8FC7E6', '#FFFFFF'];
+const C_SALVIA: Cor = ['salvia', 'verde-sálvia', '#A8D5A2', '#F4A7BE'];
+const C_LILAS: Cor = ['lilas', 'lilás', '#C9B5EC', '#F7D27A'];
+const C_CREME: Cor = ['creme', 'creme', '#F5E6CC', '#F4A7BE'];
+const C_MAD: Cor = ['madeira', 'de madeira', '#D9A066', '#F4A7BE'];
+const C_BRANCO: Cor = ['branco', 'branco', '#F7F3EE', '#F4A7BE'];
+export const CASA_ITEMS: Item[] = [
+  ...casa('penteadeira', 'Penteadeira', 'movel', 120, [C_ROSA, C_BRANCO, C_LILAS]),
+  ...casa('janela', 'Janela com cortininha', 'decor', 80, [C_ROSA, C_AZUL, C_SALVIA, C_LILAS]),
+  ...casa('cuco', 'Relógio cuco', 'decor', 60, [['madeira', 'de madeira', '#C98B57', '#FFD66B'], ['rosa', 'rosa', '#EE8FAE', '#FFD66B'], ['azul', 'azul', '#6FA8DC', '#F4A7BE']]),
+  ...casa('pia', 'Bancada com pia', 'movel', 120, [['menta', 'menta', '#A8DCCB', '#FFFFFF'], C_CREME, C_ROSA, C_AZUL]),
+  ...casa('arandela', 'Arandela de vela', 'decor', 30, [C_MAD, C_ROSA, C_LILAS]),
+  ...casa('espelho', 'Espelho de pé', 'movel', 60, [['dourado', 'dourado', '#F2C46B', '#FFFFFF'], C_ROSA, C_MAD]),
+  ...casa('pufe', 'Pufe', 'movel', 40, [C_ROSA, C_SALVIA, C_LILAS, C_AZUL]),
+  ...casa('banquinho', 'Banquinho', 'movel', 25, [C_MAD, C_ROSA]),
+  ...casa('mesa-centro', 'Mesinha de centro', 'movel', 60, [C_MAD, C_BRANCO, C_ROSA]),
+  ...casa('escrivaninha', 'Escrivaninha', 'movel', 110, [C_BRANCO, C_MAD, C_ROSA]),
+  ...casa('rack-tv', 'TV com rack', 'movel', 130, [C_MAD, C_BRANCO, C_SALVIA], { level: 2 }),
+  ...casa('piano', 'Piano', 'movel', 180, [['preto', 'preto', '#4A3F55', '#F4A7BE'], C_BRANCO, C_MAD], { level: 3 }),
+  ...casa('lareira', 'Lareira', 'movel', 160, [['tijolo', 'de tijolinho', '#E39A86', '#F4A7BE'], ['branca', 'branca', '#EDE6F0', '#8ED1E8'], ['rosa', 'rosa', '#F4B6C6', '#F7D27A']], { level: 2 }),
+  ...casa('pendente', 'Luminária pendente', 'decor', 40, [['branca', 'branca', '#FFFFFF', '#FFFFFF'], C_ROSA, C_SALVIA]),
+  ...casa('cabideiro', 'Cabideiro com casaquinho', 'movel', 55, [C_ROSA, C_AZUL, C_LILAS]),
+  ...casa('vaso-flores', 'Vaso de tulipas', 'decor', 30, [['vidro', 'de vidro', '#CFE9F5', '#F49BB0'], ['branco', 'branco', '#FFFFFF', '#F7C65E'], C_ROSA]),
+  ...casa('planta-pendurada', 'Planta pendurada', 'decor', 45, [['terracota', 'em vaso terracota', '#E9A27A', '#FFFFFF'], ['branca', 'em vaso branco', '#FFFFFF', '#FFFFFF'], ['rosa', 'em vaso rosa', '#F4A7BE', '#FFFFFF']]),
+  ...casa('quadro-coracao', 'Quadro de coração', 'decor', 35, [['madeira', 'de madeira', '#D9A066', '#F49BB0'], ['rosa', 'rosa', '#F4A7BE', '#E9857A'], ['branco', 'branco', '#FFFFFF', '#F49BB0']]),
+  ...casa('galeria', 'Parede de quadrinhos', 'decor', 90, [['madeira', 'de madeira', '#D9A066', '#F49BB0'], ['vermelha', 'vermelha', '#D9645A', '#F7C65E'], ['rosa', 'rosa', '#F4A7BE', '#8ED1E8'], ['branca', 'branca', '#FFFFFF', '#F49BB0']]),
+  ...casa('porta', 'Porta', 'decor', 70, [C_MAD, ['azul', 'azul', '#4F79C9', '#F2C46B'], ['rosa', 'rosa', '#F4A7BE', '#FFFFFF'], ['verde', 'verde', '#8CC59A', '#F2C46B']]),
+  ...casa('tapete-redondo', 'Tapete redondo', 'movel', 60, [C_ROSA, ['azul', 'azul', '#8FC7E6', '#F7D27A'], C_SALVIA]),
+  ...casa('torre', 'Torre de brincar', 'brinquedo', 120, [C_ROSA, C_SALVIA, C_AZUL]),
+  ...casa('ursinho', 'Ursinho de pelúcia', 'decor', 40, [['caramelo', 'caramelo', '#D9A066', '#F49BB0'], ['rosa', 'rosa', '#F4B6C6', '#8ED1E8'], ['branco', 'branco', '#F5EDE4', '#F49BB0']]),
+  ...casa('cesto', 'Cesto de novelos', 'decor', 35, [['rosa', '', '#F4A7BE', '#8ED1E8']]),
+  ...casa('caixa', 'Caixa de papelão com caneca', 'decor', 20, [['papelao', '', '#C9945C', '#FFFFFF']]),
+  ...casa('geladeira', 'Geladeira retrô', 'movel', 120, [['menta', 'menta', '#A8DCCB', '#F4A7BE'], C_ROSA, C_CREME], { level: 2 }),
+  ...casa('fogao', 'Fogão com panelinha', 'movel', 110, [C_CREME, ['menta', 'menta', '#A8DCCB', '#E9857A'], C_ROSA], { level: 2 }),
+  ...casa('aquario', 'Aquário com peixinhos', 'movel', 150, [C_MAD, C_BRANCO, C_ROSA], { level: 3 }),
+];
+/** Peças dos quartos temáticos do Lumbi+ (components/casa/temas.tsx): uma cor cada, combinando com o quarto. */
+const tema = (base: string, nome: string, kind: ItemKind, price: number, c1: string, c2: string, suf: string): Item => W(`c-${base}-${suf}`, nome, kind, price, { svg: `c-${base}`, c1, c2, plus: true });
+/** Peças dos quartos temáticos (components/casa/temas2.tsx e temas3.tsx), para todo mundo. */
+const peca = (base: string, nome: string, kind: ItemKind, price: number, c1: string, c2: string, suf: string): Item => W(`c-${base}-${suf}`, nome, kind, price, { svg: `c-${base}`, c1, c2 });
+export const TEMATICO_ITEMS: Item[] = [
+  // Cafeteria
+  peca('balcao-cafe', 'Balcão de café', 'movel', 260, '#9ED3C2', '#F07F7A', 'menta'),
+  peca('lousa-cafe', 'Lousa do cardápio', 'decor', 90, '#B57E47', '#FFFFFF', 'madeira'),
+  peca('vitrine-doces', 'Vitrine de doces', 'movel', 210, '#F7A9C4', '#7EC8E3', 'rosa'),
+  peca('mesa-bistro', 'Mesinha de bistrô', 'movel', 120, '#F8F4EE', '#F07F7A', 'marmore'),
+  peca('cadeira-bistro', 'Cadeira de bistrô', 'movel', 70, '#8A5A3A', '#F07F7A', 'madeira'),
+  W('p-cafe', 'Tijolinho de cafeteria', 'parede', 80),
+  W('f-cafe', 'Piso de café', 'piso', 60),
+  // Chalé no bosque
+  peca('cama-tronco', 'Cama de toras', 'movel', 280, '#D9645A', '#FFF1D6', 'xadrez'),
+  peca('lareira-pedra', 'Lareira de pedra', 'movel', 260, '#BDB6C8', '#FFFFFF', 'pedra'),
+  peca('cadeira-balanco', 'Cadeira de balanço', 'movel', 160, '#C98A55', '#8CC59A', 'madeira'),
+  peca('lanterna', 'Lanterna de chalé', 'decor', 70, '#4F7A5A', '#FFFFFF', 'verde'),
+  peca('lenha', 'Cesto de lenha', 'decor', 60, '#D8B27A', '#FFFFFF', 'vime'),
+  peca('tapete-trancado', 'Tapete trançado', 'decor', 110, '#D9645A', '#F2C46B', 'vermelho'),
+  peca('prateleira-potes', 'Prateleira de potes de mel', 'decor', 90, '#C98A55', '#E86F6F', 'madeira'),
+  W('p-toras', 'Parede de toras', 'parede', 80),
+  W('f-cabana', 'Assoalho de chalé', 'piso', 60),
+  // Ateliê da artista
+  peca('cavalete', 'Cavalete com tela', 'movel', 150, '#C98A55', '#8CC59A', 'madeira'),
+  peca('carrinho-tintas', 'Carrinho de tintas', 'movel', 120, '#7EC8E3', '#FFFFFF', 'azul'),
+  peca('mesa-desenho', 'Prancheta de desenho', 'movel', 180, '#E8D2B0', '#F07F7A', 'clara'),
+  peca('varal-desenhos', 'Varal de desenhos', 'decor', 90, '#F2C46B', '#F7A9C4', 'colorido'),
+  peca('tapete-tinta', 'Tapete de respingos', 'decor', 100, '#FBF3E4', '#FFFFFF', 'creme'),
+  W('p-atelie', 'Parede de ateliê', 'parede', 80),
+  W('f-atelie', 'Piso de ateliê', 'piso', 60),
+  // Cantinho zen
+  peca('biombo', 'Biombo de papel', 'movel', 170, '#B98257', '#F7A9C4', 'madeira'),
+  peca('almofada-zen', 'Almofada de meditação', 'movel', 70, '#9CC5A1', '#5E7FA8', 'salvia'),
+  peca('fonte-pedras', 'Fontezinha de pedras', 'decor', 140, '#AFAABB', '#FFFFFF', 'pedra'),
+  peca('bonsai', 'Bonsai', 'decor', 110, '#5E7FA8', '#FFFFFF', 'azul'),
+  peca('lanterna-papel', 'Lanterna de papel', 'decor', 80, '#FFF6E6', '#B98257', 'branca'),
+  peca('velas', 'Velinhas na bandeja', 'decor', 50, '#FFF1D6', '#FFFFFF', 'creme'),
+  peca('tatame', 'Tatame', 'decor', 120, '#EADFA6', '#6E8F5E', 'palha'),
+  W('p-zen', 'Parede de papel de arroz', 'parede', 80),
+  W('f-tatame', 'Piso de tatame', 'piso', 60),
+  // Casinha de praia
+  peca('rede', 'Rede de balanço', 'movel', 220, '#F07F7A', '#FFFFFF', 'listrada'),
+  peca('prancha', 'Prancha de surfe', 'decor', 120, '#7EC8E3', '#F2C46B', 'azul'),
+  peca('cadeira-praia', 'Cadeira de praia', 'movel', 130, '#5FC0E2', '#FFFFFF', 'listrada'),
+  peca('palmeira', 'Palmeirinha', 'decor', 110, '#D8B27A', '#FFFFFF', 'vime'),
+  peca('boia', 'Boia salva-vidas', 'decor', 60, '#F07F7A', '#FFFFFF', 'vermelha'),
+  peca('tapete-palha', 'Tapete de palha', 'decor', 90, '#E8CC94', '#FFFFFF', 'palha'),
+  peca('quadro-praia', 'Quadro do pôr do sol', 'decor', 70, '#F7F3EE', '#FFFFFF', 'branco'),
+  W('p-praia-casa', 'Madeira azul de praia', 'parede', 80),
+  W('f-praia', 'Areia clarinha', 'piso', 60),
+];
+export const TEMA_ITEMS: Item[] = [
+  // Fundo do mar
+  tema('cama-concha', 'Cama de concha', 'movel', 320, '#6FC6E2', '#F7A9C4', 'rosa'),
+  tema('escotilha', 'Escotilha de navio', 'decor', 140, '#E8B64F', '#FFFFFF', 'dourada'),
+  tema('coral', 'Coral rosa', 'decor', 90, '#FF8FA8', '#FFD9C2', 'rosa'),
+  tema('coral', 'Coral laranja', 'decor', 90, '#FF9A6B', '#F7A9C4', 'laranja'),
+  tema('algas', 'Algas do mar', 'decor', 70, '#4FB57A', '#FFFFFF', 'verdes'),
+  tema('bau-tesouro', 'Baú do tesouro', 'brinquedo', 200, '#B97A4A', '#FFFFFF', 'madeira'),
+  tema('agua-viva', 'Luminária de água-viva', 'decor', 120, '#C9A8F5', '#FFB8D6', 'lilas'),
+  tema('agua-viva', 'Luminária de água-viva rosa', 'decor', 120, '#FFA9CB', '#B9E4F5', 'rosa'),
+  tema('tapete-estrela', 'Tapete de estrela-do-mar', 'decor', 140, '#FFA27A', '#FFE0C9', 'coral'),
+  tema('poltrona-concha', 'Poltrona de concha', 'movel', 220, '#F7A9C4', '#8ED1E8', 'rosa'),
+  tema('criado-concha', 'Criado-mudo com abajur de concha', 'movel', 150, '#F6F3FA', '#F7A9C4', 'branco'),
+  W('p-oceano', 'Azul oceano', 'parede', 90, { plus: true }),
+  W('f-areia-dourada', 'Areia dourada', 'piso', 70, { plus: true }),
+  // Noite estrelada
+  tema('cama-nuvem', 'Cama de nuvem', 'movel', 320, '#5E6FC9', '#B9A6F0', 'azul'),
+  tema('abajur-lua', 'Abajur de lua', 'decor', 110, '#FFE27A', '#FFB8D6', 'amarelo'),
+  tema('mobile-estrelas', 'Móbile de estrelas', 'decor', 90, '#FFE27A', '#F4A7BE', 'colorido'),
+  tema('criado-lua', 'Criado-mudo com abajur de lua', 'movel', 150, '#7E8FD9', '#F4A7BE', 'azul'),
+  tema('telescopio', 'Telescópio', 'brinquedo', 160, '#A58BE6', '#FFD66B', 'lilas'),
+  tema('pufe-estrela', 'Pufe de estrela', 'movel', 80, '#FFD66B', '#FFFFFF', 'amarelo'),
+  tema('tapete-nuvem', 'Tapete de nuvem', 'decor', 140, '#C9BAF5', '#FFE27A', 'lilas'),
+  tema('janela-lua', 'Janela de noite', 'decor', 150, '#8C7BE0', '#FFD66B', 'lilas'),
+  W('p-noite', 'Azul noite estrelada', 'parede', 90, { plus: true }),
+  // Jardim encantado
+  tema('cama-flor', 'Cama de flor', 'movel', 320, '#8FD19A', '#F7A9C4', 'rosa'),
+  tema('cogumelo', 'Luminária de cogumelo', 'decor', 120, '#F0646E', '#FFFFFF', 'vermelho'),
+  tema('toco', 'Mesinha de toco', 'movel', 110, '#B98257', '#F0646E', 'madeira'),
+  tema('arco-flores', 'Arco de flores', 'decor', 130, '#F7A9C4', '#FFD66B', 'colorido'),
+  tema('pote-vagalumes', 'Pote de vaga-lumes', 'decor', 80, '#F4A7BE', '#E8B64F', 'rosa'),
+  tema('tapete-flor', 'Tapete de flor', 'decor', 140, '#F7B5CF', '#FFD66B', 'rosa'),
+  tema('poltrona-flor', 'Poltrona de tulipa', 'movel', 220, '#F38FB4', '#FFF1D6', 'rosa'),
+  W('p-encantado', 'Verde encantado', 'parede', 90, { plus: true }),
+  W('f-relva', 'Relva macia', 'piso', 70, { plus: true }),
+  // Roupas novas do Lumbi+ (mesmos moldes, cores só do Plus)
+  W('sereia-lilas', 'Roupa de sereia lilás', 'roupa', 130, { base: 'sereia', c1: '#B9A3F0', c2: '#FFE3F7' }),
+  W('astronauta-rosa', 'Roupa de astronauta rosa', 'roupa', 120, { base: 'astronauta', c1: '#FFF0F5', c2: '#F38FB4' }),
+  W('pijama-nuvem-lilas', 'Pijama de nuvenzinhas lilás', 'roupa', 100, { base: 'pijama-nuvem', c1: '#C9B5EC', c2: '#FFE27A' }),
+  W('manto-mago-rosa', 'Manto de maga rosa', 'roupa', 140, { base: 'manto-mago', c1: '#D9649E', c2: '#FFE27A', plus: true }),
+  W('chapeu-mago-rosa', 'Chapéu de maga rosa', 'chapeu', 110, { base: 'n-mago', c1: '#D9649E', c2: '#FFE27A', plus: true }),
+  W('estrelado-rosa', 'Vestido noite cor-de-rosa', 'roupa', 110, { base: 'estrelado', c1: '#C2558F', c2: '#FFE27A' }),
+];
 const fem = (c: Cor): Cor => [c[0], c[1].replace(/o$/, 'a'), c[2], c[3]];
 export const NOVO_ITEMS: Item[] = [
-  ...novos('caminha', 'Caminha', 'movel', 110, 26, [['rosa', 'rosa', '#F49BB0', '#FFE3EA'], ['azul', 'azul', '#6FBEDC', '#E0F4FB'], ['amarelo', 'amarela', '#F2BC45', '#FFF3D1'], ['lilas', 'lilás', '#A08BE8', '#EFEAFF']]),
   ...novos('cama', 'Cama', 'movel', 130, 40, [N_AZUL, N_ROSA, N_VERDE, N_AMAR]),
   ...novos('criado', 'Criado-mudo', 'movel', 50, 13, [[N_BRANCO[0], N_BRANCO[1], N_BRANCO[2], '#F6C453'], [N_MAD[0], N_MAD[1], N_MAD[2], '#F7A6B8'], [N_ROSA[0], N_ROSA[1], N_ROSA[2], '#F6C453'], [N_AZUL[0], N_AZUL[1], N_AZUL[2], '#F6C453']]),
   ...novos('comoda', 'Cômoda', 'movel', 80, 24, [fem(N_MENTA), fem(N_ROSA), fem(N_AZUL), [N_BRANCO[0], 'branca', N_BRANCO[2], '#7EC8E3']].map((c) => [c[0], c[1], c[2], c[0] === 'branco' ? c[3] : '#FFFFFF'] as Cor)),
@@ -118,7 +254,7 @@ export const NOVO_ITEMS: Item[] = [
   ...novos('prateleira', 'Prateleira com plantinha', 'decor', 40, 18, [[N_BRANCO[0], 'branca', '#FFFFFF', '#F28C74'], [N_MAD[0], N_MAD[1], N_MAD[2], '#F7A6B8']]),
   ...novos('estrelinhas', 'Varal de estrelinhas', 'decor', 35, 26, [['amarelo', 'amarelas', '#FFD66B', '#FFFFFF'], ['branco', 'brancas', '#FFFFFF', '#FFFFFF']]),
   ...novos('tapete', 'Tapete oval', 'decor', 40, 46, [[N_AMAR[0], N_AMAR[1], '#F8D46E', '#FFFFFF'], [N_ROSA[0], N_ROSA[1], '#F8B5C4', '#FFFFFF'], [N_LILAS[0], N_LILAS[1], '#B9A9F0', '#FFFFFF'], [N_BRANCO[0], N_BRANCO[1], '#F6F3FA', '#7EC8E3']]),
-  ...novos('tapete-ret', 'Tapete listrado', 'decor', 45, 42, [[N_CORAL[0], N_CORAL[1], N_CORAL[2], '#FFFFFF'], [N_AZUL[0], N_AZUL[1], N_AZUL[2], '#FFFFFF'], [N_VERDE[0], N_VERDE[1], N_VERDE[2], '#FFFFFF']]),
+  ...novos('tapete-ret', 'Tapete estampado', 'decor', 45, 42, [['rosa', 'rosa', '#F4A7BE', '#FFF3E6'], [N_CORAL[0], N_CORAL[1], N_CORAL[2], '#FFFFFF'], [N_AZUL[0], N_AZUL[1], N_AZUL[2], '#FFFFFF'], [N_VERDE[0], N_VERDE[1], N_VERDE[2], '#FFFFFF']]),
   ...novos('tigelas', 'Potinhos de água e ração', 'brinquedo', 25, 15, [['rosa', '', '#F7A6B8', '#FFFFFF'], ['azul', '(azul)', '#7EC8E3', '#F6C453']]),
   ...novos('bola', 'Bolinha', 'brinquedo', 15, 6, [['amarelo', 'amarela', '#F6C453', '#FFFFFF'], ['vermelho', 'vermelha', '#F06E6E', '#FFFFFF'], ['azul', 'azul', '#7EC8E3', '#FFFFFF']]),
   ...novos('casinha', 'Casinha de cachorro', 'movel', 100, 26, [['vermelho', 'vermelha', '#F28C74', '#FFFFFF'], ['azul', 'azul', '#7EC8E3', '#F6C453'], ['madeira', 'de madeira', '#D59A63', '#7CCB8E']]),
@@ -130,7 +266,7 @@ function vestir(base: string, nome: string, kind: ItemKind, price: number, lista
   return lista.map(([suf, cor, c1, c2]) => W(`${base}-${suf}`, cor ? `${nome} ${cor}` : nome, kind, price, { base, c1, c2, ...extra }));
 }
 export const NOVA_ROUPA_ITEMS: Item[] = [
-  ...vestir('n-moletom', 'Moletom', 'roupa', 90, [['azul', 'azul', '#7EB6E8', '#FFFFFF'], ['rosa', 'rosa', '#F7A6B8', '#FFFFFF'], ['verde', 'verde', '#7CCB8E', '#FFFFFF'], ['amarelo', 'amarelo', '#F6C453', '#FFFFFF']]),
+  ...vestir('n-moletom', 'Moletom', 'roupa', 90, [['azul', 'azul', '#7EB6E8', '#FFFFFF'], ['rosa', 'rosa', '#F7A6B8', '#FFFFFF'], ['verde', 'verde', '#7CCB8E', '#FFFFFF'], ['amarelo', 'amarelo', '#F6C453', '#FFFFFF'], ['lilas', 'lilás', '#B9A6EE', '#FFFFFF'], ['cinza', 'cinza', '#A9ADB8', '#F7A6B8']]),
   ...vestir('n-sueter', 'Suéter do ossinho', 'roupa', 80, [['vermelho', 'vermelho', '#E8606A', '#FFFFFF'], ['marinho', 'azul-marinho', '#4D5FA8', '#F6C453'], ['verde', 'verde', '#5DAE7C', '#FFFFFF']]),
   ...vestir('n-sueter-coracao', 'Suéter de coração', 'roupa', 80, [['lilas', 'lilás', '#B9A3F0', '#FF8FB4'], ['creme', 'creme', '#F4E3C8', '#F06E6E']]),
   ...vestir('n-listrada', 'Listrada e bermuda', 'roupa', 85, [['azul', 'azul', '#FFFFFF', '#4D5FA8'], ['vermelha', 'vermelha', '#FFFFFF', '#E8606A']]),
@@ -150,7 +286,17 @@ export const NOVA_ROUPA_ITEMS: Item[] = [
   W('n-sapo', 'Fantasia de sapinho', 'roupa', 150, { base: 'n-sapo', c1: '#7CCB6E', c2: '#E8F6C8' }),
   W('n-abelha', 'Fantasia de abelhinha', 'roupa', 150, { base: 'n-abelha', c1: '#F6C445', c2: '#3A3440' }),
   W('n-coelho', 'Fantasia de coelhinho', 'roupa', 150, { base: 'n-coelho', c1: '#F4F1F7', c2: '#F7B5C8', plus: true }),
-  ...vestir('n-gorro', 'Gorro de pompom', 'chapeu', 60, [['lilas', 'lilás', '#A996EC', '#FFFFFF'], ['amarelo', 'amarelo', '#F6C453', '#FFFFFF'], ['verde', 'verde', '#5DAE7C', '#FFFFFF'], ['azul', 'azul', '#7EB6E8', '#FFFFFF']]),
+  // babados e fantasias em seis cores ("escolha a cor que você mais gosta")
+  ...vestir('n-babado', 'Vestido de babado', 'roupa', 130, [['rosa', 'rosa', '#EE8DBE', '#FBD7EA'], ['lilas', 'lilás', '#8E7DE6', '#D9D2FA'], ['pessego', 'pêssego', '#EDB07A', '#FAE3CC'], ['azul', 'azul', '#7FB2EA', '#D6E8FA'], ['verde', 'verde', '#94CF84', '#DDF2D4'], ['grafite', 'grafite', '#59565F', '#CFCDD5']]),
+  ...vestir('n-princesa', 'Vestido de princesa', 'roupa', 180, [['lilas', 'lilás', '#FFFFFF', '#A493EA'], ['rosa', 'rosa', '#FFFFFF', '#EE7FA8'], ['azul', 'azul', '#FFFFFF', '#78B1EC'], ['pessego', 'pêssego', '#FFFFFF', '#F2AE68'], ['verde', 'verde', '#FFFFFF', '#8FCB74'], ['preto', 'preto', '#FFFFFF', '#3A3440']], { plus: true }),
+  ...vestir('n-salopete', 'Salopete com lenço', 'roupa', 120, [['azul', 'azul', '#93AEEA', '#A0604A'], ['rosa', 'rosa', '#F2A9C4', '#8A5A9C'], ['amarela', 'amarela', '#F4CF6E', '#5E7FB8'], ['verde', 'verde', '#9FD1A6', '#E8606A'], ['lilas', 'lilás', '#BBA8EE', '#F2A85E'], ['jeans', 'jeans', '#5E7FB8', '#E8606A']]),
+  ...vestir('n-elefante', 'Fantasia de elefantinho', 'roupa', 160, [['azul', 'azul', '#AFC0D8', '#9EDCC8'], ['lilas', 'lilás', '#C8B4EC', '#F29B8B'], ['rosa', 'rosa', '#EDC0CF', '#A9A6EC'], ['amarelo', 'amarelo', '#F2D88E', '#EE8C6E'], ['cinza', 'cinza', '#A2A6B2', '#F2B46B'], ['menta', 'menta', '#A9D8C8', '#F6D26B']], { plus: true }),
+  // luxo (Plus): silhuetas próprias e muitos detalhes
+  ...vestir('n-bailarina', 'Tutu de bailarina', 'roupa', 200, [['rosa', 'rosa', '#F49BC0', '#FFFFFF'], ['lilas', 'lilás', '#B9A3F0', '#FFE27A'], ['azul', 'azul', '#8FC3F0', '#FFFFFF']], { plus: true }),
+  ...vestir('n-gala', 'Vestido de gala', 'roupa', 240, [['vinho', 'vinho', '#B23A62', '#F6C453'], ['azul', 'azul-noite', '#3E4A9E', '#F2B8D0'], ['champanhe', 'champanhe', '#F3D9B8', '#E88AA8']], { plus: true }),
+  ...vestir('n-kimono', 'Quimono de cerejeira', 'roupa', 220, [['rosa', 'rosa', '#F7C4D4', '#B04A72'], ['azul', 'azul', '#6E8FD6', '#F49BB8'], ['verde', 'verde', '#9ED3B0', '#E8606A']], { plus: true }),
+  ...vestir('n-sereia', 'Roupa de sereia', 'roupa', 240, [['turquesa', 'turquesa', '#43BFB4', '#F7A9C4'], ['lilas', 'lilás', '#A58BE8', '#8FE0D8'], ['rosa', 'rosa', '#EE7FA8', '#FFE27A']], { plus: true }),
+  ...vestir('n-gorro', 'Gorro de pompom', 'chapeu', 60, [['lilas', 'lilás', '#A996EC', '#FFFFFF'], ['amarelo', 'amarelo', '#F6C453', '#FFFFFF'], ['verde', 'verde', '#5DAE7C', '#FFFFFF'], ['azul', 'azul', '#7EB6E8', '#FFFFFF'], ['rosa', 'rosa', '#F49BB8', '#FFFFFF'], ['creme', 'creme', '#F2E6D2', '#F49BB8']]),
   ...vestir('n-bone', 'Boné', 'chapeu', 55, [['vermelho', 'vermelho', '#E8606A', '#FFFFFF'], ['azul', 'azul', '#5E7FB8', '#F6C453']]),
   ...vestir('n-balde', 'Chapéu de pescador', 'chapeu', 55, [['amarelo', 'amarelo', '#F6C453', '#FFFFFF'], ['verde', 'verde', '#7CCB8E', '#FFFFFF']]),
   ...vestir('n-boina', 'Boina', 'chapeu', 50, [['vermelha', 'vermelha', '#E8606A', '#FFFFFF'], ['preta', 'preta', '#3E3A4A', '#FFFFFF']]),
@@ -160,10 +306,13 @@ export const NOVA_ROUPA_ITEMS: Item[] = [
   W('n-coroa', 'Coroa dourada', 'chapeu', 120, { base: 'n-coroa', c1: '#F6C445', c2: '#E8606A', plus: true }),
   W('n-noel', 'Gorro de Papai Noel', 'chapeu', 60, { base: 'n-noel', c1: '#E04A4A', c2: '#FFFFFF' }),
   W('n-rena', 'Tiara de rena', 'chapeu', 50, { base: 'n-rena', c1: '#A8744F', c2: '#E04A4A' }),
+  ...vestir('n-fedora', 'Chapéu fedora', 'chapeu', 70, [['grafite', 'grafite', '#5A5862', '#BDBBC4'], ['verde', 'verde', '#7CCB6E', '#C2EBB6'], ['oliva', 'oliva', '#7C7A32', '#CDA94A'], ['lilas', 'lilás', '#B8B1EA', '#E6E2FA'], ['branco', 'branco', '#ECEFF3', '#F29BA8'], ['azul', 'azul', '#6FB2F0', '#F29BA8']]),
+  ...vestir('n-tiara', 'Tiara de princesa', 'chapeu', 65, [['lilas', 'lilás', '#BDB1F2', '#8F7EE6'], ['rosa', 'rosa', '#F6B3CB', '#EE6F9C'], ['azul', 'azul', '#B5D6F6', '#6FA8E8'], ['dourada', 'dourada', '#F6CF5A', '#F08A5D'], ['prata', 'prata', '#E3E6EC', '#9FB2CC'], ['verde', 'verde', '#C2E5B3', '#6EBB5C']]),
   ...vestir('n-redondo', 'Óculos redondo', 'oculos', 45, [['preto', 'preto', '#3A3440', '#FFFFFF'], ['dourado', 'dourado', '#D9A53A', '#FFFFFF']]),
   W('n-coracao', 'Óculos de coração', 'oculos', 55, { base: 'n-coracao', c1: '#F06E8E', c2: '#FFB3CF' }),
   W('n-estrela', 'Óculos de estrela', 'oculos', 55, { base: 'n-estrela', c1: '#F6C445', c2: '#FFE9A3' }),
-  ...vestir('n-cachecol', 'Cachecol', 'acessorio', 45, [['vermelho', 'vermelho', '#E8606A', '#FFFFFF'], ['azul', 'azul', '#7EB6E8', '#FFFFFF'], ['natal', 'natalino', '#D9474F', '#3E9E6A']]),
+  ...vestir('n-quadrado', 'Óculos quadrado', 'oculos', 55, [['preto', 'preto', '#2E2A30', '#FFFFFF'], ['marrom', 'marrom', '#9A5B3A', '#FFFFFF'], ['vermelho', 'vermelho', '#E8504A', '#FFFFFF'], ['turquesa', 'turquesa', '#5FC8D2', '#FFFFFF'], ['rosa', 'rosa', '#EE7FC0', '#FFFFFF'], ['roxo', 'roxo', '#9E86E0', '#FFFFFF']]),
+  ...vestir('n-cachecol', 'Cachecol', 'acessorio', 45, [['vermelho', 'vermelho', '#E8606A', '#FFFFFF'], ['azul', 'azul', '#7EB6E8', '#FFFFFF'], ['natal', 'natalino', '#FFF6E8', '#3E9E6A']]),
   ...vestir('n-bandana', 'Bandana', 'acessorio', 35, [['vermelha', 'vermelha', '#E8606A', '#FFFFFF'], ['azul', 'azul', '#5E7FB8', '#FFFFFF']]),
   ...vestir('n-gravata', 'Gravata-borboleta', 'acessorio', 35, [['vermelha', 'vermelha', '#E8606A', '#FFFFFF'], ['preta', 'preta', '#3E3A4A', '#FFFFFF']]),
   ...vestir('n-sininho', 'Coleira de sininho', 'acessorio', 40, [['vermelha', 'vermelha', '#D9474F', '#F6C445'], ['verde', 'verde', '#3E9E6A', '#F6C445']]),
@@ -634,7 +783,8 @@ export const ITEMS: Item[] = [
   W('capa', 'Capa de herói', 'roupa', 70, { plus: true }),
   W('pijama', 'Pijama de estrelas', 'roupa', 50, { level: 4 }),
   // Acessórios
-  W('cachecol', 'Cachecol', 'acessorio', 30),
+  // cachecol antigo (com a pontinha branca pendurada) saiu da loja; quem já tem continua usando
+  W('cachecol', 'Cachecol', 'acessorio', 30, { souvenir: true }),
   W('gravata', 'Gravata-borboleta', 'acessorio', 20),
   W('mochila', 'Mochilinha', 'acessorio', 40, { level: 2 }),
   W('medalha', 'Medalha de ouro', 'acessorio', 90, { level: 6 }),
@@ -690,8 +840,8 @@ export const ITEMS: Item[] = [
   W('abelha', 'Fantasia de abelhinha', 'roupa', 60, { base: 'abelha', c1: '#FFD34D', c2: '#2B2224' }),
   W('avental', 'Avental de cozinheiro', 'roupa', 35, { base: 'avental', c1: '#FFFFFF', c2: '#FF6F91' }),
   W('smoking', 'Smoking', 'roupa', 90, { base: 'smoking', c1: '#2B2224', c2: '#FFFFFF', level: 5 }),
-  W('astronauta', 'Roupa de astronauta', 'roupa', 120, { base: 'astronauta', c1: '#F4F6FA', c2: '#5B8DEF', plus: true }),
-  W('princesa', 'Vestido de princesa', 'roupa', 110, { base: 'princesa', c1: '#FFB3CF', c2: '#F6C445', plus: true }),
+  W('astronauta', 'Roupa de astronauta', 'roupa', 120, { base: 'astronauta', c1: '#F4F6FA', c2: '#5B8DEF' }),
+  W('princesa', 'Vestido de princesa', 'roupa', 110, { base: 'princesa', c1: '#FFB3CF', c2: '#F6C445' }),
   W('sueter-natal', 'Suéter de Natal', 'roupa', 50, { base: 'sueter', c1: '#D7263D', c2: '#FFFFFF', season: 'natal' }),
   W('abobora-roupa', 'Fantasia de abóbora', 'roupa', 55, { base: 'abobora', c1: '#FF9A3D', c2: '#3E9C55', season: 'halloween' }),
   W('caipira', 'Camisa xadrez de festa junina', 'roupa', 40, { base: 'xadrez', c1: '#F0525F', c2: '#FFFFFF', season: 'junina' }),
@@ -706,9 +856,6 @@ export const ITEMS: Item[] = [
   W('fantasia-gato-laranja', 'Fantasia de gatinho laranja', 'roupa', 110, { base: 'fantasia-gato', c1: '#FFB066', c2: '#FFF1DE' }),
   W('fantasia-gato-preto', 'Fantasia de gatinho preto', 'roupa', 110, { base: 'fantasia-gato', c1: '#4A4452', c2: '#FFFFFF', level: 3 }),
   W('fantasia-sapo', 'Fantasia de sapinho', 'roupa', 110, { base: 'fantasia-sapo', c1: '#7BD389', c2: '#E8F7C8' }),
-  W('fantasia-dino-verde', 'Fantasia de dinossauro', 'roupa', 130, { base: 'fantasia-dino', c1: '#6CC48C', c2: '#FFE27A', level: 2 }),
-  // fantasias roxas de dinossauro e dragão saíram da loja (quem já tem continua com elas)
-  W('fantasia-dino-roxo', 'Fantasia de dinossauro roxo', 'roupa', 130, { base: 'fantasia-dino', c1: '#A57CF0', c2: '#FFD6E4', level: 4, souvenir: true }),
   W('fantasia-pintinho', 'Fantasia de pintinho', 'roupa', 100, { base: 'fantasia-pintinho', c1: '#FFE066', c2: '#FFF5C2' }),
   W('fantasia-pinguim', 'Fantasia de pinguim', 'roupa', 120, { base: 'fantasia-pinguim', c1: '#3A3440', c2: '#FFFFFF', level: 3 }),
   W('fantasia-unicornio', 'Fantasia de unicórnio', 'roupa', 160, { base: 'fantasia-unicornio', c1: '#FFFFFF', c2: '#FF9FC2', plus: true }),
@@ -736,14 +883,14 @@ export const ITEMS: Item[] = [
   // Coleção Plus: roupas especiais
   W('manto-mago-roxo', 'Manto de mago', 'roupa', 140, { base: 'manto-mago', c1: '#5B3FA8', c2: '#FFE27A', plus: true }),
   W('manto-mago-azul', 'Manto de mago azul', 'roupa', 140, { base: 'manto-mago', c1: '#3D5BA8', c2: '#FFE27A', plus: true }),
-  W('sereia-turquesa', 'Roupa de sereia', 'roupa', 130, { base: 'sereia', c1: '#4FC3B8', c2: '#BFF2EA', plus: true }),
-  W('sereia-rosa', 'Roupa de sereia rosa', 'roupa', 130, { base: 'sereia', c1: '#FF9FC2', c2: '#FFE3EC', plus: true }),
-  W('pijama-nuvem-azul', 'Pijama de nuvenzinhas', 'roupa', 100, { base: 'pijama-nuvem', c1: '#A9D4F5', c2: '#FFE27A', plus: true }),
-  W('pijama-nuvem-rosa', 'Pijama de nuvenzinhas rosa', 'roupa', 100, { base: 'pijama-nuvem', c1: '#FFC2D6', c2: '#FFFFFF', plus: true }),
-  W('vestido-arco-iris', 'Vestido arco-íris', 'roupa', 130, { base: 'arco-iris', c1: '#FF8FA8', c2: '#B9A3F0', plus: true }),
+  W('sereia-turquesa', 'Roupa de sereia', 'roupa', 130, { base: 'sereia', c1: '#4FC3B8', c2: '#BFF2EA' }),
+  W('sereia-rosa', 'Roupa de sereia rosa', 'roupa', 130, { base: 'sereia', c1: '#FF9FC2', c2: '#FFE3EC' }),
+  W('pijama-nuvem-azul', 'Pijama de nuvenzinhas', 'roupa', 100, { base: 'pijama-nuvem', c1: '#A9D4F5', c2: '#FFE27A' }),
+  W('pijama-nuvem-rosa', 'Pijama de nuvenzinhas rosa', 'roupa', 100, { base: 'pijama-nuvem', c1: '#FFC2D6', c2: '#FFFFFF' }),
+  W('vestido-arco-iris', 'Vestido arco-íris', 'roupa', 130, { base: 'arco-iris', c1: '#FF8FA8', c2: '#B9A3F0' }),
   // Coleção Plus: chapéus
-  W('chapeu-mago-roxo', 'Chapéu de mago', 'chapeu', 110, { base: 'mago', c1: '#5B3FA8', c2: '#FFE27A', plus: true }),
-  W('chapeu-mago-azul', 'Chapéu de mago azul', 'chapeu', 110, { base: 'mago', c1: '#3D5BA8', c2: '#FFE27A', plus: true }),
+  W('chapeu-mago-roxo', 'Chapéu de mago', 'chapeu', 110, { base: 'n-mago', c1: '#5B3FA8', c2: '#FFE27A', plus: true }),
+  W('chapeu-mago-azul', 'Chapéu de mago azul', 'chapeu', 110, { base: 'n-mago', c1: '#3D5BA8', c2: '#FFE27A', plus: true }),
   W('coroa-estrelas', 'Coroa de flores e estrelas', 'chapeu', 120, { base: 'coroa-estrelas', c1: '#FF9FC2', c2: '#B399F0', plus: true }),
   W('chapeu-cogumelo', 'Chapéu de cogumelo', 'chapeu', 90, { base: 'cogumelo', c1: '#F0525F', c2: '#FFFFFF', plus: true }),
   W('touca-morango', 'Touca de morango', 'chapeu', 80, { base: 'touca-morango', c1: '#F0525F', c2: '#FFFFFF', plus: true }),
@@ -755,10 +902,10 @@ export const ITEMS: Item[] = [
   W('babado-azul', 'Vestido de babados azul', 'roupa', 80, { base: 'babado', c1: '#9FC8F2', c2: '#FFFFFF' }),
   W('babado-amarelo', 'Vestido de babados amarelo', 'roupa', 80, { base: 'babado', c1: '#FFD66B', c2: '#FFFFFF' }),
   W('estrelado-roxo', 'Vestido de estrelinhas', 'roupa', 110, { base: 'estrelado', c1: '#7E57D6', c2: '#FFE27A', level: 3 }),
-  W('estrelado-noite', 'Vestido noite estrelada', 'roupa', 110, { base: 'estrelado', c1: '#3D4F9E', c2: '#FFE27A', plus: true }),
+  W('estrelado-noite', 'Vestido noite estrelada', 'roupa', 110, { base: 'estrelado', c1: '#3D4F9E', c2: '#FFE27A' }),
 
   // ---------- Acessórios ----------
-  ...cores('cachecol', 'Cachecol', 'acessorio', 30, ['azul', 'verde', 'amarelo', 'rosa']),
+  ...cores('cachecol', 'Cachecol', 'acessorio', 30, ['azul', 'verde', 'amarelo', 'rosa'], { extra: { souvenir: true } }),
   ...cores('gravata', 'Gravata-borboleta', 'acessorio', 20, ['vermelho', 'rosa', 'preto', 'amarelo'], { fem: true }),
   ...cores('mochila', 'Mochilinha', 'acessorio', 40, ['rosa', 'azul', 'verde'], { fem: true, extra: { level: 2 } }),
   ...cores('lenco', 'Lenço no pescoço', 'acessorio', 25, ['vermelho', 'azul', 'rosa', 'amarelo']),
@@ -768,7 +915,6 @@ export const ITEMS: Item[] = [
   W('colar-perolas', 'Colar de pérolas', 'acessorio', 60, { base: 'colar-perolas', c1: '#FFFFFF', c2: '#E8E2F0', level: 3 }),
   W('colar-flores', 'Colar de flores', 'acessorio', 40, { base: 'colar-flores', c1: '#FF86AC', c2: '#FFD34D' }),
   W('broche', 'Broche de coração', 'acessorio', 25, { base: 'broche', c1: '#FF5E7E', c2: '#E2416A' }),
-  W('asas-fada', 'Asas de fada', 'acessorio', 110, { base: 'asas-fada', c1: '#BFE3FF', c2: '#E6D2FF', plus: true }),
   W('asas-borboleta', 'Asas de borboleta', 'acessorio', 80, { base: 'asas-borboleta', c1: '#FF9A4D', c2: '#2B2224', level: 4 }),
 
   // Colares com pingente
@@ -777,13 +923,6 @@ export const ITEMS: Item[] = [
   W('colar-estrela-ouro', 'Colar de estrela', 'acessorio', 60, { base: 'colar-pingente', c1: '#FFD34D', c2: '#F6C445', level: 2 }),
   W('colar-ouro', 'Corrente dourada com estrela', 'acessorio', 90, { base: 'colar-ouro', c1: '#F6C445', c2: '#7FB8F0', level: 4 }),
   // Coisinhas de segurar (na patinha)
-  W('m-suco', 'Suquinho com canudo', 'acessorio', 30, { base: 'segurar', c1: '#FFB347', c2: '#FF5E7E' }),
-  W('m-microfone', 'Microfone', 'acessorio', 45, { base: 'segurar', c1: '#C9CED8', c2: '#3A3440', level: 2 }),
-  W('m-cestinha', 'Cestinha de morangos', 'acessorio', 40, { base: 'segurar', c1: '#F0525F', c2: '#FFFFFF' }),
-  W('m-pirulito', 'Pirulito', 'acessorio', 20, { base: 'segurar', c1: '#FF86AC', c2: '#FFFFFF' }),
-  W('m-balao', 'Balão na patinha', 'acessorio', 25, { base: 'segurar', c1: '#FF5E7E', c2: '#FFFFFF' }),
-  W('m-varinha', 'Varinha de estrela', 'acessorio', 70, { base: 'segurar', c1: '#FFD34D', c2: '#FFFFFF', level: 3 }),
-  W('m-girassol', 'Girassol na patinha', 'acessorio', 25, { base: 'segurar', c1: '#FFD34D', c2: '#8A5A3B' }),
   // Sou assim: itens para a pessoa se ver no Lumbi (preço baixo de propósito)
   W('m-bandeira-orgulho', 'Bandeira do orgulho LGBTQIA+', 'acessorio', 15, { base: 'segurar', c1: '#E8455A', c2: '#7E57D6', tag: 'identidade' }),
   W('m-bandeira-trans', 'Bandeira trans', 'acessorio', 15, { base: 'segurar', c1: '#5BCEFA', c2: '#F5A9B8', tag: 'identidade' }),
@@ -798,12 +937,7 @@ export const ITEMS: Item[] = [
   W('aparelho-auditivo-azul', 'Aparelho auditivo azul', 'acessorio', 15, { base: 'aparelho-auditivo', c1: '#7FB8F0', c2: '#3D6FD8', tag: 'identidade' }),
   W('cadeira-rodas', 'Cadeira de rodas', 'acessorio', 15, { base: 'cadeira-rodas', c1: '#5B8DEF', c2: '#3A3440', tag: 'identidade' }),
   W('cadeira-rodas-rosa', 'Cadeira de rodas rosa', 'acessorio', 15, { base: 'cadeira-rodas', c1: '#FF86AC', c2: '#3A3440', tag: 'identidade' }),
-  W('m-chaveiro', 'Chaveiro de estrelinha', 'acessorio', 35, { base: 'segurar', c1: '#FFD34D', c2: '#E8B020' }),
   // Coleção Plus: coisinhas de segurar
-  W('m-pelucia', 'Coelhinho de pelúcia', 'acessorio', 80, { base: 'segurar', c1: '#FFFFFF', c2: '#7FB8F0', plus: true }),
-  W('m-cha', 'Chá de bolinhas', 'acessorio', 70, { base: 'segurar', c1: '#D9A3E8', c2: '#FF86AC', plus: true }),
-  W('m-sorvete', 'Sorvete de duas bolas', 'acessorio', 70, { base: 'segurar', c1: '#FF9FC2', c2: '#BFE9F5', plus: true }),
-  W('m-livro', 'Livro de feitiços', 'acessorio', 90, { base: 'segurar', c1: '#7E57D6', c2: '#FFD34D', plus: true }),
 
   // ---------- Roupas de trabalho (o Lumbi vendedor usa nas lojinhas; dá para comprar também) ----------
   W('capacete-obra', 'Capacete de obra', 'chapeu', 45, { base: 'capacete-obra', c1: '#FFC93C', c2: '#E8A317' }),
@@ -813,11 +947,6 @@ export const ITEMS: Item[] = [
   W('avental-costura', 'Avental de costureira com fita métrica', 'roupa', 55, { base: 'avental-costura', c1: '#C3A6F2', c2: '#FFD34D' }),
   W('casaco-capitao', 'Casaco de capitão', 'roupa', 80, { base: 'casaco-capitao', c1: '#3B4F8C', c2: '#F6C445', level: 3 }),
   W('avental-vendinha', 'Avental listrado de vendedor', 'roupa', 40, { base: 'avental-vendinha', c1: '#FF86AC', c2: '#FFFFFF' }),
-  W('m-martelo', 'Martelinho', 'acessorio', 30, { base: 'segurar', c1: '#C98A5B', c2: '#8A90A0' }),
-  W('m-frigideira', 'Frigideira com ovinho', 'acessorio', 35, { base: 'segurar', c1: '#3A3440', c2: '#FFD34D' }),
-  W('m-tesoura', 'Tesoura de costura', 'acessorio', 30, { base: 'segurar', c1: '#FF86AC', c2: '#C9CED8' }),
-  W('m-mapa', 'Mapa do tesouro na patinha', 'acessorio', 40, { base: 'segurar', c1: '#F3DDB0', c2: '#E2547A', level: 2 }),
-  W('m-sacola', 'Sacolinha de compras', 'acessorio', 25, { base: 'segurar', c1: '#FFFFFF', c2: '#FF86AC' }),
 
   // ---------- Efeitos (brilhos ao redor do Lumbi) ----------
   W('fx-brilhos', 'Brilhinhos', 'efeito', 60, { base: 'brilhos', c1: '#FFE27A' }),
@@ -834,6 +963,9 @@ export const ITEMS: Item[] = [
   W('fx-morcegos', 'Morceguinhos', 'efeito', 70, { base: 'morcegos', c1: '#4B3A78', season: 'halloween' }),
   // Roupas e móveis da coleção nova (feita do zero)
   ...NOVA_ROUPA_ITEMS,
+  ...CASA_ITEMS,
+  ...TEMA_ITEMS,
+  ...TEMATICO_ITEMS,
   ...NOVO_ITEMS,
   // Móveis do kit antigo (fora da loja; quem já tem continua usando)
   ...KIT_ITEMS,
@@ -926,18 +1058,15 @@ export const ITEMS: Item[] = [
   W('camisa-havaiana', 'Camisa havaiana', 'roupa', 50, { base: 'camisa-praia', c1: '#F29A45', c2: '#FFE27A' }),
   W('colete-explorador', 'Colete de explorador', 'roupa', 55, { base: 'colete-obra', c1: '#C9A56B', c2: '#6E8F55' }),
   W('cardiga-perolas', 'Cardigã de pérolas', 'roupa', 60, { base: 'sueter', c1: '#D7B6E6', c2: '#FFFFFF' }),
-  W('macacao-dino', 'Macacão de dinossauro', 'roupa', 80, { base: 'fantasia-dino', c1: '#8FC46A', c2: '#F6E7A8' }),
   W('jaleco-chef', 'Dólmã de chef com lenço', 'roupa', 55, { base: 'dolma', c1: '#FAF7F2', c2: '#F0525F' }),
   W('marinheiro-roupa', 'Roupa de marinheiro', 'roupa', 60, { base: 'marinheiro', c1: '#F7F8FC', c2: '#3B5BA8' }),
   W('jaqueta-rock', 'Jaqueta rockeira', 'roupa', 80, { base: 'jaqueta', c1: '#2E2A30', c2: '#C9CED8', level: 2 }),
-  W('capuz-dino', 'Capuz de dinossauro', 'chapeu', 45, { base: 'capuz-dino', c1: '#8FC46A', c2: '#F6E7A8' }),
   W('chapeu-marinheiro', 'Chapéu de marinheiro', 'chapeu', 30, { base: 'marinheiro', c1: '#FFFFFF', c2: '#3B5BA8' }),
   W('gorro-gatinho', 'Gorro de gatinho', 'chapeu', 40, { base: 'gorro-gato', c1: '#B9A3F0', c2: '#9479DB' }),
   W('boina-pintor', 'Boina de pintor', 'chapeu', 30, { base: 'boina', c1: '#B9A3F0', c2: '#9479DB' }),
   W('chapeu-palha', 'Chapéu de palha com flor', 'chapeu', 40, { base: 'palha', c1: '#F2CD7A', c2: '#F0525F' }),
   W('coroa-flores', 'Coroa de flores', 'chapeu', 35, { base: 'coroa-flores', c1: '#FF8FB4', c2: '#FFD34D' }),
   W('oculos-dourados', 'Óculos redondos dourados', 'oculos', 35, { base: 'redondos', c1: '#D9A93A', c2: '#B8862A' }),
-  W('cachecol-listrado', 'Cachecol listrado', 'acessorio', 30, { base: 'cachecol', c1: '#E5484D', c2: '#FFFFFF' }),
   // Exclusivos das arenas (vêm de presente ao abrir cada arena; não estão à venda)
   ...arenaItems(2, 'raro', [
     ['flor-encantada', 'Flor encantada', 'chapeu', { base: 'flor', c1: '#FF8FC7', c2: '#FFD34D' }],
@@ -1128,6 +1257,7 @@ export const ITEMS: Item[] = [
   W('espetinho', 'Espetinho de frutas', 'comida', 0, { emoji: '🍢', food: { saciedade: 35, felicidade: 25 }, souvenir: true }),
   W('bolinho', 'Bolinho de aniversário', 'comida', 0, { emoji: '🧁', food: { saciedade: 20, felicidade: 40 }, souvenir: true }),
   // Papéis de parede
+  W('p-rosinha', 'Rosinha listrada', 'parede', 0),
   W('p-azulzinho', 'Azul clarinho', 'parede', 0),
   W('p-menta', 'Menta', 'parede', 0),
   W('p-creme', 'Parede creme', 'parede', 0),
@@ -1147,6 +1277,7 @@ export const ITEMS: Item[] = [
   W('p-girassois', 'Amarelo girassol', 'parede', 45),
   W('p-galaxia', 'Roxo galáxia', 'parede', 80, { plus: true }),
   // Pisos
+  W('f-pervinca', 'Lilás pervinca', 'piso', 0),
   W('f-creme', 'Piso creme', 'piso', 0),
   W('f-pistache', 'Verde pistache', 'piso', 0),
   W('f-madeira', 'Madeira', 'piso', 0),
@@ -1164,15 +1295,40 @@ export const ITEMS: Item[] = [
 ];
 
 /** Roupas da coleção da loja (as antigas saíram da loja; quem já tem continua usando). */
-export const PAINTED_ROUPAS = new Set(['moletom-urso', 'jardineira', 'sueter-trancas', 'capa-chuva', 'pijama-lua', 'vestido-flores', 'jaqueta-college', 'camisa-havaiana', 'colete-explorador', 'sueter-natal', 'cardiga-perolas', 'macacao-dino', 'jaleco-chef', 'marinheiro-roupa', 'jaqueta-rock']);
+export const PAINTED_ROUPAS = new Set(['moletom-urso', 'jardineira', 'sueter-trancas', 'capa-chuva', 'pijama-lua', 'vestido-flores', 'jaqueta-college', 'camisa-havaiana', 'colete-explorador', 'sueter-natal', 'cardiga-perolas', 'jaleco-chef', 'marinheiro-roupa', 'jaqueta-rock']);
 /** Móveis desenhados: só a coleção nova está à venda (os antigos saíram da loja; quem já tem continua usando).
  *  Os objetinhos (bolo, violão, balão…) continuam. As roupas antigas continuam à venda junto com as novas. */
-for (const i of ITEMS) if ((i.kind === 'movel' || i.kind === 'decor' || i.kind === 'brinquedo') && i.svg && !i.svg.startsWith('n-') && !i.souvenir && !i.chestOnly) i.souvenir = true;
+for (const i of ITEMS) if ((i.kind === 'movel' || i.kind === 'decor' || i.kind === 'brinquedo') && i.svg && !/^[nc]-/.test(i.svg) && !i.souvenir && !i.chestOnly) i.souvenir = true;
+/** Coleção "Casa": os itens que eram emoji ganham o desenho novo, e todo móvel com desenho novo fica na
+ *  largura do seu tipo (as peças ficam na proporção certa entre si). */
+for (const i of ITEMS) {
+  if (!i.svg && CASA_EMOJI[i.id] && (i.kind === 'movel' || i.kind === 'decor' || i.kind === 'brinquedo')) {
+    const [k, c1, c2] = CASA_EMOJI[i.id];
+    i.svg = `c-${k}`;
+    i.c1 = c1;
+    i.c2 = c2;
+  }
+  const k = casaKeyOf(i.svg);
+  if (k && CASA_SIZE[k]) i.size = CASA_SIZE[k];
+}
+/** Móveis de antes da coleção nova (casinhas de galho, emojis, kits antigos…) saíram do jogo: só ficam os da coleção
+ *  nova (n-/c-) e os da base lunar. Somem da loja, dos baús, das casas e da Bolsa. */
+const FURN_KINDS = new Set<ItemKind>(['movel', 'decor', 'brinquedo']);
+const MOON_KEEP = new Set(['foguete-hami', 'bandeira-lua', 'cama-cratera', 'mobile-planetas', 'luminaria-lua']);
+const isNewFurn = (i: Item) => /^[nc]-/.test(i.id) || /^[nc]-/.test(i.svg ?? '') || i.id.startsWith('lua-') || MOON_KEEP.has(i.id);
+export const OLD_FURNITURE = new Set(ITEMS.filter((i) => FURN_KINDS.has(i.kind) && !isNewFurn(i)).map((i) => i.id));
+for (const i of ITEMS) if (OLD_FURNITURE.has(i.id)) i.souvenir = true;
+// a caminha redonda saiu do jogo: some da loja e das casas de quem tinha
+export const isOldFurniture = (id: string) => OLD_FURNITURE.has(id) || id.startsWith('n-caminha-');
+
 /** Peça que saiu da loja (ainda vale para quem já tem). As roupas antigas voltaram: nenhuma peça de vestir está fora. */
 export const retired = (id: string) => REMOVED_WEAR.has(id);
 
 /** Peças tiradas do app: somem do guarda-roupa e dos looks de quem tinha. */
-export const REMOVED_WEAR = new Set(['capacete', 'capacete-estelar', 'chapeu-cogumelo-rosa', 'asas-anjo', 'm-guarda-chuva']);
+export const REMOVED_WEAR = new Set(['capacete', 'capacete-estelar', 'chapeu-cogumelo-rosa', 'asas-anjo', 'm-guarda-chuva', 'asas-fada', 'fantasia-dino-verde', 'fantasia-dino-roxo', 'macacao-dino', 'capuz-dino', 'cachecol-listrado',
+  // coisinhas de segurar na patinha (só as bandeiras ficaram)
+  'm-suco', 'm-microfone', 'm-cestinha', 'm-pirulito', 'm-balao', 'm-varinha', 'm-girassol', 'm-chaveiro', 'm-pelucia', 'm-cha', 'm-sorvete', 'm-livro', 'm-martelo', 'm-frigideira', 'm-tesoura', 'm-mapa', 'm-sacola',
+]);
 
 export const itemById = (id: string | null | undefined) => ITEMS.find((i) => i.id === id);
 
@@ -1201,7 +1357,7 @@ export interface Look {
 }
 export const LOOKS: Look[] = [
   // coleção nova (feita do zero)
-  { id: 'n-friozinho', name: 'Friozinho', emoji: '🧣', items: ['n-gorro-azul', 'n-sueter-vermelho', 'n-cachecol-vermelho'] },
+  { id: 'n-friozinho', name: 'Friozinho', emoji: '🧣', items: ['n-gorro-azul', 'n-sueter-vermelho', 'n-cachecol-azul'] },
   { id: 'n-parque', name: 'Passeio no parque', emoji: '🌳', items: ['n-bone-azul', 'n-polo-verde', 'n-bandana-azul'] },
   { id: 'n-arrumado', name: 'Todo arrumado', emoji: '🎀', items: ['n-colete-preto', 'n-gravata-vermelha', 'n-redondo-preto'] },
   { id: 'n-chuva', name: 'Dia de chuva', emoji: '💧', items: ['n-balde-amarelo', 'n-capa-chuva-amarela'] },
@@ -1213,29 +1369,28 @@ export const LOOKS: Look[] = [
   { id: 'n-raposinha', name: 'Raposinha', emoji: '🐶', items: ['n-raposa', 'n-coleira-vermelha'] },
   { id: 'n-ursinho', name: 'Ursinho', emoji: '🧸', items: ['n-urso', 'n-gravata-vermelha'] },
   { id: 'n-realeza', name: 'Realeza', emoji: '👑', items: ['n-coroa', 'n-colete-azul', 'n-gravata-preta'] },
-  { id: 'dino', name: 'Dinossaurinho', emoji: '🐉', items: ['capuz-dino', 'macacao-dino'] },
   { id: 'chef-novo', name: 'Chef de cozinha', emoji: '👩‍🍳', items: ['chef', 'jaleco-chef'] },
   { id: 'marujo', name: 'Marinheiro', emoji: '🌊', items: ['chapeu-marinheiro', 'marinheiro-roupa'] },
   { id: 'rockstar', name: 'Rockstar', emoji: '🎸', items: ['jaqueta-rock', 'oculos-dourados'] },
   { id: 'piquenique', name: 'Piquenique', emoji: '🌼', items: ['chapeu-palha', 'vestido-flores'] },
   { id: 'artista', name: 'Artista', emoji: '🎨', items: ['boina-pintor', 'cardiga-perolas', 'oculos-dourados'] },
-  { id: 'inverno-novo', name: 'Friozinho', emoji: '🧣', items: ['gorro-gatinho', 'sueter-trancas', 'cachecol-listrado'] },
+  { id: 'inverno-novo', name: 'Friozinho', emoji: '🧣', items: ['gorro-gatinho', 'sueter-trancas'] },
   { id: 'praia', name: 'Dia de praia', emoji: '🏖️', items: ['chapeu-sol-amarelo', 'sol', 'florida-azul', 'colar-flores'] },
-  { id: 'inverno', name: 'Inverno quentinho', emoji: '❄️', items: ['gorro-branco', 'cachecol', 'moletom-roxo'] },
+  { id: 'inverno', name: 'Inverno quentinho', emoji: '❄️', items: ['gorro-branco', 'moletom-roxo'] },
   { id: 'atleta', name: 'Atleta', emoji: '🏃', items: ['faixa-rosa', 'regata', 'pochete-preto'] },
   { id: 'abelhinha', name: 'Abelhinha', emoji: '🐝', items: ['antenas', 'abelha', 'fx-flores'] },
   { id: 'estudante', name: 'Estudante', emoji: '📚', items: ['quadrado-preto', 'listrada-azul', 'mochila'] },
   { id: 'rock', name: 'Rockstar', emoji: '🎸', items: ['fone-preto', 'sol', 'jaqueta-preto', 'fx-notas'] },
   { id: 'chef-look', name: 'Chef', emoji: '👩‍🍳', items: ['chef', 'avental', 'lenco-vermelho'] },
   { id: 'gala', name: 'Noite de gala', emoji: '🎩', items: ['cartola', 'monoculo', 'smoking', 'gravata'] },
-  { id: 'fada', name: 'Fadinha', emoji: '🧚', items: ['tiara', 'tutu-lilas', 'asas-fada', 'fx-brilhos'] },
+  { id: 'fada', name: 'Fadinha', emoji: '🧚', items: ['tiara', 'tutu-lilas', 'fx-brilhos'] },
   { id: 'realeza', name: 'Realeza', emoji: '👑', items: ['coroa-rei', 'capa-roxo', 'colar-perolas', 'fx-aura-dourada'] },
   { id: 'espaco', name: 'Astronauta', emoji: '🚀', items: ['astronauta', 'fx-estrelas'] },
   { id: 'formando', name: 'Formatura', emoji: '🎓', items: ['formatura', 'smoking', 'medalha'] },
-  { id: 'construtor', name: 'Construtor', emoji: '🪜', items: ['capacete-obra', 'colete-obra', 'm-martelo'] },
-  { id: 'cozinheiro', name: 'Mestre-cuca', emoji: '🍳', items: ['chef', 'dolma', 'm-frigideira'] },
-  { id: 'estilista', name: 'Estilista', emoji: '🧶', items: ['boina-lilas', 'avental-costura', 'm-tesoura'] },
-  { id: 'capitao', name: 'Capitão', emoji: '🗺️', items: ['pirata', 'casaco-capitao', 'm-mapa'] },
+  { id: 'construtor', name: 'Construtor', emoji: '🪜', items: ['capacete-obra', 'colete-obra'] },
+  { id: 'cozinheiro', name: 'Mestre-cuca', emoji: '🍳', items: ['chef', 'dolma'] },
+  { id: 'estilista', name: 'Estilista', emoji: '🧶', items: ['boina-lilas', 'avental-costura'] },
+  { id: 'capitao', name: 'Capitão', emoji: '🗺️', items: ['pirata', 'casaco-capitao'] },
 ];
 export const HOUSE_KINDS: ItemKind[] = ['movel', 'decor', 'brinquedo'];
 
@@ -1262,6 +1417,8 @@ export interface StyleSet {
   floor: string;
   items: { itemId: string; x: number; y: number }[];
   plus?: boolean;
+  /** Quarto só de cores (base das casas das arenas): não aparece mais na loja de quartos. */
+  base?: boolean;
   /** Coleção temática: vem com uma roupinha do mesmo tema (já vestida ao comprar). */
   outfit?: { roupa: string; chapeu?: string };
   /** Cor do cartão da coleção na loja. */
@@ -1269,6 +1426,24 @@ export interface StyleSet {
 }
 
 export const STYLES: StyleSet[] = [
+  // Quartos prontos da coleção nova (Marcenaria → Quartos): parede, piso e móveis já arrumados.
+  // Quartos temáticos para todos: cada um com móveis desenhados para o tema, parede e piso próprios.
+  { id: 'tema-cafeteria', name: 'Cafeteria aconchegante', tone: '#FCE1D6', wallpaper: 'p-cafe', floor: 'f-cafe', items: [{ itemId: 'c-vitrine-doces-rosa', x: 17, y: 66 }, { itemId: 'c-lousa-cafe-madeira', x: 64, y: 34 }, { itemId: 'c-balcao-cafe-menta', x: 76, y: 66 }, { itemId: 'n-prateleira-branco', x: 16, y: 32 }, { itemId: 'c-mesa-bistro-marmore', x: 40, y: 88 }, { itemId: 'c-cadeira-bistro-madeira', x: 28, y: 90 }, { itemId: 'c-cadeira-bistro-madeira', x: 53, y: 91 }, { itemId: 'c-mesa-bistro-marmore', x: 80, y: 91 }, { itemId: 'c-cadeira-bistro-madeira', x: 93, y: 94 }, { itemId: 'n-planta-terracota', x: 64, y: 94 }] },
+  { id: 'tema-chale', name: 'Chalé no bosque', tone: '#F3DCC4', wallpaper: 'p-toras', floor: 'f-cabana', items: [{ itemId: 'c-tapete-trancado-vermelho', x: 56, y: 93 }, { itemId: 'c-prateleira-potes-madeira', x: 16, y: 32 }, { itemId: 'c-cama-tronco-xadrez', x: 25, y: 72 }, { itemId: 'c-lanterna-verde', x: 49, y: 66 }, { itemId: 'c-lareira-pedra-pedra', x: 75, y: 66 }, { itemId: 'c-lenha-vime', x: 91, y: 77 }, { itemId: 'c-cadeira-balanco-madeira', x: 62, y: 87 }, ] },
+  { id: 'tema-atelie', name: 'Ateliê da artista', tone: '#E6F2EC', wallpaper: 'p-atelie', floor: 'f-atelie', items: [{ itemId: 'c-tapete-tinta-creme', x: 50, y: 92 }, { itemId: 'c-varal-desenhos-colorido', x: 77, y: 20 }, { itemId: 'n-estante-branco', x: 11, y: 66 }, { itemId: 'c-carrinho-tintas-azul', x: 47, y: 70 }, { itemId: 'c-mesa-desenho-clara', x: 75, y: 68 }, { itemId: 'n-planta-alta-amarelo', x: 94, y: 70 }, { itemId: 'c-cavalete-madeira', x: 30, y: 77 }, { itemId: 'c-banquinho-madeira', x: 72, y: 84 }, { itemId: 'c-pufe-salvia', x: 36, y: 94 }] },
+  { id: 'tema-zen', name: 'Cantinho zen', tone: '#F6EEDB', wallpaper: 'p-zen', floor: 'f-tatame', items: [{ itemId: 'c-tatame-palha', x: 52, y: 91 }, { itemId: 'c-biombo-madeira', x: 17, y: 67 }, { itemId: 'c-lanterna-papel-branca', x: 63, y: 30 }, { itemId: 'c-lanterna-papel-branca', x: 86, y: 26 }, { itemId: 'c-bonsai-azul', x: 70, y: 66 }, { itemId: 'c-fonte-pedras-pedra', x: 89, y: 74 }, { itemId: 'c-almofada-zen-salvia', x: 42, y: 87 }, { itemId: 'c-almofada-zen-salvia', x: 61, y: 89 }, { itemId: 'c-velas-creme', x: 27, y: 93 }, { itemId: 'n-planta-alta-terracota', x: 36, y: 67 }] },
+  { id: 'tema-praia', name: 'Casinha de praia', tone: '#DDF3F5', wallpaper: 'p-praia-casa', floor: 'f-praia', items: [{ itemId: 'c-tapete-palha-palha', x: 46, y: 93 }, { itemId: 'c-boia-vermelha', x: 23, y: 34 }, { itemId: 'c-quadro-praia-branco', x: 66, y: 30 }, { itemId: 'c-palmeira-vime', x: 13, y: 70 }, { itemId: 'c-rede-listrada', x: 67, y: 74 }, { itemId: 'c-prancha-azul', x: 94, y: 69 }, { itemId: 'c-cadeira-praia-listrada', x: 28, y: 88 }, { itemId: 'n-bola-amarelo', x: 50, y: 96 }, ] },
+  { id: 'quarto-princesa', base: true, name: 'Quarto de princesa', tone: '#FBD7E3', wallpaper: 'p-rosinha', floor: 'f-creme', items: [{ itemId: 'n-tapete-rosa', x: 50, y: 93 }, { itemId: 'c-porta-rosa', x: 16, y: 61 }, { itemId: 'c-penteadeira-rosa', x: 31, y: 66 }, { itemId: 'n-luminaria-rosa', x: 45, y: 66 }, { itemId: 'c-planta-pendurada-rosa', x: 47, y: 22 }, { itemId: 'n-criado-branco', x: 62, y: 65 }, { itemId: 'c-quadro-coracao-rosa', x: 63, y: 40 }, { itemId: 'n-cama-rosa', x: 81, y: 72 }, { itemId: 'n-estrelinhas-amarelo', x: 80, y: 24 }, { itemId: 'n-planta-alta-branco', x: 10, y: 93 }, { itemId: 'c-pufe-rosa', x: 27, y: 91 }, { itemId: 'c-ursinho-rosa', x: 67, y: 95 }, ] },
+  { id: 'quarto-lavanda', base: true, name: 'Quarto lavanda', tone: '#E6DDF8', wallpaper: 'p-lavanda', floor: 'f-clara', items: [{ itemId: 'n-tapete-lilas', x: 50, y: 93 }, { itemId: 'n-guarda-roupa-azul', x: 14, y: 66 }, { itemId: 'n-estante-branco', x: 29, y: 66 }, { itemId: 'c-planta-pendurada-branca', x: 70, y: 20 }, { itemId: 'c-galeria-branca', x: 52, y: 38 }, { itemId: 'c-escrivaninha-branco', x: 52, y: 66 }, { itemId: 'n-luminaria-branco', x: 66, y: 66 }, { itemId: 'n-cama-azul', x: 83, y: 72 }, { itemId: 'n-estrelinhas-branco', x: 83, y: 24 }, { itemId: 'n-poltrona-lilas', x: 22, y: 88 }, { itemId: 'c-pufe-lilas', x: 34, y: 94 }, { itemId: 'n-planta-azul', x: 73, y: 93 }, ] },
+  { id: 'sala-menta', base: true, name: 'Sala menta', tone: '#D8F0E4', wallpaper: 'p-menta', floor: 'f-madeira', items: [{ itemId: 'n-tapete-ret-verde', x: 50, y: 93 }, { itemId: 'c-porta-verde', x: 16, y: 61 }, { itemId: 'n-estante-madeira', x: 26, y: 66 }, { itemId: 'c-planta-pendurada-terracota', x: 84, y: 18 }, { itemId: 'c-rack-tv-salvia', x: 43, y: 66 }, { itemId: 'c-lareira-branca', x: 68, y: 66 }, { itemId: 'n-quadro-madeira', x: 68, y: 32 }, { itemId: 'c-pendente-salvia', x: 53, y: 14 }, { itemId: 'n-planta-alta-terracota', x: 85, y: 67 }, { itemId: 'n-sofa-verde', x: 30, y: 87 }, { itemId: 'c-mesa-centro-madeira', x: 50, y: 95 }, { itemId: 'n-poltrona-amarelo', x: 74, y: 87 }, { itemId: 'n-luminaria-amarelo', x: 88, y: 86 }, { itemId: 'c-vaso-flores-branco', x: 14, y: 92 }] },
+  { id: 'cozinha-docinha', base: true, name: 'Cozinha docinha', tone: '#FFF1D6', wallpaper: 'p-creme', floor: 'f-ladrilho', items: [{ itemId: 'c-tapete-redondo-salvia', x: 66, y: 93 }, { itemId: 'c-geladeira-menta', x: 13, y: 66 }, { itemId: 'c-pia-menta', x: 28, y: 66 }, { itemId: 'c-fogao-creme', x: 43, y: 66 }, { itemId: 'n-prateleira-branco', x: 50, y: 42 }, { itemId: 'c-cuco-madeira', x: 64, y: 36 }, { itemId: 'c-janela-salvia', x: 80, y: 40 }, { itemId: 'n-comoda-menta', x: 80, y: 66 }, { itemId: 'n-mesa-branco', x: 66, y: 87 }, { itemId: 'n-cadeira-amarelo', x: 55, y: 88 }, { itemId: 'n-cadeira-azul', x: 77, y: 88 }, { itemId: 'n-planta-alta-terracota', x: 89, y: 70 }, { itemId: 'n-tigelas-rosa', x: 24, y: 93 }] },
+  { id: 'banheiro-azul', base: true, name: 'Banheiro azulzinho', tone: '#DCEFFA', wallpaper: 'p-azulzinho', floor: 'f-azulejo', items: [{ itemId: 'c-tapete-redondo-azul', x: 48, y: 93 }, { itemId: 'c-porta-azul', x: 16, y: 61 }, { itemId: 'c-espelho-madeira', x: 30, y: 66 }, { itemId: 'c-arandela-rosa', x: 23, y: 40 }, { itemId: 'n-prateleira-branco', x: 58, y: 36 }, { itemId: 'c-planta-pendurada-branca', x: 72, y: 22 }, { itemId: 'n-comoda-branco', x: 51, y: 66 }, { itemId: 'n-banheira-branco', x: 78, y: 74 }, { itemId: 'n-planta-alta-branco', x: 89, y: 70 }, { itemId: 'c-cesto-rosa', x: 22, y: 92 }, { itemId: 'c-pufe-azul', x: 32, y: 95 }, { itemId: 'c-ursinho-branco', x: 66, y: 95 }, { itemId: 'n-bola-azul', x: 88, y: 96 }] },
+  // Quartos temáticos do Lumbi+: móveis desenhados para o tema e a roupinha que combina (já vestida ao comprar).
+  { id: 'plus-fundo-mar', name: 'Mundo do fundo do mar', plus: true, tone: '#CDEFFA', wallpaper: 'p-oceano', floor: 'f-areia-dourada', outfit: { roupa: 'n-sereia-turquesa' }, items: [{ itemId: 'c-tapete-estrela-coral', x: 46, y: 91 }, { itemId: 'c-algas-verdes', x: 11, y: 66 }, { itemId: 'c-coral-rosa', x: 13, y: 67 }, { itemId: 'c-aquario-branco', x: 33, y: 66 }, { itemId: 'c-bau-tesouro-madeira', x: 49, y: 67 }, { itemId: 'c-criado-concha-branco', x: 63, y: 66 }, { itemId: 'c-cama-concha-rosa', x: 81, y: 73 }, { itemId: 'c-escotilha-dourada', x: 81, y: 33 }, { itemId: 'c-agua-viva-lilas', x: 63, y: 20 }, { itemId: 'c-agua-viva-rosa', x: 89, y: 20 }, { itemId: 'c-poltrona-concha-rosa', x: 28, y: 88 }, { itemId: 'c-pufe-azul', x: 52, y: 92 }, { itemId: 'c-coral-laranja', x: 89, y: 95 }, ] },
+  { id: 'plus-noite', name: 'Noite estrelada', plus: true, tone: '#DCDDF8', wallpaper: 'p-noite', floor: 'f-nuvem', outfit: { roupa: 'n-gala-azul', chapeu: 'chapeu-mago-azul' }, items: [{ itemId: 'c-tapete-nuvem-lilas', x: 46, y: 91 }, { itemId: 'n-estante-branco', x: 11, y: 66 }, { itemId: 'c-telescopio-lilas', x: 22, y: 69 }, { itemId: 'c-escrivaninha-branco', x: 48, y: 66 }, { itemId: 'c-criado-lua-azul', x: 64, y: 66 }, { itemId: 'c-cama-nuvem-azul', x: 82, y: 73 }, { itemId: 'c-mobile-estrelas-colorido', x: 82, y: 24 }, { itemId: 'n-estrelinhas-amarelo', x: 13, y: 33 }, { itemId: 'n-poltrona-lilas', x: 28, y: 87 }, { itemId: 'c-pufe-estrela-amarelo', x: 51, y: 93 }, { itemId: 'c-ursinho-branco', x: 66, y: 92 }, ] },
+  { id: 'plus-jardim', name: 'Jardim encantado', plus: true, tone: '#E2F5D6', wallpaper: 'p-encantado', floor: 'f-relva', outfit: { roupa: 'n-kimono-verde', chapeu: 'coroa-estrelas' }, items: [{ itemId: 'c-tapete-flor-rosa', x: 46, y: 91 }, { itemId: 'n-planta-alta-terracota', x: 11, y: 66 }, { itemId: 'c-cogumelo-vermelho', x: 17, y: 68 }, { itemId: 'c-arco-flores-colorido', x: 31, y: 36 }, { itemId: 'n-comoda-menta', x: 48, y: 66 }, { itemId: 'c-vaso-flores-rosa', x: 48, y: 44 }, { itemId: 'c-toco-madeira', x: 64, y: 69 }, { itemId: 'c-cama-flor-rosa', x: 82, y: 73 }, { itemId: 'c-quadro-coracao-madeira', x: 82, y: 36 }, { itemId: 'c-planta-pendurada-terracota', x: 89, y: 24 }, { itemId: 'c-poltrona-flor-rosa', x: 28, y: 87 }, { itemId: 'c-pote-vagalumes-rosa', x: 52, y: 93 }, { itemId: 'c-ursinho-rosa', x: 10, y: 95 }] },
+  { id: 'cantinho-leitura', base: true, name: 'Cantinho de leitura', tone: '#FFF0C2', wallpaper: 'p-girassois', floor: 'f-clara', items: [{ itemId: 'n-tapete-amarelo', x: 50, y: 93 }, { itemId: 'n-estante-madeira', x: 13, y: 66 }, { itemId: 'n-estante-branco', x: 26, y: 66 }, { itemId: 'c-planta-pendurada-terracota', x: 72, y: 18 }, { itemId: 'n-relogio-amarelo', x: 82, y: 36 }, { itemId: 'c-piano-madeira', x: 64, y: 68 }, { itemId: 'n-quadro-branco', x: 62, y: 34 }, { itemId: 'n-planta-alta-terracota', x: 85, y: 67 }, { itemId: 'n-poltrona-amarelo', x: 28, y: 87 }, { itemId: 'n-luminaria-amarelo', x: 16, y: 86 }, { itemId: 'c-banquinho-madeira', x: 70, y: 90 }, { itemId: 'c-vaso-flores-vidro', x: 40, y: 95 }, ] },
+
   {
     id: 'tema-inverno',
     name: 'Inverno fofinho',

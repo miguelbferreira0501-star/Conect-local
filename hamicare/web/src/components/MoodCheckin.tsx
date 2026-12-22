@@ -38,8 +38,9 @@ function tint(hex: string, k = 0.72) {
 export function MoodCheckinHost() {
   const s = useApp();
   const [open, setOpen] = useState(false);
-  const [v, setV] = useState(50);
-  const [touched, setTouched] = useState(false);
+  // começa em "Muito bem" (a pessoa arrasta para a esquerda se o dia estiver difícil)
+  const [v, setV] = useState(100);
+  const [touched, setTouched] = useState(true);
   const [more, setMore] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const today = todayKey();
@@ -47,8 +48,8 @@ export function MoodCheckinHost() {
   useEffect(() => {
     opener = () => {
       const d = dayOf(s, todayKey());
-      setV(d.mood ? (d.mood - 1) * 25 : 50);
-      setTouched(!!d.mood);
+      setV(d.mood ? (d.mood - 1) * 25 : 100);
+      setTouched(true);
       setPicked(d.emotions ?? []);
       setOpen(true);
     };
@@ -117,7 +118,7 @@ export function MoodCheckinHost() {
             }}
           />
           <div className="ci-ends" aria-hidden="true">
-            <span>Muito difícil</span>
+            <span>Muito mal</span>
             <span>Muito bem</span>
           </div>
         </div>

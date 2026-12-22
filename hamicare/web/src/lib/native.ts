@@ -16,6 +16,8 @@ const ENV = (import.meta as unknown as { env?: Record<string, string | undefined
 
 /** Endereço público do Lumbi (links de convite, termos, servidor). */
 export const SITE_URL = ENV.VITE_SITE_URL ?? 'https://hamicare.onrender.com';
+/** Página do app na Play Store (para convites e compartilhamentos: abre o app, não o navegador). */
+export const STORE_URL = 'https://play.google.com/store/apps/details?id=com.hamicare.app';
 
 /** No app da loja, o app vem dentro do celular e conversa com o servidor pela internet; no site, é o mesmo endereço. */
 export const apiBase = () => (isNativeApp() ? (ENV.VITE_API_BASE ?? SITE_URL) : '');

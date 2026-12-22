@@ -1,3 +1,4 @@
+import { Alive } from '../components/LivePet';
 import { PlusCard } from '../components/PlusCard';
 import { useState } from 'react';
 import { Lock, Trash2, X } from 'lucide-react';
@@ -133,7 +134,7 @@ export function Evolution({ onClose, onShare, onPlus }: { onClose: () => void; o
                       ➜
                     </span>
                     <div className="grid justify-items-center">
-                      <Hamster fur={s.pet.fur} grams={j.goalGrams} phase={s.pet.phase} outfit={s.pet.outfit} mood="animado" size={90} idle={false} label={`${s.pet.name} na meta`} />
+                      <Alive><Hamster fur={s.pet.fur} grams={j.goalGrams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={90} label={`${s.pet.name} na meta`} /></Alive>
                       <span className="text-[13px] font-extrabold">Meta{hideNums ? '' : ` · ${fmtNum(j.goalGrams)} g`}</span>
                     </div>
                   </>

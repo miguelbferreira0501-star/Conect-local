@@ -1,9 +1,10 @@
 // "Mexer o corpo" (Lumbi+): a câmera conta os movimentos enquanto o Lumbi torce por você.
 // Exercícios leves, sem academia e sem equipamento, para quem está parado há tempo ou sem energia.
 // A imagem não é gravada e não sai do celular: só os pontos do corpo são usados, na hora, para contar.
+import { Alive } from './LivePet';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronLeft, Lock, Play, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { Armchair, Check, ChevronLeft, Footprints, Hand, Lock, PersonStanding, Play, ShieldCheck, Smartphone, Sparkles, X, type LucideIcon } from 'lucide-react';
 import { Hamster } from './Hamster';
 import { Glyph } from './art';
 import { burstConfetti } from '../lib/confetti';
@@ -17,8 +18,9 @@ type Stage = 'escolher' | 'camera' | 'fim';
 type Status = 'abrindo' | 'ao-vivo' | 'bloqueada' | 'sem-camera' | 'erro';
 
 const DAY_KEY = 'lumbi:movimento';
-/** Cor do quadradinho de cada movimento. */
-const TONES: Record<string, string> = { sentar: '#FFD9B0', bracos: '#FFE68F', marcha: '#C9E7FF', agachamento: '#FFCFE0', polichinelo: '#DCD0FF' };
+/** Cor de cada movimento (a mesma paleta dos cartões do Crescer: um tom só, suave) e o ícone de traço. */
+const TONES: Record<string, string> = { sentar: '#D9773A', bracos: '#B8902A', marcha: '#3A7FC9', agachamento: '#CF4F76', polichinelo: '#6A5BD6' };
+const ICONS: Record<string, LucideIcon> = { sentar: Armchair, bracos: Hand, marcha: Footprints, agachamento: PersonStanding, polichinelo: Sparkles };
 const GOAL_LABELS = ['Leve', 'Médio', 'Desafio'];
 /** Movimentos feitos hoje (só neste aparelho). */
 function todayTotal(): number {
@@ -69,7 +71,7 @@ function Pick({ ex, goal, onEx, onGoal, onStart, onClose }: { ex: Exercise; goal
   const s = useApp();
   const total = todayTotal();
   return (
-    <div className="mv-pick">
+    <div className="mv-pick" style={{ '--t': TONES[ex.id] ?? '#3E9B6A' } as CSSProperties}>
       <header className="mv-head">
         <button className="mv-round" onClick={onClose} aria-label="Fechar">
           <X size={22} />
@@ -77,20 +79,22 @@ function Pick({ ex, goal, onEx, onGoal, onStart, onClose }: { ex: Exercise; goal
         <span className="mv-plus">Lumbi+</span>
       </header>
       <div className="mv-hero">
-        <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} mood="animado" size={120} label="" />
+        <Alive><Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={120} label="" /></Alive>
         <div>
           <h2>Mexer o corpo</h2>
           <p>Escolha um movimento leve. A câmera conta para você e {s.pet.gender === 'menina' ? 'a' : 'o'} {s.pet.name} torce junto.</p>
-          {total > 0 && <p className="mv-today">Hoje você já fez {total} {total === 1 ? 'movimento' : 'movimentos'} 💛</p>}
+          {total > 0 && <p className="mv-today">Hoje você já fez {total} {total === 1 ? 'movimento' : 'movimentos'}</p>}
         </div>
       </div>
 
       <ul className="mv-list" role="radiogroup" aria-label="Movimento">
-        {EXERCISES.map((e) => (
+        {EXERCISES.map((e) => {
+          const Icon = ICONS[e.id];
+          return (
           <li key={e.id}>
-            <button role="radio" aria-checked={e.id === ex.id} className={`mv-ex ${e.id === ex.id ? 'is-on' : ''}`} style={{ '--tone': TONES[e.id] } as CSSProperties} onClick={() => onEx(e)}>
+            <button role="radio" aria-checked={e.id === ex.id} className={`mv-ex ${e.id === ex.id ? 'is-on' : ''}`} style={{ '--t': TONES[e.id] ?? '#3E9B6A' } as CSSProperties} onClick={() => onEx(e)}>
               <span className="mv-ex-icon" aria-hidden="true">
-                <Glyph e={e.emoji} size={34} />
+                {Icon ? <Icon size={24} strokeWidth={2.2} /> : <Glyph e={e.emoji} size={28} />}
               </span>
               <span className="min-w-0 flex-1 text-left">
                 <b>{e.title}</b>
@@ -98,11 +102,12 @@ function Pick({ ex, goal, onEx, onGoal, onStart, onClose }: { ex: Exercise; goal
                 {e.seated && <em>Dá para fazer sentado</em>}
               </span>
               <span className="mv-ex-check" aria-hidden="true">
-                <Check size={16} strokeWidth={4} />
+                <Check size={15} strokeWidth={3.4} />
               </span>
             </button>
           </li>
-        ))}
+          );
+        })}
       </ul>
 
       <section className="mv-goal">
@@ -119,13 +124,13 @@ function Pick({ ex, goal, onEx, onGoal, onStart, onClose }: { ex: Exercise; goal
 
       <div className="mv-tips">
         <p>
-          <span className="mv-tip-icon" style={{ '--tone': '#C9E7FF' } as CSSProperties}>
+          <span className="mv-tip-icon" style={{ '--tone': '#3A7FC9' } as CSSProperties}>
             <Smartphone size={18} strokeWidth={2.6} />
           </span>
           {ex.frame}
         </p>
         <p>
-          <span className="mv-tip-icon" style={{ '--tone': '#CFF2DC' } as CSSProperties}>
+          <span className="mv-tip-icon" style={{ '--tone': '#3E9B6A' } as CSSProperties}>
             <ShieldCheck size={18} strokeWidth={2.6} />
           </span>
           A câmera só conta os movimentos: a imagem não é gravada e não sai do celular. Vá no seu ritmo; se sentir dor, tontura ou falta de ar, pare. Se você tem alguma condição de saúde, converse com um profissional antes.

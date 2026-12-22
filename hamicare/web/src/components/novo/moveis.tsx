@@ -81,7 +81,9 @@ export const NOVO: Record<string, Piece> = {
     h: 120,
     art: (c1, c2) => (
       <>
+        <ellipse className="lamp-glow" cx="38" cy="38" rx="24" ry="8" fill="#FFF3B8" opacity="0.55" />
         <path d="M22 34 L28 6 H48 L54 34 Z" fill={c2} />
+        <ellipse className="lamp-bulb" cx="38" cy="34" rx="15" ry="2.6" fill="#FFF1B8" />
         {R(35, 34, 6, 14, 2, dk(c2, 0.3))}
         <ellipse cx="38" cy="50" rx="12" ry="3.6" fill={dk(c2, 0.3)} />
         {R(6, 52, 62, 10, 5, lt(c1, 0.25))}
@@ -324,7 +326,7 @@ export const NOVO: Record<string, Piece> = {
     h: 176,
     art: (c1, c2) => (
       <>
-        <ellipse cx="32" cy="52" rx="30" ry="10" fill="#FFF3B8" opacity="0.5" />
+        <ellipse className="lamp-glow" cx="32" cy="52" rx="30" ry="10" fill="#FFF3B8" opacity="0.5" />
         <path d="M12 46 L20 6 H44 L52 46 Z" fill={c1} />
         {R(12, 42, 40, 6, 3, dk(c1, 0.12))}
         {R(29, 46, 6, 122, 3, c2)}

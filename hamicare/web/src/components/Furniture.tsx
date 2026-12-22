@@ -1,8 +1,12 @@
 // Móveis desenhados em SVG (os que não existem como emoji). Cores de ilustração.
 import { Kit, S } from './room/kit';
 import { NovoPiece } from './novo/moveis';
+import { CasaArt, casaKey } from './casa';
 
 export function Furniture({ id, c1, c2 }: { id: string; c1?: string; c2?: string }) {
+  // coleção nova (Casa): todo móvel comum usa o desenho novo do seu tipo
+  const ck = casaKey(id);
+  if (ck) return <CasaArt k={ck} c1={c1 ?? '#D9A066'} c2={c2 ?? '#FFFFFF'} />;
   if (id.startsWith('n-')) return <NovoPiece id={id} c1={c1 ?? '#7EC8E3'} c2={c2 ?? '#FFFFFF'} />;
   if (id.startsWith('k-')) return <Kit id={id} c1={c1} c2={c2} />;
   switch (id) {
@@ -111,6 +115,7 @@ export function Garland({ id }: { id: string }) {
  * claro que o chão para o cômodo ter profundidade. Cada tema continua com a sua cor (o nome diz qual é).
  */
 export const WALLPAPER_CSS: Record<string, string> = {
+  'p-rosinha': '#F9D6DF',
   'p-assombrado': '#B07AB8',
   'p-amor': '#F7B3BD',
   'p-neon': '#35588F',
@@ -145,10 +150,28 @@ export const WALLPAPER_CSS: Record<string, string> = {
   'p-lua': '#CBCDF0',
   'p-espaco': '#2C2E6E',
   'p-celeste': '#FFE59C',
+  'p-oceano': '#5FC0E2',
+  'p-noite': '#4D58A8',
+  'p-encantado': '#B9E6A8',
+  'p-cafe': '#E9A88E',
+  'p-toras': '#C98A55',
+  'p-atelie': '#F4EEE6',
+  'p-zen': '#F4E6C8',
+  'p-praia-casa': '#A3DCE0',
+};
+
+/** Paredes com textura do tema (tijolinho, toras, papel de arroz…), por cima da cor. Medidas em cqw. */
+export const WALL_PATTERN: Record<string, string> = {
+  'p-cafe': `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='40' height='20'><path d='M0 9.5H40M0 19.5H40M10 0V9.5M30 9.5V19.5' stroke='rgba(255,255,255,0.45)' stroke-width='1.4'/><rect x='12' y='1.5' width='16' height='6' rx='1' fill='rgba(160,70,50,0.10)'/><rect x='32' y='11.5' width='7' height='6' rx='1' fill='rgba(160,70,50,0.10)'/></svg>")}") 0 0 / 9cqw 4.5cqw`,
+  'p-toras': 'repeating-linear-gradient(180deg, rgba(255,255,255,0.22) 0 0.7cqw, transparent 0.7cqw 4.2cqw, rgba(90,45,15,0.28) 4.2cqw 5cqw)',
+  'p-atelie': 'linear-gradient(180deg, transparent 66%, #A9CFC1 66%, #A9CFC1 67.5%, #9BC5B6 67.5%), repeating-linear-gradient(90deg, transparent 0 6.6cqw, rgba(120,150,140,0.16) 6.6cqw 7cqw)',
+  'p-zen': 'linear-gradient(180deg, transparent 80%, #B98257 80%), repeating-linear-gradient(90deg, rgba(160,110,60,0.55) 0 0.45cqw, transparent 0.45cqw 9cqw), repeating-linear-gradient(180deg, rgba(160,110,60,0.55) 0 0.45cqw, transparent 0.45cqw 9cqw)',
+  'p-praia-casa': 'repeating-linear-gradient(180deg, rgba(255,255,255,0.35) 0 0.4cqw, transparent 0.4cqw 3.8cqw, rgba(40,110,120,0.18) 3.8cqw 4.2cqw)',
 };
 
 /** Cor de cada chão: lisa, viva, uma só (no quarto e na página do Início, que continua o chão). */
 export const FLOOR_TONE: Record<string, string> = {
+  'f-pervinca': '#8E9BE8',
   'f-creme': '#F3DDB8',
   'f-pistache': '#93D17E',
   'f-madeira': '#C98F5E',
@@ -174,6 +197,13 @@ export const FLOOR_TONE: Record<string, string> = {
   'f-metal': '#98A2BD',
   'f-ouro': '#E8B735',
   'f-lua': '#BEC1DB',
+  'f-areia-dourada': '#EAC98A',
+  'f-relva': '#7CC66C',
+  'f-cafe': '#C4895E',
+  'f-cabana': '#A96F45',
+  'f-atelie': '#D9C29E',
+  'f-tatame': '#D6C98C',
+  'f-praia': '#F0D7A4',
 };
 
 /**

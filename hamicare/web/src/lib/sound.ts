@@ -1,17 +1,17 @@
 // Efeitos sonoros do Lumbi. Quase todos são criados na hora com Web Audio (funcionam sem internet e na
-// página de teste). Os latidos são gravações reais de filhote, curtinhas e embutidas no app (domínio
-// público, CC0, do Freesound: "Puppy Bark" de AntumDeluge e "Small dog bark" de giddster); enquanto não
-// carregam, toca o latido sintetizado. Respeitam a opção "Sons" dos Ajustes.
+// página de teste). A voz do Lumbi são vozinhas fofas feitas aqui (síntese de voz redonda e aguda,
+// sem rouquidão: "uí?", "nhem!", "auuu~", "hi-hi!", "iupii!"), embutidas no app; enquanto não carregam,
+// toca uma versão sintetizada na hora. Respeitam a opção "Sons" dos Ajustes.
 //
 // play('tarefa')                 → toca um som uma vez
 // startLoop('chuveiro')          → som contínuo (devolve a função que para)
 // useSoundLoop('secador', ativo) → o mesmo, ligado enquanto `ativo` for verdade
 import { useEffect } from 'react';
-import yip1 from '../assets/sons/yip1.mp3';
-import yip2 from '../assets/sons/yip2.mp3';
-import yip3 from '../assets/sons/yip3.mp3';
-import yip12 from '../assets/sons/yip12.mp3';
-import arf from '../assets/sons/arf.mp3';
+import fofoUi from '../assets/sons/fofo-ui.mp3';
+import fofoNhem from '../assets/sons/fofo-nhem.mp3';
+import fofoAuu from '../assets/sons/fofo-auu.mp3';
+import fofoHihi from '../assets/sons/fofo-hihi.mp3';
+import fofoIupi from '../assets/sons/fofo-iupi.mp3';
 
 export type SoundId =
   // Interface
@@ -33,7 +33,7 @@ export type SoundId =
   // Calma
   | 'inspira' | 'expira';
 
-export type LoopId = 'chuveiro' | 'secador' | 'chuva';
+export type LoopId = 'chuveiro' | 'secador' | 'chuva' | 'vento';
 
 export interface PlayOpts {
   /** Nota/altura (por exemplo, combo da chuva de lumis ou estrofe da canção). */
@@ -117,8 +117,9 @@ export function unlockSound() {
 
 // ---------- Latidos gravados ----------
 
-const BARK_ONE = [yip1, yip2, yip3, arf];
-const BARK_TWO = [yip12];
+/** Vozinhas de um toque (carinho, chamar) e as de festa (comemorações). */
+const BARK_ONE = [fofoUi, fofoNhem, fofoAuu];
+const BARK_TWO = [fofoHihi, fofoIupi];
 const samples = new Map<string, AudioBuffer>();
 const loading = new Set<string>();
 
@@ -302,52 +303,13 @@ const jitter = (x: number, amt = 0.04) => x * (1 + (Math.random() * 2 - 1) * amt
 
 // ---------- Os sons ----------
 
-/** Latido sintetizado (enquanto a gravação não carregou, e na geração de vídeos). */
+/** Vozinha sintetizada (enquanto a gravação não carregou, e na geração de vídeos): um "uí?" redondo e macio. */
 function latidoSintetico() {
-  {
-    const c = ac!;
-    const r = Math.random();
-    const n = r < 0.5 ? 2 : r < 0.85 ? 1 : 3;
-    const base = 860 + Math.random() * 160;
-    for (let i = 0; i < n; i++) {
-      const t0 = now() + i * (0.15 + Math.random() * 0.03);
-      const f0 = base * (i === n - 1 && n > 1 ? 0.94 : 1 + i * 0.03);
-      const voice = (type: OscillatorType) => {
-        const o = c.createOscillator();
-        o.type = type;
-        o.frequency.setValueAtTime(f0 * 0.82, t0);
-        o.frequency.exponentialRampToValueAtTime(f0 * 1.16, t0 + 0.028);
-        o.frequency.exponentialRampToValueAtTime(f0 * 0.72, t0 + 0.12);
-        return o;
-      };
-      const body = voice('triangle');
-      const edge = voice('sawtooth');
-      const edgeMix = c.createGain();
-      edgeMix.gain.value = 0.22;
-      const mouth = c.createBiquadFilter();
-      mouth.type = 'bandpass';
-      mouth.frequency.setValueAtTime(2100, t0);
-      mouth.frequency.exponentialRampToValueAtTime(1050, t0 + 0.12);
-      mouth.Q.value = 1.4;
-      const lp = c.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.value = 3000;
-      const g = c.createGain();
-      env(g, t0, 0.2, 0.006, 0.14);
-      body.connect(lp);
-      edge.connect(edgeMix);
-      edgeMix.connect(mouth);
-      mouth.connect(lp);
-      lp.connect(g);
-      route(g, 0.08, (Math.random() - 0.5) * 0.2);
-      for (const o of [body, edge]) {
-        o.start(t0);
-        o.stop(t0 + 0.17);
-        voices++;
-        o.onended = () => voices--;
-      }
-      noise({ f: 2400, type: 'bandpass', q: 0.9, t: i * 0.15, d: 0.035, v: 0.02, a: 0.003 });
-    }
+  const n = Math.random() < 0.5 ? 1 : 2;
+  for (let i = 0; i < n; i++) {
+    const f = jitter(820 + i * 160, 0.03);
+    tone({ f, to: f * 1.4, t: i * 0.17, d: 0.16, v: 0.11, a: 0.02, vib: 9, wet: 0.08 });
+    tone({ f: f * 2, to: f * 2.8, t: i * 0.17, d: 0.12, v: 0.025, a: 0.02, wet: 0.08 });
   }
 }
 
@@ -563,20 +525,14 @@ const SOUNDS: Record<SoundId, (o: PlayOpts) => void> = {
       noise({ f: 1800, type: 'bandpass', q: 0.8, t: i * 0.17, d: 0.04, v: 0.03, a: 0.004 });
     }
   },
-  // latido fofo de filhotinho (ao tocar nele): "arf!" agudinho e redondo, às vezes "arf arf" ou "arf arf arf",
-  // com voz macia (triângulo), um pouquinho de rouquidão filtrada e o "a" virando "u" no fim
+  // vozinha fofa ao tocar nele: "uí?", "nhem!" ou "auuu~" (às vezes um "hi-hi!" contente)
   latido: () => {
-    // gravação de verdade: um "arf" (às vezes dois); sem ela carregada, o sintetizado abaixo
-    if (Math.random() < 0.7 ? sample(pick(BARK_ONE)) : sample(pick(BARK_TWO))) return;
+    if (Math.random() < 0.8 ? sample(pick(BARK_ONE), { v: 0.62 }) : sample(pick(BARK_TWO), { v: 0.6 })) return;
     latidoSintetico();
   },
-  // latidos de felicidade (comemorações): dois "arf" rapidinhos, um pouco mais agudos
+  // felicidade (comemorações): "hi-hi!" ou "iupii!"
   feliz: () => {
-    if (sample(pick(BARK_TWO), { rate: 1.05 + Math.random() * 0.06, v: 0.7 })) return;
-    if (sample(pick(BARK_ONE), { rate: 1.08, v: 0.7 })) {
-      sample(pick(BARK_ONE), { t: 0.2, rate: 1.12, v: 0.65 });
-      return;
-    }
+    if (sample(pick(BARK_TWO), { rate: 1 + Math.random() * 0.05, v: 0.62 })) return;
     latidoSintetico();
   },
   iii: () => {
@@ -784,6 +740,44 @@ export function startLoop(id: LoopId): () => void {
     drops = setInterval(() => {
       if (ac === c && Math.random() < 0.45) tone({ f: 1800 + Math.random() * 2600, to: 1100, d: 0.03, v: 0.008, pan: Math.random() * 1.6 - 0.8 });
     }, 90);
+  } else if (id === 'vento') {
+    // Brisa no campo: sopro grave e macio que vai e volta devagar (rajadas), com folhas mexendo de leve.
+    const air = src(noiseBuf!);
+    const bp = filter('bandpass', 420, 0.6);
+    const lp = filter('lowpass', 1400);
+    const aG = c.createGain();
+    aG.gain.value = 0.7;
+    air.connect(bp);
+    bp.connect(lp);
+    lp.connect(aG);
+    aG.connect(g);
+    // rajadas: o tom do vento sobe e desce, e o volume acompanha
+    const gust = c.createOscillator();
+    gust.frequency.value = 0.09;
+    const gd = c.createGain();
+    gd.gain.value = 220;
+    gust.connect(gd);
+    gd.connect(bp.frequency);
+    const gust2 = c.createOscillator();
+    gust2.frequency.value = 0.13;
+    const gv = c.createGain();
+    gv.gain.value = 0.3;
+    gust2.connect(gv);
+    gv.connect(aG.gain);
+    gust.start(t0);
+    gust2.start(t0);
+    nodes.push(gust, gust2);
+    const low = src(noiseBuf!);
+    const llp = filter('lowpass', 180);
+    const lG = c.createGain();
+    lG.gain.value = 0.5;
+    low.connect(llp);
+    llp.connect(lG);
+    lG.connect(g);
+    g.gain.exponentialRampToValueAtTime(0.09, t0 + 2.5);
+    drops = setInterval(() => {
+      if (ac === c && Math.random() < 0.25) noise({ f: 2600 + Math.random() * 1800, type: 'highpass', q: 0.5, d: 0.5 + Math.random() * 0.6, v: 0.012, a: 0.25, pan: Math.random() * 1.4 - 0.7 });
+    }, 700);
   } else if (id === 'chuveiro') {
     // Água: chiado agudo + corpo mais grave + gotinhas soltas.
     const hi = src(noiseBuf!);
@@ -859,7 +853,7 @@ export function startLoop(id: LoopId): () => void {
     stopped = true;
     if (drops) clearInterval(drops);
     const t = now();
-    const fade = id === 'secador' ? 0.45 : 0.2;
+    const fade = id === 'secador' ? 0.45 : id === 'vento' ? 1 : 0.2;
     // Some a partir do volume em que estiver (sem pulo: alguns navegadores não informam o valor atual).
     g.gain.cancelScheduledValues(t);
     g.gain.setTargetAtTime(0.0001, t, fade / 4);
