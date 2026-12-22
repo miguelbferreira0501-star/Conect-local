@@ -28,11 +28,12 @@ describe('áreas da vida', () => {
 });
 
 describe('casa inicial colorida', () => {
-  it('a casa nova começa rosinha com o chão lilás, cheia de móveis (todos existem)', () => {
+  it('a casa nova começa rosinha com o chão lilás, clean: só o essencial (todos existem)', () => {
     const h = arenaHouse(1);
     expect(h.wallpaper).toBe('p-rosinha');
     expect(h.floor).toBe('f-pervinca');
-    expect(h.items.length).toBeGreaterThanOrEqual(12);
+    expect(h.items.length).toBeGreaterThanOrEqual(4);
+    expect(h.items.length).toBeLessThanOrEqual(6);
     for (const i of h.items) expect(itemById(i.itemId), i.itemId).toBeTruthy();
     for (const id of [h.wallpaper, h.floor]) expect(itemById(id)).toBeTruthy();
     expect(FLOOR_CSS['f-pervinca'] && FLOOR_TONE['f-pervinca']).toBeTruthy();

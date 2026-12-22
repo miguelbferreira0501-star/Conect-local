@@ -8,27 +8,17 @@ type Spot = { itemId: string; x: number; y: number };
 export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; items: Spot[] }> = {
   // Casinha Inicial: quartinho aconchegante
   1: {
-    // quarto cheio de vida e arrumadinho (como os quartos ilustrados dos apps de bichinho): parede rosinha
-    // listrada e chão lilás; na parede, a porta azul e a parede de quadrinhos em cima da cômoda; no fundo, a
-    // planta alta, o criado-mudo com abajur embaixo da janela, a cômoda, o cabideiro com os casaquinhos e o guarda-roupa; na frente, o
-    // sofá com almofadas, o tapete estampado embaixo do Lumbi, a mesinha com vela, o pufe e a caminha
+    // começo clean (como o primeiro quarto dos apps de bichinho): parede rosinha e chão lilás quase vazios, só o
+    // essencial: a porta, a janela (da própria sala), o tapetinho embaixo do Lumbi, a caminha, o criado-mudo com
+    // abajur e uma planta. O resto ele ganha com o tempo, nas missões, na Loja e nos baús.
     wallpaper: 'p-rosinha',
     floor: 'f-pervinca',
     items: [
       { itemId: 'n-tapete-ret-rosa', x: 50, y: 93 },
       { itemId: 'c-porta-azul', x: 16, y: 61 },
-      { itemId: 'c-galeria-vermelha', x: 58, y: 41 },
-      { itemId: 'n-planta-alta-terracota', x: 19, y: 66 },
       { itemId: 'n-criado-rosa', x: 33.5, y: 65 },
-      { itemId: 'n-comoda-branco', x: 57, y: 65 },
-      { itemId: 'c-cabideiro-rosa', x: 72, y: 66 },
-      { itemId: 'n-guarda-roupa-madeira', x: 86, y: 66 },
-      { itemId: 'n-sofa-lilas', x: 25, y: 86 },
-      { itemId: 'c-mesa-centro-madeira', x: 26, y: 97 },
-      { itemId: 'n-mesa-rosa', x: 79, y: 82 },
-      { itemId: 'c-pufe-salvia', x: 68, y: 92 },
-      { itemId: 'n-caminha-rosa', x: 90, y: 96 },
-      { itemId: 'n-bola-amarelo', x: 60, y: 97 },
+      { itemId: 'n-planta-alta-terracota', x: 84, y: 66 },
+      { itemId: 'n-caminha-rosa', x: 80, y: 94 },
     ],
   },
   // Jardim: cantinho verde com casinha e flores

@@ -62,6 +62,13 @@ export const LIFE_ORDER: LifeArea[] = ['calma', 'agua', 'estudo', 'movimento', '
 export const LIBRARY: LibTask[] = [
   { id: 'caminhada', title: 'Caminhar 15 minutos', emoji: '🚶', cat: 'fitness', energy: 2, met: 3.5, min: 15, why: 'Caminhada em ritmo normal', for: ['perder', 'habitos', 'calma'] },
   { id: 'corrida', title: 'Corrida leve (20 min, no seu ritmo)', emoji: '🏃', cat: 'fitness', energy: 3, met: 7, min: 20, why: 'Trote leve', for: ['perder'] },
+  // Versões pequenininhas, para o começo e para dias difíceis: dá para fazer mesmo sem energia.
+  { id: 'caminhar-5', title: 'Caminhar 5 minutinhos (vale dentro de casa)', emoji: '🚶', cat: 'fitness', energy: 1, met: 3, min: 5, why: 'Caminhada leve' },
+  { id: 'alongar-leve', title: 'Alongar pescoço e ombros (2 min)', emoji: '🙆', cat: 'fitness', energy: 1, met: 2.3, min: 2, why: 'Alongamento leve' },
+  { id: 'espreguicar', title: 'Espreguiçar bem gostoso', emoji: '🙆', cat: 'fitness', energy: 1, met: 2, min: 1, why: 'Movimento leve' },
+  { id: 'dancar-1', title: 'Dançar uma música que eu gosto', emoji: '💃', cat: 'fitness', energy: 1, met: 4, min: 3, why: 'Dança leve' },
+  { id: 'sorrir', title: 'Dar um sorriso pra mim no espelho', emoji: '😄', cat: 'emocional', energy: 1 },
+  { id: 'janela', title: 'Abrir a janela e olhar o céu', emoji: '☀️', cat: 'habitos', energy: 1 },
   { id: 'alongar', title: 'Alongar o corpo (10 min)', emoji: '🙆', cat: 'fitness', energy: 1, met: 2.3, min: 10, why: 'Alongamento', for: ['habitos'] },
   { id: 'bike', title: 'Andar de bicicleta (20 min)', emoji: '🚲', cat: 'fitness', energy: 3, met: 6.8, min: 20, why: 'Pedal moderado', for: ['perder'] },
   { id: 'casa', title: 'Exercícios em casa (10 min)', emoji: '🤸', cat: 'fitness', energy: 2, met: 4.5, min: 10, why: 'Polichinelo, agachamento e afins' },

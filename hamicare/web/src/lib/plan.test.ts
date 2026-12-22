@@ -31,9 +31,17 @@ describe('plano de missões', () => {
     expect(getState().tasks).toHaveLength(2);
   });
 
-  it('hábitos: cama, dentes e caminhada; calma: respirar e 5-4-3-2-1', () => {
-    expect(starterPlan(ans('habitos'))).toEqual(expect.arrayContaining(['cama-arrumar', 'dentes', 'caminhada']));
-    expect(starterPlan(ans('calma'))).toEqual(expect.arrayContaining(['respirar', 'aterrar', 'sono']));
+  it('hábitos: cama, dentes e caminhada curtinha; calma: respirar e 5-4-3-2-1; sempre um sorriso', () => {
+    expect(starterPlan(ans('habitos'))).toEqual(expect.arrayContaining(['cama-arrumar', 'dentes', 'caminhar-5', 'sorrir']));
+    expect(starterPlan(ans('calma'))).toEqual(expect.arrayContaining(['respirar', 'aterrar', 'sorrir']));
+  });
+
+  it('o começo é leve: nada de 15 minutos de caminhada, dança longa ou pilates', () => {
+    const hard = ['caminhada', 'danca', 'yoga', 'corrida', 'forca', 'academia', 'bike', 'quarto'];
+    for (const goal of ['emagrecer', 'ganhar', 'manter', 'habitos', 'calma', 'condicionamento', 'ativo', 'cuidar'] as GoalId[]) {
+      for (const minutes of [5, 15, 60]) expect(starterPlan(ans(goal, minutes)).some((id) => hard.includes(id)), `${goal} ${minutes}`).toBe(false);
+    }
+    expect(starterPlan({ ...ans('habitos'), lifeAreas: ['movimento'] } as never).some((id) => hard.includes(id))).toBe(false);
   });
 
   it.skip('trocar de área (desligado: hoje só existe a área de hábitos)', () => {

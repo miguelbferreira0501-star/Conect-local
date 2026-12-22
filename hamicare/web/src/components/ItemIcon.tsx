@@ -68,10 +68,48 @@ function OtherIcon({ item, size, fur }: { item: Item; size: number; fur: string 
   if (WEARABLE_KINDS.includes(item.kind)) {
     // vira imagem depois do primeiro desenho: grades com muitas roupas ficam leves
     return (
-      <span className="icon-still">
+      <FitPiece id={item.id}>
         <PieceArt fur={fur} kind={item.kind} id={item.id} size={Math.round(size * 1.3)} label={item.name} />
-      </span>
+      </FitPiece>
     );
   }
   return null;
+}
+
+/**
+ * Peça de vestir no quadradinho: o desenho da peça (coleção nova) é enquadrado pelo tamanho real dele (um
+ * quadrado em volta da peça), como as fotos das peças antigas, que já saem recortadas. Assim laço, florzinha,
+ * coroa e vestido aparecem todos do mesmo tamanho na grade.
+ */
+function FitPiece({ id, children }: { id: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let tries = 0;
+    let raf = 0;
+    const fit = () => {
+      const svg = ref.current?.querySelector('.piece-art > svg') as SVGGraphicsElement | null;
+      if (!svg || typeof svg.getBBox !== 'function') return;
+      try {
+        const b = svg.getBBox();
+        if (!b.width || !b.height) {
+          if (tries++ < 12) raf = requestAnimationFrame(fit);
+          return;
+        }
+        const side = Math.max(b.width, b.height) * 1.06;
+        const cx = b.x + b.width / 2;
+        const cy = b.y + b.height / 2;
+        svg.setAttribute('viewBox', `${cx - side / 2} ${cy - side / 2} ${side} ${side}`);
+        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      } catch {
+        if (tries++ < 12) raf = requestAnimationFrame(fit);
+      }
+    };
+    fit();
+    return () => cancelAnimationFrame(raf);
+  }, [id]);
+  return (
+    <span ref={ref} className="icon-still piece-fit">
+      {children}
+    </span>
+  );
 }

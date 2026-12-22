@@ -33,7 +33,8 @@ const idle = () => new Promise<void>((ok) => ((window as Window & { requestIdleC
 async function snap(svg: SVGSVGElement, size: number, trim = false): Promise<string> {
   const clone = svg.cloneNode(true) as SVGSVGElement;
   // resolução alta: as miniaturas são ampliadas pela tela (até ~1,5×) em celulares de tela 3×
-  const k = Math.min(5, Math.max(3, window.devicePixelRatio || 1) * 1.5);
+  // a peça sozinha (recortada) é bem menor que o Lumbi inteiro: desenha bem maior para ela sair nítida
+  const k = trim ? 12 : Math.min(5, Math.max(3, window.devicePixelRatio || 1) * 1.5);
   // margem em volta (chapéus altos e laços passam do quadro do Lumbi): nada fica cortado na foto
   clone.setAttribute('viewBox', `${-PAD_X} ${-PAD_TOP} ${200 + 2 * PAD_X} ${200 + PAD_TOP}`);
   clone.setAttribute('width', String(size * BOX_W * k));
@@ -82,7 +83,7 @@ function trimmed(c: HTMLCanvasElement): HTMLCanvasElement {
 type Props = { fur: string; outfit: Outfit; size: number; mood?: PetMood; label?: string; growth?: number; ghost?: boolean };
 
 export const StillPet = memo(function StillPet({ fur, outfit, size, mood = 'feliz', label = '', growth = 1, ghost = false }: Props) {
-  const key = `v3|${ghost ? 'g|' : ''}${fur}|${outfit.chapeu}|${outfit.oculos}|${outfit.roupa}|${outfit.acessorio}|${outfit.efeito ?? ''}|${mood}|${size}|${growth}`;
+  const key = `v4|${ghost ? 'g|' : ''}${fur}|${outfit.chapeu}|${outfit.oculos}|${outfit.roupa}|${outfit.acessorio}|${outfit.efeito ?? ''}|${mood}|${size}|${growth}`;
   const [url, setUrl] = useState(() => cache.get(key) ?? null);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {

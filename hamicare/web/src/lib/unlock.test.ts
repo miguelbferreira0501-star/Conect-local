@@ -15,7 +15,8 @@ describe('primeiro dia simples', () => {
   beforeEach(() => localStorage.clear());
   const s = { createdAt: '2026-12-08' };
 
-  it('no 1º dia só o essencial; Loja e Bolsa no 2º; Mundo no 3º', () => {
+  it('no 1º dia o essencial e a Bolsa; Loja no 2º; Mundo no 3º', () => {
+    expect(isUnlocked(s, 'bolsa', '2026-12-08')).toBe(true);
     expect(isUnlocked(s, 'loja', '2026-12-08')).toBe(false);
     expect(isUnlocked(s, 'mundo', '2026-12-08')).toBe(false);
     expect(isUnlocked(s, 'loja', '2026-12-09')).toBe(true);

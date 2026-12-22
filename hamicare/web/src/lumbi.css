@@ -1786,3 +1786,8 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 /* Chaminé e cordão que vão até o teto: só dentro do quarto (nos ícones da loja ficam de fora) */
 .casa-reach { display: none; }
 .room-item .casa-reach { display: inline; }
+/* Bolsa: todas as peças do mesmo tamanho, pequenas e no meio do quadrado (laço, florzinha, coroa, vestido...) */
+.bag2-tile .piece-fit > .still-pet, .bag2-tile .piece-fit > .piece-art { width: 64% !important; height: 64% !important; }
+.bag2-tile .piece-fit > .still-pet.is-ghost img { width: 100%; height: 100%; object-fit: contain; }
+.bag2-sheet-art .piece-fit > .still-pet, .bag2-sheet-art .piece-fit > .piece-art { width: 78% !important; height: 78% !important; }
+.bag2-sheet-art .piece-fit > .still-pet.is-ghost img { width: 100%; height: 100%; object-fit: contain; }

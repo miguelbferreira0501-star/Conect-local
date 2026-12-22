@@ -788,7 +788,32 @@ export interface OnboardingAnswers {
 
 /** Plano inicial: 4 a 6 atividades escolhidas pelas respostas. */
 /** Plano inicial: 7 a 8 hábitos escolhidos pelas respostas (missões nunca têm comida). */
+/** O plano do começo é pequenininho de propósito (para quem está num momento difícil): cada missão puxada vira
+ *  a versão bem leve dela, e sempre entra um sorriso no espelho. As versões maiores continuam na lista de ideias. */
+function gentleOf(id: string): string {
+  const GENTLE: Record<string, string> = {
+  caminhada: 'caminhar-5', corrida: 'caminhar-5', bike: 'caminhar-5', academia: 'caminhar-5', esporte: 'caminhar-5', passos: 'caminhar-5', escada: 'caminhar-5',
+  danca: 'dancar-1', corda: 'dancar-1', yoga: 'alongar-leve', alongar: 'alongar-leve', casa: 'alongar-leve', forca: 'espreguicar', mobilidade: 'espreguicar',
+  levantar: 'espreguicar', quarto: 'cama-arrumar', garrafa: 'agua', 'tarefa-chave': 'planejar', estudar: 'planejar', meditar: 'respirar', diario: 'sentir',
+  sol: 'janela', natureza: 'janela', descansar: 'pausa', sono: 'agua-acordar', 'sem-tela-noite': 'pausa', 'acordar-hora': 'agua-acordar', conversar: 'elogio', louca: 'lixo',
+  };
+  return GENTLE[id] ?? id;
+}
 export function starterPlan(a: Pick<OnboardingAnswers, 'goal' | 'focus' | 'minutes' | 'likes' | 'ageGroup' | 'lifeAreas'>): string[] {
+  const raw = starterPlanRaw(a);
+  const soft = [...new Set(raw.map(gentleOf))].filter((id) => libById(id));
+  // o sorriso entra logo depois da água (ou no começo)
+  const at = soft[0] === 'agua' ? 1 : 0;
+  const out = soft.includes('sorrir') ? soft : [...soft.slice(0, at), 'sorrir', ...soft.slice(at)];
+  // juntar as versões leves pode repetir: completa com outras bem pequenas até o tamanho de antes
+  const size = Math.max(raw.length, 4);
+  for (const id of ['agua', 'respirar', 'janela', 'espreguicar', 'alongar-leve', 'gratidao', 'dentes', 'cama-arrumar', 'pausa', 'musica', 'agua-acordar', 'caminhar-5']) {
+    if (out.length >= size) break;
+    if (!out.includes(id)) out.push(id);
+  }
+  return out.slice(0, size);
+}
+function starterPlanRaw(a: Pick<OnboardingAnswers, 'goal' | 'focus' | 'minutes' | 'likes' | 'ageGroup' | 'lifeAreas'>): string[] {
   const easy = a.minutes <= 10;
   // Com áreas escolhidas: as missões de cada área se revezam (uma de cada, depois a segunda…), mais água.
   if (a.lifeAreas?.length) {
