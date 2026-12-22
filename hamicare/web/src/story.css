@@ -1700,3 +1700,30 @@ span.tcal-ico { background: transparent; }
 }
 .sk-art-wrap { position: relative; display: block; animation-delay: 900ms; }
 .fw-flame.is-lit { left: 62%; top: 49%; } .fw-flame.is-ember { left: 71%; top: 57%; } .fw-flame.is-lit b { width: 70px; height: 70px; left: -35px; top: -40px; }
+
+/* Perguntas do plano de hábitos: opções com ícone de traço num quadradinho lilás */
+.obq-pick { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px 16px; border-radius: 18px; background: #f4f2fa; border: 2px solid transparent; text-align: left; font-weight: 800; font-size: 16px; color: #2b2340; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, border-color 160ms ease; }
+.obq-pick:active { transform: scale(0.97); }
+.obq-pick.is-on { background: #fff; border-color: #9b8cf2; box-shadow: 0 4px 0 #c9c0f7; }
+.obq-ico { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: #fff; color: #7b69e8; box-shadow: inset 0 0 0 1.5px #e6e1f8; }
+.obq-pick.is-on .obq-ico, .obq-chip.is-on .obq-ico { background: #9b8cf2; color: #fff; box-shadow: none; }
+.obq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.obq-chip { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 9px 10px; border-radius: 16px; background: #f4f2fa; border: 2px solid transparent; text-align: left; font-weight: 800; font-size: 14px; line-height: 1.2; color: #2b2340; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, border-color 160ms ease, opacity 160ms ease; }
+.obq-chip .obq-ico { width: 36px; height: 36px; border-radius: 11px; }
+.obq-chip:active { transform: scale(0.97); }
+.obq-chip.is-on { background: #fff; border-color: #9b8cf2; box-shadow: 0 3px 0 #c9c0f7; }
+.obq-chip:disabled { opacity: 0.45; }
+
+/* Plano de hábitos: agrupado por manhã, tarde e noite, cada hábito com o porquê */
+.obp-for { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: -4px; font-size: 13px; font-weight: 700; color: #8a84a0; }
+.obp-for b { padding: 4px 10px; border-radius: 999px; background: #efeafd; color: #6a57d8; font-weight: 800; }
+.obp-plan { display: grid; gap: 12px; }
+.obp-part { display: grid; gap: 2px; padding: 12px 14px 6px; border-radius: 20px; background: #fff; box-shadow: 0 2px 0 rgba(43, 34, 64, 0.06), inset 0 0 0 1.5px #eeeaf7; }
+.obp-part h3 { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 12px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: #7b69e8; }
+.obp-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #f1eef8; }
+.obp-part h3 + .obp-row { border-top: 0; }
+.obp-row b { display: block; font-size: 15px; font-weight: 800; line-height: 1.25; color: #2b2340; }
+.obp-row small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: #8a84a0; }
+.obp-note { display: flex; gap: 8px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: #f6f3ff; font-size: 13.5px; font-weight: 700; line-height: 1.4; color: #5b4fb0; }
+.obp-note svg { flex: none; margin-top: 2px; }
+.obp-care { text-align: center; font-size: 12px; font-weight: 600; line-height: 1.4; color: #a29cb6; }

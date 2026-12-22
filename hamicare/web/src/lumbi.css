@@ -1756,7 +1756,7 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .room-item.is-lamp.is-off .lamp-glow { opacity: 0; }
 .room-item.is-lamp.is-off .lamp-bulb { fill: #E4DFE8; }
 .room-item.is-lamp.is-on .room-item-art { filter: drop-shadow(0 0 10px rgba(255, 226, 140, 0.55)); }
-.room-dim { position: absolute; inset: 0; z-index: 97; pointer-events: none; background: radial-gradient(120% 90% at 50% 40%, rgba(40, 30, 80, 0.16), rgba(30, 20, 60, 0.3)); transition: opacity 260ms ease; }
+.room-dim { position: absolute; inset: 0; z-index: 99; pointer-events: none; background: radial-gradient(120% 90% at 50% 40%, rgba(34, 24, 74, 0.42), rgba(22, 14, 52, 0.6)); transition: opacity 260ms ease; }
 .room-cone, .room-lamp .lamp-bulb { transition: opacity 220ms ease, fill 220ms ease; }
 .room-cone.is-off { opacity: 0; }
 .room-lamp.is-off .lamp-bulb { fill: #E4DFE8; }

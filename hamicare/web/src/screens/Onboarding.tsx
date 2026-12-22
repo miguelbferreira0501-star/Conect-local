@@ -1,12 +1,13 @@
 import { Alive } from '../components/LivePet';
 import { useMemo, useState, type ReactNode } from 'react';
-import { Check, ChevronLeft, Lock, Plus as PlusIcon } from 'lucide-react';
+import { BatteryLow, BedDouble, Briefcase, Check, ChevronLeft, Clock, CloudRain, HeartHandshake, Home as HomeIcon, Lock, type LucideIcon, Moon, MoonStar, Plus as PlusIcon, Shuffle, Sparkles, Sun, Sunrise, Timer, Users, Waves, Wind, Zap } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { FURS } from '../data/fur';
 import { INCENTIVES, LIKES, MOODS, PET_NAME_IDEAS, TRAITS } from '../data/lines';
 import { libById } from '../data/tasks';
 import { JOURNEY_GRAMS, KCAL_PER_KG, REF_KG, checkJourneyGoal, defaultGoalKg, directionOf, isMinor, taskKcal } from '../logic/evolution';
 import { completeOnboarding, getState, starterPlan, useApp, type OnboardingAnswers } from '../lib/store';
+import { CHALLENGES, habitPlan, type BestTime, type Challenge, type RoutineAns, type SleepAns } from '../logic/habitPlan';
 import type { AgeGroup, Category, Incentive, Mood, PetGender, TraitId } from '../types';
 import { fmtNum } from '../lib/util';
 import { Paywall } from './Paywall';
@@ -22,7 +23,7 @@ import depoisSol from '../assets/onboarding/depois-sol.webp';
 import { isPreview, useAccount } from '../lib/account';
 import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
-type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'pet' | 'name' | 'you' | 'plan' | 'conta' | 'plus';
+type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'challenges' | 'sleep' | 'routine' | 'when' | 'pet' | 'name' | 'you' | 'plan' | 'conta' | 'plus';
 
 export function Onboarding() {
   const s = useApp();
@@ -53,7 +54,7 @@ export function Onboarding() {
     // Primeiro o Lumbi (menino ou menina, nome, jeitinho), depois você, as áreas e a nossa jornada.
     const list: StepId[] = ['intro', 'gender', 'name', 'pet', 'you', 'age'];
     if (weightJourney) list.push('body-data', 'journey');
-    list.push('focus', 'minutes', 'feeling', 'j1', 'j2', 'j3', 'plan');
+    list.push('focus', 'minutes', 'feeling', 'challenges', 'sleep', 'routine', 'when', 'j1', 'j2', 'j3', 'plan');
     if (askAccount) list.push('conta');
     list.push('plus');
     return list;
@@ -66,6 +67,7 @@ export function Onboarding() {
   const kg = a.tracking && consent && a.weightKg ? a.weightKg : null;
   const goalKg = kg ? a.goalKg ?? defaultGoalKg(kg, dir) : null;
   const goalCheck = kg && goalKg ? checkJourneyGoal(kg, goalKg, dir, a.heightCm, minor) : { ok: true as const };
+  const plan = useMemo(() => habitPlan(a, starterPlan(a)), [a]);
   const areas = areasFor(a.ageGroup, 'comeco');
   const chosenArea = areaOf(a.goal, minor);
 
@@ -75,7 +77,7 @@ export function Onboarding() {
 
   const say = (text: ReactNode) => <h2 className="obx-q">{text}</h2>;
   const section = ['gender', 'name', 'pet'].includes(step) ? 'Sobre mim' : ['j1', 'j2', 'j3', 'plan'].includes(step) ? 'A nossa jornada' : 'Sobre você';
-  const showPet = !['plus', 'focus', 'j1', 'j2', 'j3', 'pet'].includes(step);
+  const showPet = !['plus', 'focus', 'j1', 'j2', 'j3', 'pet', 'challenges', 'plan'].includes(step);
 
   // "Já tenho conta" (celular novo): entra e traz o Lumbi da nuvem; se a conta ainda não tem Lumbi salvo,
   // continua o começo normalmente (já logado).
@@ -422,6 +424,83 @@ export function Onboarding() {
           </>
         )}
 
+        {step === 'challenges' && (
+          <>
+            {say(<>O que mais <b>pesa</b> pra você hoje?</>)}
+            <p className="obx-hint">Escolha até 3. É com isso que eu monto o seu plano.</p>
+            <div className="obq-grid">
+              {CHALLENGES.map((c) => {
+                const on = (a.challenges ?? []).includes(c.id);
+                const full = (a.challenges ?? []).length >= 3;
+                const Ico = CH_ICON[c.id];
+                return (
+                  <button
+                    key={c.id}
+                    className={`obq-chip ${on ? 'is-on' : ''}`}
+                    aria-pressed={on}
+                    disabled={!on && full}
+                    onClick={() => up({ challenges: on ? (a.challenges ?? []).filter((x) => x !== c.id) : [...(a.challenges ?? []), c.id] })}
+                  >
+                    <span className="obq-ico"><Ico size={20} strokeWidth={2.2} /></span>
+                    <span>{c.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <button className="btn btn-primary" onClick={next}>
+              {(a.challenges ?? []).length ? 'Continuar' : 'Nada disso, pular'}
+            </button>
+          </>
+        )}
+
+        {step === 'sleep' && (
+          <>
+            {say('E como anda o seu sono?')}
+            {(
+              [
+                ['bem', Moon, 'Durmo bem', 'Acordo descansada na maioria dos dias'],
+                ['demora', MoonStar, 'Demoro pra pegar no sono', 'A cabeça não desliga na hora de deitar'],
+                ['acorda', Clock, 'Acordo no meio da noite', 'E às vezes fico pensando nas coisas'],
+                ['cansada', BedDouble, 'Acordo cansada', 'Mesmo dormindo, a energia não vem'],
+              ] as [SleepAns, LucideIcon, string, string][]
+            ).map(([v, Ico, t, sub]) => (
+              <Pick key={v} on={a.sleep === v} Ico={Ico} title={t} sub={sub} onClick={() => (up({ sleep: v }), setTimeout(next, 200))} />
+            ))}
+          </>
+        )}
+
+        {step === 'routine' && (
+          <>
+            {say('Como é a sua rotina na maior parte dos dias?')}
+            {(
+              [
+                ['fora', Briefcase, 'Trabalho ou estudo fora', 'Passo boa parte do dia fora de casa'],
+                ['casa', HomeIcon, 'Fico mais em casa', 'Trabalho de casa ou estou em casa'],
+                ['cuidando', HeartHandshake, 'Cuido de alguém', 'Filhos, família ou outra pessoa'],
+                ['varia', Shuffle, 'Cada dia é de um jeito', 'Não tenho uma rotina fixa'],
+              ] as [RoutineAns, LucideIcon, string, string][]
+            ).map(([v, Ico, t, sub]) => (
+              <Pick key={v} on={a.routine === v} Ico={Ico} title={t} sub={sub} onClick={() => (up({ routine: v }), setTimeout(next, 200))} />
+            ))}
+          </>
+        )}
+
+        {step === 'when' && (
+          <>
+            {say(<>Qual é o <b>melhor momento</b> do dia pra cuidar de você?</>)}
+            {(
+              [
+                ['manha', Sunrise, 'De manhã', 'Começar o dia com calma'],
+                ['tarde', Sun, 'À tarde', 'Uma pausa no meio do dia'],
+                ['noite', Moon, 'À noite', 'Desacelerar antes de dormir'],
+                ['varia', Timer, 'Quando der', 'Eu encaixo no meu tempo'],
+              ] as [BestTime, LucideIcon, string, string][]
+            ).map(([v, Ico, t, sub]) => (
+              <Pick key={v} on={a.bestTime === v} Ico={Ico} title={t} sub={sub} onClick={() => (up({ bestTime: v }), setTimeout(next, 200))} />
+            ))}
+          </>
+        )}
+
         {step === 'pet' && (
           <>
             {say('Qual é a cor do meu pelinho?')}
@@ -485,15 +564,52 @@ export function Onboarding() {
 
         {step === 'plan' && (
           <>
-            {say(<>Prontinho, {a.userName.trim()}! Montei nosso plano inicial. Pequeno de propósito: <b>constância vale mais que intensidade</b>.</>)}
-            <div className="card grid gap-2 p-4">
-              {(migrated && s.tasks.length ? s.tasks.map((t) => ({ id: t.id, emoji: t.emoji, title: t.title })) : starterPlan(a).map((id) => libById(id)!)).map((t) => (
-                <p key={t.id} className="flex items-center gap-3 font-bold">
-                  <Glyph e={t.emoji} size={32} /> {t.title}
-                </p>
-              ))}
-            </div>
-            <p className="text-[14px] text-muted">Dá pra editar, excluir e criar as suas na aba Atividades.</p>
+            {say(<>Prontinho, {a.userName.trim()}! Este é o <b>seu plano de hábitos</b>.</>)}
+            {!!(a.challenges ?? []).length && (
+              <div className="obp-for">
+                <span>Pensado para</span>
+                {(a.challenges ?? []).map((c) => (
+                  <b key={c}>{CHALLENGES.find((x) => x.id === c)?.label}</b>
+                ))}
+              </div>
+            )}
+            {migrated && s.tasks.length ? (
+              <div className="card grid gap-2 p-4">
+                {s.tasks.map((t) => (
+                  <p key={t.id} className="flex items-center gap-3 font-bold">
+                    <Glyph e={t.emoji} size={32} /> {t.title}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <div className="obp-plan">
+                {PLAN_PARTS.map(([part, label, Ico]) => {
+                  const list = plan.filter((p) => (p.part ?? 'qualquer') === part);
+                  if (!list.length) return null;
+                  return (
+                    <section key={part} className="obp-part">
+                      <h3><Ico size={16} strokeWidth={2.4} /> {label}</h3>
+                      {list.map((p) => {
+                        const t = libById(p.id)!;
+                        return (
+                          <div key={p.id} className="obp-row">
+                            <Glyph e={t.emoji} size={30} />
+                            <span className="min-w-0">
+                              <b>{t.title}</b>
+                              <small>{p.why}</small>
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </section>
+                  );
+                })}
+              </div>
+            )}
+            <p className="obp-note">
+              <Sparkles size={15} strokeWidth={2.4} /> Começa pequeno de propósito: constância vale mais que intensidade. Dá pra editar tudo depois.
+            </p>
+            <p className="obp-care">O Lumbi ajuda na rotina, mas não substitui acompanhamento profissional. Se estiver muito difícil, o CVV atende de graça, 24h, no 188.</p>
             <button className="btn btn-primary" onClick={next}>
               Começar a jornada
             </button>
@@ -513,6 +629,36 @@ function Opt({ on, onClick, emoji, title, sub, big }: { on: boolean; onClick: ()
       <span className="min-w-0">
         <span className="block leading-tight">{title}</span>
         {sub && <span className="block text-[13px] font-semibold text-muted">{sub}</span>}
+      </span>
+    </button>
+  );
+}
+
+const CH_ICON: Record<Challenge, LucideIcon> = {
+  ansiedade: Wind,
+  desanimo: CloudRain,
+  sono: MoonStar,
+  energia: BatteryLow,
+  foco: Zap,
+  autoestima: Sparkles,
+  solidao: Users,
+  estresse: Waves,
+};
+
+const PLAN_PARTS: [string, string, LucideIcon][] = [
+  ['manha', 'Manhã', Sunrise],
+  ['tarde', 'Tarde', Sun],
+  ['noite', 'Noite', Moon],
+  ['qualquer', 'Qualquer hora', Clock],
+];
+
+function Pick({ on, onClick, Ico, title, sub }: { on: boolean; onClick: () => void; Ico: LucideIcon; title: string; sub: string }) {
+  return (
+    <button className={`obq-pick ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={onClick}>
+      <span className="obq-ico"><Ico size={22} strokeWidth={2.2} /></span>
+      <span className="min-w-0">
+        <span className="block leading-tight">{title}</span>
+        <span className="block text-[13px] font-semibold text-muted">{sub}</span>
       </span>
     </button>
   );

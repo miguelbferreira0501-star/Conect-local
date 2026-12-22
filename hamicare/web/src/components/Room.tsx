@@ -104,8 +104,9 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
   // luminárias apagadas deixam a casa mais escurinha (todas apagadas: penumbra de fim de tarde)
   const lamps = items.filter((i) => isLamp(itemById(i.itemId)?.svg));
   const ceiling = !lunarArt;
-  const total = lamps.length + (ceiling ? 1 : 0);
-  const dim = total ? (lamps.filter((i) => i.off).length + (ceiling && house.lightOff ? 1 : 0)) / total : 0;
+  // a luz do teto pesa o dobro de um abajur: apagada, a sala toda (e o Lumbi junto) fica na penumbra
+  const total = lamps.length + (ceiling ? 2 : 0);
+  const dim = total ? (lamps.filter((i) => i.off).length + (ceiling && house.lightOff ? 2 : 0)) / total : 0;
   // Chão em perspectiva: um plano deitado para trás que termina exatamente onde a parede acaba.
   // (perspectiva 1,4×altura, olho a 30% da altura, plano a 60°: a borda de trás cai em WALL_H = 60%)
 

@@ -157,6 +157,11 @@ export interface Profile {
   feeling: Mood;
   /** Áreas da vida escolhidas no começo: saude, estudo, casa, calma. */
   lifeAreas?: ('calma' | 'agua' | 'estudo' | 'movimento' | 'carinho' | 'sono' | 'alegria' | 'higiene' | 'casa' | 'saude')[];
+  /** Respostas do plano de hábitos do começo. */
+  challenges?: string[];
+  sleep?: string;
+  routine?: string;
+  bestTime?: string;
 }
 
 export interface HouseItem {

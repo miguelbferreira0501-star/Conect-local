@@ -3,6 +3,7 @@ import type { CopaPrize } from '../shared/copa';
 import { careDays, growthOf } from '../logic/growth';
 import { useSyncExternalStore } from 'react';
 import { AREA_GOAL, AREA_PLAN, areaOf, isWeightArea, type Area } from '../logic/areas';
+import { habitPlan, type BestTime, type Challenge, type RoutineAns, type SleepAns } from '../logic/habitPlan';
 import type { AgeGroup, Battery, BodyStart, CareId, Category, DayLog, DayPart, PetGender, Direction, Freq, GoalId, Incentive, Journey, MealEntry, Mood, Outfit, PetMood, Photo, QuestPlan, State, Task, TraitId, WearSlot } from '../types';
 import { LIBRARY, LIFE_AREAS, libById, rewardFor, type LifeArea } from '../data/tasks';
 import { destById } from '../data/destinations';
@@ -786,6 +787,11 @@ export interface OnboardingAnswers {
   /** Áreas escolhidas nos cartões do começo (Saúde, Trabalho e estudo, Casa, Calma). */
   lifeAreas?: LifeArea[];
   petGender?: PetGender;
+  /** Perguntas do plano de hábitos: o que mais pesa, sono, rotina e melhor hora do dia. */
+  challenges?: Challenge[];
+  sleep?: SleepAns;
+  routine?: RoutineAns;
+  bestTime?: BestTime;
 }
 
 /** Plano inicial: 4 a 6 atividades escolhidas pelas respostas. */
@@ -859,7 +865,12 @@ export function completeOnboarding(a: OnboardingAnswers) {
   const goal: GoalId = isMinorAge && (a.goal === 'emagrecer' || a.goal === 'ganhar' || a.goal === 'manter') ? 'habitos' : a.goal;
   const dir = directionOf(goal, isMinorAge);
   const bodyStart: BodyStart = dir === 'perder' ? 'fofinho' : dir === 'ganhar' ? 'mignon' : 'equilibrado';
-  const tasks = state.from && state.tasks.length ? state.tasks : (starterPlan(a).map((id) => libTask(id, today)).filter(Boolean) as Task[]);
+  const tasks =
+    state.from && state.tasks.length
+      ? state.tasks
+      : (habitPlan(a, starterPlan(a))
+          .map((p) => { const t = libTask(p.id, today); return t && (p.part ? { ...t, part: p.part } : t); })
+          .filter(Boolean) as Task[]);
   const tracking = !isMinorAge && a.tracking;
   const kg = tracking && a.weightKg ? a.weightKg : null;
   const goalKg = tracking && kg && a.goalKg && checkJourneyGoal(kg, a.goalKg, dir, a.heightCm, false).ok ? a.goalKg : null;
@@ -869,7 +880,7 @@ export function completeOnboarding(a: OnboardingAnswers) {
     ...base,
     onboarded: true,
     journey,
-    profile: { name: a.userName.trim(), ageGroup: a.ageGroup, goal, focus: a.focus, minutes: a.minutes, likes: a.likes, incentive: a.incentive, feeling: a.feeling, lifeAreas: a.lifeAreas },
+    profile: { name: a.userName.trim(), ageGroup: a.ageGroup, goal, focus: a.focus, minutes: a.minutes, likes: a.likes, incentive: a.incentive, feeling: a.feeling, lifeAreas: a.lifeAreas, challenges: a.challenges, sleep: a.sleep, routine: a.routine, bestTime: a.bestTime },
     pet: { ...base.pet, name: a.petName.trim() || 'Lumbi', fur: a.fur, trait: a.trait, gender: a.petGender, body: bodyStart, grams, startGrams: grams, lastWeighIn: today, weighIns: [{ date: today, grams }] },
     body: {
       ...base.body,
