@@ -2,7 +2,7 @@
 // o Lumbi vendedor no alto, fundo marrom, quadradinhos só com o desenho e o preço (o nome aparece ao tocar)
 // e abas da loja embaixo (Vendinha, Roupas, Casa, Comida e Baús).
 import { Alive } from '../components/LivePet';
-import { StillPet } from '../components/StillPet';
+import { PieceArt, StillPet } from '../components/StillPet';
 import type { Outfit } from '../types';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -11,7 +11,6 @@ import { Hamster } from '../components/Hamster';
 import { Room } from '../components/Room';
 import { RoomPreview } from '../components/RoomPreview';
 import { ItemIcon } from '../components/ItemIcon';
-import { NovaThumb, hasNovaThumb } from '../components/novo/roupas';
 import { PlaceFurniture } from '../components/PlaceFurniture';
 import { Glyph } from '../components/art';
 import { Coins, Seed, toast } from '../components/ui';
@@ -219,16 +218,8 @@ function ShopTile({ item, onTry, colors }: { item: Item; onTry: (item: Item, lis
             ))}
           </span>
         )}
-        <span className={`sm-art ${wear && hasNovaThumb(item.id) ? 'is-thumb' : item.kind === 'chapeu' || item.kind === 'oculos' ? 'is-head' : item.kind === 'roupa' ? 'is-body' : ''}`} aria-hidden="true">
-          {wear && hasNovaThumb(item.id) ? (
-            <span className="sm-thumb">
-              <NovaThumb id={item.id} />
-            </span>
-          ) : wear ? (
-            <StillPet fur={s.pet.fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [item.kind]: item.id }} size={86} />
-          ) : (
-            <ItemIcon item={item} size={item.svg ? 44 : 36} />
-          )}
+        <span className={`sm-art ${wear ? 'is-piece' : ''}`} aria-hidden="true">
+          {wear ? <PieceArt fur={s.pet.fur} kind={item.kind} id={item.id} size={78} /> : <ItemIcon item={item} size={item.svg ? 44 : 36} />}
         </span>
         <span className="sm-price" aria-hidden="true">
           {res === 'ja-tem' ? (
@@ -248,22 +239,14 @@ function ShopTile({ item, onTry, colors }: { item: Item; onTry: (item: Item, lis
   );
 }
 
-function TileGrid({ items, onTry, group }: { items: Item[]; onTry: (item: Item, list?: Item[]) => void; group?: boolean }) {
-  if (group) {
-    // roupas: um quadradinho por modelo, numa cor só (sem escolha de cor)
-    return (
-      <ul className="sm-grid">
-        {oneOfEach(items).map(({ item }) => (
-          <ShopTile key={item.id} item={item} onTry={(it) => onTry(it, [it])} />
-        ))}
-      </ul>
-    );
-  }
+function TileGrid({ items, onTry }: { items: Item[]; onTry: (item: Item, list?: Item[]) => void; group?: boolean }) {
+  // roupas: um quadradinho por modelo; tocando, aparecem todas as cores daquela peça para escolher
   return (
     <ul className="sm-grid">
-      {items.map((item) => (
-        <ShopTile key={item.id} item={item} onTry={(it) => onTry(it, items)} />
-      ))}
+      {oneOfEach(items).map(({ item, colors }) => {
+        const all = WEARABLE_KINDS.includes(item.kind) ? variantsOf(item) : colors;
+        return <ShopTile key={item.id} item={item} colors={all} onTry={(it) => onTry(it, all.length > 1 ? all : WEARABLE_KINDS.includes(it.kind) ? [it] : items)} />;
+      })}
     </ul>
   );
 }
@@ -439,7 +422,7 @@ export function LookTiles({ onPlus }: { onPlus: () => void }) {
                 </span>
               )}
               <span className="sm-art" aria-hidden="true">
-                <StillPet fur={s.pet.fur} outfit={outfit} size={118} />
+                <StillPet fur={s.pet.fur} outfit={outfit} size={104} ghost />
               </span>
               <span className="sm-price" aria-hidden="true">
                 {all ? (
@@ -521,8 +504,8 @@ export function TryOn({ item, list, onPick, onClose, onPlus, onGift }: { item: I
   if (['movel', 'decor', 'brinquedo'].includes(item.kind) && !['pisca', 'bandeirinhas'].includes(item.id)) return <PlaceFurniture item={item} onPick={onPick} onClose={onClose} onPlus={onPlus} />;
   const res = canBuy(s, item.id);
   const wear = WEARABLE_KINDS.includes(item.kind);
-  // Ateliê sem escolha de cor: cada roupa aparece numa cor só
-  if (wear) return <ColorRoom item={item} list={[item]} onPick={onPick} onClose={onClose} onPlus={onPlus} onGift={onGift} />;
+  // Ateliê: a roupa no Lumbi e, embaixo, todas as cores e opções daquela peça
+  if (wear) return <ColorRoom item={item} list={list.length > 1 ? list : variantsOf(item)} onPick={onPick} onClose={onClose} onPlus={onPlus} onGift={onGift} />;
   const outfit = wear ? { ...s.pet.outfit, [item.kind]: item.id } : s.pet.outfit;
   const home = !wear && ['movel', 'decor', 'brinquedo', 'parede', 'piso'].includes(item.kind);
   const preview = home ? previewHouse(s.house, item) : null;
@@ -597,8 +580,8 @@ export function TryOn({ item, list, onPick, onClose, onPlus, onGift }: { item: I
             const r = canBuy(s, it.id);
             return (
               <button key={it.id} className={`fit-pick ${it.id === item.id ? 'is-on' : ''}`} onClick={() => (play('vestir'), onPick(it))} aria-label={it.name} data-sound="none">
-                <span className={`sm-art ${it.kind === 'chapeu' || it.kind === 'oculos' ? 'is-head' : ''}`}>
-                  {WEARABLE_KINDS.includes(it.kind) ? <StillPet fur={s.pet.fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [it.kind]: it.id }} size={70} /> : <ItemIcon item={it} size={30} />}
+                <span className={`sm-art ${WEARABLE_KINDS.includes(it.kind) ? 'is-piece' : ''}`}>
+                  {WEARABLE_KINDS.includes(it.kind) ? <PieceArt fur={s.pet.fur} kind={it.kind} id={it.id} size={54} /> : <ItemIcon item={it} size={30} />}
                 </span>
                 {r === 'plus' && <span className="fit-pick-tag">PLUS</span>}
                 {r === 'ja-tem' && <span className="fit-pick-tag is-own">✓</span>}
@@ -673,7 +656,7 @@ function ColorRoom({ item, list, onPick, onClose, onPlus, onGift }: { item: Item
               return (
                 <button key={it.id} role="radio" aria-checked={it.id === item.id} className={`cz-pick ${it.id === item.id ? 'is-on' : ''}`} onClick={() => (play('vestir'), onPick(it))} aria-label={it.name} data-sound="none">
                   <span className="cz-thumb">
-                    {it.base?.startsWith('n-') ? <NovaThumb id={it.id} /> : <StillPet fur={s.pet.fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [it.kind]: it.id }} size={70} />}
+                    <PieceArt fur={s.pet.fur} kind={it.kind} id={it.id} size={56} />
                   </span>
                   {r === 'ja-tem' && (
                     <span className="cz-own" aria-hidden="true">
@@ -748,7 +731,7 @@ export function PlusShowcase({ onTry, onAll }: { onTry: (item: Item, list?: Item
               <button className="plus-tile" onClick={() => onTry(item)} aria-label={`${wear ? 'Provar' : 'Ver na casa'}: ${item.name}`}>
                 <span className="plus-tile-art">
                   {wear ? (
-                    <StillPet fur={s.pet.fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [item.kind]: item.id }} size={92} label={item.name} />
+                    <PieceArt fur={s.pet.fur} kind={item.kind} id={item.id} size={76} label={item.name} />
                   ) : (
                     <ItemIcon item={item} size={44} />
                   )}

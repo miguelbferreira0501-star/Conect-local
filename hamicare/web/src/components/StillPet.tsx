@@ -2,8 +2,9 @@
 // carinha + tamanho). Nas grades da Loja e da Bolsa aparecem dezenas de Lumbis com filtros de cor e de
 // tecido; como imagem, rolar a tela fica leve (o desenho não é refeito a cada quadro).
 import { memo, useEffect, useRef, useState } from 'react';
-import { Hamster } from './Hamster';
+import { GhostPet, Hamster } from './Hamster';
 import type { Outfit, PetMood } from '../types';
+import { hasNovaThumb, NovaThumb } from './novo/roupas';
 
 const cache = new Map<string, string>();
 const PAD_X = 30;
@@ -29,7 +30,7 @@ const asData = (href: string) => {
 let queue: Promise<void> = Promise.resolve();
 const idle = () => new Promise<void>((ok) => ((window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 16)))(() => ok(), { timeout: 400 }));
 
-async function snap(svg: SVGSVGElement, size: number): Promise<string> {
+async function snap(svg: SVGSVGElement, size: number, trim = false): Promise<string> {
   const clone = svg.cloneNode(true) as SVGSVGElement;
   // resolução alta: as miniaturas são ampliadas pela tela (até ~1,5×) em celulares de tela 3×
   const k = Math.min(5, Math.max(3, window.devicePixelRatio || 1) * 1.5);
@@ -52,14 +53,36 @@ async function snap(svg: SVGSVGElement, size: number): Promise<string> {
   c.width = size * BOX_W * k;
   c.height = size * BOX_H * k;
   c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-  const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/png'));
+  const out = trim ? trimmed(c) : c;
+  const blob = await new Promise<Blob | null>((ok) => out.toBlob(ok, 'image/png'));
   return blob ? URL.createObjectURL(blob) : img.src;
 }
 
-type Props = { fur: string; outfit: Outfit; size: number; mood?: PetMood; label?: string; growth?: number };
+/** Recorta a sobra transparente em volta (vitrine só da peça: a peça enche o quadradinho). Sai quadrado. */
+function trimmed(c: HTMLCanvasElement): HTMLCanvasElement {
+  const { width: w, height: h } = c;
+  const d = c.getContext('2d')!.getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      if (d[(y * w + x) * 4 + 3] > 12) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+  if (x1 < 0) return c;
+  const side = Math.ceil(Math.max(x1 - x0, y1 - y0) * 1.08) + 2;
+  const o = document.createElement('canvas');
+  o.width = o.height = side;
+  o.getContext('2d')!.drawImage(c, x0, y0, x1 - x0 + 1, y1 - y0 + 1, Math.round((side - (x1 - x0)) / 2), Math.round((side - (y1 - y0)) / 2), x1 - x0 + 1, y1 - y0 + 1);
+  return o;
+}
 
-export const StillPet = memo(function StillPet({ fur, outfit, size, mood = 'feliz', label = '', growth = 1 }: Props) {
-  const key = `v3|${fur}|${outfit.chapeu}|${outfit.oculos}|${outfit.roupa}|${outfit.acessorio}|${outfit.efeito ?? ''}|${mood}|${size}|${growth}`;
+type Props = { fur: string; outfit: Outfit; size: number; mood?: PetMood; label?: string; growth?: number; ghost?: boolean };
+
+export const StillPet = memo(function StillPet({ fur, outfit, size, mood = 'feliz', label = '', growth = 1, ghost = false }: Props) {
+  const key = `v3|${ghost ? 'g|' : ''}${fur}|${outfit.chapeu}|${outfit.oculos}|${outfit.roupa}|${outfit.acessorio}|${outfit.efeito ?? ''}|${mood}|${size}|${growth}`;
   const [url, setUrl] = useState(() => cache.get(key) ?? null);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -73,7 +96,7 @@ export const StillPet = memo(function StillPet({ fur, outfit, size, mood = 'feli
       const svg = ref.current?.querySelector('svg');
       if (!svg || !alive) return;
       try {
-        const u = await snap(svg, size);
+        const u = await snap(svg, size, ghost);
         cache.set(key, u);
         if (alive) setUrl(u);
       } catch {
@@ -87,13 +110,32 @@ export const StillPet = memo(function StillPet({ fur, outfit, size, mood = 'feli
   if (url)
     return (
       // o quadro tem o tamanho do Lumbi; a imagem (com margem para chapéus altos) sai um pouco para fora dele
-      <span className="still-pet" style={{ width: size }} role={label ? 'img' : undefined} aria-label={label || undefined}>
+      <span className={ghost ? 'still-pet is-ghost' : 'still-pet'} style={{ width: size }} role={label ? 'img' : undefined} aria-label={label || undefined}>
         <img src={url} alt="" draggable={false} />
       </span>
     );
   return (
-    <span ref={ref} className="icon-still still-pet-live" aria-label={label || undefined}>
-      <Hamster fur={fur} outfit={outfit} size={size} idle={false} mood={mood} growth={growth} label={label} />
+    <span ref={ref} className="icon-still still-pet-live" aria-label={label || undefined} style={ghost ? { visibility: 'hidden' } : undefined}>
+      <GhostPet.Provider value={ghost}>
+        <Hamster fur={fur} outfit={outfit} size={size} idle={false} mood={mood} growth={growth} label={label} />
+      </GhostPet.Provider>
     </span>
   );
 });
+
+/** Vitrine de uma peça de vestir sozinha, sem o Lumbi (para ver nele, toca e prova). */
+export function WearThumb({ fur, kind, id, size, label }: { fur: string; kind: string; id: string; size: number; label?: string }) {
+  return <StillPet fur={fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [kind]: id } as Outfit} size={size} label={label} ghost />;
+}
+
+/** A peça sozinha, do jeito mais bonito que houver: o desenho próprio da peça (coleção nova) ou a peça
+ *  tirada do Lumbi (as antigas). Nunca mostra o Lumbi vestindo. */
+export function PieceArt({ fur, kind, id, size, label }: { fur: string; kind: string; id: string; size: number; label?: string }) {
+  if (hasNovaThumb(id))
+    return (
+      <span className="piece-art" style={{ width: size, height: size }} role={label ? 'img' : undefined} aria-label={label || undefined}>
+        <NovaThumb id={id} />
+      </span>
+    );
+  return <WearThumb fur={fur} kind={kind} id={id} size={size} label={label} />;
+}

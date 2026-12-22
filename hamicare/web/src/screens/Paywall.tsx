@@ -141,7 +141,7 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
           </li>
           <li>
             <span className="pw-ico">
-              <Alive><Hamster growth={1} fur={petFur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: 'm-pelucia', efeito: null }} size={56} mood="feliz" label="Lumbi com pelúcia" /></Alive>
+              <Alive><Hamster growth={1} fur={petFur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null }} size={56} mood="feliz" label="Lumbi" /></Alive>
             </span>
             <span>
               <b>Apoie nossa missão</b>

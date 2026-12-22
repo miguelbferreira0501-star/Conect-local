@@ -1763,15 +1763,18 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .room-lamp-hit { position: absolute; left: 50%; top: 0; width: 12%; height: 17%; translate: -50% 0; z-index: 6; border: 0; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fr-tabs { scroll-margin-top: 10px; }
 .alive { position: relative; display: inline-grid; justify-items: center; }
-/* Planetas e Passeios: logo abaixo do menu do Início, sempre à mostra, com o nome embaixo */
+/* Planetas e Passeios: logo abaixo do menu do Início, sempre à mostra (só o desenho) */
 .hr-top .hr-left { justify-items: center; gap: 8px; }
 .hr-explore { position: relative; height: auto !important; display: grid; justify-items: center; gap: 1px; }
-.hr-explore small { padding: 1px 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.92); color: #3a2f5c; font-size: 10.5px; font-weight: 900; line-height: 1.4; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12); }
 
-/* conquista: medalha dourada ao lado do Lumbi comemorando */
-.ach-pop { position: relative; }
-.ach-medal { position: absolute; right: -34px; top: 34px; display: grid; justify-items: center; animation: ach-swing 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; transform-origin: 50% 0; }
-.ach-ribbon { width: 26px; height: 26px; margin-bottom: -6px; background: linear-gradient(90deg, #e8557a 0 50%, #ff8fb8 50% 100%); clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%); }
-.ach-disc { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c2, #ffd34d 45%, #f0a92e); box-shadow: inset 0 0 0 4px #ffe58a, inset 0 0 0 6px #e8a12a, 0 6px 14px rgba(160, 100, 20, 0.35); }
-@keyframes ach-swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-@media (prefers-reduced-motion: reduce) { .ach-medal { animation: none; } }
+
+/* vitrine só da peça (sem o Lumbi): a imagem recortada enche o quadradinho */
+.still-pet.is-ghost > img { left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; }
+.piece-art { display: grid; place-items: center; flex: none; }
+.piece-art > svg { width: 100%; height: 100%; }
+.sm-art.is-piece { place-items: center; padding: 14px 10px 26px; }
+.sm-art.is-piece .still-pet, .sm-art.is-piece .piece-art { width: 74% !important; height: auto; aspect-ratio: 1; margin: 0; }
+.fit-pick .sm-art.is-piece, .cz-thumb { display: grid; place-items: center; }
+.fit-pick .sm-art.is-piece { padding: 6px; }
+.fit-pick .sm-art.is-piece .still-pet, .fit-pick .sm-art.is-piece .piece-art { width: 100% !important; }
+.sm-looks .sm-art .still-pet.is-ghost { width: 70% !important; margin: 0 0 10%; }

@@ -439,14 +439,12 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
               <span className="stk">
                 <StickerPlanet size={30} />
               </span>
-              <small>Planetas</small>
             </button>
             {onWorld && (
               <button className="stk-btn hr-explore" onClick={() => onWorld('mapa')} aria-label="Passeios: lugares para viajar">
                 <span className="stk">
                   <StickerMap size={30} />
                 </span>
-                <small>Passeios</small>
               </button>
             )}
           </div>

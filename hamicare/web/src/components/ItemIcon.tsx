@@ -1,5 +1,5 @@
 // O desenho pequeno de um item: móvel, decoração, parede, piso ou roupa (vestida num Lumbi pequenininho).
-import { StillPet } from './StillPet';
+import { PieceArt } from './StillPet';
 import { paintedFor } from './art/moveis';
 import { memo, useEffect, useRef } from 'react';
 import { Furniture, FLOOR_CSS, Garland, WALLPAPER_CSS } from './Furniture';
@@ -69,7 +69,7 @@ function OtherIcon({ item, size, fur }: { item: Item; size: number; fur: string 
     // vira imagem depois do primeiro desenho: grades com muitas roupas ficam leves
     return (
       <span className="icon-still">
-        <StillPet fur={fur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null, efeito: null, [item.kind]: item.id }} size={Math.round(size * 1.65)} label={item.name} />
+        <PieceArt fur={fur} kind={item.kind} id={item.id} size={Math.round(size * 1.3)} label={item.name} />
       </span>
     );
   }

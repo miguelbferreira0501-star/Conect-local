@@ -376,8 +376,8 @@
 }
 
 /* Lumbi meditando: perninhas cruzadas e as patinhas descansando nos joelhos, respiração bem lenta */
-.dog-med-l { transform: rotate(10deg) translate(-3px, 12px); }
-.dog-med-r { transform: rotate(-10deg) translate(3px, 12px); }
+.dog-med-l { transform: rotate(-6deg) translate(4px, 12px); }
+.dog-med-r { transform: rotate(6deg) translate(-4px, 12px); }
 .dog-med-breathe { animation: fx-med 6s cubic-bezier(0.45, 0, 0.55, 1) infinite !important; transform-origin: 50% 100%; }
 @keyframes fx-med { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(1.018, 1.028); } }
 

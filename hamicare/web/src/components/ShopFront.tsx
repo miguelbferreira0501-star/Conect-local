@@ -10,7 +10,7 @@ import type { Outfit } from '../types';
 
 export type ShopId = 'vendinha' | 'roupas' | 'casa' | 'comida' | 'baus';
 
-const O = (chapeu: string | null, roupa: string, acessorio: string): Outfit => ({ chapeu, oculos: null, roupa, acessorio, efeito: null });
+const O = (chapeu: string | null, roupa: string, acessorio: string | null = null): Outfit => ({ chapeu, oculos: null, roupa, acessorio, efeito: null });
 
 interface ShopLook {
   name: string;
@@ -26,7 +26,7 @@ interface ShopLook {
 export const SHOPS: Record<ShopId, ShopLook> = {
   vendinha: {
     name: 'Vendinha do {pet}',
-    outfit: O(null, 'avental-vendinha', 'm-sacola'),
+    outfit: O(null, 'avental-vendinha'),
     awning: ['#FF86AC', '#FFFFFF'],
     wall: '#FFF3E8',
     wall2: '#FFE6D4',
@@ -41,7 +41,7 @@ export const SHOPS: Record<ShopId, ShopLook> = {
   },
   roupas: {
     name: 'Ateliê do {pet}',
-    outfit: O('boina-lilas', 'avental-costura', 'm-tesoura'),
+    outfit: O('boina-lilas', 'avental-costura'),
     awning: ['#B399F0', '#FFFFFF'],
     wall: '#F5EFFF',
     wall2: '#E7DCFF',
@@ -56,7 +56,7 @@ export const SHOPS: Record<ShopId, ShopLook> = {
   },
   casa: {
     name: 'Marcenaria do {pet}',
-    outfit: O('capacete-obra', 'colete-obra', 'm-martelo'),
+    outfit: O('capacete-obra', 'colete-obra'),
     awning: ['#FFB547', '#4A4458'],
     wall: '#F8E0CC',
     wall2: '#EEC6A6',
@@ -71,7 +71,7 @@ export const SHOPS: Record<ShopId, ShopLook> = {
   },
   comida: {
     name: 'Cozinha do {pet}',
-    outfit: O('chef', 'dolma', 'm-frigideira'),
+    outfit: O('chef', 'dolma'),
     awning: ['#F0525F', '#FFFFFF'],
     wall: '#ECF8F4',
     wall2: '#D3EEE5',
@@ -86,7 +86,7 @@ export const SHOPS: Record<ShopId, ShopLook> = {
   },
   baus: {
     name: 'Porto dos Baús',
-    outfit: O('pirata', 'casaco-capitao', 'm-mapa'),
+    outfit: O('pirata', 'casaco-capitao'),
     awning: ['#2F8FA8', '#FFFFFF'],
     wall: '#D4A174',
     wall2: '#B9855C',

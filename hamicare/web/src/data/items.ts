@@ -874,13 +874,6 @@ export const ITEMS: Item[] = [
   W('colar-estrela-ouro', 'Colar de estrela', 'acessorio', 60, { base: 'colar-pingente', c1: '#FFD34D', c2: '#F6C445', level: 2 }),
   W('colar-ouro', 'Corrente dourada com estrela', 'acessorio', 90, { base: 'colar-ouro', c1: '#F6C445', c2: '#7FB8F0', level: 4 }),
   // Coisinhas de segurar (na patinha)
-  W('m-suco', 'Suquinho com canudo', 'acessorio', 30, { base: 'segurar', c1: '#FFB347', c2: '#FF5E7E' }),
-  W('m-microfone', 'Microfone', 'acessorio', 45, { base: 'segurar', c1: '#C9CED8', c2: '#3A3440', level: 2 }),
-  W('m-cestinha', 'Cestinha de morangos', 'acessorio', 40, { base: 'segurar', c1: '#F0525F', c2: '#FFFFFF' }),
-  W('m-pirulito', 'Pirulito', 'acessorio', 20, { base: 'segurar', c1: '#FF86AC', c2: '#FFFFFF' }),
-  W('m-balao', 'Balão na patinha', 'acessorio', 25, { base: 'segurar', c1: '#FF5E7E', c2: '#FFFFFF' }),
-  W('m-varinha', 'Varinha de estrela', 'acessorio', 70, { base: 'segurar', c1: '#FFD34D', c2: '#FFFFFF', level: 3 }),
-  W('m-girassol', 'Girassol na patinha', 'acessorio', 25, { base: 'segurar', c1: '#FFD34D', c2: '#8A5A3B' }),
   // Sou assim: itens para a pessoa se ver no Lumbi (preço baixo de propósito)
   W('m-bandeira-orgulho', 'Bandeira do orgulho LGBTQIA+', 'acessorio', 15, { base: 'segurar', c1: '#E8455A', c2: '#7E57D6', tag: 'identidade' }),
   W('m-bandeira-trans', 'Bandeira trans', 'acessorio', 15, { base: 'segurar', c1: '#5BCEFA', c2: '#F5A9B8', tag: 'identidade' }),
@@ -895,12 +888,7 @@ export const ITEMS: Item[] = [
   W('aparelho-auditivo-azul', 'Aparelho auditivo azul', 'acessorio', 15, { base: 'aparelho-auditivo', c1: '#7FB8F0', c2: '#3D6FD8', tag: 'identidade' }),
   W('cadeira-rodas', 'Cadeira de rodas', 'acessorio', 15, { base: 'cadeira-rodas', c1: '#5B8DEF', c2: '#3A3440', tag: 'identidade' }),
   W('cadeira-rodas-rosa', 'Cadeira de rodas rosa', 'acessorio', 15, { base: 'cadeira-rodas', c1: '#FF86AC', c2: '#3A3440', tag: 'identidade' }),
-  W('m-chaveiro', 'Chaveiro de estrelinha', 'acessorio', 35, { base: 'segurar', c1: '#FFD34D', c2: '#E8B020' }),
   // Coleção Plus: coisinhas de segurar
-  W('m-pelucia', 'Coelhinho de pelúcia', 'acessorio', 80, { base: 'segurar', c1: '#FFFFFF', c2: '#7FB8F0', plus: true }),
-  W('m-cha', 'Chá de bolinhas', 'acessorio', 70, { base: 'segurar', c1: '#D9A3E8', c2: '#FF86AC', plus: true }),
-  W('m-sorvete', 'Sorvete de duas bolas', 'acessorio', 70, { base: 'segurar', c1: '#FF9FC2', c2: '#BFE9F5', plus: true }),
-  W('m-livro', 'Livro de feitiços', 'acessorio', 90, { base: 'segurar', c1: '#7E57D6', c2: '#FFD34D', plus: true }),
 
   // ---------- Roupas de trabalho (o Lumbi vendedor usa nas lojinhas; dá para comprar também) ----------
   W('capacete-obra', 'Capacete de obra', 'chapeu', 45, { base: 'capacete-obra', c1: '#FFC93C', c2: '#E8A317' }),
@@ -910,11 +898,6 @@ export const ITEMS: Item[] = [
   W('avental-costura', 'Avental de costureira com fita métrica', 'roupa', 55, { base: 'avental-costura', c1: '#C3A6F2', c2: '#FFD34D' }),
   W('casaco-capitao', 'Casaco de capitão', 'roupa', 80, { base: 'casaco-capitao', c1: '#3B4F8C', c2: '#F6C445', level: 3 }),
   W('avental-vendinha', 'Avental listrado de vendedor', 'roupa', 40, { base: 'avental-vendinha', c1: '#FF86AC', c2: '#FFFFFF' }),
-  W('m-martelo', 'Martelinho', 'acessorio', 30, { base: 'segurar', c1: '#C98A5B', c2: '#8A90A0' }),
-  W('m-frigideira', 'Frigideira com ovinho', 'acessorio', 35, { base: 'segurar', c1: '#3A3440', c2: '#FFD34D' }),
-  W('m-tesoura', 'Tesoura de costura', 'acessorio', 30, { base: 'segurar', c1: '#FF86AC', c2: '#C9CED8' }),
-  W('m-mapa', 'Mapa do tesouro na patinha', 'acessorio', 40, { base: 'segurar', c1: '#F3DDB0', c2: '#E2547A', level: 2 }),
-  W('m-sacola', 'Sacolinha de compras', 'acessorio', 25, { base: 'segurar', c1: '#FFFFFF', c2: '#FF86AC' }),
 
   // ---------- Efeitos (brilhos ao redor do Lumbi) ----------
   W('fx-brilhos', 'Brilhinhos', 'efeito', 60, { base: 'brilhos', c1: '#FFE27A' }),
@@ -1291,7 +1274,10 @@ export const isOldFurniture = (id: string) => OLD_FURNITURE.has(id);
 export const retired = (id: string) => REMOVED_WEAR.has(id);
 
 /** Peças tiradas do app: somem do guarda-roupa e dos looks de quem tinha. */
-export const REMOVED_WEAR = new Set(['capacete', 'capacete-estelar', 'chapeu-cogumelo-rosa', 'asas-anjo', 'm-guarda-chuva', 'asas-fada', 'fantasia-dino-verde', 'fantasia-dino-roxo', 'macacao-dino', 'capuz-dino', 'cachecol-listrado']);
+export const REMOVED_WEAR = new Set(['capacete', 'capacete-estelar', 'chapeu-cogumelo-rosa', 'asas-anjo', 'm-guarda-chuva', 'asas-fada', 'fantasia-dino-verde', 'fantasia-dino-roxo', 'macacao-dino', 'capuz-dino', 'cachecol-listrado',
+  // coisinhas de segurar na patinha (só as bandeiras ficaram)
+  'm-suco', 'm-microfone', 'm-cestinha', 'm-pirulito', 'm-balao', 'm-varinha', 'm-girassol', 'm-chaveiro', 'm-pelucia', 'm-cha', 'm-sorvete', 'm-livro', 'm-martelo', 'm-frigideira', 'm-tesoura', 'm-mapa', 'm-sacola',
+]);
 
 export const itemById = (id: string | null | undefined) => ITEMS.find((i) => i.id === id);
 
@@ -1350,10 +1336,10 @@ export const LOOKS: Look[] = [
   { id: 'realeza', name: 'Realeza', emoji: '👑', items: ['coroa-rei', 'capa-roxo', 'colar-perolas', 'fx-aura-dourada'] },
   { id: 'espaco', name: 'Astronauta', emoji: '🚀', items: ['astronauta', 'fx-estrelas'] },
   { id: 'formando', name: 'Formatura', emoji: '🎓', items: ['formatura', 'smoking', 'medalha'] },
-  { id: 'construtor', name: 'Construtor', emoji: '🪜', items: ['capacete-obra', 'colete-obra', 'm-martelo'] },
-  { id: 'cozinheiro', name: 'Mestre-cuca', emoji: '🍳', items: ['chef', 'dolma', 'm-frigideira'] },
-  { id: 'estilista', name: 'Estilista', emoji: '🧶', items: ['boina-lilas', 'avental-costura', 'm-tesoura'] },
-  { id: 'capitao', name: 'Capitão', emoji: '🗺️', items: ['pirata', 'casaco-capitao', 'm-mapa'] },
+  { id: 'construtor', name: 'Construtor', emoji: '🪜', items: ['capacete-obra', 'colete-obra'] },
+  { id: 'cozinheiro', name: 'Mestre-cuca', emoji: '🍳', items: ['chef', 'dolma'] },
+  { id: 'estilista', name: 'Estilista', emoji: '🧶', items: ['boina-lilas', 'avental-costura'] },
+  { id: 'capitao', name: 'Capitão', emoji: '🗺️', items: ['pirata', 'casaco-capitao'] },
 ];
 export const HOUSE_KINDS: ItemKind[] = ['movel', 'decor', 'brinquedo'];
 

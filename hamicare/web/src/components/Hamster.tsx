@@ -69,6 +69,8 @@ function mix(a: string, b: string, t: number) {
 export const GrowthContext = createContext(1);
 /** O Lumbi só se mexe na tela principal e no Bem-estar; no resto do app ele fica parado (true = pode animar). */
 export const PetMotion = createContext(false);
+/** Vitrine "só a peça": desenha a roupa, o chapéu ou o óculos sem o Lumbi (corpo, cabeça e rostinho somem). */
+export const GhostPet = createContext(false);
 /** De que lado o Lumbi aparece: de três-quartos só na tela principal; no resto do app, de frente. */
 export const PetView = createContext<"front" | "3q">("front");
 const NO_OUTFIT: Outfit = {
@@ -208,32 +210,23 @@ const NO_T = "translate(0 0)";
  *  as solinhas dos pés viradas para cima, com os dedinhos no mesmo traço das patinhas. */
 function LotusLegs({ c }: { c: DogColors }) {
   const rim = c.rim ?? shadeHex(c.body, 0.12);
+  const line = shadeHex(c.ear, 0.08);
+  // perninhas curtas e gordinhas, do tamanho dos pezinhos dele em pé: do joelho (na beirada do corpo) até o pé no meio
   const leg = (d: string) => (
     <>
-      <path d={d} fill="none" stroke={rim} strokeWidth="31" strokeLinecap="round" />
-      <path d={d} fill="none" stroke={c.body} strokeWidth="27" strokeLinecap="round" />
+      <path d={d} fill="none" stroke={rim} strokeWidth="19" strokeLinecap="round" />
+      <path d={d} fill="none" stroke={c.body} strokeWidth="16.4" strokeLinecap="round" />
     </>
-  );
-  const sole = (x: number, y: number, r: number) => (
-    <g transform={`translate(${x} ${y}) rotate(${r})`}>
-      <ellipse rx="11.5" ry="9.4" fill={rim} />
-      <ellipse rx="10.2" ry="8.1" fill={c.body} />
-      <ellipse cy="1.8" rx="5.4" ry="4" fill="#F6B0A6" opacity="0.75" />
-      {[-6, 0, 6].map((dx) => (
-        <circle key={dx} cx={dx} cy={-5.4} r="2.1" fill="#F6B0A6" opacity="0.75" />
-      ))}
-    </g>
   );
   return (
     <g>
-      {leg("M42 174 Q78 194 124 188")}
-      {/* sombrinha onde a perna da frente passa por cima da de trás: mostra que elas se cruzam */}
-      <path d="M86 192 Q104 200 124 190" fill="none" stroke={rim} strokeWidth="9" strokeLinecap="round" opacity="0.55" />
-      {leg("M158 174 Q122 194 76 188")}
-      <path d="M148 168 Q122 182 96 183" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.3" />
-      <path d="M52 168 Q62 174 70 177" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.3" />
-      {sole(74, 184, 22)}
-      {sole(126, 184, -22)}
+      {/* fecha o vãozinho entre os pés de quando ele está em pé */}
+      <ellipse cx="100" cy="183" rx="34" ry="8" fill={c.body} />
+      {leg("M62 181 Q86 191 114 189")}
+      {leg("M138 181 Q114 191 86 189")}
+      {/* dedinhos dos dois pés, no mesmo traço das patinhas */}
+      <path d="M118.4 184.6 C120.6 186.4 121.2 189.6 119.4 192.2 M114.6 192.8 C115.4 191.6 115.6 190.2 115.2 189 M81.6 184.6 C79.4 186.4 78.8 189.6 80.6 192.2 M85.4 192.8 C84.6 191.6 84.4 190.2 84.8 189" fill="none" stroke={line} strokeWidth="1.15" strokeLinecap="round" opacity="0.9" />
+      <path d="M128 179 Q112 186 98 186" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" opacity="0.3" />
     </g>
   );
 }
@@ -533,7 +526,8 @@ export function Hamster({
   const ctxView = useContext(PetView);
   const G = (viewProp ?? ctxView) === "3q" ? GEO_3Q : GEO_FRONT;
   const motion = useContext(PetMotion);
-  const idle = idleProp && motion;
+  const ghost = useContext(GhostPet);
+  const idle = idleProp && motion && !ghost;
   const wet = wetProp || cond === "chuva";
   const fur = furById(furId);
   const colors = dogColors(fur);
@@ -586,7 +580,7 @@ export function Hamster({
         ))
       : n;
   const HEAD_PART = new Set<keyof typeof DOG_VEC>(["cabeca", "orelhaE", "orelhaD"]);
-  const part = (k: keyof typeof DOG_VEC, style?: CSSProperties) => (
+  const part = (k: keyof typeof DOG_VEC, style?: CSSProperties) => ghost ? null : (
     <DogPartShape k={k} c={dogC} shade={`v${uid}`} style={style} vec={HEAD_PART.has(k) ? G.vec : B.vec} />
   );
   const wetStyle: CSSProperties | undefined = wet
@@ -694,7 +688,7 @@ export function Hamster({
               style={pivot(s === "l" ? B.piv.armL : B.piv.armR)}
             >
               {part(s === "l" ? "bracoE" : "bracoD", wetStyle)}
-              <path d={sleeve && s === "r" ? PAW_LINE_SLEEVE_R : PAW_LINE[s]} fill="none" stroke={shadeHex(dogC.ear, 0.08)} strokeWidth="1.15" strokeLinecap="round" opacity="0.9" />
+              {!ghost && <path d={sleeve && s === "r" ? PAW_LINE_SLEEVE_R : PAW_LINE[s]} fill="none" stroke={shadeHex(dogC.ear, 0.08)} strokeWidth="1.15" strokeLinecap="round" opacity="0.9" />}
               {sleeve && (
                 <g clipPath={`url(#a${s}${uid})`}>
                   <g clipPath={`url(#sl${s}${uid})`} filter={`url(#t${uid})`}>
@@ -854,11 +848,11 @@ export function Hamster({
 
           {/* corpo */}
           {part("corpo", wetStyle)}
-          {<path d={PAW_LINE.feet} fill="none" stroke={shadeHex(dogC.ear, 0.08)} strokeWidth="1.15" strokeLinecap="round" opacity="0.9" />}
-          <g clipPath={`url(#cb${uid})`}>
+          {!ghost && <path d={PAW_LINE.feet} fill="none" stroke={shadeHex(dogC.ear, 0.08)} strokeWidth="1.15" strokeLinecap="round" opacity="0.9" />}
+          {!ghost && <g clipPath={`url(#cb${uid})`}>
             <BodyPattern fur={fur} />
             <ellipse cx="99" cy="108.5" rx="36" ry="8" fill={`url(#q${uid})`} />
-          </g>
+          </g>}
 
           {/* roupa da coleção nova: chapada, recortada no corpo (e na saia, se tiver) */}
           {nova && (
@@ -973,7 +967,7 @@ export function Hamster({
             {/* a orelha de lá fica atrás da cabeça; a de cá, na frente (três-quartos) */}
             {!headCostume && G.is3q && !hood && earL}
             {part("cabeca", wetStyle)}
-            <g clipPath={`url(#hd${uid})`}>
+            {!ghost && <g clipPath={`url(#hd${uid})`}>
               <HeadPattern fur={fur} front={!G.is3q} />
               {wet && <path d={G.vec.cabeca.fill} fill="#5B8FD6" opacity="0.07" />}
               {/* o rostinho desliza mais que a cabeça quando ela vira: dá a sensação de cabeça redonda (3D) */}
@@ -988,7 +982,7 @@ export function Hamster({
                   />
                 </g>
               </g>
-            </g>
+            </g>}
             {!headCostume && !G.is3q && !hood && earL}
             {!headCostume && !hood && earR}
             {cond === "gripado" && condFace && <SickProps />}
@@ -1009,7 +1003,7 @@ export function Hamster({
                 <clipPath id={`fh${uid}`}>
                   <ellipse cx={FACE_CX} cy="70" rx="46" ry="29" transform={G.face} />
                 </clipPath>
-                <g clipPath={`url(#fh${uid})`}>
+                {!ghost && <g clipPath={`url(#fh${uid})`}>
                   {part("cabeca", wetStyle)}
                   <g transform={G.face}>
                     <DogFace
@@ -1019,7 +1013,7 @@ export function Hamster({
                       light={!!dogC.dark}
                     />
                   </g>
-                </g>
+                </g>}
                 <ellipse
                   transform={G.face}
                   cx={FACE_CX}
