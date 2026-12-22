@@ -143,7 +143,7 @@ export const DEFAULT_GAME: GameConfig = {
   ],
   collections: [
     { id: 'praia', name: 'Verão na praia', desc: 'Sol, areia e água fresquinha.', art: '🏖️', items: ['n-balde-amarelo', 'n-listrada-azul', 'n-bola-azul', 'n-planta-alta-amarelo', 'c-aquario-branco', 'p-praia', 'f-areia'], reward: { coins: 120, xp: 10 } },
-    { id: 'inverno', name: 'Inverno quentinho', desc: 'Tudo para um dia frio debaixo da coberta.', art: '❄️', items: ['n-gorro-azul', 'n-cachecol-vermelho', 'n-moletom-azul', 'n-pijama-azul', 'n-caminha-rosa', 'c-lareira-tijolo', 'f-carpete'], reward: { coins: 100, xp: 10 } },
+    { id: 'inverno', name: 'Inverno quentinho', desc: 'Tudo para um dia frio debaixo da coberta.', art: '❄️', items: ['n-gorro-azul', 'n-cachecol-vermelho', 'n-moletom-azul', 'n-pijama-azul', 'c-lareira-tijolo', 'f-carpete'], reward: { coins: 100, xp: 10 } },
     { id: 'estrelas', name: 'Céu estrelado', desc: 'Para quem gosta de olhar para o alto.', art: '⭐', items: ['n-estrela', 'fx-estrelas', 'n-estrelinhas-amarelo', 'n-estrelinhas-branco', 'n-luminaria-branco', 'p-ceu', 'n-cama-azul'], reward: { coins: 160, xp: 12 } },
     { id: 'realeza', name: 'Realeza', desc: 'Coroa, brilho e um trono de respeito.', art: '👑', items: ['n-colete-azul', 'n-boina-vermelha', 'n-redondo-dourado', 'n-gravata-preta', 'n-colete-preto', 'c-espelho-dourado', 'espelho'], reward: { coins: 250, xp: 15 } },
     { id: 'jardim', name: 'Jardim florido', desc: 'Flores por todo lado.', art: '🌷', items: ['n-flores', 'n-vestido-amarelo', 'n-jardineira-rosa', 'fx-flores', 'flores', 'c-vaso-flores-vidro', 'n-planta-rosa', 'p-girassois', 'f-grama'], reward: { coins: 140, xp: 12 } },

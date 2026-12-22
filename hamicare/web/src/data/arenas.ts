@@ -20,7 +20,6 @@ export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; item
       { itemId: 'n-sofa-lilas', x: 59, y: 67 },
       { itemId: 'n-planta-alta-terracota', x: 81, y: 66 },
       { itemId: 'c-mesa-centro-madeira', x: 53, y: 80 },
-      { itemId: 'n-caminha-rosa', x: 77, y: 93 },
     ],
   },
   // Jardim: cantinho verde com casinha e flores
@@ -194,10 +193,10 @@ const fromSet = (id: string, swap: Record<string, string> = {}, extra: Spot[] = 
 const NEW_ARENA_ITEMS: Record<number, Spot[]> = {
   2: fromSet('sala-menta', {}, [{ itemId: 'c-planta-pendurada-terracota', x: 88, y: 28 }]),
   3: fromSet('cozinha-docinha'),
-  4: fromSet('cantinho-leitura', { 'n-tapete-amarelo': 'n-tapete-ret-verde', 'n-caminha-amarelo': 'n-caminha-azul' }),
+  4: fromSet('cantinho-leitura', { 'n-tapete-amarelo': 'n-tapete-ret-verde' }),
   5: fromSet('sala-menta', { 'n-sofa-verde': 'n-sofa-coral', 'n-tapete-ret-verde': 'n-tapete-ret-coral', 'c-porta-verde': 'c-porta-azul', 'c-pendente-salvia': 'c-pendente-rosa', 'c-lareira-branca': 'c-aquario-branco' }),
   6: fromSet('sala-menta', { 'n-sofa-verde': 'n-sofa-lilas', 'c-lareira-branca': 'c-lareira-tijolo', 'n-tapete-ret-verde': 'n-tapete-ret-rosa', 'c-porta-verde': 'c-porta-madeira' }),
-  7: fromSet('quarto-lavanda', { 'n-tapete-lilas': 'n-tapete-ret-azul', 'c-pufe-lilas': 'c-pufe-azul', 'n-caminha-lilas': 'n-caminha-azul', 'c-arandela-lilas': 'c-arandela-madeira', 'n-poltrona-lilas': 'n-poltrona-verde' }),
+  7: fromSet('quarto-lavanda', { 'n-tapete-lilas': 'n-tapete-ret-azul', 'c-pufe-lilas': 'c-pufe-azul', 'c-arandela-lilas': 'c-arandela-madeira', 'n-poltrona-lilas': 'n-poltrona-verde' }),
   8: fromSet('banheiro-azul'),
   9: fromSet('quarto-lavanda'),
   10: fromSet('quarto-princesa'),

@@ -11,12 +11,12 @@ describe('Lumbi usando os móveis', () => {
     expect(useKindOf('k-rodinha-azul', 'k-rodinha')).toBe('correr');
     expect(useKindOf('k-guarda-roupa-rosa', 'k-guarda-roupa')).toBeNull();
   });
-  it('a coleção nova: caminha e cama deitam, banheira dá banho, guarda-roupa abre a Bolsa (não é de usar)', () => {
-    expect(useKindOf('n-caminha-rosa', 'n-caminha')).toBe('deitar');
+  it('a coleção nova: a cama deita, banheira dá banho, guarda-roupa abre a Bolsa (não é de usar)', () => {
     expect(useKindOf('n-cama-azul', 'n-cama')).toBe('deitar');
     expect(useKindOf('n-banheira-branco', 'n-banheira')).toBe('banho');
     expect(useKindOf('n-sofa-azul', 'n-sofa')).toBeNull();
     const fresh = arenaHouse(1);
-    expect(fresh.items.some((i) => useKindOf(i.itemId, 'n-' + i.itemId.split('-')[1]) === 'deitar')).toBe(true);
+    // a caminha redonda saiu do jogo: a casa nova não vem com ela
+    expect(fresh.items.some((i) => i.itemId.startsWith('n-caminha-'))).toBe(false);
   });
 });
