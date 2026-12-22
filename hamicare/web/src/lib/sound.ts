@@ -7,11 +7,13 @@
 // startLoop('chuveiro')          → som contínuo (devolve a função que para)
 // useSoundLoop('secador', ativo) → o mesmo, ligado enquanto `ativo` for verdade
 import { useEffect } from 'react';
-import fofoUi from '../assets/sons/fofo-ui.mp3';
-import fofoNhem from '../assets/sons/fofo-nhem.mp3';
-import fofoAuu from '../assets/sons/fofo-auu.mp3';
-import fofoHihi from '../assets/sons/fofo-hihi.mp3';
-import fofoIupi from '../assets/sons/fofo-iupi.mp3';
+// latidos de verdade (gravações de filhote em domínio público, ver assets/sons/CREDITOS.md)
+import au1 from '../assets/sons/au-1.mp3';
+import au2 from '../assets/sons/au-2.mp3';
+import au3 from '../assets/sons/au-3.mp3';
+import au4 from '../assets/sons/au-4.mp3';
+import auAu1 from '../assets/sons/au-au-1.mp3';
+import auAu2 from '../assets/sons/au-au-2.mp3';
 
 export type SoundId =
   // Interface
@@ -118,8 +120,8 @@ export function unlockSound() {
 // ---------- Latidos gravados ----------
 
 /** Vozinhas de um toque (carinho, chamar) e as de festa (comemorações). */
-const BARK_ONE = [fofoUi, fofoNhem, fofoAuu];
-const BARK_TWO = [fofoHihi, fofoIupi];
+const BARK_ONE = [au1, au2, au3, au4];
+const BARK_TWO = [auAu1, auAu2];
 const samples = new Map<string, AudioBuffer>();
 const loading = new Set<string>();
 
@@ -303,14 +305,9 @@ const jitter = (x: number, amt = 0.04) => x * (1 + (Math.random() * 2 - 1) * amt
 
 // ---------- Os sons ----------
 
-/** Vozinha sintetizada (enquanto a gravação não carregou, e na geração de vídeos): um "uí?" redondo e macio. */
+/** Latidinho sintetizado (enquanto a gravação não carregou, e na geração de vídeos): o mesmo "au!" do squeak. */
 function latidoSintetico() {
-  const n = Math.random() < 0.5 ? 1 : 2;
-  for (let i = 0; i < n; i++) {
-    const f = jitter(820 + i * 160, 0.03);
-    tone({ f, to: f * 1.4, t: i * 0.17, d: 0.16, v: 0.11, a: 0.02, vib: 9, wet: 0.08 });
-    tone({ f: f * 2, to: f * 2.8, t: i * 0.17, d: 0.12, v: 0.025, a: 0.02, wet: 0.08 });
-  }
+  SOUNDS.squeak({});
 }
 
 const SOUNDS: Record<SoundId, (o: PlayOpts) => void> = {
@@ -525,14 +522,15 @@ const SOUNDS: Record<SoundId, (o: PlayOpts) => void> = {
       noise({ f: 1800, type: 'bandpass', q: 0.8, t: i * 0.17, d: 0.04, v: 0.03, a: 0.004 });
     }
   },
-  // vozinha fofa ao tocar nele: "uí?", "nhem!" ou "auuu~" (às vezes um "hi-hi!" contente)
+  // ao tocar nele: um latidinho de filhote (às vezes dois, "au-au!")
   latido: () => {
-    if (Math.random() < 0.8 ? sample(pick(BARK_ONE), { v: 0.62 }) : sample(pick(BARK_TWO), { v: 0.6 })) return;
+    const rate = 0.96 + Math.random() * 0.1;
+    if (Math.random() < 0.75 ? sample(pick(BARK_ONE), { v: 0.55, rate }) : sample(pick(BARK_TWO), { v: 0.52, rate })) return;
     latidoSintetico();
   },
-  // felicidade (comemorações): "hi-hi!" ou "iupii!"
+  // felicidade (comemorações): dois latidinhos contentes
   feliz: () => {
-    if (sample(pick(BARK_TWO), { rate: 1 + Math.random() * 0.05, v: 0.62 })) return;
+    if (sample(pick(BARK_TWO), { rate: 1 + Math.random() * 0.06, v: 0.55 })) return;
     latidoSintetico();
   },
   iii: () => {
