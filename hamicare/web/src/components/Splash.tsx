@@ -1,13 +1,16 @@
-// Abertura do app: a carinha da marca (o ícone do Lumbi de fone) cai na tela com um pulinho, as ondinhas do
-// fone balançam, o nome "Lumbi" sobe letra por letra, brilhinhos piscam e tudo some suave, mostrando o app.
-// Continua o verde da tela de carregamento do celular, para a passagem não dar "pulo". Uma vez por abertura;
-// tocar pula. Com "reduzir movimento" do aparelho, só aparece e some.
-import { useEffect, useState } from 'react';
+// Abertura do app: "um respiro com o Lumbi". O ícone começa parado no mesmo lugar e tamanho da tela de
+// carregamento do celular (a passagem não dá pulo) e ganha vida: uma luz atrás dele cresce enquanto aparece
+// "inspira", diminui em "solta" e solta ondinhas; um brilho passa pelo ícone, o nome sobe letra por letra e,
+// no fim, um portal redondo se abre a partir do Lumbi e mostra o app. Em dezembro neva e a logo é a de
+// Natal; no resto do ano, luzinhas sobem devagar. Uma vez por abertura; tocar pula. Com "reduzir
+// movimento" do aparelho, só aparece e some.
+import { useEffect, useMemo, useState } from 'react';
 import iconNormal from '../assets/brand/lumbi-icon.webp';
 import iconNatal from '../assets/brand/lumbi-icon-natal.webp';
 
-// Em dezembro a abertura usa a logo de Natal; a partir de 1º de janeiro volta sozinha para a normal.
-const icon = new Date().getMonth() === 11 ? iconNatal : iconNormal;
+// Em dezembro a abertura usa a logo de Natal e neva; a partir de 1º de janeiro volta sozinha ao normal.
+const NATAL = new Date().getMonth() === 11;
+const icon = NATAL ? iconNatal : iconNormal;
 import { prefersReducedMotion } from '../lib/util';
 
 let shown = false;
@@ -51,7 +54,7 @@ export function afterSplash(cb: () => void): () => void {
   }
   const on = () => cb();
   window.addEventListener('lumbi:splash-out', on, { once: true });
-  const safety = window.setTimeout(on, 3200);
+  const safety = window.setTimeout(on, 4200);
   return () => (window.removeEventListener('lumbi:splash-out', on), clearTimeout(safety));
 }
 
@@ -71,7 +74,7 @@ export function Splash() {
     if (stage === 'off') return;
     shown = true;
     const calm = prefersReducedMotion();
-    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 700 : 1900) : setTimeout(() => setStage('off'), calm ? 300 : 450);
+    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 700 : 2750) : setTimeout(() => setStage('off'), calm ? 300 : 900);
     return () => clearTimeout(t);
   }, [stage]);
   useEffect(() => {
@@ -79,29 +82,47 @@ export function Splash() {
     gone = true;
     window.dispatchEvent(new Event('lumbi:splash-out'));
   }, [stage]);
+  // flocos (dezembro) ou luzinhas: posição, tamanho e ritmo variados, sempre os mesmos
+  const dots = useMemo(
+    () =>
+      Array.from({ length: NATAL ? 26 : 16 }, (_, i) => ({
+        x: (i * 37 + 11) % 100,
+        s: 3 + ((i * 7) % 5),
+        d: 3.2 + ((i * 13) % 9) * 0.35,
+        w: -((i * 29) % 40) / 10,
+      })),
+    [],
+  );
   if (stage === 'off') return null;
   return (
-    <div className={`splash ${stage === 'out' ? 'is-out' : ''}`} onPointerDown={() => setStage('out')} aria-hidden="true">
-      <span className="splash-cloud is-a" />
-      <span className="splash-cloud is-b" />
-      <span className="splash-cloud is-c" />
-      <div className="splash-mark">
-        <span className="splash-ring" />
-        <img className="splash-icon" src={icon} alt="" draggable={false} />
-        <span className="splash-wave is-1" />
-        <span className="splash-wave is-2" />
-        {[0, 1, 2, 3].map((i) => (
-          <i key={i} className="splash-star" style={{ ['--i' as string]: i }} />
-        ))}
+    <div className={`splash ${NATAL ? 'is-natal' : ''} ${stage === 'out' ? 'is-out' : ''}`} onPointerDown={() => setStage('out')} aria-hidden="true">
+      <div className="sp-bg">
+        <div className="sp-sky">
+          {dots.map((p, i) => (
+            <i key={i} style={{ left: `${p.x}%`, width: p.s, height: p.s, animationDuration: `${p.d}s`, animationDelay: `${p.w}s` }} />
+          ))}
+        </div>
+        <span className="sp-glow" />
+        <p className="sp-name">
+          {NAME.split('').map((ch, i) => (
+            <span key={i} style={{ ['--i' as string]: i }}>
+              {ch}
+            </span>
+          ))}
+        </p>
+        <p className="sp-line">
+          <span className="sp-in">inspira…</span>
+          <span className="sp-out">e solta</span>
+          <span className="sp-tag">um dia de cada vez, juntinhos</span>
+        </p>
       </div>
-      <p className="splash-name">
-        {NAME.split('').map((ch, i) => (
-          <span key={i} style={{ ['--i' as string]: i }}>
-            {ch}
-          </span>
-        ))}
-      </p>
-      <p className="splash-tag">um dia de cada vez, juntinhos</p>
+      <div className="sp-mark">
+        <span className="sp-ripple" />
+        <span className="sp-ripple is-2" />
+        <span className="sp-icon">
+          <img src={icon} alt="" draggable={false} />
+        </span>
+      </div>
     </div>
   );
 }
