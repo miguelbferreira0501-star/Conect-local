@@ -7,7 +7,7 @@
 // startLoop('chuveiro')          → som contínuo (devolve a função que para)
 // useSoundLoop('secador', ativo) → o mesmo, ligado enquanto `ativo` for verdade
 import { useEffect } from 'react';
-// latidinhos de desenho, feitos para o app (ver assets/sons/CREDITOS.md)
+// latidos de filhote (domínio público), limpos e tratados para o app (ver assets/sons/CREDITOS.md)
 import au1 from '../assets/sons/au-1.mp3';
 import au2 from '../assets/sons/au-2.mp3';
 import au3 from '../assets/sons/au-3.mp3';
