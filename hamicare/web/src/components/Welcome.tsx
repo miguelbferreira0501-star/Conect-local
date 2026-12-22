@@ -1,5 +1,5 @@
 // Primeira tela do app: uma manhã calma. O vídeo mostra o Lumbi dormindo na poltrona, enroladinho na manta,
-// e acordando devagar até olhar para você. Depois sobem o título (palavra por palavra) e o botão.
+// acordando, bocejando, se espreguiçando e se ajeitando de novo, sorrindo. Depois sobem o título (palavra por palavra) e o botão.
 // Em "Começar", nuvens de tempestade fecham a tela com relâmpago e a história começa.
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
@@ -29,8 +29,8 @@ export function Welcome({ onStart, onLogin }: { fur?: string; onStart: () => voi
     // o vídeo só começa quando a abertura da marca sai (ele ainda está dormindo na primeira imagem)
     const stop = afterSplash(() => {
       film.current?.play().catch(() => undefined);
-      // o texto sobe enquanto ele termina de acordar (o vídeo tem 4 s)
-      tl = gsap.timeline({ delay: 2.6 });
+      // o texto sobe depois do bocejo, enquanto ele se espreguiça (o vídeo tem 5 s)
+      tl = gsap.timeline({ delay: 3.2 });
       tl.to(q('.wl-word'), { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.7, ease: 'power3.out', stagger: 0.06 })
         .to(q('.wl-actions'), { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, '-=0.35');
     });
