@@ -7,7 +7,21 @@ import icon from '../assets/brand/lumbi-icon.webp';
 import { prefersReducedMotion } from '../lib/util';
 
 let shown = false;
+let gone = false;
 const NAME = 'Lumbi';
+
+/** Chama quando a abertura da marca começa a sumir (ou na hora, se ela já foi). A tela de boas-vindas
+ *  espera por isso para começar o vídeo, e assim ninguém perde o Lumbi acordando. */
+export function afterSplash(cb: () => void): () => void {
+  if (gone || !document.querySelector('.splash')) {
+    cb();
+    return () => undefined;
+  }
+  const on = () => cb();
+  window.addEventListener('lumbi:splash-out', on, { once: true });
+  const safety = window.setTimeout(on, 3200);
+  return () => (window.removeEventListener('lumbi:splash-out', on), clearTimeout(safety));
+}
 
 export function Splash() {
   const [stage, setStage] = useState<'on' | 'out' | 'off'>(() => (shown ? 'off' : 'on'));
@@ -19,6 +33,11 @@ export function Splash() {
     const b = setTimeout(() => setStage('off'), calm ? 1000 : 2350);
     return () => (clearTimeout(a), clearTimeout(b));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (stage === 'on' || gone) return;
+    gone = true;
+    window.dispatchEvent(new Event('lumbi:splash-out'));
+  }, [stage]);
   if (stage === 'off') return null;
   return (
     <div className={`splash ${stage === 'out' ? 'is-out' : ''}`} onPointerDown={() => setStage('out')} aria-hidden="true">

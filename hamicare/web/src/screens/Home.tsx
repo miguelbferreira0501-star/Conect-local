@@ -23,7 +23,8 @@ import { introDay, startTrek, trekPlaceOf, trekReady } from '../lib/store';
 import { isUnlocked } from '../lib/unlock';
 import { TrekGo } from '../components/Destinations';
 import { PlanetMap } from '../components/Planets';
-import { destById } from '../data/destinations';
+import { destById, DESTINATIONS } from '../data/destinations';
+import { TripDepart } from '../components/TripDepart';
 import { TrailCard, WeekReportCard } from '../components/Trail';
 import { unreadMail } from '../lib/mail';
 import { SleepingHami } from '../components/SleepingHami';
@@ -128,6 +129,8 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
   const trekTheme = s.trek && !trekBack ? trekThemeOf(s) : null;
   const mailN = unreadMail(s);
   const [trekStart, setTrekStart] = useState(false);
+  // o carrinho saindo pela estrada antes de a aventura começar
+  const [driving, setDriving] = useState<{ name: string } | null>(null);
   const [trekResult, setTrekResult] = useState<TrekResult | null>(null);
   // Meta do dia completa: o Lumbi sai em viagem sozinho.
   const goalDone = trekReady(s);
@@ -580,7 +583,8 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
         </button>
       </section>
       <PlusBanner onOpen={onPlus} />
-      <TrekGo open={trekGo && !s.trek} onClose={() => setTrekGo(false)} onGo={() => (setTrekGo(false), startTrek() && setTrekStart(true))} />
+      <TrekGo open={trekGo && !s.trek} onClose={() => setTrekGo(false)} onGo={() => { setTrekGo(false); const name = (destById(trekPlaceOf(s)) ?? DESTINATIONS[0]).name; if (startTrek()) setDriving({ name }); }} />
+      <TripDepart place={driving} onDone={() => (setDriving(null), setTrekStart(true))} />
       <PlanetMap open={destOpen} onClose={() => setDestOpen(false)} />
       <DayGoalSheet open={areaOpen} onClose={() => setAreaOpen(false)} total={tasks.length} />
       <WalletSheet open={wallet} onClose={() => setWallet(false)} />
