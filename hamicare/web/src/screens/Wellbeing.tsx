@@ -1,10 +1,13 @@
-import { play } from '../lib/sound';
+import { play, useSoundLoop } from '../lib/sound';
 import { MoodSlider } from '../components/MoodSlider';
 import { PlusCard } from '../components/PlusCard';
 import { useEffect, useRef, useState } from 'react';
 import { Copy, Lock, Maximize2, Minimize2, Pause, Phone, Play, RefreshCw, RotateCcw, Shuffle, Smartphone, Square, Trash2, X } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
-import { DogPose } from '../components/DogPose';
+import focoPe from '../assets/foco/foco-pe.mp4';
+import focoDeitado from '../assets/foco/foco-deitado.mp4';
+import focoPePoster from '../assets/foco/foco-pe.webp';
+import focoDeitadoPoster from '../assets/foco/foco-deitado.webp';
 import { LineChart, toast } from '../components/ui';
 import { AFFIRMATIONS, EMOTIONS, MOODS, REFLECTIONS } from '../data/lines';
 import { BODY_SCAN, BREATHS, MEDITATION_CUES, SLEEP_ROUTINE } from '../data/wellbeing';
@@ -874,6 +877,8 @@ function Focus({ onClose }: { onClose: () => void }) {
   const total = (phase === 'pausa' ? plan.rest : plan.focus) * 60;
   const running = phase === 'foco' || phase === 'pausa';
   const progress = running ? 1 - timer.left / total : phase === 'fim' ? 1 : 0;
+  // vento suave no campo enquanto a tela do foco está aberta (some ao pausar)
+  useSoundLoop('vento', !timer.paused);
 
   // tela sempre acesa enquanto o foco corre (quando o aparelho deixa)
   useEffect(() => {
@@ -960,13 +965,13 @@ function Focus({ onClose }: { onClose: () => void }) {
       aria-modal="true"
       aria-label="Foco"
     >
-      <FocusScene meditating={phase !== 'pausa'} paused={timer.paused} wide={wide} />
+      <FocusScene paused={timer.paused} wide={wide} />
 
       <header className="fx-top">
         <div className="min-w-0">
           <h2 className="fx-title">Foco</h2>
           <p className="fx-sub">
-            {phase === 'pronto' ? 'Escolha o ritmo e deixe o celular de lado.' : phase === 'foco' ? (timer.paused ? 'Pausado. Volte quando quiser.' : `O ${getState().pet.name} faz um piquenique enquanto você foca.`) : phase === 'pausa' ? 'Pausa: levante, beba água, respire.' : 'Bloco concluído.'}
+            {phase === 'pronto' ? 'Escolha o ritmo e deixe o celular de lado.' : phase === 'foco' ? (timer.paused ? 'Pausado. Volte quando quiser.' : `O ${getState().pet.name} lê na sombra enquanto você foca.`) : phase === 'pausa' ? 'Pausa: levante, beba água, respire.' : 'Bloco concluído.'}
           </p>
         </div>
         <div className="fx-actions">
@@ -1050,156 +1055,38 @@ function Focus({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Céu azul, sol, nuvens passando e um gramado em camadas; o Lumbi sentado na grama, de olhos fechados. */
+/** Cena do Foco: vídeo do Lumbi lendo na cadeira de praia, à sombra da árvore, em loop (sem som; o vento
+ *  vem do app). Em pé usa o vídeo em pé; deitado usa o vídeo deitado, encostado à direita para o painel do
+ *  relógio (à esquerda) nunca ficar por cima do Lumbi. Pausar o foco pausa o vídeo. */
 function FocusScene({ paused, wide }: { meditating?: boolean; paused: boolean; wide?: boolean }) {
-  const s = useApp();
+  const ref = useRef<HTMLVideoElement>(null);
+  const still = prefersReducedMotion();
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    if (paused || still) v.pause();
+    else v.play().catch(() => {});
+  }, [paused, wide, still]);
   return (
-    <div className={`fx-scene ${paused ? 'is-paused' : ''}`} aria-hidden="true">
-      {/* deitado, a cena mostra só a faixa do céu baixo, do sol e dos morros (o resto sobraria) */}
-      <svg className="fx-sky" viewBox={wide ? '0 330 400 330' : '0 0 400 860'} preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <linearGradient id="fxSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#3F8FE6" />
-            <stop offset="0.45" stopColor="#7DBDF5" />
-            <stop offset="0.72" stopColor="#CDE9FF" />
-          </linearGradient>
-          <radialGradient id="fxSun" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#FFFBE8" />
-            <stop offset="0.28" stopColor="#FFF3C4" stopOpacity="0.95" />
-            <stop offset="0.6" stopColor="#FFF3C4" stopOpacity="0.25" />
-            <stop offset="1" stopColor="#FFF3C4" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="fxFar" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#A9D9C0" />
-            <stop offset="1" stopColor="#8CCBA6" />
-          </linearGradient>
-          <linearGradient id="fxMid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#7FC88A" />
-            <stop offset="1" stopColor="#5FB06F" />
-          </linearGradient>
-          <linearGradient id="fxNear" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#5DB56A" />
-            <stop offset="1" stopColor="#3F9554" />
-          </linearGradient>
-        </defs>
-        <rect width="400" height="860" fill="url(#fxSky)" />
-        <circle cx="318" cy="500" r="150" fill="url(#fxSun)" />
-        <circle cx="318" cy="500" r="34" fill="#FFF8DC" />
-        <g className="fx-cloud fx-cloud-a">
-          <Cloud x={40} y={390} s={1} />
-        </g>
-        <g className="fx-cloud fx-cloud-b">
-          <Cloud x={230} y={372} s={0.7} />
-        </g>
-        <g className="fx-cloud fx-cloud-c">
-          <Cloud x={-40} y={420} s={0.55} />
-        </g>
-        {/* morros: longe (pálido), meio e perto */}
-        <path d="M0 560 C70 520 140 530 210 548 S330 520 400 536 V860 H0 Z" fill="url(#fxFar)" />
-        <path d="M0 610 C90 572 170 584 250 600 S360 590 400 598 V860 H0 Z" fill="url(#fxMid)" />
-        <path d="M0 652 C80 628 170 622 240 634 S360 650 400 640 V860 H0 Z" fill="url(#fxNear)" />
-        <path d="M0 652 C80 628 170 622 240 634 S360 650 400 640" fill="none" stroke="#8ED68E" strokeWidth="3" opacity="0.7" />
-        {/* tufos de grama e florzinhas */}
-        {[18, 64, 112, 300, 352, 386].map((x, i) => (
-          <path key={i} d={`M${x} ${662 + (i % 3) * 14} q2 -12 4 -16 q1 9 3 12 q2 -10 5 -14 q0 11 2 16 z`} fill="#3E9A52" />
-        ))}
-        {[
-          [40, 720, '#FFFFFF'],
-          [92, 770, '#FFD86B'],
-          [330, 708, '#FFFFFF'],
-          [362, 790, '#FFB7C9'],
-          [268, 800, '#FFFFFF'],
-        ].map(([x, y, c], i) => (
-          <g key={i} transform={`translate(${x} ${y})`}>
-            {[0, 72, 144, 216, 288].map((a) => (
-              <circle key={a} cx={Math.cos((a * Math.PI) / 180) * 3.4} cy={Math.sin((a * Math.PI) / 180) * 3.4} r="2.6" fill={c as string} />
-            ))}
-            <circle r="1.9" fill="#F5B83A" />
-          </g>
-        ))}
-        {/* árvore grande à esquerda: a sombra dela cai em cima do piquenique */}
-        <ellipse cx="150" cy="668" rx="150" ry="22" fill="#2F7F45" opacity="0.28" />
-        <path d="M58 664 Q66 600 62 520 Q60 470 70 440 L96 440 Q92 500 96 560 Q100 620 112 664 Z" fill="#9C6A44" />
-        <path d="M84 450 Q90 520 96 600 Q100 640 112 664 H100 Q88 620 84 560 Q80 500 82 450 Z" fill="#7E5233" />
-        <path d="M74 520 Q50 500 30 470 M90 490 Q120 470 140 446" stroke="#9C6A44" strokeWidth="9" fill="none" strokeLinecap="round" />
-        <g className="fx-tree">
-          {[
-            [30, 440, 58, '#4E9E5C'],
-            [140, 430, 62, '#4E9E5C'],
-            [84, 372, 74, '#5AAE66'],
-            [20, 380, 48, '#5AAE66'],
-            [160, 370, 52, '#5AAE66'],
-            [92, 440, 56, '#6CC077'],
-            [44, 330, 46, '#6CC077'],
-            [130, 318, 48, '#6CC077'],
-          ].map(([x, y, r, c], i) => (
-            <circle key={i} cx={x as number} cy={y as number} r={r as number} fill={c as string} />
-          ))}
-          {[[60, 350], [110, 400], [150, 342], [30, 410], [90, 300]].map(([x, y], i) => (
-            <circle key={`h${i}`} cx={x} cy={y} r="14" fill="#8ED68E" opacity="0.55" />
-          ))}
-          {[[118, 452], [40, 470], [160, 400]].map(([x, y], i) => (
-            <g key={`f${i}`}>
-              <circle cx={x} cy={y} r="6" fill="#F26D6D" />
-              <path d={`M${x} ${y - 6} q2 -4 5 -4`} stroke="#3E7A3E" strokeWidth="1.6" fill="none" />
-            </g>
-          ))}
-        </g>
-      </svg>
-      {/* folhinhas caindo devagar e borboletas */}
-      <span className="fx-leaves">
-        {[0, 1, 2, 3].map((i) => (
-          <i key={i} style={{ left: `${[8, 22, 36, 14][i]}%`, animationDelay: `${i * -3.2}s` }} />
-        ))}
-      </span>
-      <span className="fx-fly fx-fly-a" />
-      <span className="fx-fly fx-fly-b" />
-      <div className="fx-pet">
-        <svg className="fx-picnic" viewBox="0 0 300 120">
-          <defs>
-            <pattern id="fxCheck" width="36" height="20" patternUnits="userSpaceOnUse">
-              <rect width="36" height="20" fill="#FFFFFF" />
-              <rect width="18" height="10" fill="#F28B8B" />
-              <rect x="18" y="10" width="18" height="10" fill="#F28B8B" />
-              <rect x="18" width="18" height="10" fill="#F9C2C2" />
-              <rect y="10" width="18" height="10" fill="#F9C2C2" />
-            </pattern>
-          </defs>
-          <ellipse cx="150" cy="108" rx="148" ry="11" fill="rgba(30,80,40,0.25)" />
-          <path d="M44 34 H256 L296 100 H4 Z" fill="url(#fxCheck)" />
-          <path d="M4 100 H296 L292 108 H8 Z" fill="#D96A6A" />
-          {/* xícara de chá com fumacinha */}
-          <ellipse cx="52" cy="86" rx="20" ry="5" fill="#FFFFFF" />
-          <path d="M38 64 H66 L63 82 Q52 88 41 82 Z" fill="#FFFFFF" />
-          <path d="M66 68 q9 0 9 6 t-9 6" stroke="#FFFFFF" strokeWidth="3.4" fill="none" />
-          <ellipse cx="52" cy="64" rx="14" ry="3.4" fill="#C98545" />
-          <path className="fx-steam" d="M46 58 q-4 -6 0 -12 t0 -12 M56 58 q4 -6 0 -12 t0 -12" stroke="#FFFFFF" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-          {/* cesta de piquenique */}
-          <path d="M222 54 Q248 18 274 54" stroke="#B98257" strokeWidth="5" fill="none" />
-          <path d="M210 54 H286 L278 92 H218 Z" fill="#D8A86A" />
-          <path d="M214 66 H282 M216 78 H280" stroke="#B98257" strokeWidth="2.4" strokeDasharray="7 4" />
-          <path d="M208 52 H288 V60 H208 Z" fill="#C9935A" />
-          <path d="M214 52 Q232 40 248 52 Z" fill="#F28B8B" />
-          <circle cx="262" cy="47" r="8" fill="#F26D6D" />
-          <path d="M262 39 q3 -5 7 -4" stroke="#3E7A3E" strokeWidth="2" fill="none" />
-        </svg>
-        <div className="fx-pet-body">
-          <DogPose kind="senta" fur={s.pet.fur} outfit={s.pet.outfit} width={168} label="" />
-        </div>
-      </div>
+    <div className={`fx-scene fx-vscene ${paused ? 'is-paused' : ''}`} aria-hidden="true">
+      {wide && <img className="fx-vbg" src={focoDeitadoPoster} alt="" />}
+      <video
+        key={wide ? 'w' : 'p'}
+        ref={ref}
+        className="fx-video"
+        src={wide ? focoDeitado : focoPe}
+        poster={wide ? focoDeitadoPoster : focoPePoster}
+        autoPlay={!still}
+        muted
+        loop
+        playsInline
+        preload="auto"
+        disablePictureInPicture
+      />
+      <span className="fx-scrim" />
     </div>
-  );
-}
-
-function Cloud({ x, y, s }: { x: number; y: number; s: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <ellipse cx="60" cy="38" rx="62" ry="16" fill="#E6F2FF" />
-      <circle cx="30" cy="28" r="20" fill="#FFFFFF" />
-      <circle cx="58" cy="18" r="26" fill="#FFFFFF" />
-      <circle cx="90" cy="28" r="20" fill="#FFFFFF" />
-      <rect x="12" y="26" width="96" height="16" rx="8" fill="#FFFFFF" />
-    </g>
   );
 }
 

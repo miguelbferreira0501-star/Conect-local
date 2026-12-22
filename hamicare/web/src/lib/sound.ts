@@ -33,7 +33,7 @@ export type SoundId =
   // Calma
   | 'inspira' | 'expira';
 
-export type LoopId = 'chuveiro' | 'secador' | 'chuva';
+export type LoopId = 'chuveiro' | 'secador' | 'chuva' | 'vento';
 
 export interface PlayOpts {
   /** Nota/altura (por exemplo, combo da chuva de lumis ou estrofe da canção). */
@@ -740,6 +740,44 @@ export function startLoop(id: LoopId): () => void {
     drops = setInterval(() => {
       if (ac === c && Math.random() < 0.45) tone({ f: 1800 + Math.random() * 2600, to: 1100, d: 0.03, v: 0.008, pan: Math.random() * 1.6 - 0.8 });
     }, 90);
+  } else if (id === 'vento') {
+    // Brisa no campo: sopro grave e macio que vai e volta devagar (rajadas), com folhas mexendo de leve.
+    const air = src(noiseBuf!);
+    const bp = filter('bandpass', 420, 0.6);
+    const lp = filter('lowpass', 1400);
+    const aG = c.createGain();
+    aG.gain.value = 0.7;
+    air.connect(bp);
+    bp.connect(lp);
+    lp.connect(aG);
+    aG.connect(g);
+    // rajadas: o tom do vento sobe e desce, e o volume acompanha
+    const gust = c.createOscillator();
+    gust.frequency.value = 0.09;
+    const gd = c.createGain();
+    gd.gain.value = 220;
+    gust.connect(gd);
+    gd.connect(bp.frequency);
+    const gust2 = c.createOscillator();
+    gust2.frequency.value = 0.13;
+    const gv = c.createGain();
+    gv.gain.value = 0.3;
+    gust2.connect(gv);
+    gv.connect(aG.gain);
+    gust.start(t0);
+    gust2.start(t0);
+    nodes.push(gust, gust2);
+    const low = src(noiseBuf!);
+    const llp = filter('lowpass', 180);
+    const lG = c.createGain();
+    lG.gain.value = 0.5;
+    low.connect(llp);
+    llp.connect(lG);
+    lG.connect(g);
+    g.gain.exponentialRampToValueAtTime(0.09, t0 + 2.5);
+    drops = setInterval(() => {
+      if (ac === c && Math.random() < 0.25) noise({ f: 2600 + Math.random() * 1800, type: 'highpass', q: 0.5, d: 0.5 + Math.random() * 0.6, v: 0.012, a: 0.25, pan: Math.random() * 1.4 - 0.7 });
+    }, 700);
   } else if (id === 'chuveiro') {
     // Água: chiado agudo + corpo mais grave + gotinhas soltas.
     const hi = src(noiseBuf!);
@@ -815,7 +853,7 @@ export function startLoop(id: LoopId): () => void {
     stopped = true;
     if (drops) clearInterval(drops);
     const t = now();
-    const fade = id === 'secador' ? 0.45 : 0.2;
+    const fade = id === 'secador' ? 0.45 : id === 'vento' ? 1 : 0.2;
     // Some a partir do volume em que estiver (sem pulo: alguns navegadores não informam o valor atual).
     g.gain.cancelScheduledValues(t);
     g.gain.setTargetAtTime(0.0001, t, fade / 4);

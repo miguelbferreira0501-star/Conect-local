@@ -425,32 +425,14 @@
 .zen-cue { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: #fff3c9; min-height: 30px; animation: fade-in 600ms ease; }
 @media (prefers-reduced-motion: reduce) { .zen-float, .zen-halo { animation: none; } }
 
-/* Foco: piquenique na sombra da árvore (no lugar da meditação) */
-.fx-pet { bottom: 24%; width: 300px; }
-.fx-picnic { position: absolute; left: 50%; bottom: -26px; width: 300px; height: 120px; margin-left: -150px; }
-.fx-pet-body { animation: none; padding-left: 6px; }
-.fx-tree { transform-box: fill-box; transform-origin: 50% 100%; animation: fx-sway 7s ease-in-out infinite; }
-@keyframes fx-sway { 50% { transform: rotate(1.2deg); } }
-.fx-steam { animation: fx-steam 2.6s ease-in-out infinite; opacity: 0.8; }
-@keyframes fx-steam { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: 0.85; } 100% { opacity: 0; transform: translateY(-8px); } }
-.fx-leaves { position: absolute; inset: 0; pointer-events: none; }
-.fx-leaves i { position: absolute; top: 38%; width: 12px; height: 8px; border-radius: 0 100% 0 100%; background: #6CC077; opacity: 0; animation: fx-leaf 12s linear infinite; }
-.fx-leaves i:nth-child(2n) { background: #F2C46B; }
-@keyframes fx-leaf {
-  0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
-  10% { opacity: 1; }
-  50% { transform: translate(40px, 16vh) rotate(160deg); }
-  90% { opacity: 1; }
-  100% { opacity: 0; transform: translate(90px, 32vh) rotate(320deg); }
-}
-.fx-fly { position: absolute; width: 18px; height: 14px; pointer-events: none; background:
-  radial-gradient(ellipse 5px 7px at 4px 6px, #FFB7C9 98%, transparent), radial-gradient(ellipse 5px 7px at 14px 6px, #FFB7C9 98%, transparent), linear-gradient(#5B4352, #5B4352) 8px 3px / 2px 9px no-repeat; }
-.fx-fly-a { left: 62%; top: 58%; animation: fx-fly 9s ease-in-out infinite, fx-flap 0.35s ease-in-out infinite; }
-.fx-fly-b { left: 30%; top: 50%; filter: hue-rotate(160deg); animation: fx-fly 11s ease-in-out -4s infinite reverse, fx-flap 0.3s ease-in-out infinite; }
-@keyframes fx-fly { 0%, 100% { translate: 0 0; } 25% { translate: 40px -30px; } 50% { translate: 80px 10px; } 75% { translate: 30px 30px; } }
-@keyframes fx-flap { 50% { scale: 0.4 1; } }
-.fx-scene.is-paused .fx-tree, .fx-scene.is-paused .fx-leaves i, .fx-scene.is-paused .fx-fly { animation-play-state: paused; }
-.fx.is-wide .fx-leaves, .fx.is-wide .fx-fly { display: none; }
-@media (prefers-reduced-motion: reduce) {
-  .fx-tree, .fx-steam, .fx-leaves i, .fx-fly { animation: none !important; }
-}
+/* Foco: vídeo do Lumbi lendo na sombra (em loop, sem som) */
+.fx-vscene { background: #9fd3f2; overflow: hidden; }
+.fx-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; background: #9fd3f2; }
+.fx-scrim { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(25, 60, 110, 0.42) 0%, rgba(25, 60, 110, 0.12) 22%, transparent 34%, transparent 70%, rgba(20, 60, 30, 0.35) 100%); }
+/* deitado: o vídeo fica encostado à direita (Lumbi do lado direito) e a esquerda, onde ficam o relógio e os
+   botões, mostra a mesma paisagem desfocada e mais escura, para o texto ler bem e nada ficar por cima dele */
+.fx-vbg { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(22px) saturate(1.1) brightness(0.8); }
+.fx.is-wide .fx-video { left: auto; right: -16%; width: auto; aspect-ratio: 16 / 9; height: 100%; object-position: 50% 50%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 6%, #000 36%); mask-image: linear-gradient(90deg, transparent 6%, #000 36%); }
+.fx.is-wide .fx-scrim { background: linear-gradient(90deg, rgba(20, 40, 70, 0.45) 0%, rgba(20, 40, 70, 0.25) 45%, transparent 62%); }
