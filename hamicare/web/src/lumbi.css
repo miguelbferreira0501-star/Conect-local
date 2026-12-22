@@ -1762,3 +1762,4 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .room-lamp.is-off .lamp-bulb { fill: #E4DFE8; }
 .room-lamp-hit { position: absolute; left: 50%; top: 0; width: 12%; height: 17%; translate: -50% 0; z-index: 6; border: 0; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fr-tabs { scroll-margin-top: 10px; }
+.alive { position: relative; display: inline-grid; justify-items: center; }

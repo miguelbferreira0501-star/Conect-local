@@ -76,10 +76,11 @@ let seq = 0;
 
 type Beat = 'glance-l' | 'glance-r' | 'ear' | 'tilt' | 'wag' | 'think' | 'love' | 'happy' | 'up' | 'sleepy' | 'stretch';
 /** Peso de cada gesto: olhar para os lados é o mais comum; coraçõezinhos são raros (ficam especiais). Sem "?". */
-const BEATS: [Beat, number][] = [['glance-l', 5], ['glance-r', 5], ['ear', 4], ['tilt', 3], ['wag', 3], ['up', 2], ['love', 1.2], ['happy', 1.4]];
+// (sem a risada de língua de fora: parado, ele fica com o sorrisinho calmo e só muda o olhar, a cabeça, as orelhas e o rabo)
+const BEATS: [Beat, number][] = [['glance-l', 5], ['glance-r', 5], ['ear', 4], ['tilt', 3], ['wag', 3.4], ['up', 2], ['love', 0.8]];
 const BEAT_MS: Record<Beat, number> = { 'glance-l': 1500, 'glance-r': 1500, ear: 900, tilt: 1700, wag: 1300, up: 1400, think: 2000, love: 1900, happy: 1400, sleepy: 1500, stretch: 1500 };
 /** Ao abrir o app, ele "acorda" (como um bichinho de verdade): sonolento, espreguiça, olha em volta curioso e sorri. */
-const INTRO: Beat[] = ['sleepy', 'stretch', 'glance-l', 'glance-r', 'happy'];
+const INTRO: Beat[] = ['glance-l', 'glance-r', 'wag'];
 let introDone = false;
 function pickBeat(): Beat {
   const total = BEATS.reduce((n, [, w]) => n + w, 0);
@@ -98,8 +99,8 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
     auto = false;
     cryEvery = 0;
   }
-  // parado ele só pisca: sem gestos sozinho (braço, olhinho fechado balançando…). Toques continuam respondendo.
-  life = false;
+  // parado ele vive (respira, olha em volta, mexe orelha e rabo), mas não faz ações sozinho (sem braço levantando
+  // nem olhinho fechado balançando). Toques continuam respondendo.
   auto = false;
   const [trick, setTrick] = useState<{ t: Trick; id: number } | null>(null);
   const timers = useRef<number[]>([]);
@@ -265,4 +266,56 @@ export function PetAct({ t, size = 140, every = 0, auto = false, className = '',
     return () => clearInterval(i);
   }, [every]);
   return <LivePet size={size} act={act} auto={auto} className={className} />;
+}
+
+/**
+ * Vida própria para qualquer Lumbi de vitrine (Plus, Loja, Amigos…): respira, pisca e, em intervalos
+ * irregulares, olha para um lado, inclina a cabeça, mexe a orelha ou abana o rabo, como um bichinho de verdade
+ * (e não uma figura parada). Cada um começa num tempo diferente, para os vários Lumbis da tela não se mexerem juntos.
+ */
+export function Alive({ children, className = '', calm = false }: { children: ReactNode; className?: string; calm?: boolean }) {
+  const [beat, setBeat] = useState<Beat | null>(null);
+  useEffect(() => {
+    if (reduceMotion()) return;
+    let id = 0;
+    let last: Beat | null = null;
+    const pool = calm ? BEATS.filter(([b]) => b !== 'love') : BEATS;
+    const pick = (): Beat => {
+      const total = pool.reduce((n, [, w]) => n + w, 0);
+      let r = Math.random() * total;
+      for (const [b, w] of pool) if ((r -= w) <= 0) return b;
+      return 'glance-l';
+    };
+    const next = (first = false) => {
+      id = window.setTimeout(() => {
+        if (!document.hidden) {
+          let b = pick();
+          if (b === last) b = pick();
+          last = b;
+          setBeat(b);
+          id = window.setTimeout(() => {
+            setBeat(null);
+            next();
+          }, BEAT_MS[b]);
+          return;
+        }
+        next();
+      }, first ? 600 + Math.random() * 2200 : 1700 + Math.random() * 3600);
+    };
+    next(true);
+    return () => clearTimeout(id);
+  }, [calm]);
+  return (
+    <PetMotion.Provider value={true}>
+      <div className={`alive ll-on ${beat ? `ll-${beat}` : ''} ${className}`}>
+        {children}
+        {beat === 'love' && (
+          <span className="ll-love" aria-hidden="true">
+            <i />
+            <i />
+          </span>
+        )}
+      </div>
+    </PetMotion.Provider>
+  );
 }

@@ -599,7 +599,7 @@ function Grounding({ onClose, next }: { onClose: () => void; next?: { label: str
       {done ? (
         <div className="grid justify-items-center gap-4 text-center">
           <div className="relative">
-            <PetBig mood="animado" size={190} className="hop-loop" />
+            <PetBig mood="feliz" size={190} className="hop-loop" />
             <Burst emoji="🌼" k={1} />
           </div>
           <p className="tool-text font-display text-[26px] font-bold leading-tight">Você tá aqui, agora. Isso já ajuda muito.</p>
@@ -727,7 +727,7 @@ function Meditate({ onClose }: { onClose: () => void }) {
         ) : done ? (
           <>
             <div className="relative">
-              <PetBig mood="animado" size={190} className="hop-loop" />
+              <PetBig mood="feliz" size={190} className="hop-loop" />
               <Burst emoji="⭐" k={1} />
             </div>
             <p className="tool-text font-display text-[26px] font-bold">Que bom que você se deu esse tempo.</p>
@@ -1126,7 +1126,7 @@ function Affirmations({ onClose }: { onClose: () => void }) {
     <ToolScreen title="Afirmações" sub="Leia em voz alta, se tiver coragem 💛" theme="rosa" onClose={onClose}>
       <div className="grid justify-items-center gap-3 text-center">
         <div ref={pet} className="relative">
-          <PetBig mood="animado" size={150} />
+          <PetBig mood="feliz" size={150} />
           <Burst emoji="💖" k={burst} />
         </div>
         <figure className="affirm-card" key={i}>

@@ -522,35 +522,46 @@ export const ENFEITES: Record<string, CasaPiece> = {
     ),
   },
   fogao: {
-    // fogão com forno e uma panelinha
+    // fogão com forno, bocas no tampo e uma panelinha em cima de uma das bocas
     vb: [0, -30, 110, 132],
-    art: (c1, c2) => (
-      <>
-        {/* panelinha */}
-        <path d="M22 4 H54 V18 Q54 24 38 24 Q22 24 22 18 Z" fill={c2 === '#FFFFFF' ? '#E9857A' : c2} />
-        <ellipse cx={38} cy={4} rx={16} ry={4} fill={dk(c2 === '#FFFFFF' ? '#E9857A' : c2, 0.15)} />
-        {R(54, 6, 14, 4, 2, INK)}
-        <path d="M32 -4 Q36 -10 32 -16 M40 -4 Q44 -10 40 -16" stroke="#E6E9F0" strokeWidth={2} fill="none" strokeLinecap="round" />
-        <Box x={6} y={28} w={84} h={70} d={30} c={c1} />
-        {poly(
-          [
-            [12, 26],
-            [86, 26],
-            [96, 16],
-            [22, 16],
-          ],
-          '#5E5468',
-        )}
-        {R(6, 30, 84, 12, 2, dk(c1, 0.06))}
-        {[20, 34, 48, 62, 76].map((x) => (
-          <circle key={x} cx={x} cy={36} r={3} fill={INK} />
-        ))}
-        {R(14, 48, 68, 42, 5, dk(c1, 0.12))}
-        {R(20, 54, 56, 26, 4, '#4E4560')}
-        {R(24, 57, 20, 4, 2, WHITE, 0.2)}
-        {R(30, 84, 36, 3, 1.5, METAL)}
-      </>
-    ),
+    art: (c1, c2) => {
+      const pan = c2 === '#FFFFFF' ? '#E9857A' : c2;
+      return (
+        <>
+          <Box x={6} y={28} w={84} h={70} d={30} c={c1} />
+          {poly(
+            [
+              [10, 27],
+              [88, 27],
+              [99, 18],
+              [21, 18],
+            ],
+            '#5E5468',
+          )}
+          {/* bocas */}
+          {[[34, 24], [70, 24], [44, 20.5], [80, 20.5]].map(([x, y]) => (
+            <ellipse key={`${x}${y}`} cx={x} cy={y} rx={8} ry={2.4} fill="#3F384B" />
+          ))}
+          {/* panelinha sentada na boca da frente */}
+          <ellipse cx={34} cy={25} rx={14} ry={3} fill="#2E2838" opacity={0.5} />
+          <path d={`M21 6 H47 V19 Q47 25 34 25 Q21 25 21 19 Z`} fill={pan} />
+          <path d={`M38 6 H47 V19 Q47 24 38 25 Z`} fill={dk(pan, 0.14)} />
+          <ellipse cx={34} cy={6} rx={13} ry={3.4} fill={lt(pan, 0.2)} />
+          <ellipse cx={34} cy={6} rx={10} ry={2.2} fill={dk(pan, 0.35)} />
+          {R(46, 9, 14, 3.6, 1.8, INK)}
+          {R(24, 11, 3, 9, 1.5, WHITE, 0.35)}
+          <path d="M30 -2 Q34 -8 30 -14 M38 -2 Q42 -8 38 -14" stroke="#E6E9F0" strokeWidth={2} fill="none" strokeLinecap="round" />
+          {R(6, 30, 84, 12, 2, dk(c1, 0.06))}
+          {[20, 34, 48, 62, 76].map((x) => (
+            <circle key={x} cx={x} cy={36} r={3} fill={INK} />
+          ))}
+          {R(14, 48, 68, 42, 5, dk(c1, 0.12))}
+          {R(20, 54, 56, 26, 4, '#4E4560')}
+          {R(24, 57, 20, 4, 2, WHITE, 0.2)}
+          {R(30, 84, 36, 3, 1.5, METAL)}
+        </>
+      );
+    },
   },
   aquario: {
     // aquário com peixinhos num móvel baixo

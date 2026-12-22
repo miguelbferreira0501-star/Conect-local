@@ -1,5 +1,6 @@
 // Lumbi+ à vista: um cartão com o Lumbi de cartola e o botão "Ver planos", e o selo "Plus" do topo.
 // Não aparece para quem já é Plus nem para crianças de até 12 anos (sem oferta para criança).
+import { Alive } from './LivePet';
 import { Crown, ChevronRight } from 'lucide-react';
 import { Hamster } from './Hamster';
 import { isPremium, useApp } from '../lib/store';
@@ -29,7 +30,7 @@ export function PlusCard({ onOpen, title, text, className = '' }: { onOpen: () =
   return (
     <button className={`plus-card ${className}`} onClick={onOpen} aria-label={`Lumbi+: ${title}. Ver planos`}>
       <span className="plus-card-pet" aria-hidden="true">
-        <Hamster growth={1} fur={s.pet.fur} grams={s.pet.grams} phase={Math.max(s.pet.phase, 3)} mood="animado" outfit={{ ...s.pet.outfit, chapeu: 'cartola' }} size={74} idle={false} />
+        <Alive><Hamster growth={1} fur={s.pet.fur} grams={s.pet.grams} phase={Math.max(s.pet.phase, 3)} mood="feliz" outfit={{ ...s.pet.outfit, chapeu: 'cartola' }} size={74} /></Alive>
       </span>
       <span className="min-w-0 flex-1">
         <span className="plus-card-eyebrow">

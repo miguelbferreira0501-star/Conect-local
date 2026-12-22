@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Box, CREAM, Drawer, Flower, INK, Knob, Leaf, METAL, Pillow, Pot, R, Shine, Tulip, WHITE, WOOD, WOOD_DK, dk, lt, poly, type CasaPiece } from './base';
 
 /** Estofado em 3/4 (sofá de `seats` lugares ou poltrona): encosto com ondinhas, assento com almofadas e braços roliços. */
-function Sofa(c1: string, c2: string, seats: number): ReactNode {
+export function Sofa(c1: string, c2: string, seats: number): ReactNode {
   const sw = seats === 1 ? 62 : 56;
   const w = sw * seats + 8;
   const d = 44;

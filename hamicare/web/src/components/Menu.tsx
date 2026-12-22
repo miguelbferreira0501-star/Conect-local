@@ -38,6 +38,7 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
     { ico: '💗', label: `Perfil do ${s.pet.name}`, on: () => go('hami') },
     { ico: '🎾', label: 'Interações', on: () => go('interacoes') },
     { ico: '⚡', label: 'Missões', on: () => go('missoes') },
+    { ico: '🪐', label: 'Planetas', on: () => go('planetas') },
     { ico: '🌍', label: 'Mundo', on: () => go('mundo') },
     { ico: '🌬️', label: 'Bem-estar', on: () => go('bemestar') },
     { ico: '🌈', label: 'Áreas da vida', on: () => go('areas') },

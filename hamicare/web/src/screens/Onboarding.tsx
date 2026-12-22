@@ -1,3 +1,4 @@
+import { Alive } from '../components/LivePet';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Check, ChevronLeft, Lock, Plus as PlusIcon } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
@@ -175,7 +176,7 @@ export function Onboarding() {
             <h2>Vamos agir juntos e trazer de volta o seu brilho!</h2>
             {!furLikeArt(a.fur) && (
               <span className="obx-full-pet">
-                <Hamster fur={a.fur} size={190} growth={1} mood="animado" outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: 'medalha' }} label="" />
+                <Alive><Hamster fur={a.fur} size={190} growth={1} mood="feliz" outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: 'medalha' }} label="" /></Alive>
               </span>
             )}
             <button className="obx-full-btn" onClick={next}>
@@ -202,7 +203,7 @@ export function Onboarding() {
                   <circle cx="92" cy="22" r="13" fill="#FFD25A" />
                   <path d="M10 40 Q30 30 50 40" stroke="#fff" strokeWidth="5" fill="none" strokeLinecap="round" opacity="0.8" />
                 </svg>
-                <Hamster fur={a.fur} size={104} idle={false} growth={1} mood="animado" outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null }} label="" />
+                <Alive><Hamster fur={a.fur} size={104} growth={1} mood="feliz" outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null }} label="" /></Alive>
               </div>
             </div>
             <p className="obx-note">Deixar para trás o estresse e a correria do dia, com respirações, pausas e um amigo do lado.</p>
@@ -298,7 +299,7 @@ export function Onboarding() {
                 </div>
                 <span className="pb-10 text-[28px]" aria-hidden="true">➜</span>
                 <div className="grid justify-items-center">
-                  <Hamster fur={a.fur} grams={JOURNEY_GRAMS[dir].goal} mood="animado" size={92} idle={false} />
+                  <Alive><Hamster fur={a.fur} grams={JOURNEY_GRAMS[dir].goal} mood="feliz" size={92} /></Alive>
                   <span className="text-[13px] font-extrabold">Na meta · {JOURNEY_GRAMS[dir].goal} g</span>
                 </div>
               </div>

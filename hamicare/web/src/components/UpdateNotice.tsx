@@ -1,5 +1,6 @@
 // Aviso de versão nova do Lumbi na loja. Aparece ao abrir o app (sem passar por cima das boas-vindas do
 // dia nem das comemorações). "Depois" adia o aviso desta mesma versão por 3 dias.
+import { Alive } from './LivePet';
 import { useEffect, useState } from 'react';
 import { Hamster } from './Hamster';
 import { checkForUpdate, snoozeUpdate, startUpdate, type UpdateOffer } from '../lib/appUpdate';
@@ -65,7 +66,7 @@ export function UpdateNotice({ blocked }: { blocked: boolean }) {
           <span className="upd-spark is-b">✦</span>
           <span className="upd-spark is-c">✦</span>
           <span className="upd-pet">
-            <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} mood="animado" size={132} label="" />
+            <Alive><Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={132} label="" /></Alive>
           </span>
           <span className="upd-badge">Novo</span>
         </div>

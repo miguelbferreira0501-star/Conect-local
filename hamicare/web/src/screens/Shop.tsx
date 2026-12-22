@@ -1,6 +1,7 @@
 // A Loja: a rua das lojinhas (portas grandes coloridas) e a loja em tela cheia, como um cantinho próprio:
 // o Lumbi vendedor no alto, fundo marrom, quadradinhos só com o desenho e o preço (o nome aparece ao tocar)
 // e abas da loja embaixo (Vendinha, Roupas, Casa, Comida e Baús).
+import { Alive } from '../components/LivePet';
 import { StillPet } from '../components/StillPet';
 import type { Outfit } from '../types';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -89,7 +90,7 @@ export function ShopHub({ onPlus, onGift }: { onPlus: () => void; onGift: (itemI
               </span>
               {badge > 0 && <span className="shop-door-badge">{id === 'baus' ? badge : '!'}</span>}
               <span className="shop-door-art" aria-hidden="true">
-                <Hamster growth={1} fur={s.pet.fur} outfit={SHOPS[id].outfit} size={id === 'vendinha' ? 120 : 84} idle={false} mood="feliz" />
+                <Alive><Hamster growth={1} fur={s.pet.fur} outfit={SHOPS[id].outfit} size={id === 'vendinha' ? 120 : 84} mood="feliz" /></Alive>
               </span>
             </button>
           );
@@ -171,7 +172,7 @@ function PlusBanner({ onPlus }: { onPlus: () => void }) {
         <small>{PLUS_COUNTS.items} itens lindos só para o {s.pet.name || 'Lumbi'}</small>
       </span>
       <span className="sm-plus-art" aria-hidden="true">
-        <Hamster growth={1} fur={s.pet.fur} outfit={{ chapeu: 'coroa-rei', oculos: null, roupa: null, acessorio: null, efeito: null }} size={74} idle={false} mood="animado" />
+        <Alive><Hamster growth={1} fur={s.pet.fur} outfit={{ chapeu: 'coroa-rei', oculos: null, roupa: null, acessorio: null, efeito: null }} size={74} mood="feliz" /></Alive>
       </span>
       <span className="sm-plus-go" aria-hidden="true">
         <ChevronRight size={18} />
@@ -541,7 +542,7 @@ export function TryOn({ item, list, onPick, onClose, onPlus, onGift }: { item: I
         {preview ? (
           <div className="fit-room">
             <Room house={preview} period={periodOf()} height={300}>
-              <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="animado" size={120} label={s.pet.name} />
+              <Alive><Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={120} label={s.pet.name} /></Alive>
             </Room>
           </div>
         ) : wear ? (

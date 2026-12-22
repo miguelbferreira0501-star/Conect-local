@@ -1,3 +1,4 @@
+import { Alive } from '../components/LivePet';
 import { useEffect, useState } from 'react';
 import { Check, ChevronLeft, Crown } from 'lucide-react';
 import { PLUS_COUNTS, PLUS_PRICE } from '../components/PlusCard';
@@ -140,7 +141,7 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
           </li>
           <li>
             <span className="pw-ico">
-              <Hamster growth={1} fur={petFur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: 'm-pelucia', efeito: null }} size={56} idle={false} mood="animado" label="Lumbi com pelúcia" />
+              <Alive><Hamster growth={1} fur={petFur} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: 'm-pelucia', efeito: null }} size={56} mood="feliz" label="Lumbi com pelúcia" /></Alive>
             </span>
             <span>
               <b>Apoie nossa missão</b>

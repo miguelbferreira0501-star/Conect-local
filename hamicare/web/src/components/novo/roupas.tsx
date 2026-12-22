@@ -32,6 +32,8 @@ interface Top {
   waistLine?: boolean;
   /** Vestido de princesa: babador de ondinhas com lacinho, bolinhas e a bolsinha de coração (tudo em c2). */
   princesa?: boolean;
+  /** Modelos de luxo (Plus), cada um com a sua silhueta e os seus enfeites. */
+  estilo?: 'bailarina' | 'gala' | 'kimono' | 'sereia';
 }
 export interface NovaDef {
   top?: Top;
@@ -68,6 +70,11 @@ export const NOVA_ROUPA: Record<string, NovaDef> = {
   'n-princesa': { top: { collar: 'redonda', sleeves: true, ruffle: 'c2', princesa: true }, bottom: 'saia' },
   'n-salopete': { top: { collar: 'redonda', sleeves: true }, bottom: 'salopete' },
   'n-elefante': { costume: 'elefante' },
+  // luxo (Plus)
+  'n-bailarina': { top: { sleeves: false, estilo: 'bailarina' }, bottom: 'saia' },
+  'n-gala': { top: { sleeves: true, estilo: 'gala', ruffle: 'c2' }, bottom: 'saia' },
+  'n-kimono': { top: { sleeves: true, long: true, estilo: 'kimono' } },
+  'n-sereia': { top: { sleeves: false, estilo: 'sereia' }, bottom: 'saia' },
 };
 
 /** Saia que abre para fora do corpo (em pé): lisa ou com a barra de ondinhas. */
@@ -76,9 +83,27 @@ const SKIRT_RUFFLE =
   'M66 150 Q100 156 134 150 L146 184 A6.11 6.11 0 0 1 134.50 185.75 A6.07 6.07 0 0 1 123.00 187.00 A6.05 6.05 0 0 1 111.50 187.75 A6.04 6.04 0 0 1 100.00 188.00 A6.04 6.04 0 0 1 88.50 187.75 A6.05 6.05 0 0 1 77.00 187.00 A6.07 6.07 0 0 1 65.50 185.75 A6.11 6.11 0 0 1 54.00 184.00 Z';
 /** A mesma saia um pouco mais curta: o que fica abaixo dela é a faixa do babado. */
 const SKIRT_UP = 'M66 150 Q100 156 134 150 L143.4 176.5 Q100 184.5 56.6 176.5 Z';
+/** Tutu de tule: abre bem para os lados e acaba em ondinhas. */
+const scallops = (x0: number, x1: number, y: number, n: number, r: number) => {
+  let d = '';
+  for (let i = 1; i <= n; i++) d += ` A${r} ${r} 0 0 1 ${(x1 - ((x1 - x0) * i) / n).toFixed(2)} ${y}`;
+  return d;
+};
+const TUTU = `M66 147 Q100 153 134 147 L164 170${scallops(36, 164, 170, 8, 8.6)} Z`;
+const TUTU_IN = `M68 147 Q100 153 132 147 L154 164${scallops(46, 154, 164, 7, 8.2)} Z`;
+/** Vestido de gala: saia longa em A até os pezinhos. */
+const GALA = `M66 149 Q100 155 134 149 L154 194${scallops(46, 154, 194, 9, 6.4)} Z`;
+const GALA_UP = 'M66 149 Q100 155 134 149 L150 186 Q100 194 50 186 Z';
+/** Sereia: saia justinha até os joelhos e a nadadeira abrindo embaixo. */
+const SEREIA = 'M66 149 Q100 155 134 149 L134 174 Q146 180 156 196 Q128 190 100 196 Q72 190 44 196 Q54 180 66 174 Z';
+const SEREIA_FIN = 'M66 174 Q100 182 134 174 Q146 180 156 196 Q128 190 100 196 Q72 190 44 196 Q54 180 66 174 Z';
 /** O desenho da saia (para recortar a roupa em pé), ou null se a peça não tem saia. */
 export function skirtOf(n: ReturnType<typeof novaOf>): string | null {
   if (!n || n.def.costume) return null;
+  const e = n.def.top?.estilo;
+  if (e === 'bailarina') return TUTU;
+  if (e === 'gala') return GALA;
+  if (e === 'sereia') return SEREIA;
   const b = n.def.bottom;
   if (b !== 'saia' && b !== 'salopete') return null;
   return n.def.top?.ruffle ? SKIRT_RUFFLE : SKIRT;
@@ -273,7 +298,7 @@ export function NovaCorpo({ n, pose, w = 200, h = 200, uid }: { n: NonNullable<R
         </g>
       )}
       {/* saia: abre embaixo da blusa (com a barra de babado, se tiver) */}
-      {isSkirt(def.bottom) && pose === 'pe' && (
+      {isSkirt(def.bottom) && pose === 'pe' && !top?.estilo && (
         <g>
           {ruffleC && <path d={SKIRT_RUFFLE} fill={ruffleC} />}
           <path d={ruffleC ? SKIRT_UP : SKIRT} fill={c1} />
@@ -331,7 +356,8 @@ export function NovaCorpo({ n, pose, w = 200, h = 200, uid }: { n: NonNullable<R
         </g>
       )}
       {/* gola */}
-      {top && pose !== 'anda' && !top.pelo && !top.princesa && <Collar kind={top.collar} x={nx} y={ny} k={k} c={topC} c2={top.vest ? WHITE : c2} vest={!!top.vest} />}
+      {top?.estilo && <Luxo estilo={top.estilo} pose={pose} P={P} nx={nx} ny={ny} cx={cx} cy={cy} k={k} c1={c1} c2={c2} clip={clipId} w={w} h={h} />}
+      {top && pose !== 'anda' && !top.pelo && !top.princesa && !top.estilo && <Collar kind={top.collar} x={nx} y={ny} k={k} c={topC} c2={top.vest ? WHITE : c2} vest={!!top.vest} />}
       {/* salopete: lencinho amarrado no pescoço */}
       {def.bottom === 'salopete' && pose !== 'anda' && (
         <g>
@@ -369,6 +395,172 @@ export function NovaCorpo({ n, pose, w = 200, h = 200, uid }: { n: NonNullable<R
             <MotifArt key={f} m={f} x={top.front?.includes('ziper') ? cx + 15 * k : cx} y={top.front?.includes('ziper') ? cy - 6 * k : cy} s={top.front?.includes('ziper') ? 0.6 * k : 0.95 * k} c={c2} />
           ),
         )}
+    </g>
+  );
+}
+
+/** Flor de cerejeira (cinco pétalas) para o quimono. */
+function Sakura({ x, y, r, c }: { x: number; y: number; r: number; c: string }) {
+  return (
+    <g>
+      {[0, 72, 144, 216, 288].map((a) => (
+        <circle key={a} cx={x + Math.cos(((a - 90) * Math.PI) / 180) * r} cy={y + Math.sin(((a - 90) * Math.PI) / 180) * r} r={r * 0.72} fill={c} />
+      ))}
+      <circle cx={x} cy={y} r={r * 0.42} fill="#F6C453" />
+    </g>
+  );
+}
+const sparkleP = (x: number, y: number, r: number) => `M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r} Z`;
+
+/** Os enfeites das roupas de luxo (Plus), por cima da blusa, em cada pose. */
+function Luxo({ estilo, pose, P, nx, ny, cx, cy, k, c1, c2, clip, w, h }: {
+  estilo: NonNullable<Top['estilo']>; pose: NovaPose; P: (typeof PTS)[NovaPose]; nx: number; ny: number; cx: number; cy: number; k: number; c1: string; c2: string; clip: string; w: number; h: number;
+}) {
+  const pe = pose === 'pe';
+  const waistY = pe ? 150 : pose === 'anda' ? 136 : P.waist;
+  const pearls = (n: number, rx: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const t = i / (n - 1);
+      return <circle key={i} cx={nx - rx * k + t * rx * 2 * k} cy={ny + 1 + Math.sin(t * Math.PI) * 9 * k} r={2.6 * k} fill={WHITE} stroke="#E9E1F2" strokeWidth={0.8} />;
+    });
+  if (estilo === 'bailarina') {
+    const tule = lt(c1, 0.42);
+    return (
+      <g>
+        {pe && (
+          <g>
+            <path d={TUTU} fill={tule} />
+            <path d={TUTU_IN} fill={lt(c1, 0.2)} />
+            {[[-40, 162], [-20, 158], [0, 163], [22, 158], [42, 162], [-30, 168], [32, 168]].map(([dx, y], i) => (
+              <path key={i} d={sparkleP(100 + dx, y, 2.6)} fill={WHITE} opacity={0.9} />
+            ))}
+            {[-46, -26, -6, 14, 34].map((dx) => <path key={dx} d={`M${100 + dx} 152 L${100 + dx * 1.5} 168`} stroke={WHITE} strokeWidth="1.2" opacity="0.4" />)}
+          </g>
+        )}
+        {pose === 'senta' && (
+          <g>
+            <path d={P.hem} fill="none" stroke={tule} strokeWidth={12 * k} />
+            {Array.from({ length: 12 }, (_, i) => {
+              const [x, y] = qpt((i + 0.5) / 12, [0, 130], [94, 141], [189, 130]);
+              return <circle key={i} cx={x} cy={y + 6 * k} r={6 * k} fill={tule} />;
+            })}
+          </g>
+        )}
+        {/* corpete: costura do corpete em V e um laço de cetim (c2) na cintura */}
+        {pose !== 'dorme' && pose !== 'anda' && (
+          <g>
+            <path d={`M${cx - 22 * k} ${waistY - 4 * k} L${cx} ${waistY + 4 * k} L${cx + 22 * k} ${waistY - 4 * k}`} fill="none" stroke={dk(c1, 0.12)} strokeWidth={4 * k} strokeLinejoin="round" />
+            <path d={`M${cx - 6 * k} ${ny + 8 * k} V${waistY - 6 * k} M${cx + 6 * k} ${ny + 8 * k} V${waistY - 6 * k}`} stroke={lt(c1, 0.25)} strokeWidth={1.6 * k} />
+            <Bow x={cx} y={waistY - 2 * k} k={k * 0.8} c={c2} />
+            <path d={`M${nx - 24 * k} ${ny - 1} Q${nx} ${ny + 10 * k} ${nx + 24 * k} ${ny - 1}`} fill="none" stroke={lt(c1, 0.2)} strokeWidth={4 * k} strokeLinecap="round" />
+          </g>
+        )}
+        {pose === 'anda' && <Bow x={nx - 20} y={waistY - 4} k={0.6} c={c2} />}
+      </g>
+    );
+  }
+  if (estilo === 'gala') {
+    const sash = c2;
+    return (
+      <g>
+        {pe && (
+          <g>
+            <path d={GALA} fill={lt(sash, 0.35)} />
+            <path d={GALA_UP} fill={c1} />
+            <path d="M84 156 Q80 172 74 188 M116 156 Q120 172 126 188 M100 157 V190" stroke={dk(c1, 0.08)} strokeWidth="2.4" fill="none" opacity="0.7" />
+            {[[-30, 170], [26, 166], [-12, 180], [38, 182], [-40, 184], [8, 172]].map(([dx, y], i) => (
+              <path key={i} d={sparkleP(100 + dx, y, 3)} fill={WHITE} opacity={0.85} />
+            ))}
+          </g>
+        )}
+        {pose !== 'dorme' && (
+          <g clipPath={`url(#${clip})`}>
+            <rect x="0" y={waistY - 7 * k} width={w} height={9 * k} fill={sash} />
+            <rect x="0" y={waistY - 7 * k} width={w} height={2.4 * k} fill={WHITE} opacity="0.3" />
+          </g>
+        )}
+        {pose !== 'dorme' && pose !== 'anda' && (
+          <g>
+            <Bow x={cx + 18 * k} y={waistY - 2.5 * k} k={k * 0.9} c={sash} />
+            <path d={`M${cx + 18 * k} ${waistY} l${-6 * k} ${16 * k} M${cx + 18 * k} ${waistY} l${6 * k} ${15 * k}`} stroke={sash} strokeWidth={4 * k} strokeLinecap="round" />
+            {pearls(9, 22)}
+          </g>
+        )}
+        {pose === 'anda' && <Bow x={44} y={waistY - 3} k={0.65} c={sash} />}
+      </g>
+    );
+  }
+  if (estilo === 'kimono') {
+    const obiY = pe ? 136 : pose === 'anda' ? 124 : cy + 6 * k;
+    const flowers: [number, number][] = pe
+      ? [[72, 118], [126, 128], [84, 164], [118, 172], [66, 178], [134, 152]]
+      : pose === 'senta'
+        ? [[60, 112], [130, 116], [76, 142], [116, 144]]
+        : pose === 'anda'
+          ? [[40, 112], [96, 118], [70, 150], [120, 150]]
+          : [[110, 70], [140, 100], [160, 70]];
+    return (
+      <g>
+        <g clipPath={pose === 'dorme' ? undefined : `url(#${clip})`}>
+          {flowers.map(([x, y], i) => <Sakura key={i} x={x} y={y} r={4.4 * k} c={i % 2 ? WHITE : lt(c2, 0.35)} />)}
+          {pose !== 'dorme' && (
+            <g>
+              <rect x="0" y={obiY - 9 * k} width={w} height={18 * k} fill={c2} />
+              <rect x="0" y={obiY - 2 * k} width={w} height={3.4 * k} fill={dk(c2, 0.2)} />
+              <rect x="0" y={obiY - 9 * k} width={w} height={2.4 * k} fill={WHITE} opacity="0.3" />
+            </g>
+          )}
+        </g>
+        {/* gola transpassada: faixa clara por baixo e a do quimono por cima, cruzando em V */}
+        {pose !== 'dorme' && pose !== 'anda' && (
+          <g>
+            <path d={`M${nx - 20 * k} ${ny - 2} L${cx + 4 * k} ${obiY - 9 * k}`} stroke={WHITE} strokeWidth={9 * k} strokeLinecap="round" />
+            <path d={`M${nx + 20 * k} ${ny - 2} L${cx - 6 * k} ${obiY - 9 * k}`} stroke={WHITE} strokeWidth={9 * k} strokeLinecap="round" />
+            <path d={`M${nx + 22 * k} ${ny - 2} L${cx - 2 * k} ${obiY - 9 * k}`} stroke={dk(c1, 0.16)} strokeWidth={5 * k} strokeLinecap="round" />
+            <circle cx={cx + 22 * k} cy={obiY} r={5 * k} fill={dk(c2, 0.12)} />
+            <path d={`M${cx + 22 * k} ${obiY} l${-4 * k} ${12 * k} M${cx + 22 * k} ${obiY} l${5 * k} ${11 * k}`} stroke="#F6C453" strokeWidth={2.4 * k} strokeLinecap="round" />
+          </g>
+        )}
+        {pose === 'anda' && <path d={`M${nx - 4} ${ny + 2} L${nx + 22} ${obiY - 8}`} stroke={WHITE} strokeWidth="6" strokeLinecap="round" />}
+      </g>
+    );
+  }
+  // sereia: top de conchinhas, colar de pérolas, saia de escamas e a nadadeira
+  const scale = (x0: number, y0: number, x1: number, y1: number, r: number) => {
+    const out: ReactNode[] = [];
+    for (let y = y0, row = 0; y < y1; y += r * 1.1, row++)
+      for (let x = x0 + (row % 2 ? r : 0); x < x1; x += r * 2) out.push(<path key={`${x}-${y}`} d={`M${x - r} ${y} A${r} ${r} 0 0 0 ${x + r} ${y}`} fill="none" stroke={lt(c1, 0.35)} strokeWidth={1.8 * k} />);
+    return out;
+  };
+  return (
+    <g>
+      {pe && (
+        <g>
+          <path d={SEREIA} fill={c1} />
+          <g clipPath={`url(#${clip}sk)`}>{scale(60, 152, 142, 176, 6)}</g>
+          <defs>
+            <clipPath id={`${clip}sk`}>
+              <path d={SEREIA} />
+            </clipPath>
+          </defs>
+          <path d={SEREIA_FIN} fill={lt(c1, 0.3)} />
+          {[-38, -20, 0, 20, 38].map((dx) => <path key={dx} d={`M${100 + dx * 0.5} 178 L${100 + dx} 192`} stroke={lt(c1, 0.55)} strokeWidth="2" strokeLinecap="round" />)}
+          <path d="M66 174 Q100 182 134 174" stroke={c2} strokeWidth="3" fill="none" />
+        </g>
+      )}
+      {pose === 'senta' && <g clipPath={`url(#${clip})`}>{scale(0, cy + 18 * k, w, h, 6 * k)}</g>}
+      {pose !== 'dorme' && pose !== 'anda' && (
+        <g>
+          {[-1, 1].map((sd) => (
+            <g key={sd} transform={`translate(${cx + sd * 13 * k} ${cy - 4 * k}) scale(${k})`}>
+              <path d="M-11 6 Q-13 -8 0 -11 Q13 -8 11 6 Q0 9 -11 6 Z" fill={c2} />
+              {[-6, -2, 2, 6].map((x) => <path key={x} d={`M0 5 L${x * 1.3} -8`} stroke={dk(c2, 0.14)} strokeWidth="1.4" />)}
+            </g>
+          ))}
+          {pearls(9, 22)}
+        </g>
+      )}
+      {pose === 'anda' && <g clipPath={`url(#${clip})`}>{scale(0, 130, w, h, 6)}</g>}
     </g>
   );
 }
@@ -578,7 +770,14 @@ export function NovaRabo({ n, pose }: { n: NonNullable<ReturnType<typeof novaOf>
 }
 
 // --------------------------------------------------------------------------- chapéus e óculos (quadro do rosto)
-export const NOVO_CHAPEU = new Set(['n-gorro', 'n-bone', 'n-balde', 'n-boina', 'n-laco', 'n-flores', 'n-festa', 'n-coroa', 'n-noel', 'n-rena', 'n-fedora', 'n-tiara']);
+/** Estrelinha de cinco pontas (para os enfeites dos chapéus). */
+const starP = (x: number, y: number, r: number) =>
+  Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 ? r * 0.45 : r;
+    return `${i ? 'L' : 'M'}${(x + Math.cos(a) * rr).toFixed(1)} ${(y + Math.sin(a) * rr).toFixed(1)}`;
+  }).join(' ') + ' Z';
+export const NOVO_CHAPEU = new Set(['n-gorro', 'n-bone', 'n-balde', 'n-boina', 'n-laco', 'n-flores', 'n-festa', 'n-coroa', 'n-noel', 'n-rena', 'n-fedora', 'n-tiara', 'n-mago']);
 export const NOVO_OCULOS = new Set(['n-redondo', 'n-coracao', 'n-estrela', 'n-quadrado']);
 export const NOVO_PESCOCO = new Set(['n-cachecol', 'n-bandana', 'n-gravata', 'n-coleira', 'n-sininho']);
 
@@ -679,6 +878,23 @@ export function NovaHat({ base, c1, c2 }: { base: string; c1: string; c2: string
             </g>
           ))}
           <path d="M64 47 Q100 22 136 47" fill="none" stroke={c2} strokeWidth="5" strokeLinecap="round" />
+        </g>
+      );
+    case 'n-mago':
+      // chapéu de mago(a): aba larga encaixada no alto da cabeça (passa por cima da raiz das orelhas), cone alto
+      // que tomba de leve para o lado, faixa (c2), estrelinhas e uma lua
+      return (
+        <g>
+          <path d="M70 47 Q76 20 92 -2 Q104 -20 124 -26 Q114 -12 116 6 Q120 26 130 47 Z" fill={c1} />
+          <path d="M104 -12 Q114 -20 124 -26 Q114 -12 116 6 Q120 26 130 47 H118 Q110 20 104 -12 Z" fill={dk(c1, 0.12)} />
+          <path d="M80 30 Q84 14 94 2" stroke={WHITE} strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.35" />
+          <path d="M71 41 Q100 34 129 41 L130 47 Q100 40 70 47 Z" fill={c2} />
+          <path d="M46 53 Q52 43 100 43 Q148 43 154 53 Q150 59 100 56 Q50 59 46 53 Z" fill={dk(c1, 0.05)} />
+          <path d="M56 51 Q100 46 144 51" stroke={WHITE} strokeWidth="1.6" fill="none" opacity="0.3" />
+          <path d={starP(96, 20, 6)} fill={c2} />
+          <path d={starP(110, 0, 4)} fill={c2} />
+          <path d="M84 30 a5 5 0 1 0 5 6 a4 4 0 1 1 -5 -6 Z" fill={c2} />
+          <circle cx="124" cy="-26" r="4.4" fill={c2} />
         </g>
       );
     case 'n-fedora':
@@ -1081,6 +1297,19 @@ export function NovaHatSide({ id }: { id: string | null }) {
           <path d="M52 14 Q72 6 92 12 L70 -36 Z" fill={c1} stroke={c1} strokeWidth="3" strokeLinejoin="round" />
           <path d="M61 -9 Q71 -12 80 -10 M56 3 Q72 -2 86 1" stroke={c2} strokeWidth="3.4" fill="none" />
           <circle cx="70" cy="-38" r="5.5" fill={c2} />
+        </g>
+      );
+    case 'n-mago':
+      // de lado: aba larga por cima da raiz da orelha e o cone tombando para trás
+      return (
+        <g>
+          <path d="M30 36 Q40 0 64 -22 Q82 -38 108 -40 Q92 -26 92 -6 Q96 16 120 32 Z" fill={c1} />
+          <path d="M84 -30 Q96 -38 108 -40 Q92 -26 92 -6 Q96 16 120 32 H106 Q86 10 84 -30 Z" fill={dk(c1, 0.12)} />
+          <path d="M29 28 Q74 18 121 24 L121 32 Q74 27 30 36 Z" fill={c2} />
+          <path d="M2 42 Q60 24 144 26 Q152 31 146 36 Q74 33 10 50 Q0 48 2 42 Z" fill={dk(c1, 0.05)} />
+          <path d={starP(58, 6, 5.5)} fill={c2} />
+          <path d={starP(76, -14, 3.6)} fill={c2} />
+          <circle cx="108" cy="-40" r="4.2" fill={c2} />
         </g>
       );
     case 'n-fedora':

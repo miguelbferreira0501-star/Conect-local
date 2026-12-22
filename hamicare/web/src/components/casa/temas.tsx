@@ -4,7 +4,8 @@
 // pufe de estrela, tapete de nuvem, janela de lua) e Jardim encantado (cama de flor, cogumelo de luz, toco,
 // arco de flores, pote de vaga-lumes, tapete de flor, poltrona de tulipa).
 import type { ReactNode } from 'react';
-import { Box, CREAM, Flower, Leaf, LEAF, LEAF_DK, LEAF_LT, Pillow, R, Shine, WHITE, WOOD, WOOD_DK, WOOD_LT, dk, lt, poly, type CasaPiece } from './base';
+import { Box, CREAM, Drawer, Flower, Leaf, LEAF, LEAF_LT, Pillow, R, Shine, WHITE, WOOD, WOOD_DK, WOOD_LT, dk, lt, poly, type CasaPiece } from './base';
+import { Sofa } from './sala';
 
 const GOLD = '#F2C46B';
 
@@ -47,7 +48,7 @@ export const TEMAS: Record<string, CasaPiece> = {
   // ------------------------------------------------------------------ Fundo do mar
   'cama-concha': {
     // cama com cabeceira de concha em leque (c2) e edredom de ondinhas (c1)
-    vb: [0, -6, 220, 138],
+    vb: [0, -14, 220, 146],
     art: (c1, c2) =>
       bed(
         c1,
@@ -205,29 +206,64 @@ export const TEMAS: Record<string, CasaPiece> = {
     ),
   },
   'poltrona-concha': {
-    // poltrona com encosto de concha (c1) e almofada (c2)
-    vb: [0, -8, 120, 112],
+    // poltrona de verdade (assento, braços e almofada) com o encosto alto em forma de concha (c1) atrás
+    vb: [0, -34, 140, 144],
+    art: (c1, c2) => {
+      const cx = 79;
+      const by = 48;
+      const ribs = [-64, -40, -16, 8, 32, 56];
+      const edge = Array.from({ length: 7 }, (_, i) => {
+        const a = ((-78 + i * 26) * Math.PI) / 180;
+        const a2 = ((-78 + (i + 1) * 26) * Math.PI) / 180;
+        const r = 62;
+        const mid = (a + a2) / 2;
+        return `${i ? '' : `M${cx + Math.sin(a) * r} ${by - Math.cos(a) * r * 0.95}`} Q${cx + Math.sin(mid) * (r + 9)} ${by - Math.cos(mid) * (r + 9) * 0.95} ${cx + Math.sin(a2) * r} ${by - Math.cos(a2) * r * 0.95}`;
+      }).join(' ');
+      return (
+        <>
+          <path d={`${edge} L${cx} ${by + 6} Z`} fill={dk(c1, 0.1)} transform="translate(3 3)" />
+          <path d={`${edge} L${cx} ${by + 6} Z`} fill={c1} />
+          {ribs.map((a) => (
+            <path key={a} d={`M${cx} ${by + 4} L${cx + Math.sin((a * Math.PI) / 180) * 60} ${by - Math.cos((a * Math.PI) / 180) * 57}`} stroke={dk(c1, 0.12)} strokeWidth={3} strokeLinecap="round" />
+          ))}
+          <path d={`M${cx - 44} ${by - 20} Q${cx - 34} ${by - 50} ${cx - 8} ${by - 58}`} stroke={WHITE} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.45} />
+          {Sofa(lt(c1, 0.12), c2, 1)}
+        </>
+      );
+    },
+  },
+  'criado-concha': {
+    // criado-mudo branco com um abajur de concha rosa e uma pérola
+    vb: [0, -52, 86, 172],
     art: (c1, c2) => (
       <>
-        <path d="M14 64 Q8 -8 62 -8 Q116 -8 110 64 Z" fill={dk(c1, 0.12)} />
-        <path d="M10 62 Q4 -6 60 -6 Q116 -6 108 62 Z" fill={c1} />
-        {[-56, -30, 0, 30, 56].map((a) => (
-          <path key={a} d={`M59 62 L${59 + Math.sin((a * Math.PI) / 180) * 50} ${62 - Math.cos((a * Math.PI) / 180) * 64}`} stroke={dk(c1, 0.12)} strokeWidth={3} strokeLinecap="round" />
+        <ellipse cx={40} cy={-6} rx={32} ry={26} fill="#FFF3C4" opacity={0.35} />
+        <Box x={6} y={48} w={60} h={56} d={26} c={c1} />
+        <Box x={3} y={42} w={66} h={7} d={28} c={lt(c1, 0.12)} />
+        <Drawer x={11} y={55} w={50} h={20} c={c1} knob={c2} />
+        <Drawer x={11} y={79} w={50} h={20} c={c1} knob={c2} />
+        {R(10, 104, 7, 12, 3, dk(c1, 0.3))}
+        {R(55, 104, 7, 12, 3, dk(c1, 0.3))}
+        {/* abajur de concha: base dourada, haste e a cúpula em leque */}
+        <ellipse cx={44} cy={36} rx={11} ry={3.4} fill="#D9A443" />
+        <path d="M37 36 Q38 28 44 27 Q50 28 51 36 Z" fill="#F2C46B" />
+        {R(42.5, 0, 3, 28, 1.5, '#D9A443')}
+        <path d="M18 8 Q16 -34 44 -36 Q72 -34 70 8 Q57 14 44 12 Q31 14 18 8 Z" fill={c2} />
+        {[-50, -25, 0, 25, 50].map((a) => (
+          <path key={a} d={`M44 10 L${44 + Math.sin((a * Math.PI) / 180) * 26} ${10 - Math.cos((a * Math.PI) / 180) * 42}`} stroke={dk(c2, 0.14)} strokeWidth={2.4} strokeLinecap="round" />
         ))}
-        <path d="M24 40 Q26 12 52 4" stroke={WHITE} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.45} />
-        <Box x={10} y={64} w={98} h={22} d={20} c={lt(c1, 0.1)} />
-        <path d="M14 66 Q14 52 30 52 H88 Q104 52 104 66 Q104 74 88 74 H30 Q14 74 14 66 Z" fill={c2} />
-        <path d="M24 58 H70" stroke={WHITE} strokeWidth={3} strokeLinecap="round" opacity={0.4} />
-        {R(16, 86, 8, 14, 3, GOLD)}
-        {R(94, 86, 8, 14, 3, GOLD)}
+        <path d="M24 -6 Q26 -26 40 -32" stroke={WHITE} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.5} />
+        <ellipse cx={44} cy={11} rx={22} ry={3.4} fill="#FFE9A6" />
+        {/* pérola numa conchinha e um livrinho */}
+        <path d="M10 41 Q10 32 18 32 Q26 32 26 41 Z" fill="#F7C6D6" />
+        <circle cx={18} cy={36} r={3.4} fill={WHITE} />
       </>
     ),
   },
-
   // ------------------------------------------------------------------ Noite estrelada
   'cama-nuvem': {
     // cama com cabeceira de nuvem e edredom de estrelinhas
-    vb: [0, -6, 220, 138],
+    vb: [0, -16, 220, 148],
     art: (c1, c2) =>
       bed(
         c1,
@@ -280,6 +316,31 @@ export const TEMAS: Record<string, CasaPiece> = {
             {k === 'n' && <path d={cloud((x as number) - 14, (y as number) - 8, 28, 14)} fill={WHITE} />}
           </g>
         ))}
+      </>
+    ),
+  },
+  'criado-lua': {
+    // criado-mudo com o abajur de lua crescente em cima e dois livrinhos
+    vb: [0, -60, 86, 180],
+    art: (c1, c2) => (
+      <>
+        <ellipse cx={44} cy={-12} rx={36} ry={32} fill="#FFE9A8" opacity={0.3} />
+        <Box x={6} y={48} w={60} h={56} d={26} c={c1} />
+        <Box x={3} y={42} w={66} h={7} d={28} c={lt(c1, 0.12)} />
+        <Drawer x={11} y={55} w={50} h={20} c={c1} knob={c2} />
+        <Drawer x={11} y={79} w={50} h={20} c={c1} knob={c2} />
+        {R(10, 104, 7, 12, 3, dk(c1, 0.3))}
+        {R(55, 104, 7, 12, 3, dk(c1, 0.3))}
+        <ellipse cx={46} cy={37} rx={14} ry={4} fill={WOOD_DK} />
+        <ellipse cx={46} cy={34} rx={14} ry={4} fill={WOOD} />
+        {R(44, 14, 4, 20, 2, WOOD)}
+        <path d="M56 -40 A26 26 0 1 0 60 12 A32 32 0 0 1 56 -40 Z" fill="#FFE27A" />
+        <path d="M46 -32 A20 20 0 0 0 36 0" stroke={WHITE} strokeWidth={3.4} fill="none" strokeLinecap="round" opacity={0.55} />
+        <circle cx={34} cy={-10} r={1.8} fill="#3B2433" />
+        <path d="M37 -3 q3 2 6 0" stroke="#3B2433" strokeWidth={1.5} fill="none" strokeLinecap="round" />
+        <path d={star(66, -24, 5)} fill={c2} />
+        {R(10, 36, 20, 5, 1.5, '#8EA6E8')}
+        {R(11, 31, 18, 5, 1.5, '#F4A7BE')}
       </>
     ),
   },
@@ -371,7 +432,7 @@ export const TEMAS: Record<string, CasaPiece> = {
   // ------------------------------------------------------------------ Jardim encantado
   'cama-flor': {
     // cama com cabeceira de flor (pétalas c2) e edredom de folhinhas
-    vb: [0, -14, 220, 146],
+    vb: [0, -34, 220, 166],
     art: (c1, c2) =>
       bed(
         c1,
@@ -502,21 +563,20 @@ export const TEMAS: Record<string, CasaPiece> = {
     ),
   },
   'poltrona-flor': {
-    // poltrona de tulipa: pétalas (c1) em volta e a almofada (c2)
-    vb: [0, -10, 110, 112],
+    // poltrona de verdade com o encosto em pétalas de tulipa (c1) e folhas dos lados
+    vb: [0, -40, 140, 150],
     art: (c1, c2) => (
       <>
-        <path d="M54 92 V102" stroke={LEAF_DK} strokeWidth={8} />
-        <ellipse cx={54} cy={100} rx={26} ry={6} fill={LEAF_DK} />
-        <ellipse cx={54} cy={98} rx={26} ry={6} fill={LEAF} />
-        <path d="M10 40 Q4 -8 34 -8 Q40 24 54 30 Q68 24 74 -8 Q104 -8 98 40 Q96 88 54 92 Q12 88 10 40 Z" fill={c1} />
-        <path d="M30 2 Q54 -14 78 2 Q70 28 54 32 Q38 28 30 2 Z" fill={dk(c1, 0.14)} />
-        <path d="M74 -8 Q104 -8 98 40 Q96 88 54 92 Q86 76 84 36 Q84 6 74 -8 Z" fill={dk(c1, 0.12)} />
-        <path d="M22 14 Q20 40 30 60" stroke={WHITE} strokeWidth={4} strokeLinecap="round" fill="none" opacity={0.4} />
-        <ellipse cx={54} cy={54} rx={34} ry={13} fill={c2} />
-        <ellipse cx={50} cy={50} rx={20} ry={5} fill={WHITE} opacity={0.3} />
-        <Leaf x={14} y={98} a={-70} s={0.5} c={LEAF_LT} vein={false} />
-        <Leaf x={94} y={98} a={70} s={0.5} c={LEAF} vein={false} />
+        <Leaf x={22} y={58} a={-58} s={0.9} c={LEAF} />
+        <Leaf x={136} y={44} a={58} s={0.9} c={LEAF_LT} />
+        {[[-34, 52, 46], [0, 79, 38], [34, 106, 46]].map(([a, x, y], i) => (
+          <g key={i} transform={`rotate(${a} ${x} ${y})`}>
+            <path d={`M${x - 26} ${y} Q${x - 30} ${y - 54} ${x} ${y - 70} Q${x + 30} ${y - 54} ${x + 26} ${y} Z`} fill={i === 1 ? lt(c1, 0.12) : c1} />
+            <path d={`M${x} ${y - 66} Q${x + 2} ${y - 34} ${x} ${y - 4}`} stroke={dk(c1, 0.12)} strokeWidth={2.4} fill="none" strokeLinecap="round" />
+          </g>
+        ))}
+        <path d="M60 -10 Q66 -26 78 -30" stroke={WHITE} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.45} />
+        {Sofa(lt(c1, 0.18), c2, 1)}
       </>
     ),
   },

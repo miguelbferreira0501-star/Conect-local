@@ -1,6 +1,7 @@
 // "Mexer o corpo" (Lumbi+): a câmera conta os movimentos enquanto o Lumbi torce por você.
 // Exercícios leves, sem academia e sem equipamento, para quem está parado há tempo ou sem energia.
 // A imagem não é gravada e não sai do celular: só os pontos do corpo são usados, na hora, para contar.
+import { Alive } from './LivePet';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Armchair, Check, ChevronLeft, Footprints, Hand, Lock, PersonStanding, Play, ShieldCheck, Smartphone, Sparkles, X, type LucideIcon } from 'lucide-react';
@@ -78,7 +79,7 @@ function Pick({ ex, goal, onEx, onGoal, onStart, onClose }: { ex: Exercise; goal
         <span className="mv-plus">Lumbi+</span>
       </header>
       <div className="mv-hero">
-        <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} mood="animado" size={120} label="" />
+        <Alive><Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={120} label="" /></Alive>
         <div>
           <h2>Mexer o corpo</h2>
           <p>Escolha um movimento leve. A câmera conta para você e {s.pet.gender === 'menina' ? 'a' : 'o'} {s.pet.name} torce junto.</p>

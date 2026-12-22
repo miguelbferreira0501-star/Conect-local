@@ -55,9 +55,9 @@ export const CASA_SIZE: Record<string, number> = {
   porta: 18, tapete: 50, 'tapete-redondo': 44, 'tapete-ret': 58, casinha: 26, torre: 22, tigelas: 16, bola: 6, ursinho: 11,
   cesto: 12, caixa: 18, banheira: 32, geladeira: 18, fogao: 20, aquario: 22, janela: 22, cuco: 9, pia: 34, arandela: 5,
   // quartos temáticos do Lumbi+
-  'cama-concha': 44, escotilha: 15, coral: 14, algas: 10, 'bau-tesouro': 18, 'agua-viva': 11, 'tapete-estrela': 50, 'poltrona-concha': 24,
+  'cama-concha': 44, escotilha: 15, coral: 14, algas: 10, 'bau-tesouro': 18, 'agua-viva': 11, 'tapete-estrela': 50, 'poltrona-concha': 27, 'criado-concha': 14, 'criado-lua': 14,
   'cama-nuvem': 44, 'abajur-lua': 12, 'mobile-estrelas': 22, telescopio: 15, 'pufe-estrela': 15, 'tapete-nuvem': 52, 'janela-lua': 22,
-  'cama-flor': 44, cogumelo: 14, toco: 16, 'arco-flores': 26, 'pote-vagalumes': 9, 'tapete-flor': 50, 'poltrona-flor': 22,
+  'cama-flor': 44, cogumelo: 14, toco: 16, 'arco-flores': 26, 'pote-vagalumes': 9, 'tapete-flor': 50, 'poltrona-flor': 27,
 };
 
 /** A chave do desenho novo de um item (pelo svg; "c-<chave>" é a coleção nova). */

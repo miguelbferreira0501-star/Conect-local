@@ -5109,3 +5109,12 @@
 .ps-room .rs-art { height: 100% !important; }
 .ps-pets { display: flex; align-items: flex-end; justify-content: center; gap: 0; padding-top: 18px; }
 .ps-icons { display: flex; gap: 18px; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.12)); }
+.ps-pets { position: relative; }
+.ps-spot { position: absolute; left: 50%; bottom: 8px; width: 86%; height: 26px; transform: translateX(-50%); border-radius: 50%; background: rgba(255, 255, 255, 0.28); }
+.ps-habit { position: absolute; inset: 0; }
+.ps-habit-pet { position: absolute; left: 6%; bottom: 4%; }
+.ps-lumis { display: flex; align-items: flex-end; gap: 10px; padding-top: 12px; }
+.ps-coins { position: relative; display: grid; place-items: center; width: 130px; height: 140px; filter: drop-shadow(0 5px 0 rgba(140, 80, 0, 0.25)); }
+.ps-coin { position: absolute; animation: ps-coin 2.8s ease-in-out infinite; }
+@keyframes ps-coin { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@media (prefers-reduced-motion: reduce) { .ps-coin { animation: none; } }

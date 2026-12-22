@@ -1271,14 +1271,27 @@ export function Accessory({ id, geo, paw, head }: { id: string | null; geo: Geo;
           <circle cx={100 + w * 0.34 + 10} cy={y + 21} r="2.2" fill="#F6C445" />
         </g>
       );
-    case 'pochete':
+    case 'pochete': {
+      // pochete: a alça contorna a barriga (curva para baixo e as pontas somem nas laterais do corpo) e a bolsinha
+      // fica de lado, com o zíper e a fivela
+      const hw = w * 0.74;
+      const by = y + 30;
+      const bag = c1 ?? '#2B2224';
+      const strap = c2 ?? '#2B2224';
       return (
         <g>
-          <path d={`M${100 - w * 0.95} ${y + 30} Q100 ${y + 36} ${100 + w * 0.95} ${y + 30}`} fill="none" stroke={c2} strokeWidth="4" />
-          <rect x="86" y={y + 24} width="28" height="15" rx="7" fill={c1} />
-          <path d={`M90 ${y + 29} L110 ${y + 29}`} stroke="#FFFFFF" strokeWidth="1.6" opacity="0.8" />
+          <path d={`M${100 - hw} ${by - 3} Q100 ${by + 9} ${100 + hw} ${by - 3}`} fill="none" stroke={strap} strokeWidth="4.2" strokeLinecap="round" />
+          <path d={`M${100 - hw + 4} ${by - 4} Q100 ${by + 6.6} ${100 + hw - 4} ${by - 4}`} fill="none" stroke="#FFFFFF" strokeWidth="1" opacity="0.25" />
+          <rect x={100 - hw * 0.62} y={by - 0.6} width="7" height="6" rx="1.6" fill={darkenHex(strap, 0.2)} transform={`rotate(-8 ${100 - hw * 0.62} ${by})`} />
+          <g transform={`translate(${100 + w * 0.22} ${by + 3}) rotate(-6)`}>
+            <path d="M-15 -7 Q-15 -10 -11 -10 H11 Q15 -10 15 -7 V5 Q15 10 9 10 H-9 Q-15 10 -15 5 Z" fill={bag} />
+            <path d="M-15 -1 H15 V5 Q15 10 9 10 H-9 Q-15 10 -15 5 Z" fill={darkenHex(bag, 0.18)} />
+            <path d="M-12 -4.4 H12" stroke="#FFFFFF" strokeWidth="1.4" opacity="0.55" strokeLinecap="round" />
+            <rect x="8" y="-6.4" width="3" height="5" rx="1" fill="#D9D3E6" />
+          </g>
         </g>
       );
+    }
     case 'colar-perolas':
       return (
         <g>

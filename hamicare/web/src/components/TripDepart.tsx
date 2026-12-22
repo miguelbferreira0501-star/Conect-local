@@ -1,4 +1,5 @@
 // Animação de viagem: o Lumbi sai dirigindo um carrinho vermelho pela estrada até o lugar do passeio.
+import { Alive } from './LivePet';
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Hamster } from './Hamster';
@@ -39,7 +40,7 @@ export function TripDepart({ place, onDone }: { place: { name: string; colors: [
       <div className="trip-go-car" aria-hidden="true">
         <div className="trip-go-bounce">
           <span className="trip-go-pet">
-            <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="animado" size={120} idle={false} growth={1} />
+            <Alive><Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={120} growth={1} /></Alive>
           </span>
           <svg viewBox="0 0 220 110" className="trip-go-body">
             <path d="M18 70 Q20 44 52 40 L80 18 Q90 10 104 10 H150 Q166 10 176 26 L190 44 Q206 48 208 70 L210 84 H14 Z" fill="#F0525F" />
