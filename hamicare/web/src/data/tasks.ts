@@ -67,7 +67,7 @@ export const LIBRARY: LibTask[] = [
   { id: 'alongar-leve', title: 'Alongar pescoço e ombros (2 min)', emoji: '🙆', cat: 'fitness', energy: 1, met: 2.3, min: 2, why: 'Alongamento leve' },
   { id: 'espreguicar', title: 'Espreguiçar bem gostoso', emoji: '🙆', cat: 'fitness', energy: 1, met: 2, min: 1, why: 'Movimento leve' },
   { id: 'dancar-1', title: 'Dançar uma música que eu gosto', emoji: '💃', cat: 'fitness', energy: 1, met: 4, min: 3, why: 'Dança leve' },
-  { id: 'sorrir', title: 'Dar um sorriso pra mim no espelho', emoji: '😄', cat: 'emocional', energy: 1 },
+  { id: 'sorrir', title: 'Dar um sorriso', emoji: '😄', cat: 'emocional', energy: 1 },
   { id: 'janela', title: 'Abrir a janela e olhar o céu', emoji: '☀️', cat: 'habitos', energy: 1 },
   { id: 'alongar', title: 'Alongar o corpo (10 min)', emoji: '🙆', cat: 'fitness', energy: 1, met: 2.3, min: 10, why: 'Alongamento', for: ['habitos'] },
   { id: 'bike', title: 'Andar de bicicleta (20 min)', emoji: '🚲', cat: 'fitness', energy: 3, met: 6.8, min: 20, why: 'Pedal moderado', for: ['perder'] },

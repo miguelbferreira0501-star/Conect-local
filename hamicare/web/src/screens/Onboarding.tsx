@@ -17,6 +17,8 @@ import { AreaArt } from '../components/Areas';
 import { Glyph } from '../components/art';
 import { AREA_GOAL, AREAS, areaOf, areasFor } from '../logic/areas';
 import { AccountGate } from '../components/AccountGate';
+import antesChuva from '../assets/onboarding/antes-chuva.webp';
+import depoisSol from '../assets/onboarding/depois-sol.webp';
 import { isPreview, useAccount } from '../lib/account';
 import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
@@ -189,22 +191,14 @@ export function Onboarding() {
           <>
             {say('Vou te ajudar a ter mais calma, aos pouquinhos')}
             <div className="obx-cmp">
-              <div className="obx-cmp-card is-before">
-                <svg className="obx-cmp-sky" viewBox="0 0 120 50" aria-hidden="true">
-                  <path d="M20 34 Q20 18 38 20 Q44 6 62 12 Q80 6 84 22 Q100 22 98 36Z" fill="#9AA0B4" />
-                  {[34, 52, 70, 86].map((x) => (
-                    <path key={x} d={`M${x} 40 l-3 8`} stroke="#8EA4D8" strokeWidth="2.4" strokeLinecap="round" />
-                  ))}
-                </svg>
-                <Hamster fur={a.fur} size={104} idle={false} growth={1} mood="calmo" outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null }} label="" />
-              </div>
-              <div className="obx-cmp-card is-after">
-                <svg className="obx-cmp-sky" viewBox="0 0 120 50" aria-hidden="true">
-                  <circle cx="92" cy="22" r="13" fill="#FFD25A" />
-                  <path d="M10 40 Q30 30 50 40" stroke="#fff" strokeWidth="5" fill="none" strokeLinecap="round" opacity="0.8" />
-                </svg>
-                <Alive><Hamster fur={a.fur} size={104} growth={1} mood="feliz" outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null }} label="" /></Alive>
-              </div>
+              <figure className="obx-cmp-card is-before">
+                <img src={antesChuva} alt="O Lumbi triste num banco de praça, num dia de chuva" draggable={false} />
+                <figcaption>Hoje</figcaption>
+              </figure>
+              <figure className="obx-cmp-card is-after">
+                <img src={depoisSol} alt="O Lumbi sorrindo no mesmo banco, com sol e arco-íris" draggable={false} />
+                <figcaption>Juntinhos</figcaption>
+              </figure>
             </div>
             <p className="obx-note">Deixar para trás o estresse e a correria do dia, com respirações, pausas e um amigo do lado.</p>
             <button className="btn btn-primary" onClick={next}>

@@ -200,6 +200,8 @@ function normalizeRest(s: State, raw: State): State {
   if (s.tasks.some((t) => FOOD_TASKS.includes(t.id))) s.tasks = s.tasks.filter((t) => !FOOD_TASKS.includes(t.id));
   // A garrafa de água ganhou desenho de garrafa (antes era um copo de refrigerante).
   if (s.tasks.some((t) => t.id === 'garrafa' && t.emoji === '🥤')) s.tasks = s.tasks.map((t) => (t.id === 'garrafa' && t.emoji === '🥤' ? { ...t, emoji: '🚰' } : t));
+  // "Dar um sorriso" ficou mais curtinho.
+  if (s.tasks.some((t) => t.id === 'sorrir' && t.title === 'Dar um sorriso pra mim no espelho')) s.tasks = s.tasks.map((t) => (t.id === 'sorrir' && t.title === 'Dar um sorriso pra mim no espelho' ? { ...t, title: 'Dar um sorriso' } : t));
   // Uma vez: listas que ficaram curtas ganham hábitos do plano até ter pelo menos 7 missões.
   if (!raw.missionsV && s.onboarded && s.tasks.length < PLAN_MIN) {
     const have = new Set(s.tasks.map((t) => t.id));
