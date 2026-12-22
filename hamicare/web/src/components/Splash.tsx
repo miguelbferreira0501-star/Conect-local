@@ -1,9 +1,8 @@
-// Abertura do app: "um respiro com o Lumbi". O ícone começa parado no mesmo lugar e tamanho da tela de
-// carregamento do celular (a passagem não dá pulo) e ganha vida: uma luz atrás dele cresce enquanto aparece
-// "inspira", diminui em "solta" e solta ondinhas; um brilho passa pelo ícone, o nome sobe letra por letra e,
-// no fim, um portal redondo se abre a partir do Lumbi e mostra o app. Em dezembro neva e a logo é a de
-// Natal; no resto do ano, luzinhas sobem devagar. Uma vez por abertura; tocar pula. Com "reduzir
-// movimento" do aparelho, só aparece e some.
+// Abertura do app, simples e num verde só (o mesmo da tela de carregamento do celular): o ícone começa
+// parado no mesmo lugar e tamanho dessa tela (a passagem não dá pulo) e respira: uma luz atrás dele cresce
+// e diminui, solta ondinhas, um brilho passa pelo ícone, o nome sobe e, no fim, um portal redondo se abre a
+// partir do Lumbi e mostra o app. Em dezembro neva e a logo é a de Natal; no resto do ano, luzinhas sobem.
+// Uma vez por abertura; tocar pula. Com "reduzir movimento" do aparelho, só aparece e some.
 import { useEffect, useMemo, useState } from 'react';
 import iconNormal from '../assets/brand/lumbi-icon.webp';
 import iconNatal from '../assets/brand/lumbi-icon-natal.webp';
@@ -74,7 +73,7 @@ export function Splash() {
     if (stage === 'off') return;
     shown = true;
     const calm = prefersReducedMotion();
-    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 700 : 2750) : setTimeout(() => setStage('off'), calm ? 300 : 900);
+    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 700 : 2450) : setTimeout(() => setStage('off'), calm ? 300 : 900);
     return () => clearTimeout(t);
   }, [stage]);
   useEffect(() => {
@@ -109,11 +108,6 @@ export function Splash() {
               {ch}
             </span>
           ))}
-        </p>
-        <p className="sp-line">
-          <span className="sp-in">inspira…</span>
-          <span className="sp-out">e solta</span>
-          <span className="sp-tag">um dia de cada vez, juntinhos</span>
         </p>
       </div>
       <div className="sp-mark">

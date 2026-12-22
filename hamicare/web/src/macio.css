@@ -128,18 +128,14 @@
 .hc-tasks .check3d { width: 40px; height: 40px; }
 
 /* ================= Abertura do app: um respiro com o Lumbi ================= */
-/* linha do tempo: 0-0,25s parado (igual à tela do celular) · 0,25-1,35s inspira · 1,35-2,35s solta ·
-   2,75s portal se abre a partir do ícone (0,86s) */
+/* linha do tempo: 0-0,25s parado (igual à tela do celular) · 0,25-1,35s a luz cresce · 1,35-2,35s diminui
+   e solta ondinhas · 2,45s portal se abre a partir do ícone (0,86s). Um verde só, do começo ao fim. */
 @property --sp-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
 .splash { position: fixed; inset: 0; z-index: 9999; overflow: hidden; pointer-events: auto; --sp-ease: cubic-bezier(0.23, 1, 0.32, 1); --sp-breathe: cubic-bezier(0.45, 0, 0.55, 1); }
 .splash.is-out { pointer-events: none; }
 .sp-bg { position: absolute; inset: 0; color: #2f5d2a; background: #c8f299;
   -webkit-mask: radial-gradient(circle at 50% 50%, transparent var(--sp-r), #000 calc(var(--sp-r) + 1px));
   mask: radial-gradient(circle at 50% 50%, transparent var(--sp-r), #000 calc(var(--sp-r) + 1px)); }
-/* o fundo liso da tela do celular vira um degradê suave */
-.sp-bg::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, #effde0 0%, #c8f299 44%, #9fdc76 100%); opacity: 0; animation: sp-fade 900ms var(--sp-ease) 150ms forwards; }
-.splash.is-natal .sp-bg::before { background: radial-gradient(circle at 50% 46%, #f2fbff 0%, #cfe9ff 42%, #93c4f2 100%); }
-.splash.is-natal .sp-bg { color: #1f3f6b; }
 .splash.is-out .sp-bg { animation: sp-portal 860ms cubic-bezier(0.65, 0, 0.35, 1) forwards; }
 @keyframes sp-portal { to { --sp-r: 130vmax; } }
 @keyframes sp-fade { to { opacity: 1; } }
@@ -175,21 +171,14 @@
 /* saída: o ícone avança para a tela enquanto o portal abre */
 .splash.is-out .sp-mark { animation: sp-enter 560ms cubic-bezier(0.55, 0, 0.45, 1) forwards; }
 @keyframes sp-enter { to { opacity: 0; transform: translate(-50%, -50%) scale(1.45); filter: blur(4px); } }
-.splash.is-out .sp-name, .splash.is-out .sp-line { opacity: 0; transition: opacity 260ms ease; }
+.splash.is-out .sp-name { opacity: 0; transition: opacity 260ms ease; }
 /* nome e frase, abaixo do ícone */
 .sp-name { position: absolute; left: 0; right: 0; top: calc(50% + min(21vmin, 105px) + 34px); margin: 0; text-align: center; font-family: var(--font-display); font-size: 50px; font-weight: 800; line-height: 1; letter-spacing: 0.01em; }
-.sp-name span { display: inline-block; opacity: 0; animation: sp-letter 650ms var(--sp-ease) calc(1500ms + var(--i) * 65ms) forwards; }
+.sp-name span { display: inline-block; opacity: 0; animation: sp-letter 650ms var(--sp-ease) calc(1250ms + var(--i) * 65ms) forwards; }
 @keyframes sp-letter { from { opacity: 0; transform: translateY(22px); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
-.sp-line { position: absolute; left: 0; right: 0; top: calc(50% + min(21vmin, 105px) + 98px); height: 22px; margin: 0; text-align: center; font-size: 16px; font-weight: 800; }
-.sp-line span { position: absolute; inset: 0; opacity: 0; }
-.sp-in { animation: sp-word 1.05s ease 350ms forwards; letter-spacing: 0.12em; }
-.sp-out { animation: sp-word 0.9s ease 1400ms forwards; letter-spacing: 0.12em; }
-.sp-tag { opacity: 0.75; animation: sp-tagin 700ms var(--sp-ease) 2150ms forwards; }
-@keyframes sp-word { 0% { opacity: 0; transform: translateY(6px); } 30%, 70% { opacity: 0.8; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
-@keyframes sp-tagin { from { opacity: 0; transform: translateY(8px); } to { opacity: 0.75; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .splash *, .splash *::before, .splash *::after { animation: none !important; }
-  .sp-bg::before, .sp-name span, .sp-tag { opacity: 1; }
-  .sp-in, .sp-out, .sp-sky { display: none; }
+  .sp-name span { opacity: 1; }
+  .sp-sky { display: none; }
   .splash.is-out { opacity: 0; transition: opacity 300ms ease; }
 }
