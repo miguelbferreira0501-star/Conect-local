@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { Splash } from './components/Splash';
 import { installAppSounds } from './lib/appSounds';
 import { installNativeReminders } from './lib/nativeReminders';
 import { installWidget } from './lib/widget';
@@ -22,6 +23,7 @@ installWidget();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
+    <Splash />
   </StrictMode>,
 );
 

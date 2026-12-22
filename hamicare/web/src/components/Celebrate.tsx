@@ -107,13 +107,37 @@ export function DailyWelcome({ onClose }: { onClose: () => void }) {
       {step === 1 && (
         <div className="fw-step" key="b">
           <span className="fw-rays" aria-hidden="true" />
-          <span className="fw-pet">{furLikeArt(s.pet.fur) ? <img className="fw-pet-art" src={st.count > 0 ? ILUSTRA.ofensiva : ILUSTRA.ofensivaApagada} alt="" draggable={false} /> : pet('animado', 190)}</span>
-          <p className="fw-num">{shown}</p>
-          <p className="fw-label">{st.count === 1 ? 'Dia seguido' : 'Dias seguidos'}</p>
+          <span className="fw-motes" aria-hidden="true">
+            {Array.from({ length: 9 }, (_, i) => (
+              <i key={i} style={{ ['--i' as string]: i }} />
+            ))}
+          </span>
+          <span className="fw-pet">
+            <span className="fw-halo" aria-hidden="true" />
+            <span className="fw-pet-idle">{furLikeArt(s.pet.fur) ? <img className="fw-pet-art" src={st.count > 0 ? ILUSTRA.ofensiva : ILUSTRA.ofensivaApagada} alt="" draggable={false} /> : pet('animado', 190)}</span>
+            {furLikeArt(s.pet.fur) && (
+              <span className={`fw-flame ${st.count > 0 ? 'is-lit' : 'is-ember'}`} aria-hidden="true">
+                <b />
+                {Array.from({ length: 6 }, (_, i) => (
+                  <i key={i} style={{ ['--i' as string]: i }} />
+                ))}
+              </span>
+            )}
+          </span>
+          <p className="fw-num" key={shown}>
+            {shown}
+          </p>
+          <p className="fw-label" aria-label={st.count === 1 ? 'Dia seguido' : 'Dias seguidos'}>
+            {(st.count === 1 ? 'Dia seguido' : 'Dias seguidos').split('').map((ch, i) => (
+              <span key={i} aria-hidden="true" style={{ ['--i' as string]: i }}>
+                {ch === ' ' ? '\u00a0' : ch}
+              </span>
+            ))}
+          </p>
           <div className="fw-week" aria-label="Semana da sequência">
             {filledIdx.length > 0 && <span className="fw-track" style={{ left: `calc(${(filledIdx[0] / 7) * 100}% + 4px)`, width: `calc(${((filledIdx[filledIdx.length - 1] - filledIdx[0] + 1) / 7) * 100}% - 8px)` }} />}
             {week.map((k, i) => (
-              <div key={k} className="fw-wd">
+              <div key={k} className="fw-wd" style={{ ['--i' as string]: i }}>
                 <small>{DAY_FULL[new Date(`${k}T12:00:00`).getDay()].slice(0, 1)}</small>
                 <span className={`fw-dot is-${kinds[i]}`}>{kinds[i] === 'ok' ? '✓' : kinds[i] === 'fix' ? <Glyph e="🔨" size={30} /> : kinds[i] === 'rest' ? <Glyph e="💤" size={20} /> : ''}</span>
               </div>
@@ -181,7 +205,19 @@ export function StreakScreen({ count, hammer, onClose, onShare }: { count: numbe
               <i key={i} style={{ ['--i' as string]: i }} />
             ))}
           </span>
-          {furLikeArt(s.pet.fur) ? <img className="sk-pet-art" src={ILUSTRA.ofensiva} alt="" draggable={false} /> : <PetAct t="comemora" size={190} quiet />}
+          {furLikeArt(s.pet.fur) ? (
+            <span className="fw-pet-idle sk-art-wrap">
+              <img className="sk-pet-art" src={ILUSTRA.ofensiva} alt="" draggable={false} />
+              <span className="fw-flame is-lit" aria-hidden="true">
+                <b />
+                {Array.from({ length: 6 }, (_, i) => (
+                  <i key={i} style={{ ['--i' as string]: i }} />
+                ))}
+              </span>
+            </span>
+          ) : (
+            <PetAct t="comemora" size={190} quiet />
+          )}
         </div>
         <p className="sk-num" aria-hidden="true">
           {shown}

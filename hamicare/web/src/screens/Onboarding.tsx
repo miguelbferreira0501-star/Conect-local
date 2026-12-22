@@ -109,12 +109,12 @@ export function Onboarding() {
 
       {/* Na tela do Plus o Lumbi aparece lá dentro, de cartola: aqui em cima ficaria repetido. */}
       {showPet && (
-        <div className="flex justify-center">
+        <div className="obx-pet-hop flex justify-center" key={`pet-${step}`}>
           <Hamster fur={a.fur} grams={grams} phase={0} mood={step === 'plan' ? 'animado' : 'feliz'} outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null }} size={104} label={petName} />
         </div>
       )}
 
-      <div className="grid gap-3" key={step}>
+      <div className="obx-step grid gap-3" key={step}>
         {step === 'intro' && (
           <>
             {say(migrated ? <>Oi de novo! O {s.pet.name || 'Xodó'} virou um cachorrinho: o <b>Lumbi</b>. Seus pontos, itens e diário vieram junto. Me responde umas perguntinhas?</> : <>Zzz… Oi! Eu sou o <b>Lumbi</b>. A gente cuida um do outro: posso <b>emagrecer ou ganhar peso junto com você</b>, te ajudar com <b>hábitos saudáveis</b> ou com a <b>ansiedade</b>. Você escolhe.</>)}

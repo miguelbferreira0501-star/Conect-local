@@ -1633,3 +1633,83 @@ span.tcal-ico { background: transparent; }
 .pl-planet.is-plus em { color: #c98d1c; }
 .pl-planet-crown { color: #e0a72a; }
 .pl-globe { flex-shrink: 0; overflow: visible; }
+
+/* Dias seguidos (abertura do dia): tudo entra em sequência e fica vivo — o Lumbi sobe com um pulinho e respira,
+   a chaminha tremula soltando faíscas (ou a brasinha solta fumaça), o número pula, as letras sobem uma a uma,
+   os dias da semana acendem em fila e o botão brilha de vez em quando. */
+.fw-step:has(.fw-num) .fw-rays { animation: fw-spin 40s linear infinite, fw-rays-in 900ms ease-out both; }
+@keyframes fw-rays-in { from { opacity: 0; scale: 0.6; } to { opacity: 1; scale: 1; } }
+.fw-motes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.fw-motes i { position: absolute; bottom: -10px; left: calc(6% + var(--i) * 11%); width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); box-shadow: 0 0 10px rgba(255, 255, 255, 0.8); animation: fw-mote calc(7s + var(--i) * 0.7s) linear calc(var(--i) * -1.3s) infinite; }
+.fw-motes i:nth-child(3n) { width: 5px; height: 5px; }
+@keyframes fw-mote { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 50% { transform: translate(18px, -50vh); } 100% { transform: translate(-10px, -105vh); opacity: 0; } }
+.fw-step .fw-pet { animation: fw-pet-in 800ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms both; }
+@keyframes fw-pet-in { 0% { opacity: 0; transform: translateY(70px) scale(0.7); } 60% { opacity: 1; transform: translateY(-8px) scale(1.04, 0.97); } 100% { transform: none; } }
+.fw-pet-idle { display: block; transform-origin: 50% 92%; animation: fw-breathe 3.2s ease-in-out 900ms infinite; }
+@keyframes fw-breathe { 0%, 100% { transform: rotate(-1.5deg) scale(1, 1); } 25% { transform: rotate(0deg) scale(1.015, 0.99); } 50% { transform: rotate(1.5deg) scale(1, 1.02); } 75% { transform: rotate(0deg) scale(1.015, 0.99); } }
+.fw-halo { position: absolute; left: 50%; top: 48%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 246, 200, 0.55) 0%, rgba(255, 255, 255, 0.18) 45%, transparent 70%); animation: fw-halo 3.2s ease-in-out infinite; pointer-events: none; }
+@keyframes fw-halo { 0%, 100% { transform: scale(0.92); opacity: 0.75; } 50% { transform: scale(1.08); opacity: 1; } }
+/* a chaminha na mão do Lumbi (posição medida na ilustração) */
+.fw-flame { position: absolute; left: 74%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.fw-flame b { position: absolute; left: -22px; top: -26px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 120, 0.95) 0%, rgba(255, 160, 60, 0.45) 40%, transparent 70%); mix-blend-mode: screen; animation: fw-flicker 0.9s ease-in-out infinite; }
+.fw-flame.is-ember b { width: 26px; height: 26px; left: -13px; top: -16px; animation-duration: 1.6s; opacity: 0.7; }
+@keyframes fw-flicker { 0%, 100% { transform: scale(1); opacity: 0.9; } 30% { transform: scale(1.18, 1.1); opacity: 1; } 55% { transform: scale(0.9, 1.05); opacity: 0.8; } 80% { transform: scale(1.08); } }
+.fw-flame i { position: absolute; left: -2px; top: -8px; width: 5px; height: 5px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 6px #ffb340; opacity: 0; animation: fw-spark 1.4s ease-out calc(var(--i) * 0.23s) infinite; }
+@keyframes fw-spark { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(calc((var(--i) - 2.5) * 7px), -58px) scale(0.3); opacity: 0; } }
+.fw-flame.is-ember i { width: 12px; height: 12px; background: rgba(255, 255, 255, 0.5); box-shadow: none; filter: blur(2px); animation: fw-smoke 2.6s ease-out calc(var(--i) * 0.43s) infinite; }
+@keyframes fw-smoke { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 20% { opacity: 0.7; } 100% { transform: translate(calc(10px + var(--i) * 2px), -70px) scale(2); opacity: 0; } }
+.fw-step .fw-num { animation: fw-num-in 650ms cubic-bezier(0.34, 1.7, 0.64, 1) 350ms both; }
+@keyframes fw-num-in { 0% { opacity: 0; transform: translateY(24px) scale(0.4); } 60% { opacity: 1; transform: translateY(-6px) scale(1.15); } 100% { transform: none; } }
+.fw-label span { display: inline-block; animation: fw-letter 520ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(550ms + var(--i) * 35ms) both; }
+@keyframes fw-letter { from { opacity: 0; transform: translateY(20px) rotate(-10deg); } to { opacity: 1; transform: none; } }
+.fw-step .fw-week { animation: fw-up 520ms cubic-bezier(0.23, 1, 0.32, 1) 900ms both; }
+.fw-step .fw-wd { animation: fw-day 460ms cubic-bezier(0.34, 1.7, 0.64, 1) calc(1050ms + var(--i) * 70ms) both; }
+@keyframes fw-day { from { opacity: 0; transform: translateY(12px) scale(0.5); } to { opacity: 1; transform: none; } }
+.fw-step .fw-track { transform-origin: left center; animation: fw-track 600ms cubic-bezier(0.23, 1, 0.32, 1) 1600ms both; }
+@keyframes fw-track { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.fw-dot.is-today::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.7); animation: fw-ping 1.8s ease-out 1.8s infinite; }
+@keyframes fw-ping { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
+.fw-step .fw-msg { animation: fw-up 600ms cubic-bezier(0.23, 1, 0.32, 1) 1500ms both; }
+@keyframes fw-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.fw-step .fw-btn { position: relative; overflow: hidden; animation: fw-up 600ms cubic-bezier(0.23, 1, 0.32, 1) 1700ms both; }
+.fw-step .fw-btn::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.9), transparent); transform: skewX(-18deg); animation: fw-shine 3.4s ease-in-out 2.4s infinite; pointer-events: none; }
+.fw-step .fw-btn { background: #fff; }
+@keyframes fw-shine { 0%, 70% { left: -40%; } 100% { left: 130%; } }
+.fw-step .fw-btn::after { mix-blend-mode: normal; background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--fw) 18%, transparent), transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .fw-motes, .fw-flame i { display: none; }
+  .fw-step .fw-pet, .fw-pet-idle, .fw-halo, .fw-flame b, .fw-step .fw-num, .fw-label span, .fw-step .fw-week, .fw-step .fw-wd, .fw-step .fw-track, .fw-dot.is-today::after, .fw-step .fw-msg, .fw-step .fw-btn, .fw-step .fw-btn::after { animation: none !important; }
+}
+
+/* Começo (onboarding): cada passo entra em cascata, o Lumbi dá um pulinho a cada pergunta nova e a barra de
+   progresso anda com mola e um brilho passando. */
+.obx-step > * { animation: obx-rise 520ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.obx-step > :nth-child(1) { animation-delay: 40ms; }
+.obx-step > :nth-child(2) { animation-delay: 110ms; }
+.obx-step > :nth-child(3) { animation-delay: 180ms; }
+.obx-step > :nth-child(4) { animation-delay: 250ms; }
+.obx-step > :nth-child(5) { animation-delay: 320ms; }
+.obx-step > :nth-child(n + 6) { animation-delay: 380ms; }
+@keyframes obx-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+/* opções em lista também entram uma a uma */
+.obx-step .grid > .opt, .obx-step .grid > .mood-opt, .obx-step .grid > .color-opt { animation: obx-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.obx-step .grid > :nth-child(2) { animation-delay: 60ms; }
+.obx-step .grid > :nth-child(3) { animation-delay: 120ms; }
+.obx-step .grid > :nth-child(4) { animation-delay: 180ms; }
+.obx-step .grid > :nth-child(5) { animation-delay: 240ms; }
+.obx-step .grid > :nth-child(n + 6) { animation-delay: 300ms; }
+@keyframes obx-pop { from { opacity: 0; transform: translateY(10px) scale(0.94); } to { opacity: 1; transform: none; } }
+.obx .opt { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, border-color 160ms ease; }
+.obx .opt:active { transform: scale(0.97); }
+.obx .opt[aria-pressed='true'] { animation: obx-picked 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes obx-picked { 0% { transform: scale(0.96); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+.obx-pet-hop { animation: obx-hop 620ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes obx-hop { 0% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(4px) scale(1.08, 0.9); } 55% { transform: translateY(-14px) scale(0.95, 1.06); } 80% { transform: translateY(2px) scale(1.03, 0.97); } 100% { transform: none; } }
+.obx-bar span { position: relative; overflow: hidden; transition: width 520ms cubic-bezier(0.34, 1.3, 0.64, 1) !important; }
+.obx-bar span::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -50%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent); animation: obx-shine 2.6s ease-in-out 0.6s infinite; }
+@keyframes obx-shine { 0%, 60% { left: -50%; } 100% { left: 120%; } }
+@media (prefers-reduced-motion: reduce) {
+  .obx-step > *, .obx-step .grid > *, .obx .opt[aria-pressed='true'], .obx-pet-hop, .obx-bar span::after { animation: none !important; }
+}
+.sk-art-wrap { position: relative; display: block; animation-delay: 900ms; }
+.fw-flame.is-lit { left: 62%; top: 49%; } .fw-flame.is-ember { left: 71%; top: 57%; } .fw-flame.is-lit b { width: 70px; height: 70px; left: -35px; top: -40px; }
