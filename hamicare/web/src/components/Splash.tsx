@@ -9,6 +9,34 @@ import { prefersReducedMotion } from '../lib/util';
 let shown = false;
 let gone = false;
 const NAME = 'Lumbi';
+const LAST = 'lumbi:ultimo-uso';
+/** Depois de quanto tempo sem usar o app a abertura volta a aparecer. */
+const AWAY_MS = 4 * 3600_000;
+
+const dayOf = (t: number) => new Date(t).toDateString();
+const readLast = () => {
+  try {
+    return Number(localStorage.getItem(LAST)) || 0;
+  } catch {
+    return 0;
+  }
+};
+const touch = () => {
+  try {
+    localStorage.setItem(LAST, String(Date.now()));
+  } catch {
+    /* sem armazenamento: tudo bem */
+  }
+};
+/** A abertura só aparece na primeira vez do dia ou quando a pessoa ficou bastante tempo longe. */
+const wantSplash = (last: number, now = Date.now()) => !last || dayOf(last) !== dayOf(now) || now - last > AWAY_MS;
+const firstLoad = wantSplash(readLast());
+if (typeof window !== 'undefined') {
+  touch();
+  // marca o último uso enquanto o app está aberto e quando ele vai para o fundo
+  window.setInterval(() => document.visibilityState === 'visible' && touch(), 60_000);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && touch());
+}
 
 /** Chama quando a abertura da marca começa a sumir (ou na hora, se ela já foi). A tela de boas-vindas
  *  espera por isso para começar o vídeo, e assim ninguém perde o Lumbi acordando. */
@@ -24,15 +52,24 @@ export function afterSplash(cb: () => void): () => void {
 }
 
 export function Splash() {
-  const [stage, setStage] = useState<'on' | 'out' | 'off'>(() => (shown ? 'off' : 'on'));
+  const [stage, setStage] = useState<'on' | 'out' | 'off'>(() => (shown || !firstLoad ? 'off' : 'on'));
+  // voltando ao app depois de muito tempo (sem recarregar): a abertura aparece de novo
+  useEffect(() => {
+    let hiddenAt = 0;
+    const on = () => {
+      if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+      else if (hiddenAt && wantSplash(hiddenAt)) setStage('on');
+    };
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, []);
   useEffect(() => {
     if (stage === 'off') return;
     shown = true;
     const calm = prefersReducedMotion();
-    const a = setTimeout(() => setStage('out'), calm ? 700 : 1900);
-    const b = setTimeout(() => setStage('off'), calm ? 1000 : 2350);
-    return () => (clearTimeout(a), clearTimeout(b));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 700 : 1900) : setTimeout(() => setStage('off'), calm ? 300 : 450);
+    return () => clearTimeout(t);
+  }, [stage]);
   useEffect(() => {
     if (stage === 'on' || gone) return;
     gone = true;

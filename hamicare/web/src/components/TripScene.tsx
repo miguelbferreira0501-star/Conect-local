@@ -256,18 +256,28 @@ function Thing({ k, x, L }: { k: Kind; x: number; L: Look }) {
           <circle cx="28" cy="-140" r="7" fill="#7A4E33" />
         </>,
       );
-    case 'guarda-sol':
+    case 'guarda-sol': {
+      // guarda-sol de praia: copa em gomos vermelho e branco com a barra ondulada e o mastro inclinado
+      const edge = [-74, -49, -25, 0, 25, 49, 74];
       return g(
         <>
-          <rect x="-2" y="-110" width="5" height="110" fill="#FFFFFF" />
-          <path d="M-70 -100 Q0 -150 70 -100 Z" fill="#FF6F7A" />
-          {[-46, -14, 18].map((sx) => (
-            <path key={sx} d={`M${sx} -112 Q${sx + 14} -136 ${sx + 20} -136 L${sx + 26} -110 Z`} fill="#FFFFFF" />
-          ))}
-          <path d="M20 0 L36 -30 H90 L74 0 Z" fill="#8FD3EE" />
-          <rect x="36" y="-34" width="54" height="8" rx="4" fill="#5FB7E0" />
+          <path d="M-1 -150 L5 0" stroke="#EDE3D2" strokeWidth="5" strokeLinecap="round" />
+          <path d="M-1 -150 L5 0" stroke="#C9B896" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
+          {edge.slice(0, -1).map((x, i) => {
+            const x2 = edge[i + 1];
+            return (
+              <path
+                key={x}
+                d={`M0 -156 ${i === 0 ? `Q${(x * 0.82).toFixed(1)} -146 ${x} -104` : `L${x} -104`} Q${(x + x2) / 2} -94 ${x2} -104 ${i === edge.length - 2 ? `Q${(x2 * 0.82).toFixed(1)} -146 0 -156` : 'Z'}`}
+                fill={i % 2 ? '#FFF6EC' : '#F0646F'}
+              />
+            );
+          })}
+          <path d="M0 -156 Q-60 -146 -74 -104 M0 -156 Q60 -146 74 -104" stroke="#D9505C" strokeWidth="1.5" fill="none" opacity="0.35" />
+          <circle cx="0" cy="-158" r="4.5" fill="#F7D46A" />
         </>,
       );
+    }
     case 'castelo-areia':
       return g(
         <>
