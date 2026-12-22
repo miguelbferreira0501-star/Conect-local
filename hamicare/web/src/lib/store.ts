@@ -175,6 +175,9 @@ function upgradeHouses(input: State): State {
 /** Itens que saíram do jogo. */
 const REMOVED_ITEMS = new Set(['caminha']);
 
+/** Distância mínima da porta até a quina da parede (em % da largura do cômodo). */
+const DOOR_MIN = 16;
+
 function normalizeRest(s: State, raw: State): State {
   // Só a área de hábitos saudáveis por enquanto: quem estava numa área de peso ou calma passa para hábitos (o Lumbi para de mudar de peso).
   if (s.profile.goal !== 'habitos') {
@@ -221,6 +224,10 @@ function normalizeRest(s: State, raw: State): State {
   if (Object.values(s.pet.outfit).some((v) => gone(v as string))) s.pet = { ...s.pet, outfit: clean(s.pet.outfit) };
   if (s.myLooks?.some((l) => Object.values(l.outfit).some((v) => gone(v as string)))) s.myLooks = s.myLooks.map((l) => ({ ...l, outfit: clean(l.outfit) }));
   if (Object.keys(s.inventory).some(gone)) s.inventory = Object.fromEntries(Object.entries(s.inventory).filter(([k]) => !gone(k)));
+  // Porta colada na quina da parede parecia atravessar a parede: fica um pouco mais para dentro.
+  const doorIn = (h: State['house']) => (h.items.some((i) => i.itemId.startsWith('c-porta') && (i.x < DOOR_MIN || i.x > 100 - DOOR_MIN)) ? { ...h, items: h.items.map((i) => (i.itemId.startsWith('c-porta') ? { ...i, x: Math.min(100 - DOOR_MIN, Math.max(DOOR_MIN, i.x)) } : i)) } : h);
+  if (doorIn(s.house) !== s.house) s = { ...s, house: doorIn(s.house) };
+  if (s.houses && Object.values(s.houses).some((h) => doorIn(h) !== h)) s = { ...s, houses: Object.fromEntries(Object.entries(s.houses).map(([n, h]) => [n, doorIn(h)])) };
   // Móveis de antes da coleção nova saíram do jogo: somem das casas e da Bolsa. Casa que ficou quase vazia ganha os
   // móveis novos da sua arena (uma vez só; depois a pessoa arruma como quiser).
   const stripOld = (h: State['house'], n: number): { h: State['house']; refilled: boolean } => {
@@ -615,19 +622,11 @@ function logEventIn(s: State, name: string, key = todayKey()): State {
 }
 
 /** Ferramentas de bem-estar que valem XP (uma vez por dia cada). */
-const TOOL_EVENTS = ['respirar', 'aterrar', 'meditar', 'relaxar', 'dormir', 'foco', 'sos', 'movimento', 'passeio'];
+const TOOL_EVENTS = ['respirar', 'aterrar', 'meditar', 'relaxar', 'dormir', 'foco', 'sos', 'movimento'];
 
 export function logEvent(name: string) {
   const next = logEventIn(state, name);
   commit(TOOL_EVENTS.includes(name) ? grant(next, { kind: 'bemestar', tool: name, date: todayKey() }) : next);
-}
-
-/** Guarda um passeio de verdade com o Lumbi (vale como momento de bem-estar do dia). */
-export function logWalk(w: { place: string; secs: number; meters: number; feel?: 'leve' | 'igual' | 'cansada' }) {
-  const date = todayKey();
-  const walks = [...(state.walks ?? []), { date, ...w }].slice(-120);
-  const next = logEventIn({ ...state, walks }, 'passeio');
-  commit(grant(next, { kind: 'bemestar', tool: 'passeio', date }));
 }
 
 /** Aplica efeitos de tempo, pesagens, fases e conquistas, depois salva. */

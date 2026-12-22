@@ -1783,11 +1783,6 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .bag2-tile .icon-still > .still-pet, .bag2-tile .icon-still > .piece-art,
 .bag2-sheet-art .icon-still > .still-pet, .bag2-sheet-art .icon-still > .piece-art { width: 100% !important; height: 100% !important; margin: 0; }
 
-/* Paredes do lado em perspectiva: a quina desce até o chão (como os quartos ilustrados) */
-.room-side { position: absolute; top: 0; width: 6.5%; z-index: 1; pointer-events: none; background: var(--wall); }
-.room-side::before { content: ''; position: absolute; inset: 0; background: rgba(50, 30, 70, 0.12); }
-.room-side.is-l { left: 0; clip-path: polygon(0 0, 100% 0, 100% 89.5%, 0 100%); }
-.room-side.is-r { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 89.5%); }
-.room-side.is-l::after, .room-side.is-r::after { content: ''; position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(50, 30, 70, 0.1); }
-.room-side.is-l::after { right: 0; }
-.room-side.is-r::after { left: 0; }
+/* Chaminé e cordão que vão até o teto: só dentro do quarto (nos ícones da loja ficam de fora) */
+.casa-reach { display: none; }
+.room-item .casa-reach { display: inline; }

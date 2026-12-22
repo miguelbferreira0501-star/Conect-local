@@ -344,8 +344,6 @@ export interface State {
   lastGift: string | null;
   /** Giros da Vendinha no dia (0 = a coleção do dia ainda não girou). */
   shopSpin?: { day: string; n: number };
-  /** Passeios de verdade com o Lumbi (os últimos 120). */
-  walks?: { date: string; place: string; secs: number; meters: number; feel?: 'leve' | 'igual' | 'cansada' }[];
   /** Economia do jogo (níveis, carteira, baús). */
   game: GameState;
   /** Arena onde o Lumbi mora (a casa principal). */

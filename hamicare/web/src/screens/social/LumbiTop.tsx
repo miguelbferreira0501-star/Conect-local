@@ -4,7 +4,9 @@ import { Hamster } from '../../components/Hamster';
 import { Alive } from '../../components/LivePet';
 import { openUi } from '../../lib/bus';
 import { unreadMail } from '../../lib/mail';
-import { useApp } from '../../lib/store';
+import { todayKey, todayTasks, useApp } from '../../lib/store';
+import { bondOf } from '../../lib/petState';
+import { addDays } from '../../lib/util';
 import { levelOf } from '../../logic/progress';
 
 /** Ossinho do botão de humor (desenho próprio, chapado). */
@@ -22,6 +24,8 @@ export function LumbiTop({ level }: { level?: number }) {
   const s = useApp();
   const mail = unreadMail(s);
   const lvl = level ?? levelOf(s.xp);
+  const today = todayKey();
+  const bond = bondOf(s, today, (n) => addDays(today, -n), (k) => todayTasks(s, k));
   return (
     <>
       <header className="lt-hello">
@@ -41,7 +45,7 @@ export function LumbiTop({ level }: { level?: number }) {
       <section className="lt-hero" aria-label={`${s.pet.name}, nível ${lvl}`}>
         <button className="lt-photo" onClick={() => openUi('hami')} aria-label={`Ver o perfil do ${s.pet.name}`}>
           <Alive calm>
-            <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={136} mood="feliz" label="" />
+            <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={136} mood={bond.mood} label="" />
           </Alive>
         </button>
         <div className="lt-band">
@@ -53,10 +57,23 @@ export function LumbiTop({ level }: { level?: number }) {
           </p>
           <p className="lt-breed">Cachorrinho · nível {lvl}</p>
         </div>
-        <button className="lt-mood" onClick={() => openUi('interacoes')}>
-          Humor do {s.pet.name} <span className="lt-mood-ico">{BONE}</span>
+        <button className={`lt-mood is-${bond.level}`} onClick={() => openUi('interacoes')} aria-label={`Humor do ${s.pet.name}: ${bond.label}`}>
+          <span className="lt-mood-txt">
+            <small>Humor do {s.pet.name}</small>
+            <b>{bond.label}</b>
+          </span>
+          <span className="lt-mood-ico">{BONE}</span>
         </button>
       </section>
+
+      <div className={`lt-bond is-${bond.level}`} role="status">
+        <div className="lt-bond-bar" aria-hidden="true">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <i key={i} className={bond.score > i / 5 + 0.01 || (i === 0 && bond.score > 0) ? 'on' : ''} />
+          ))}
+        </div>
+        <p>{bond.why}</p>
+      </div>
 
     </>
   );

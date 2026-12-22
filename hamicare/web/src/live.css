@@ -5185,3 +5185,21 @@
 @keyframes sm-pop { from { opacity: 0; transform: translateY(10px) scale(0.94); } }
 .sm-room-day { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .sm-roll .sm-grid > *, .sm-spin.is-rolling .sm-spin-wheel { animation: none; } }
+
+/* Humor do Lumbi pelas missões: cor muda com o humor */
+.lt-mood { padding: 6px 8px 6px 14px; }
+.lt-mood-txt { display: grid; text-align: left; line-height: 1.1; }
+.lt-mood-txt small { font-size: 11px; font-weight: 700; color: #8a7f9e; }
+.lt-mood-txt b { font-size: 15px; font-weight: 900; }
+.lt-mood.is-radiante .lt-mood-ico, .lt-bond.is-radiante .lt-bond-bar i.on { background: #F4A623; }
+.lt-mood.is-feliz .lt-mood-ico, .lt-bond.is-feliz .lt-bond-bar i.on { background: #4CB782; }
+.lt-mood.is-saudade .lt-mood-ico, .lt-bond.is-saudade .lt-bond-bar i.on { background: #6C8FD8; }
+.lt-mood.is-tristinho .lt-mood-ico, .lt-bond.is-tristinho .lt-bond-bar i.on { background: #9A8FB0; }
+.lt-mood.is-radiante b { color: #C97C00; }
+.lt-mood.is-feliz b { color: #2E8A5B; }
+.lt-mood.is-saudade b { color: #4566B0; }
+.lt-mood.is-tristinho b { color: #6E6585; }
+.lt-bond { display: flex; align-items: center; gap: 12px; margin: 12px 16px 0; padding: 12px 14px; border-radius: 18px; background: #fff; box-shadow: 0 2px 8px rgba(60, 40, 90, 0.08); }
+.lt-bond p { flex: 1; font-size: 13.5px; font-weight: 700; line-height: 1.3; color: #4a4060; }
+.lt-bond-bar { display: flex; gap: 3px; flex-shrink: 0; }
+.lt-bond-bar i { width: 9px; height: 22px; border-radius: 4px; background: #ECE6F5; }

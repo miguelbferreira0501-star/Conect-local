@@ -57,6 +57,12 @@ export const CASA_SIZE: Record<string, number> = {
   // quartos temáticos do Lumbi+
   'cama-concha': 44, escotilha: 15, coral: 14, algas: 10, 'bau-tesouro': 18, 'agua-viva': 11, 'tapete-estrela': 50, 'poltrona-concha': 27, 'criado-concha': 14, 'criado-lua': 14,
   'cama-nuvem': 44, 'abajur-lua': 12, 'mobile-estrelas': 22, telescopio: 15, 'pufe-estrela': 15, 'tapete-nuvem': 52, 'janela-lua': 22,
+  // quartos temáticos para todos
+  'balcao-cafe': 46, 'lousa-cafe': 20, 'vitrine-doces': 30, 'mesa-bistro': 19, 'cadeira-bistro': 13,
+  'cama-tronco': 46, 'lareira-pedra': 36, 'cadeira-balanco': 26, lanterna: 9, lenha: 17, 'tapete-trancado': 56, 'prateleira-potes': 26,
+  cavalete: 22, 'carrinho-tintas': 19, 'mesa-desenho': 34, 'varal-desenhos': 44, 'tapete-tinta': 50,
+  biombo: 30, 'almofada-zen': 18, 'fonte-pedras': 22, bonsai: 21, 'lanterna-papel': 12, velas: 12, tatame: 60,
+  rede: 52, prancha: 12, 'cadeira-praia': 26, palmeira: 25, boia: 15, 'tapete-palha': 48, 'quadro-praia': 19,
   'cama-flor': 44, cogumelo: 14, toco: 16, 'arco-flores': 26, 'pote-vagalumes': 9, 'tapete-flor': 50, 'poltrona-flor': 27,
 };
 

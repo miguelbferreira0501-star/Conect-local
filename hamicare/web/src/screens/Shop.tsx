@@ -372,7 +372,7 @@ function AisleBody({ kinds, looks, onTry, onPlus }: { kinds: ItemKind[]; looks?:
 }
 
 /** Quartos prontos da coleção nova: parede, piso e móveis já arrumados (compra tudo com desconto e monta na casa). */
-const ROOM_SETS = STYLES.filter((st) => st.items.every((it) => /^[nc]-/.test(it.itemId))).sort((a, b) => +!!b.plus - +!!a.plus);
+const ROOM_SETS = STYLES.filter((st) => !st.base && st.items.every((it) => /^[nc]-/.test(it.itemId))).sort((a, b) => +!!b.plus - +!!a.plus);
 function RoomSets({ onPlus }: { onPlus: () => void }) {
   const s = useApp();
   const kids = s.profile.ageGroup === 'ate12';

@@ -10,7 +10,7 @@ import { Sofa } from './sala';
 const GOLD = '#F2C46B';
 
 /** Cama (mesma base da cama de casal): colchão, edredom c1 e travesseiros; a cabeceira vem de fora. */
-function bed(c1: string, c2: string, head: ReactNode, quilt?: ReactNode): ReactNode {
+export function bed(c1: string, c2: string, head: ReactNode, quilt?: ReactNode): ReactNode {
   const ox = 40;
   const oy = 32;
   return (
@@ -33,7 +33,7 @@ function bed(c1: string, c2: string, head: ReactNode, quilt?: ReactNode): ReactN
 }
 
 /** Estrela de cinco pontas centrada em (x, y). */
-const star = (x: number, y: number, r: number, k = 0.45) =>
+export const star = (x: number, y: number, r: number, k = 0.45) =>
   Array.from({ length: 10 }, (_, i) => {
     const a = -Math.PI / 2 + (i * Math.PI) / 5;
     const rr = i % 2 ? r * k : r;

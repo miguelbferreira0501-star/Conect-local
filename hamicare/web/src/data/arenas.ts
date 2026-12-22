@@ -16,7 +16,7 @@ export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; item
     floor: 'f-pervinca',
     items: [
       { itemId: 'n-tapete-ret-rosa', x: 50, y: 93 },
-      { itemId: 'c-porta-azul', x: 7, y: 61 },
+      { itemId: 'c-porta-azul', x: 16, y: 61 },
       { itemId: 'c-galeria-vermelha', x: 58, y: 41 },
       { itemId: 'n-planta-alta-terracota', x: 19, y: 66 },
       { itemId: 'n-criado-rosa', x: 33.5, y: 65 },

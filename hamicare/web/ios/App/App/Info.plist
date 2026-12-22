@@ -64,8 +64,6 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>No passeio com o Lumbi, a localização conta quantos metros você andou. Só funciona durante o passeio e fica no seu celular.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>O Lumbi usa a câmera quando você tira uma foto e no contador de movimentos. A imagem fica no seu celular.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
