@@ -3,7 +3,11 @@
 // Continua o verde da tela de carregamento do celular, para a passagem não dar "pulo". Uma vez por abertura;
 // tocar pula. Com "reduzir movimento" do aparelho, só aparece e some.
 import { useEffect, useState } from 'react';
-import icon from '../assets/brand/lumbi-icon.webp';
+import iconNormal from '../assets/brand/lumbi-icon.webp';
+import iconNatal from '../assets/brand/lumbi-icon-natal.webp';
+
+// Em dezembro a abertura usa a logo de Natal; a partir de 1º de janeiro volta sozinha para a normal.
+const icon = new Date().getMonth() === 11 ? iconNatal : iconNormal;
 import { prefersReducedMotion } from '../lib/util';
 
 let shown = false;
