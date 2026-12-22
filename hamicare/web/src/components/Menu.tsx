@@ -17,6 +17,7 @@ import { getSocial } from '../lib/social';
 import { dayOf, isPremium, todayKey, todayTasks, useApp } from '../lib/store';
 import { streakOf } from '../logic/streak';
 import { copyText, dayDiff } from '../lib/util';
+import { play } from '../lib/sound';
 
 type Ico = LucideIcon;
 
@@ -24,6 +25,11 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
   const s = useApp();
   const [code, setCode] = useState<string | null>(null);
   const [gallery, setGallery] = useState(false);
+  const [hop, setHop] = useState(0);
+  // som de abrir quando o Cantinho aparece
+  useEffect(() => {
+    if (open) play('abrir');
+  }, [open]);
   useEffect(() => {
     if (!open || code) return;
     let live = true;
@@ -44,10 +50,10 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
   const streak = streakOf(s.days, today, s.createdAt).count;
   const days = Math.max(1, dayDiff(s.createdAt.slice(0, 10), today) + 1);
   const pet = s.pet.name;
-  const care: { icon: Ico; title: string; sub: string; ok: boolean; on: () => void; badge?: number }[] = [
-    { icon: Target, title: 'Missões de hoje', sub: list.length ? `${done} de ${list.length} feitas` : 'Nenhuma para hoje', ok: !!list.length && done >= list.length, on: () => go('missoes') },
-    { icon: Mail, title: 'Cartinhas', sub: mail ? `${mail} ${mail === 1 ? 'nova' : 'novas'} esperando você` : 'Tudo lido', ok: !mail, on: () => go('correio'), badge: mail },
-    { icon: PawPrint, title: `Brincar com o ${pet}`, sub: 'Carinho, petisco e brincadeiras', ok: false, on: () => go('interacoes') },
+  const care: { icon: Ico; title: string; sub: string; ok: boolean; on: () => void; badge?: number; snd: string }[] = [
+    { icon: Target, title: 'Missões de hoje', sub: list.length ? `${done} de ${list.length} feitas` : 'Nenhuma para hoje', ok: !!list.length && done >= list.length, on: () => go('missoes'), snd: 'aba' },
+    { icon: Mail, title: 'Cartinhas', sub: mail ? `${mail} ${mail === 1 ? 'nova' : 'novas'} esperando você` : 'Tudo lido', ok: !mail, on: () => go('correio'), badge: mail, snd: 'abrir' },
+    { icon: PawPrint, title: `Brincar com o ${pet}`, sub: 'Carinho, petisco e brincadeiras', ok: false, on: () => go('interacoes'), snd: 'feliz' },
   ];
   const more: { icon: Ico; label: string; on: () => void }[] = [
     { icon: Orbit, label: 'Planetas', on: () => go('planetas') },
@@ -71,23 +77,25 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
           <b>Oi, {s.profile.name || 'você'}!</b>
           <small>Como o {pet} está hoje?</small>
         </span>
-        <button className="mn-round" onClick={onClose} aria-label="Fechar">
+        <button className="mn-round" onClick={onClose} aria-label="Fechar" data-sound="fechar">
           <X size={20} strokeWidth={2.6} />
         </button>
       </header>
 
       <section className="mn-hero">
-        <span className="mn-photo" aria-hidden="true">
-          <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={104} idle={false} label="" />
-        </span>
+        <button className="mn-photo" onClick={() => setHop((n) => n + 1)} data-sound="latido" aria-label={`Fazer carinho no ${pet}`}>
+          <span key={hop} className={hop ? 'mn-hop' : ''}>
+            <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={96} idle={false} label="" />
+          </span>
+        </button>
         <div className="mn-hero-text">
-          <button className="mn-name" onClick={() => go('hami')} aria-label={`Perfil do ${pet}`}>
+          <button className="mn-name" onClick={() => go('hami')} aria-label={`Perfil do ${pet}`} data-sound="abrir">
             {pet} <Pencil size={15} strokeWidth={2.6} />
           </button>
           <span>juntinhos há {days} {days === 1 ? 'dia' : 'dias'}</span>
         </div>
         {code ? (
-          <button className="mn-pill" onClick={async () => toast((await copyText(code)) ? 'Código copiado!' : code)} aria-label={`Copiar código ${code}`}>
+          <button className="mn-pill" onClick={async () => toast((await copyText(code)) ? 'Código copiado!' : code)} aria-label={`Copiar código ${code}`} data-sound="brilho">
             {code} <Copy size={14} strokeWidth={2.6} />
           </button>
         ) : (
@@ -105,7 +113,7 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
       </div>
       <div className="mn-care">
         {care.map((c) => (
-          <button key={c.title} className="mn-row" onClick={c.on}>
+          <button key={c.title} className="mn-row" onClick={c.on} data-sound={c.snd}>
             <span className="mn-row-main">
               <span className="mn-ico" aria-hidden="true">
                 <c.icon size={22} strokeWidth={2.2} />
@@ -127,14 +135,14 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
         <h3>Bem-estar de vocês</h3>
       </div>
       <div className="mn-stats">
-        <button className="mn-stat" onClick={() => go('evolucao')}>
+        <button className="mn-stat" onClick={() => go('evolucao')} data-sound="ofensiva">
           <Flame size={26} strokeWidth={2.4} />
           <b>
             {streak} {streak === 1 ? 'dia' : 'dias'}
           </b>
           <small>Dias seguidos</small>
         </button>
-        <button className="mn-stat" onClick={() => go('carteira')}>
+        <button className="mn-stat" onClick={() => go('carteira')} data-sound="compra">
           <Coins size={26} strokeWidth={2.4} />
           <b>{s.coins.toLocaleString('pt-BR')}</b>
           <small>Lumis na carteira</small>
@@ -142,7 +150,7 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
       </div>
 
       {(showPlusOffers(s) || isPremium(s)) && (
-        <button className="mn-plus" onClick={() => go('plus')}>
+        <button className="mn-plus" onClick={() => go('plus')} data-sound="magia">
           <Crown size={22} strokeWidth={2.4} />
           <span className="min-w-0 flex-1 text-left">
             <b>Lumbi Plus</b>
@@ -157,7 +165,7 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
       </div>
       <div className="mn-more">
         {more.map((m) => (
-          <button key={m.label} className="mn-tile" onClick={m.on}>
+          <button key={m.label} className="mn-tile" onClick={m.on} data-sound="abrir">
             <m.icon size={22} strokeWidth={2.3} />
             <b>{m.label}</b>
           </button>
