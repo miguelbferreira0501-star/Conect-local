@@ -109,3 +109,13 @@
 .rs-card.is-plus { position: relative; box-shadow: 0 0 0 3px #ffd56a, 0 5px 0 3px #e6b23f; }
 .rs-plus { position: absolute; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px; background: #ffd34d; color: #5a3d0a; font-size: 12.5px; font-weight: 900; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12); }
 .rs-btn.is-plus { background: linear-gradient(180deg, #ffd96b, #f6b93b); color: #4a3008; box-shadow: 0 3px 0 #c98d1c; }
+
+/* Missões do Início mais compactas (cabem mais na tela) */
+.hc-tasks { gap: 8px; }
+.hc-tasks .task { padding: 8px 10px 8px 8px; border-radius: 20px; box-shadow: 0 3px 0 rgba(47, 39, 64, 0.1); }
+.hc-tasks .task-emoji { width: 40px; height: 40px; border-radius: 14px 17px 14px 17px; }
+.hc-tasks .task-emoji > * { width: 28px !important; height: 28px !important; }
+.hc-tasks .task-title { font-size: 15px; }
+.hc-tasks .check3d { width: 38px; height: 38px; border-radius: 12px; box-shadow: 0 3px 0 #efc6d6; }
+.hc-tasks .check3d svg { width: 20px; height: 20px; }
+.hc-tasks .task-grip { transform: scale(0.85); }

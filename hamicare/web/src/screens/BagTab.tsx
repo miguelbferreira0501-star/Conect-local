@@ -1,27 +1,26 @@
 // Bolsa: tudo o que a pessoa já tem, no jeito de "provador" dos apps de pet. Em cima, o quarto do Lumbi com ele
 // dentro (mostrando o resultado na hora); logo abaixo, o nome dele (ou "Esconder casa" nas roupas), Foto e
 // Favoritos; depois a barra de categorias com ícones e a grade com ✓ no que está em uso. Tocar num item abre a
-// folha de baixo para vestir/tirar ou colocar/guardar (e favoritar). Embaixo, Roupas / Casa / Coleção.
+// folha de baixo para vestir/tirar ou colocar/guardar (e favoritar). Embaixo, Roupas / Casa.
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Home, Blocks, BrickWall, Camera, Check, Crown, Eye, EyeOff, Gem, Glasses, Grid2x2, Heart, Lamp, LayoutGrid, Library, Palette, PawPrint, Shirt, Sofa, Sparkles, ToyBrick, X } from 'lucide-react';
+import { Home, Blocks, BrickWall, Camera, Check, Crown, Eye, EyeOff, Gem, Glasses, Grid2x2, Heart, Lamp, LayoutGrid, Palette, PawPrint, Shirt, Sofa, Sparkles, ToyBrick, X } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { Room } from '../components/Room';
 import { PanRoom } from '../components/PanRoom';
 import { ItemIcon } from '../components/ItemIcon';
 import { PlaceFurniture } from '../components/PlaceFurniture';
 import { FLOOR_CSS, WALLPAPER_CSS } from '../components/Furniture';
-import { Seg, toast } from '../components/ui';
+import { toast } from '../components/ui';
 import { HOUSE_KINDS, ITEMS, KIND_LABEL, WEARABLE_KINDS, type Item, type ItemKind } from '../data/items';
 import { FURS, type Fur } from '../data/fur';
 import { periodOf } from '../data/lines';
 import { applySet, clearSet, currentSet, houseSets, isPremium, owned, placeForEdit, setFloor, setWallpaper, storeItem, takePhoto, toggleFavorite, unwear, updatePet, useApp, wear } from '../lib/store';
 import { rarityOf } from '../shared/game/catalog';
 import { play } from '../lib/sound';
-import { AlbumView, InventoryView, WorkshopView } from './Collection';
 import type { State, WearSlot } from '../types';
 import { ILUSTRA } from '../lib/ilustra';
 
-type Part = 'roupas' | 'casa' | 'colecao';
+type Part = 'roupas' | 'casa';
 type WearCat = 'tudo' | 'fav' | WearSlot | 'pelagem';
 type HouseCat = 'tudo' | 'fav' | 'conjuntos' | 'movel' | 'decor' | 'brinquedo' | 'parede' | 'piso';
 
@@ -405,41 +404,16 @@ function SetsView() {
 }
 
 export function BagTab({ onStore, onDecorate }: { onStore: () => void; onDecorate: () => void }) {
-  const s = useApp();
   const [part, setPart] = useState<Part>('roupas');
-  const [col, setCol] = useState<'itens' | 'album' | 'oficina'>('itens');
-  const fresh = Object.values(s.itemMeta ?? {}).filter((m) => !m.seen).length;
   return (
     <div className="bag2">
-      {part === 'colecao' ? (
-        <div className="grid gap-4">
-          <header className="bag-head">
-            <h1>Coleção</h1>
-          </header>
-          <Seg
-            value={col}
-            onChange={setCol}
-            label="Coleção"
-            options={[
-              { id: 'itens', label: 'Itens' },
-              { id: 'album', label: 'Álbum' },
-              { id: 'oficina', label: 'Oficina' },
-            ]}
-          />
-          {col === 'itens' && <InventoryView />}
-          {col === 'album' && <AlbumView onWorkshop={() => setCol('oficina')} />}
-          {col === 'oficina' && <WorkshopView />}
-        </div>
-      ) : (
-        <Closet key={part} part={part} onStore={onStore} onDecorate={onDecorate} />
-      )}
-      {/* Roupas / Casa / Coleção, embaixo (como o provador dos apps de pet) */}
+      <Closet key={part} part={part} onStore={onStore} onDecorate={onDecorate} />
+      {/* Roupas / Casa, embaixo (como o provador dos apps de pet) */}
       <nav className="bag2-switch" aria-label="Partes da bolsa">
         {(
           [
             ['roupas', 'Roupas', <Shirt key="r" />],
             ['casa', 'Casa', <Sofa key="c" />],
-            ['colecao', fresh ? `Coleção (${fresh})` : 'Coleção', <Library key="l" />],
           ] as [Part, string, ReactNode][]
         ).map(([id, label, icon]) => (
           <button key={id} className={part === id ? 'is-on' : ''} aria-pressed={part === id} onClick={() => (setPart(id), play('toque'))}>

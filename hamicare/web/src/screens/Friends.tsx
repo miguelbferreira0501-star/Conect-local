@@ -181,8 +181,7 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid gap-4">
-      <LumbiTop />
-      <PlayCard />
+      <LumbiTop play={<PlayCard />} />
       {children}
     </div>
   );

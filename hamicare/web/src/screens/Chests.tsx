@@ -187,6 +187,19 @@ const ERRORS: Record<OpenError, string> = {
 
 type Phase = 'shake' | 'open' | 'item' | 'erro';
 
+/** Faíscas e estrelinhas que saem do baú quando a tampa abre (cada uma num ângulo e distância). */
+function Sparks({ n }: { n: number }) {
+  return (
+    <div className="chest-sparks" aria-hidden="true">
+      {Array.from({ length: n }, (_, i) => {
+        const a = -170 + (160 / (n - 1)) * i + ((i * 37) % 11) - 5;
+        const d = 110 + ((i * 53) % 90);
+        return <i key={i} className={i % 3 === 0 ? 'is-star' : i % 3 === 1 ? 'is-dot' : 'is-gold'} style={{ ['--a' as string]: `${a}deg`, ['--d' as string]: `${d}px`, ['--t' as string]: `${(i % 5) * 40}ms` }} />;
+      })}
+    </div>
+  );
+}
+
 /** Abertura do baú: ele treme, a tampa abre com a luz da raridade e o item aparece. */
 export function ChestOpening({ chest, free, onClose }: { chest: ChestId; free: boolean; onClose: () => void }) {
   const s = useApp();
@@ -197,7 +210,7 @@ export function ChestOpening({ chest, free, onClose }: { chest: ChestId; free: b
 
   useEffect(() => {
     let live = true;
-    const wait = new Promise((r) => setTimeout(r, reduce ? 0 : 1200));
+    const wait = new Promise((r) => setTimeout(r, reduce ? 0 : 1700));
     Promise.all([openChestNow(chest, free), wait]).then(([r]) => {
       if (!live) return;
       if (typeof r === 'string') {
@@ -228,7 +241,7 @@ export function ChestOpening({ chest, free, onClose }: { chest: ChestId; free: b
   useEffect(() => {
     if (phase !== 'open' || !result) return;
     const big = result.rarity === 'epico' || result.rarity === 'lendario';
-    const t = setTimeout(() => setPhase('item'), reduce ? 0 : big ? 1700 : 1000);
+    const t = setTimeout(() => setPhase('item'), reduce ? 0 : big ? 2400 : 1700);
     return () => clearTimeout(t);
   }, [phase, result, reduce]);
 
@@ -247,8 +260,12 @@ export function ChestOpening({ chest, free, onClose }: { chest: ChestId; free: b
       <div className="relative grid w-full max-w-[380px] justify-items-center gap-4 text-center">
         {phase !== 'item' && (
           <div className="chest-stage">
-            <Chest kind={chest} size={170} open={phase === 'open'} />
+            <span className="chest-floor" aria-hidden="true" />
+            {phase === 'open' && <div className="chest-beam" aria-hidden="true" />}
+            <Chest kind={chest} size={190} open={phase === 'open'} />
+            {phase === 'shake' && <span className="chest-leak" aria-hidden="true" />}
             {phase === 'open' && <div className="chest-burst" aria-hidden="true" />}
+            {phase === 'open' && <Sparks n={big ? 24 : 16} />}
           </div>
         )}
         {phase === 'shake' && <p className="font-display text-[22px] font-bold text-white">Abrindo…</p>}
@@ -256,7 +273,10 @@ export function ChestOpening({ chest, free, onClose }: { chest: ChestId; free: b
         {phase === 'item' && result && item && (
           <div className="chest-prize">
             <div className="chest-prize-icon">
-              <ItemIcon item={item} size={86} fur={s.pet.fur} />
+              <span className="chest-halo" aria-hidden="true" />
+              <span className="chest-prize-fit">
+                <ItemIcon item={item} size={86} fur={s.pet.fur} />
+              </span>
             </div>
             <RarityChip r={result.rarity} />
             <h2 className="font-display text-[26px] font-bold leading-tight text-[#2b2240]">{item.name}</h2>
@@ -265,7 +285,7 @@ export function ChestOpening({ chest, free, onClose }: { chest: ChestId; free: b
                 Você já tinha este. Virou <b>+{result.fragments} fragmentos</b> <Glyph e="🧩" size={16} /> para a Oficina.
               </p>
             ) : (
-              <p className="text-[15px] font-semibold text-[#4b4560]">Novo na sua coleção! Está no Armário, em Itens.</p>
+              <p className="text-[15px] font-semibold text-[#4b4560]">Novo! Já está guardado na sua Bolsa.</p>
             )}
             <button className="btn btn-primary mt-1 w-full" onClick={onClose}>
               Que lindo!

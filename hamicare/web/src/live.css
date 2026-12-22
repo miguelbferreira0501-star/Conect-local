@@ -5203,3 +5203,67 @@
 .lt-bond p { flex: 1; font-size: 13.5px; font-weight: 700; line-height: 1.3; color: #4a4060; }
 .lt-bond-bar { display: flex; gap: 3px; flex-shrink: 0; }
 .lt-bond-bar i { width: 9px; height: 22px; border-radius: 4px; background: #ECE6F5; }
+
+/* Topo da aba do Lumbi: Brincar em cima, com o sininho do correio ao lado */
+.lt-top { display: flex; align-items: center; gap: 10px; }
+.lt-top > .pc5 { flex: 1; min-width: 0; }
+.lt-top > .lt-bell { flex: none; }
+div.lt-mood { cursor: default; }
+div.lt-mood:active { transform: none; }
+
+/* Abertura do baú, mais viva: cai na tela, treme cada vez mais forte com luz vazando, a tampa abre com
+   um feixe de luz e faíscas, e o prêmio sobe girando. */
+.chest-open .chest-stage { animation: chest-drop 560ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.chest-open.is-shake .chest-stage { animation: chest-drop 560ms cubic-bezier(0.34, 1.4, 0.64, 1) both, chest-rumble 1.2s 0.5s ease-in infinite; }
+@keyframes chest-drop {
+  0% { translate: 0 -60vh; scale: 0.9 1.1; }
+  70% { translate: 0 0; scale: 1.12 0.86; }
+  85% { scale: 0.96 1.05; }
+  100% { translate: 0 0; scale: 1 1; }
+}
+@keyframes chest-rumble {
+  0%, 100% { rotate: 0deg; translate: 0 0; }
+  10% { rotate: -2deg; } 20% { rotate: 2deg; }
+  30% { rotate: -3deg; translate: -2px 0; } 40% { rotate: 3deg; translate: 2px -2px; }
+  50% { rotate: -5deg; translate: -3px 0; } 60% { rotate: 5deg; translate: 3px -4px; }
+  70% { rotate: -7deg; translate: -4px 0; } 80% { rotate: 7deg; translate: 4px -6px; scale: 1.04 0.96; }
+  90% { rotate: -4deg; translate: 0 -8px; scale: 0.97 1.04; }
+}
+.chest-floor { position: absolute; left: 50%; bottom: 4px; width: 210px; height: 34px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--rc) 55%, transparent), transparent); opacity: 0.7; }
+.chest-leak { position: absolute; left: 50%; top: 45%; width: 130px; height: 10px; translate: -50% 0; border-radius: 99px; background: radial-gradient(closest-side, #fff, #ffe27a 50%, transparent); filter: blur(2px); animation: chest-leak 0.6s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes chest-leak { from { opacity: 0.2; scale: 0.6 0.6; } to { opacity: 1; scale: 1.1 1.4; } }
+.chest-open .chest-art .chest-lid { transition: transform 560ms cubic-bezier(0.34, 1.56, 0.64, 1); transform-origin: 9px 30px !important; }
+.chest-open .chest-art.is-open .chest-lid { transform: translate(-2px, -12px) rotate(-34deg); }
+.chest-open.is-open .chest-art { animation: chest-pop 520ms var(--ease-out); }
+@keyframes chest-pop { 0% { scale: 1.1 0.82; } 45% { scale: 0.94 1.1; } 100% { scale: 1 1; } }
+.chest-beam { position: absolute; left: 50%; bottom: 46%; width: 150px; height: 60vh; translate: -50% 0; transform-origin: 50% 100%; background: linear-gradient(0deg, color-mix(in srgb, var(--rc) 70%, #fff) 0%, color-mix(in srgb, var(--rc) 30%, transparent) 45%, transparent 100%); clip-path: polygon(30% 100%, 70% 100%, 100% 0, 0 0); opacity: 0.75; animation: chest-beam 700ms var(--ease-out) both; pointer-events: none; }
+@keyframes chest-beam { from { scale: 0.2 0; opacity: 0; } to { scale: 1 1; opacity: 0.75; } }
+.chest-sparks { position: absolute; left: 50%; top: 44%; width: 0; height: 0; pointer-events: none; }
+.chest-sparks i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; opacity: 0; animation: chest-spark 1100ms var(--t) cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+.chest-sparks i.is-star { background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); width: 16px; height: 16px; }
+.chest-sparks i.is-dot { border-radius: 50%; background: var(--rc); box-shadow: 0 0 10px var(--rc); }
+.chest-sparks i.is-gold { border-radius: 3px; background: #ffd25a; rotate: 45deg; width: 10px; height: 10px; }
+@keyframes chest-spark {
+  0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(0.4); }
+  60% { opacity: 1; transform: rotate(var(--a)) translateX(var(--d)) scale(1.1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--d) * 1.15)) translateY(40px) scale(0.6); }
+}
+.chest-prize-icon { position: relative; animation: chest-rise 760ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.chest-prize-icon > :not(.chest-halo) { position: relative; }
+@keyframes chest-rise { 0% { translate: 0 120px; scale: 0.3; rotate: -25deg; opacity: 0; } 60% { opacity: 1; rotate: 8deg; } 100% { translate: 0 0; scale: 1; rotate: 0deg; } }
+.chest-halo { position: absolute; inset: -18px; border-radius: 50%; background: repeating-conic-gradient(color-mix(in srgb, var(--rc) 45%, transparent) 0 12deg, transparent 12deg 30deg); mask: radial-gradient(closest-side, #000 55%, transparent); animation: rays 12s linear infinite; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .chest-open .chest-stage, .chest-leak, .chest-beam, .chest-sparks i, .chest-halo, .chest-open.is-open .chest-art { animation: none !important; }
+  .chest-sparks { display: none; }
+}
+.chest-open .chest-art .chest-glow { display: none; }
+.chest-open .chest-stage .chest-art { position: relative; z-index: 2; }
+.chest-open .chest-burst { z-index: 1; inset: -10px; background: radial-gradient(circle, color-mix(in srgb, var(--rc) 70%, #fff) 0%, color-mix(in srgb, var(--rc) 45%, transparent) 40%, transparent 68%); }
+.chest-open.is-big .chest-burst { inset: -70px; }
+.chest-open .chest-beam { z-index: 1; opacity: 0.55; }
+.chest-open .chest-sparks { z-index: 3; }
+.chest-prize-fit { position: relative; display: grid; place-items: center; width: 108px; height: 108px; overflow: hidden; }
+.chest-prize-fit > * { max-width: 108px; max-height: 108px; }
+.chest-prize-fit .icon-still { display: grid; place-items: center; width: 108px; height: 108px; }
+.chest-prize-fit .icon-still > .piece-art, .chest-prize-fit .icon-still > .still-pet { width: 100% !important; height: 100% !important; margin: 0; }
+.chest-prize-fit svg { max-height: 108px; }

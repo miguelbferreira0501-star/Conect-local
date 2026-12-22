@@ -1,4 +1,5 @@
 // Topo da aba do Lumbi (perfil): saudação e o cartão do Lumbi com nome, nível e humor, com as cores do Lumbi.
+import type { ReactNode } from 'react';
 import { Bell, Pencil } from 'lucide-react';
 import { Hamster } from '../../components/Hamster';
 import { Alive } from '../../components/LivePet';
@@ -20,7 +21,7 @@ const BONE = (
 );
 
 /** Saudação (com o sininho do correio) e o cartão do Lumbi com nome, nível e humor. */
-export function LumbiTop({ level }: { level?: number }) {
+export function LumbiTop({ level, play }: { level?: number; play?: ReactNode }) {
   const s = useApp();
   const mail = unreadMail(s);
   const lvl = level ?? levelOf(s.xp);
@@ -28,19 +29,13 @@ export function LumbiTop({ level }: { level?: number }) {
   const bond = bondOf(s, today, (n) => addDays(today, -n), (k) => todayTasks(s, k));
   return (
     <>
-      <header className="lt-hello">
-        <span className="lt-avatar" aria-hidden="true">
-          <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={{ ...s.pet.outfit, roupa: null, acessorio: null, efeito: null }} size={66} idle={false} label="" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <b>Oi, {s.profile.name || 'você'}!</b>
-          <small>Como o {s.pet.name} está hoje?</small>
-        </span>
+      <div className="lt-top">
+        {play}
         <button className="lt-bell" onClick={() => openUi('correio')} aria-label={mail ? `Correio: ${mail} cartas novas` : 'Correio'}>
           <Bell size={20} strokeWidth={2.4} />
           {mail > 0 && <i>{mail}</i>}
         </button>
-      </header>
+      </div>
 
       <section className="lt-hero" aria-label={`${s.pet.name}, nível ${lvl}`}>
         <button className="lt-photo" onClick={() => openUi('hami')} aria-label={`Ver o perfil do ${s.pet.name}`}>
@@ -57,13 +52,13 @@ export function LumbiTop({ level }: { level?: number }) {
           </p>
           <p className="lt-breed">Cachorrinho · nível {lvl}</p>
         </div>
-        <button className={`lt-mood is-${bond.level}`} onClick={() => openUi('interacoes')} aria-label={`Humor do ${s.pet.name}: ${bond.label}`}>
+        <div className={`lt-mood is-${bond.level}`} role="status" aria-label={`Humor do ${s.pet.name}: ${bond.label}`}>
           <span className="lt-mood-txt">
             <small>Humor do {s.pet.name}</small>
             <b>{bond.label}</b>
           </span>
           <span className="lt-mood-ico">{BONE}</span>
-        </button>
+        </div>
       </section>
 
       <div className={`lt-bond is-${bond.level}`} role="status">

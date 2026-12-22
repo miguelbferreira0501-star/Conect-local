@@ -4,6 +4,7 @@ import { PlusCard } from '../components/PlusCard';
 import { useEffect, useRef, useState } from 'react';
 import { Copy, Lock, Maximize2, Minimize2, Pause, Phone, Play, RefreshCw, RotateCcw, Shuffle, Smartphone, Square, Trash2, X } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
+import { DogPose } from '../components/DogPose';
 import { LineChart, toast } from '../components/ui';
 import { AFFIRMATIONS, EMOTIONS, MOODS, REFLECTIONS } from '../data/lines';
 import { BODY_SCAN, BREATHS, MEDITATION_CUES, SLEEP_ROUTINE } from '../data/wellbeing';
@@ -965,7 +966,7 @@ function Focus({ onClose }: { onClose: () => void }) {
         <div className="min-w-0">
           <h2 className="fx-title">Foco</h2>
           <p className="fx-sub">
-            {phase === 'pronto' ? 'Escolha o ritmo e deixe o celular de lado.' : phase === 'foco' ? (timer.paused ? 'Pausado. Volte quando quiser.' : 'O Lumbi medita enquanto você foca.') : phase === 'pausa' ? 'Pausa: levante, beba água, respire.' : 'Bloco concluído.'}
+            {phase === 'pronto' ? 'Escolha o ritmo e deixe o celular de lado.' : phase === 'foco' ? (timer.paused ? 'Pausado. Volte quando quiser.' : `O ${getState().pet.name} faz um piquenique enquanto você foca.`) : phase === 'pausa' ? 'Pausa: levante, beba água, respire.' : 'Bloco concluído.'}
           </p>
         </div>
         <div className="fx-actions">
@@ -1050,7 +1051,7 @@ function Focus({ onClose }: { onClose: () => void }) {
 }
 
 /** Céu azul, sol, nuvens passando e um gramado em camadas; o Lumbi sentado na grama, de olhos fechados. */
-function FocusScene({ meditating, paused, wide }: { meditating: boolean; paused: boolean; wide?: boolean }) {
+function FocusScene({ paused, wide }: { meditating?: boolean; paused: boolean; wide?: boolean }) {
   const s = useApp();
   return (
     <div className={`fx-scene ${paused ? 'is-paused' : ''}`} aria-hidden="true">
@@ -1116,16 +1117,74 @@ function FocusScene({ meditating, paused, wide }: { meditating: boolean; paused:
             <circle r="1.9" fill="#F5B83A" />
           </g>
         ))}
+        {/* árvore grande à esquerda: a sombra dela cai em cima do piquenique */}
+        <ellipse cx="150" cy="668" rx="150" ry="22" fill="#2F7F45" opacity="0.28" />
+        <path d="M58 664 Q66 600 62 520 Q60 470 70 440 L96 440 Q92 500 96 560 Q100 620 112 664 Z" fill="#9C6A44" />
+        <path d="M84 450 Q90 520 96 600 Q100 640 112 664 H100 Q88 620 84 560 Q80 500 82 450 Z" fill="#7E5233" />
+        <path d="M74 520 Q50 500 30 470 M90 490 Q120 470 140 446" stroke="#9C6A44" strokeWidth="9" fill="none" strokeLinecap="round" />
+        <g className="fx-tree">
+          {[
+            [30, 440, 58, '#4E9E5C'],
+            [140, 430, 62, '#4E9E5C'],
+            [84, 372, 74, '#5AAE66'],
+            [20, 380, 48, '#5AAE66'],
+            [160, 370, 52, '#5AAE66'],
+            [92, 440, 56, '#6CC077'],
+            [44, 330, 46, '#6CC077'],
+            [130, 318, 48, '#6CC077'],
+          ].map(([x, y, r, c], i) => (
+            <circle key={i} cx={x as number} cy={y as number} r={r as number} fill={c as string} />
+          ))}
+          {[[60, 350], [110, 400], [150, 342], [30, 410], [90, 300]].map(([x, y], i) => (
+            <circle key={`h${i}`} cx={x} cy={y} r="14" fill="#8ED68E" opacity="0.55" />
+          ))}
+          {[[118, 452], [40, 470], [160, 400]].map(([x, y], i) => (
+            <g key={`f${i}`}>
+              <circle cx={x} cy={y} r="6" fill="#F26D6D" />
+              <path d={`M${x} ${y - 6} q2 -4 5 -4`} stroke="#3E7A3E" strokeWidth="1.6" fill="none" />
+            </g>
+          ))}
+        </g>
       </svg>
+      {/* folhinhas caindo devagar e borboletas */}
+      <span className="fx-leaves">
+        {[0, 1, 2, 3].map((i) => (
+          <i key={i} style={{ left: `${[8, 22, 36, 14][i]}%`, animationDelay: `${i * -3.2}s` }} />
+        ))}
+      </span>
+      <span className="fx-fly fx-fly-a" />
+      <span className="fx-fly fx-fly-b" />
       <div className="fx-pet">
-        <svg className="fx-cushion is-back" viewBox="0 0 160 70">
-          <ellipse cx="80" cy="66" rx="78" ry="6" fill="rgba(30,80,40,0.28)" />
-          <ellipse cx="80" cy="24" rx="74" ry="20" fill="#8E83E8" />
-          <ellipse cx="80" cy="22" rx="60" ry="13" fill="#9D93EE" />
+        <svg className="fx-picnic" viewBox="0 0 300 120">
+          <defs>
+            <pattern id="fxCheck" width="36" height="20" patternUnits="userSpaceOnUse">
+              <rect width="36" height="20" fill="#FFFFFF" />
+              <rect width="18" height="10" fill="#F28B8B" />
+              <rect x="18" y="10" width="18" height="10" fill="#F28B8B" />
+              <rect x="18" width="18" height="10" fill="#F9C2C2" />
+              <rect y="10" width="18" height="10" fill="#F9C2C2" />
+            </pattern>
+          </defs>
+          <ellipse cx="150" cy="108" rx="148" ry="11" fill="rgba(30,80,40,0.25)" />
+          <path d="M44 34 H256 L296 100 H4 Z" fill="url(#fxCheck)" />
+          <path d="M4 100 H296 L292 108 H8 Z" fill="#D96A6A" />
+          {/* xícara de chá com fumacinha */}
+          <ellipse cx="52" cy="86" rx="20" ry="5" fill="#FFFFFF" />
+          <path d="M38 64 H66 L63 82 Q52 88 41 82 Z" fill="#FFFFFF" />
+          <path d="M66 68 q9 0 9 6 t-9 6" stroke="#FFFFFF" strokeWidth="3.4" fill="none" />
+          <ellipse cx="52" cy="64" rx="14" ry="3.4" fill="#C98545" />
+          <path className="fx-steam" d="M46 58 q-4 -6 0 -12 t0 -12 M56 58 q4 -6 0 -12 t0 -12" stroke="#FFFFFF" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+          {/* cesta de piquenique */}
+          <path d="M222 54 Q248 18 274 54" stroke="#B98257" strokeWidth="5" fill="none" />
+          <path d="M210 54 H286 L278 92 H218 Z" fill="#D8A86A" />
+          <path d="M214 66 H282 M216 78 H280" stroke="#B98257" strokeWidth="2.4" strokeDasharray="7 4" />
+          <path d="M208 52 H288 V60 H208 Z" fill="#C9935A" />
+          <path d="M214 52 Q232 40 248 52 Z" fill="#F28B8B" />
+          <circle cx="262" cy="47" r="8" fill="#F26D6D" />
+          <path d="M262 39 q3 -5 7 -4" stroke="#3E7A3E" strokeWidth="2" fill="none" />
         </svg>
         <div className="fx-pet-body">
-          <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood={meditating ? 'calmo' : 'feliz'} pose={meditating ? 'meditar' : undefined} size={190} idle={!meditating} label="" />
-          {meditating && <ZenSparks />}
+          <DogPose kind="senta" fur={s.pet.fur} outfit={s.pet.outfit} width={168} label="" />
         </div>
       </div>
     </div>
