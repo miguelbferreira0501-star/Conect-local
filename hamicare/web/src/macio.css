@@ -127,58 +127,31 @@
 .hc-tasks .task .min-w-0 > .mt-0\.5 { margin-top: 1px; flex-wrap: nowrap; overflow: hidden; }
 .hc-tasks .check3d { width: 40px; height: 40px; }
 
-/* ================= Abertura do app: um respiro com o Lumbi ================= */
-/* linha do tempo: 0-0,25s parado (igual à tela do celular) · 0,25-1,35s a luz cresce · 1,35-2,35s diminui
-   e solta ondinhas · 2,45s portal se abre a partir do ícone (0,86s). Um verde só, do começo ao fim. */
+/* ================= Abertura do app: minimalista ================= */
+/* um verde só (o da tela de carregamento) · 0,2-1,2s o ícone respira · 0,6s o nome aparece ·
+   1,75s um portal se abre a partir do ícone e mostra o app */
 @property --sp-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
-.splash { position: fixed; inset: 0; z-index: 9999; overflow: hidden; pointer-events: auto; --sp-ease: cubic-bezier(0.23, 1, 0.32, 1); --sp-breathe: cubic-bezier(0.45, 0, 0.55, 1); }
+.splash { position: fixed; inset: 0; z-index: 9999; overflow: hidden; --sp-ease: cubic-bezier(0.23, 1, 0.32, 1); }
 .splash.is-out { pointer-events: none; }
 .sp-bg { position: absolute; inset: 0; color: #2f5d2a; background: #c8f299;
   -webkit-mask: radial-gradient(circle at 50% 50%, transparent var(--sp-r), #000 calc(var(--sp-r) + 1px));
   mask: radial-gradient(circle at 50% 50%, transparent var(--sp-r), #000 calc(var(--sp-r) + 1px)); }
-.splash.is-out .sp-bg { animation: sp-portal 860ms cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.splash.is-out .sp-bg { animation: sp-portal 780ms cubic-bezier(0.65, 0, 0.35, 1) forwards; }
 @keyframes sp-portal { to { --sp-r: 130vmax; } }
-@keyframes sp-fade { to { opacity: 1; } }
-/* neve (dezembro) ou luzinhas subindo */
-.sp-sky { position: absolute; inset: 0; opacity: 0; animation: sp-fade 1s ease 200ms forwards; }
-.sp-sky i { position: absolute; top: 0; border-radius: 50%; background: #ffffff; opacity: 0.75; animation: sp-rise linear infinite; }
-@keyframes sp-rise { from { transform: translate(0, 105vh); opacity: 0; } 15% { opacity: 0.7; } 85% { opacity: 0.7; } to { transform: translate(14px, -6vh); opacity: 0; } }
-.splash.is-natal .sp-sky i { opacity: 0.9; box-shadow: 0 0 6px rgba(255, 255, 255, 0.9); animation-name: sp-snow; }
-@keyframes sp-snow { from { transform: translate(0, -6vh); } 50% { transform: translate(16px, 50vh); } to { transform: translate(-6px, 106vh); } }
-/* a luz da respiração atrás do ícone */
-.sp-glow { position: absolute; left: 50%; top: 50%; width: 330px; height: 330px; margin: -165px 0 0 -165px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.45) 38%, rgba(255, 255, 255, 0) 70%);
-  opacity: 0; transform: scale(0.45); animation: sp-breath 2.1s var(--sp-breathe) 250ms forwards; }
-@keyframes sp-breath { 0% { opacity: 0; transform: scale(0.45); } 52% { opacity: 1; transform: scale(1.22); } 100% { opacity: 0.75; transform: scale(0.92); } }
-/* ícone: mesmo tamanho e lugar da tela de carregamento (42% da largura), bem no meio */
-.sp-mark { position: absolute; left: 50%; top: 50%; width: 42vmin; height: 42vmin; max-width: 210px; max-height: 210px; transform: translate(-50%, -50%); }
-.sp-icon { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 22%;
-  box-shadow: 0 14px 30px rgba(31, 63, 40, 0); animation: sp-icon 2.1s var(--sp-breathe) 250ms forwards; }
+/* ícone pequeno, bem no meio (mesmo tamanho e lugar da tela de carregamento: 28% da largura) */
+.sp-mark { position: absolute; left: 50%; top: 50%; width: 28vmin; height: 28vmin; max-width: 140px; max-height: 140px; transform: translate(-50%, -50%); }
+.sp-icon { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 23%; animation: sp-icon 1s cubic-bezier(0.45, 0, 0.55, 1) 200ms both; }
 .sp-icon img { display: block; width: 100%; height: 100%; }
-@keyframes sp-icon {
-  0% { transform: none; box-shadow: 0 14px 30px rgba(31, 63, 40, 0); }
-  52% { transform: translateY(-8px) scale(1.08); box-shadow: 0 26px 44px rgba(31, 63, 40, 0.28); }
-  100% { transform: none; box-shadow: 0 16px 32px rgba(31, 63, 40, 0.22); }
-}
-/* brilho passando pelo ícone (no fim da inspiração) */
-.sp-icon::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.7) 48%, rgba(255, 255, 255, 0.15) 56%, transparent 66%);
-  transform: translateX(-130%); animation: sp-shine 900ms var(--sp-ease) 1150ms forwards; }
-@keyframes sp-shine { to { transform: translateX(130%); } }
-/* ondinhas soltas no "solta" */
-.sp-ripple { position: absolute; inset: 0; border-radius: 24%; border: 3px solid rgba(255, 255, 255, 0.9); opacity: 0; animation: sp-ripple 1.3s var(--sp-ease) 1350ms forwards; }
-.sp-ripple.is-2 { animation-delay: 1600ms; }
-@keyframes sp-ripple { 0% { opacity: 0.95; transform: scale(1); } 100% { opacity: 0; transform: scale(1.85); } }
-/* saída: o ícone avança para a tela enquanto o portal abre */
-.splash.is-out .sp-mark { animation: sp-enter 560ms cubic-bezier(0.55, 0, 0.45, 1) forwards; }
-@keyframes sp-enter { to { opacity: 0; transform: translate(-50%, -50%) scale(1.45); filter: blur(4px); } }
-.splash.is-out .sp-name { opacity: 0; transition: opacity 260ms ease; }
-/* nome e frase, abaixo do ícone */
-.sp-name { position: absolute; left: 0; right: 0; top: calc(50% + min(21vmin, 105px) + 34px); margin: 0; text-align: center; font-family: var(--font-display); font-size: 50px; font-weight: 800; line-height: 1; letter-spacing: 0.01em; }
-.sp-name span { display: inline-block; opacity: 0; animation: sp-letter 650ms var(--sp-ease) calc(1250ms + var(--i) * 65ms) forwards; }
-@keyframes sp-letter { from { opacity: 0; transform: translateY(22px); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes sp-icon { 0%, 100% { transform: none; } 50% { transform: scale(1.06); } }
+.splash.is-out .sp-mark { animation: sp-enter 520ms cubic-bezier(0.55, 0, 0.45, 1) forwards; }
+@keyframes sp-enter { to { opacity: 0; transform: translate(-50%, -50%) scale(1.35); } }
+/* nome pequeno, embaixo do ícone */
+.sp-name { position: absolute; left: 0; right: 0; top: calc(50% + min(14vmin, 70px) + 18px); margin: 0; text-align: center; font-family: var(--font-display); font-size: 24px; font-weight: 800; line-height: 1; letter-spacing: 0.04em; }
+.sp-name span { display: inline-block; opacity: 0; animation: sp-letter 520ms var(--sp-ease) calc(600ms + var(--i) * 45ms) forwards; }
+@keyframes sp-letter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.splash.is-out .sp-name { opacity: 0; transition: opacity 220ms ease; }
 @media (prefers-reduced-motion: reduce) {
   .splash *, .splash *::before, .splash *::after { animation: none !important; }
   .sp-name span { opacity: 1; }
-  .sp-sky { display: none; }
   .splash.is-out { opacity: 0; transition: opacity 300ms ease; }
 }

@@ -1,13 +1,12 @@
-// Abertura do app, simples e num verde só (o mesmo da tela de carregamento do celular): o ícone começa
-// parado no mesmo lugar e tamanho dessa tela (a passagem não dá pulo) e respira: uma luz atrás dele cresce
-// e diminui, solta ondinhas, um brilho passa pelo ícone, o nome sobe e, no fim, um portal redondo se abre a
-// partir do Lumbi e mostra o app. Em dezembro neva e a logo é a de Natal; no resto do ano, luzinhas sobem.
+// Abertura do app, minimalista e num verde só (o mesmo da tela de carregamento do celular): o ícone,
+// pequeno e no mesmo lugar dessa tela (a passagem não dá pulo), dá uma respirada, o nome aparece embaixo
+// e um portal redondo se abre a partir do Lumbi e mostra o app. Em dezembro a logo é a de Natal.
 // Uma vez por abertura; tocar pula. Com "reduzir movimento" do aparelho, só aparece e some.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import iconNormal from '../assets/brand/lumbi-icon.webp';
 import iconNatal from '../assets/brand/lumbi-icon-natal.webp';
 
-// Em dezembro a abertura usa a logo de Natal e neva; a partir de 1º de janeiro volta sozinha ao normal.
+// Em dezembro a abertura usa a logo de Natal; a partir de 1º de janeiro volta sozinha ao normal.
 const NATAL = new Date().getMonth() === 11;
 const icon = NATAL ? iconNatal : iconNormal;
 import { prefersReducedMotion } from '../lib/util';
@@ -73,7 +72,7 @@ export function Splash() {
     if (stage === 'off') return;
     shown = true;
     const calm = prefersReducedMotion();
-    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 700 : 2450) : setTimeout(() => setStage('off'), calm ? 300 : 900);
+    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 700 : 1750) : setTimeout(() => setStage('off'), calm ? 300 : 820);
     return () => clearTimeout(t);
   }, [stage]);
   useEffect(() => {
@@ -81,27 +80,10 @@ export function Splash() {
     gone = true;
     window.dispatchEvent(new Event('lumbi:splash-out'));
   }, [stage]);
-  // flocos (dezembro) ou luzinhas: posição, tamanho e ritmo variados, sempre os mesmos
-  const dots = useMemo(
-    () =>
-      Array.from({ length: NATAL ? 26 : 16 }, (_, i) => ({
-        x: (i * 37 + 11) % 100,
-        s: 3 + ((i * 7) % 5),
-        d: 3.2 + ((i * 13) % 9) * 0.35,
-        w: -((i * 29) % 40) / 10,
-      })),
-    [],
-  );
   if (stage === 'off') return null;
   return (
-    <div className={`splash ${NATAL ? 'is-natal' : ''} ${stage === 'out' ? 'is-out' : ''}`} onPointerDown={() => setStage('out')} aria-hidden="true">
+    <div className={`splash ${stage === 'out' ? 'is-out' : ''}`} onPointerDown={() => setStage('out')} aria-hidden="true">
       <div className="sp-bg">
-        <div className="sp-sky">
-          {dots.map((p, i) => (
-            <i key={i} style={{ left: `${p.x}%`, width: p.s, height: p.s, animationDuration: `${p.d}s`, animationDelay: `${p.w}s` }} />
-          ))}
-        </div>
-        <span className="sp-glow" />
         <p className="sp-name">
           {NAME.split('').map((ch, i) => (
             <span key={i} style={{ ['--i' as string]: i }}>
@@ -111,8 +93,6 @@ export function Splash() {
         </p>
       </div>
       <div className="sp-mark">
-        <span className="sp-ripple" />
-        <span className="sp-ripple is-2" />
         <span className="sp-icon">
           <img src={icon} alt="" draggable={false} />
         </span>
