@@ -10,7 +10,7 @@ export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; item
   1: {
     // começo clean (como o primeiro quarto dos apps de bichinho): parede rosinha e chão lilás quase vazios, só o
     // essencial: a porta, a janela (da própria sala), o tapetinho embaixo do Lumbi, a caminha, o criado-mudo com
-    // abajur e uma planta. O resto ele ganha com o tempo, nas missões, na Loja e nos baús.
+    // abajur, uma planta e o sofazinho com a mesinha de centro. O resto ele ganha com o tempo, nas missões, na Loja e nos baús.
     wallpaper: 'p-rosinha',
     floor: 'f-pervinca',
     items: [
@@ -19,6 +19,8 @@ export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; item
       { itemId: 'n-criado-rosa', x: 33.5, y: 65 },
       { itemId: 'n-planta-alta-terracota', x: 84, y: 66 },
       { itemId: 'n-caminha-rosa', x: 80, y: 94 },
+      { itemId: 'n-sofa-lilas', x: 31, y: 85 },
+      { itemId: 'c-mesa-centro-madeira', x: 30, y: 97 },
     ],
   },
   // Jardim: cantinho verde com casinha e flores
