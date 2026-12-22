@@ -1,9 +1,9 @@
-// Cartinhas do Lumbi: o Lumbi sentadinho dentro de um envelope aberto, segurando uma carta, num fundo rosinha.
+// Cartinhas do Lumbi: no topo, a ilustração do Lumbi abraçando uma cartinha no gramado.
 // Cada carta é um papel creme com um selo de borda picotada (o desenho do tipo da carta) e, se for nova,
 // um lacre de cera com coração. Visual próprio, quentinho.
 import { useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
-import { Hamster } from './Hamster';
+import lumbiCarta from '../assets/cartinhas/lumbi-carta.webp';
 import { Sheet } from './ui';
 import { openGuardian } from './Guardian';
 import { openUi } from '../lib/bus';
@@ -49,36 +49,6 @@ function Seal() {
   );
 }
 
-/** O Lumbi dentro do envelope aberto, segurando uma cartinha. */
-function EnvelopeScene({ fur }: { fur: string }) {
-  return (
-    <div className="mail-env" aria-hidden="true">
-      <svg viewBox="0 0 220 150" className="mail-env-back">
-        <path d="M14 58 L110 4 L206 58 Z" fill="#E7A9B4" />
-        <rect x="14" y="56" width="192" height="92" rx="12" fill="#EDB6C0" />
-      </svg>
-      <div className="mail-env-pet">
-        <Hamster fur={fur} size={150} mood="feliz" outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null }} label="" />
-      </div>
-      <svg viewBox="0 0 220 150" className="mail-env-front">
-        <g transform="translate(34 14) rotate(12 150 60)">
-          <rect x="120" y="22" width="64" height="70" rx="5" fill="#FFFDF7" stroke="#EADBC9" strokeWidth="2" />
-          <path d="M131 40 H172 M131 50 H168 M131 60 H160" stroke="#D9C7B3" strokeWidth="3" strokeLinecap="round" />
-          <path d="M152 80 C145 75 146 68 150 68 C151.5 68 152 69.5 152 69.5 C152 69.5 152.5 68 154 68 C158 68 159 75 152 80 Z" fill="#E07A8E" />
-        </g>
-        <path d="M14 66 L110 118 L206 66 V138 A10 10 0 0 1 196 148 H24 A10 10 0 0 1 14 138 Z" fill="#F6C9D1" />
-        <path d="M14 66 L110 118 L206 66" fill="none" stroke="#fff" strokeOpacity="0.7" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M14 146 L86 102 M206 146 L134 102" stroke="#E7A9B4" strokeWidth="2.5" strokeLinecap="round" />
-      </svg>
-      {[0, 1, 2].map((i) => (
-        <span key={i} className="mail-heart" style={{ ['--i' as string]: i }}>
-          ♥
-        </span>
-      ))}
-    </div>
-  );
-}
-
 export function MailScreen({ open, onClose }: { open: boolean; onClose: () => void }) {
   const s = useApp();
   const [letter, setLetter] = useState<Letter | null>(null);
@@ -107,9 +77,9 @@ export function MailScreen({ open, onClose }: { open: boolean; onClose: () => vo
     <div className="mail" role="dialog" aria-modal="true" aria-label={`Cartinhas do ${s.pet.name}`}>
       <div className="mail-sky">
         <button className="mail-back" onClick={onClose} aria-label="Voltar">
-          <ChevronLeft size={34} strokeWidth={3.5} />
+          <ChevronLeft size={26} strokeWidth={3} />
         </button>
-        <EnvelopeScene fur={s.pet.fur} />
+        <img className="mail-art" src={lumbiCarta} alt="" draggable={false} />
       </div>
       <div className="mail-panel">
         <div className="flex items-center justify-between gap-3">
