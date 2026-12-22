@@ -68,6 +68,10 @@ export const SEASON_PLUS: SeasonPlusTier[] = [
 ];
 /** Martelinho que conserta a ofensiva (lumis). */
 export const HAMMER_PRICE = 80;
+/** Girar a Vendinha: o 1º giro do dia é de graça; depois 20, 40, 60... lumis (até 10 giros por dia). */
+export const SPIN_STEP = 20;
+export const SPIN_MAX = 10;
+export const spinPrice = (n: number) => Math.max(0, Math.floor(n)) * SPIN_STEP;
 
 export interface Grant {
   ref: string;

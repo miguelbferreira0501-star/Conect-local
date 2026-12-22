@@ -1778,3 +1778,16 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .fit-pick .sm-art.is-piece { padding: 6px; }
 .fit-pick .sm-art.is-piece .still-pet, .fit-pick .sm-art.is-piece .piece-art { width: 100% !important; }
 .sm-looks .sm-art .still-pet.is-ghost { width: 70% !important; margin: 0 0 10%; }
+/* peça sozinha na Bolsa (grade e janelinha): cabe e fica no meio do quadrado */
+.bag2-tile .icon-still, .bag2-sheet-art .icon-still { display: grid; place-items: center; width: 100%; height: 100%; }
+.bag2-tile .icon-still > .still-pet, .bag2-tile .icon-still > .piece-art,
+.bag2-sheet-art .icon-still > .still-pet, .bag2-sheet-art .icon-still > .piece-art { width: 100% !important; height: 100% !important; margin: 0; }
+
+/* Paredes do lado em perspectiva: a quina desce até o chão (como os quartos ilustrados) */
+.room-side { position: absolute; top: 0; width: 6.5%; z-index: 1; pointer-events: none; background: var(--wall); }
+.room-side::before { content: ''; position: absolute; inset: 0; background: rgba(50, 30, 70, 0.12); }
+.room-side.is-l { left: 0; clip-path: polygon(0 0, 100% 0, 100% 89.5%, 0 100%); }
+.room-side.is-r { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 89.5%); }
+.room-side.is-l::after, .room-side.is-r::after { content: ''; position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(50, 30, 70, 0.1); }
+.room-side.is-l::after { right: 0; }
+.room-side.is-r::after { left: 0; }

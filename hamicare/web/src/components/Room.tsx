@@ -14,6 +14,79 @@ import { RoomWindow } from './room/RoomWindow';
 import { ILUSTRA } from '../lib/ilustra';
 import { trimOf, WALL_H } from './room/theme';
 
+/** Quanto a quina das paredes do lado desce no chão (em % da altura do cômodo). */
+const SIDE_DROP = 7;
+
+type FloorKind = 'tabua' | 'piso' | 'grama' | 'areia' | 'macio';
+const FLOOR_KIND: Record<string, FloorKind> = {
+  'f-madeira': 'tabua', 'f-clara': 'tabua', 'f-tacos': 'tabua', 'f-creme': 'tabua', 'f-chale': 'tabua', 'f-real': 'tabua', 'f-ouro': 'tabua',
+  'f-azulejo': 'piso', 'f-ladrilho': 'piso', 'f-tabuleiro': 'piso', 'f-marmore': 'piso', 'f-hexagono': 'piso', 'f-concreto': 'piso', 'f-metal': 'piso', 'f-lua': 'piso',
+  'f-grama': 'grama', 'f-musgo': 'grama', 'f-folhas': 'grama', 'f-relva': 'grama', 'f-pistache': 'grama',
+  'f-areia': 'areia', 'f-areia-mar': 'areia', 'f-areia-dourada': 'areia',
+};
+
+/** Desenho do chão em perspectiva (tábuas, piso, grama ou areia), por cima da cor lisa. */
+function FloorTexture({ floor }: { floor: string }) {
+  const kind = FLOOR_KIND[floor] ?? 'macio';
+  // linhas que fogem para o fundo: na beirada de trás (y=9,1) ficam juntas; na frente, abertas
+  const fan = (n: number) => Array.from({ length: n + 1 }, (_, i) => -40 + (180 / n) * i).map((xf) => [50 + (xf - 50) * 0.55, xf] as const);
+  const rows = (n: number) => Array.from({ length: n }, (_, i) => 9.1 + 90.9 * Math.pow((i + 1) / (n + 1), 1.35));
+  const line = { vectorEffect: 'non-scaling-stroke' as const, fill: 'none' };
+  if (kind === 'tabua')
+    return (
+      <g aria-hidden="true">
+        {fan(16).map(([xb, xf], i) => (
+          <path key={i} d={`M${xb} 9.1 L${xf} 100`} stroke="rgba(70,35,10,0.14)" strokeWidth="1.4" {...line} />
+        ))}
+        {rows(5).map((y, r) => {
+          const f = fan(16);
+          const t = (y - 9.1) / 90.9;
+          const at = (k: number) => f[k][0] + (f[k][1] - f[k][0]) * t;
+          return f.slice(0, -1).map((_, i) =>
+            (i + r * 2) % 3 ? null : <path key={`${r}-${i}`} d={`M${at(i)} ${y} L${at(i + 1)} ${y}`} stroke="rgba(70,35,10,0.12)" strokeWidth="1.2" {...line} />,
+          );
+        })}
+        <path d="M0 9.1 H100 V40 H0 Z" fill="url(#room-floor-fade)" />
+        <defs>
+          <linearGradient id="room-floor-fade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="rgba(40,20,10,0.10)" />
+            <stop offset="1" stopColor="rgba(40,20,10,0)" />
+          </linearGradient>
+        </defs>
+      </g>
+    );
+  if (kind === 'piso')
+    return (
+      <g aria-hidden="true">
+        {fan(12).map(([xb, xf], i) => (
+          <path key={i} d={`M${xb} 9.1 L${xf} 100`} stroke="rgba(255,255,255,0.45)" strokeWidth="1.4" {...line} />
+        ))}
+        {rows(6).map((y, i) => (
+          <path key={`h${i}`} d={`M0 ${y} H100`} stroke="rgba(255,255,255,0.45)" strokeWidth="1.4" {...line} />
+        ))}
+      </g>
+    );
+  if (kind === 'grama')
+    return (
+      <g aria-hidden="true" fill="rgba(30,90,30,0.18)">
+        {Array.from({ length: 26 }, (_, i) => {
+          const x = (i * 37.7) % 100;
+          const y = 16 + ((i * 53.3) % 80);
+          return <path key={i} d={`M${x} ${y} l0.8 -3.2 l0.8 3.2 l0.8 -2.4 l0.6 2.4 Z`} />;
+        })}
+      </g>
+    );
+  if (kind === 'areia')
+    return (
+      <g aria-hidden="true" fill="rgba(120,80,20,0.16)">
+        {Array.from({ length: 40 }, (_, i) => (
+          <ellipse key={i} cx={(i * 29.3) % 100} cy={14 + ((i * 47.9) % 84)} rx="0.5" ry="0.7" />
+        ))}
+      </g>
+    );
+  return null;
+}
+
 /** Tamanho da casa no Início. A tela de decorar usa exatamente o mesmo, para os móveis ficarem onde foram postos. */
 export const HOME_ROOM_H = 330;
 export const HOME_WIDE = 1.45;
@@ -132,7 +205,11 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
           {/* Chão liso de uma cor só, com a beirada de trás reta (encontra a parede no rodapé) */}
           <svg data-room-bg="1" className="room-floor-new" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ top: `${WALL_H - 4}%`, height: `${104 - WALL_H}%` }}>
             <path data-room-bg="1" d="M0 9.1 H100 V100 H0 Z" fill={FLOOR_TONE[house.floor] ?? FLOOR_TONE['f-madeira']} />
+            <FloorTexture floor={house.floor} />
           </svg>
+          {/* paredes do lado, em perspectiva: o cômodo ganha fundo (como uma caixinha de boneca) */}
+          <div data-room-bg="1" className="room-side is-l" style={{ height: `${WALL_H + SIDE_DROP}%`, ['--wall' as string]: WALLPAPER_CSS[house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} />
+          <div data-room-bg="1" className="room-side is-r" style={{ height: `${WALL_H + SIDE_DROP}%`, ['--wall' as string]: WALLPAPER_CSS[house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} />
           <div data-room-bg="1" className="room-baseboard" style={{ top: `${WALL_H - 2.2}%`, background: trim.wainscot ?? '#FFFFFF' }} />
           {/* luminária do teto e o cone de luz macio que ela joga no cômodo */}
           <div className={`room-cone ${house.lightOff ? 'is-off' : ''}`} aria-hidden="true" />

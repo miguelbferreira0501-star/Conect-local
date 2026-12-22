@@ -9,6 +9,7 @@ import './index.css';
 import './live.css';
 import './theme.css';
 import './wellbeing.css';
+import './walk.css';
 import './arcade.css';
 import './story.css';
 import './lumbi.css';

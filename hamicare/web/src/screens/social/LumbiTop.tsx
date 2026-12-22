@@ -41,7 +41,7 @@ export function LumbiTop({ level }: { level?: number }) {
       <section className="lt-hero" aria-label={`${s.pet.name}, nível ${lvl}`}>
         <button className="lt-photo" onClick={() => openUi('hami')} aria-label={`Ver o perfil do ${s.pet.name}`}>
           <Alive calm>
-            <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={128} mood="feliz" label="" />
+            <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={136} mood="feliz" label="" />
           </Alive>
         </button>
         <div className="lt-band">

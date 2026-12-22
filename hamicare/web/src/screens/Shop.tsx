@@ -6,7 +6,7 @@ import { PieceArt, StillPet } from '../components/StillPet';
 import type { Outfit } from '../types';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronLeft, ChevronRight, Crown, Gift, Heart, Lock } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Crown, Gift, Heart, Lock, RefreshCw } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { Room } from '../components/Room';
 import { RoomPreview } from '../components/RoomPreview';
@@ -23,7 +23,8 @@ import { ITEMS, KIND_LABEL, LOOKS, SEASONS, WEARABLE_KINDS, currentSeason, inSea
 import { periodOf } from '../data/lines';
 import { levelOf } from '../logic/progress';
 import { hashStr, mulberry32 } from '../lib/util';
-import { applySet, buyStyle, currentSet, owned } from '../lib/store';
+import { applySet, buyStyle, currentSet, owned, spinShop, spinsToday } from '../lib/store';
+import { SPIN_MAX, spinPrice } from '../shared/game';
 import { buy, buyLook, canBuy, claimDailyGift, isPremium, lookPrice, todayKey, toggleWish, useApp, wear as wearItem } from '../lib/store';
 import { play } from '../lib/sound';
 import { ChestShopView } from './Chests';
@@ -135,7 +136,7 @@ function ShopMode({ shop, onShop, onClose, onPlus, onGift }: { shop: ShopId; onS
         </div>
         <div className="sm-body">
           {!kids && !isPremium(s) && <PlusBanner onPlus={onPlus} />}
-          {shop === 'vendinha' && <VendinhaBody onTry={openTry} kids={kids} />}
+          {shop === 'vendinha' && <VendinhaBody onTry={openTry} kids={kids} onPlus={onPlus} />}
           {/* as coleções temáticas e as casas prontas eram da coleção antiga de móveis: saíram junto com ela */}
           {(shop === 'roupas' || shop === 'casa' || shop === 'comida') && <AisleBody key={shop} kinds={AISLES[shop]} looks={shop === 'roupas'} onTry={openTry} onPlus={onPlus} />}
           {shop === 'baus' && (
@@ -257,10 +258,26 @@ function shelf(items: Item[], s: ReturnType<typeof useApp>) {
   return [...items].sort((a, b) => rank(a) - rank(b) || a.price - b.price);
 }
 
-function VendinhaBody({ onTry, kids }: { onTry: (item: Item, list?: Item[]) => void; kids: boolean }) {
+function VendinhaBody({ onTry, kids, onPlus }: { onTry: (item: Item, list?: Item[]) => void; kids: boolean; onPlus: () => void }) {
   const s = useApp();
   const today = todayKey();
-  const daily = dailyCollection(today).filter((i) => !kids || !i.plus);
+  const spins = spinsToday(s);
+  const daily = dailyCollection(today, spins).filter((i) => !kids || !i.plus);
+  const room = roomOfDay(today, spins, kids);
+  const [rolling, setRolling] = useState(false);
+  const cost = spinPrice(spins);
+  const spin = () => {
+    if (rolling) return;
+    if (spins >= SPIN_MAX) return toast('A vitrine já girou bastante hoje. Amanhã tem mais!');
+    if (s.coins < cost) return toast(`Faltam lumis: este giro custa ${cost}.`);
+    setRolling(true);
+    play('magia');
+    window.setTimeout(() => {
+      const r = spinShop();
+      if (r === 'ok') play('pronto');
+      setRolling(false);
+    }, 650);
+  };
   const giftReady = s.lastGift !== today;
   const season = currentSeason();
   const wishes = forSale().filter((i) => s.wishlist.includes(i.id));
@@ -270,7 +287,24 @@ function VendinhaBody({ onTry, kids }: { onTry: (item: Item, list?: Item[]) => v
   return (
     <>
       <Title side={<span className="sm-chip">Renova em {Math.floor(mins / 60)}h{String(mins % 60).padStart(2, '0')}</span>}>Coleção do dia</Title>
-      <TileGrid items={daily} onTry={onTry} />
+      <button className={`sm-spin ${rolling ? 'is-rolling' : ''}`} onClick={spin} disabled={spins >= SPIN_MAX} aria-label={cost ? `Girar a vitrine por ${cost} lumis` : 'Girar a vitrine de graça'}>
+        <span className="sm-spin-wheel" aria-hidden="true">
+          <RefreshCw size={22} strokeWidth={2.6} />
+        </span>
+        <span className="min-w-0 flex-1 text-left">
+          <b>Girar a vitrine</b>
+          <small>{spins >= SPIN_MAX ? 'Volte amanhã para girar de novo' : 'Roupas, móveis e quarto novos'}</small>
+        </span>
+        <span className={`sm-spin-cost ${cost ? '' : 'is-free'}`}>{spins >= SPIN_MAX ? '—' : cost ? <><Seed size={17} /> {cost}</> : 'Grátis'}</span>
+      </button>
+      <div key={spins} className={`sm-roll ${rolling ? 'is-out' : ''}`}>
+        <TileGrid items={daily} onTry={onTry} />
+        {room && (
+          <ul className="rs-list sm-room-day">
+            <RoomSetCard st={room} onPlus={onPlus} />
+          </ul>
+        )}
+      </div>
       <button
         className={`sm-gift ${giftReady ? '' : 'is-done'}`}
         disabled={!giftReady}
@@ -342,59 +376,64 @@ const ROOM_SETS = STYLES.filter((st) => st.items.every((it) => /^[nc]-/.test(it.
 function RoomSets({ onPlus }: { onPlus: () => void }) {
   const s = useApp();
   const kids = s.profile.ageGroup === 'ate12';
-  const now = currentSet(s);
   return (
     <ul className="rs-list">
-      {ROOM_SETS.filter((st) => !(kids && st.plus)).map((st) => {
-        const price = stylePrice(st, (id) => owned(s, id));
-        const locked = !!st.plus && !isPremium(s);
-        const mine = price === 0;
-        const on = now === st.id;
-        return (
-          <li key={st.id} className={`rs-card ${st.plus ? 'is-plus' : ''}`} style={{ ['--rs-tone' as string]: st.tone ?? '#FBEFE3' }}>
-            <RoomPreview st={st} />
-            {st.plus && (
-              <span className="rs-plus">
-                <Crown size={13} /> Lumbi+
-              </span>
-            )}
-            <div className="rs-foot">
-              <span className="min-w-0">
-                <b>{st.name}</b>
-                <small>
-                  {st.items.length} peças, parede e piso{st.outfit ? ' + roupinha' : ''}
-                </small>
-              </span>
-              {on ? (
-                <span className="rs-btn is-on">
-                  <Check size={16} strokeWidth={3} /> Na casa
-                </span>
-              ) : mine ? (
-                <button className="rs-btn" onClick={() => applySet(st.id) && (play('colocar'), toast(`${st.name} montado!`))}>
-                  Montar
-                </button>
-              ) : locked ? (
-                <button className="rs-btn is-plus" onClick={onPlus}>
-                  <Crown size={15} /> Plus
-                </button>
-              ) : (
-                <button
-                  className="rs-btn"
-                  disabled={s.coins < price}
-                  onClick={() => {
-                    const r = buyStyle(st.id);
-                    if (r === 'ok') play('compra');
-                    toast(r === 'ok' ? `${st.name} montado na casa!` : r === 'sem-sementes' ? 'Faltam lumis para esse quarto.' : 'Esse quarto é do Lumbi+.');
-                  }}
-                >
-                  <Seed size={18} /> {price}
-                </button>
-              )}
-            </div>
-          </li>
-        );
-      })}
+      {ROOM_SETS.filter((st) => !(kids && st.plus)).map((st) => (
+        <RoomSetCard key={st.id} st={st} onPlus={onPlus} />
+      ))}
     </ul>
+  );
+}
+
+/** Um quarto completo à venda: a cena desenhada, o nome e o botão (montar, comprar ou Plus). */
+function RoomSetCard({ st, onPlus }: { st: (typeof ROOM_SETS)[number]; onPlus: () => void }) {
+  const s = useApp();
+  const price = stylePrice(st, (id) => owned(s, id));
+  const locked = !!st.plus && !isPremium(s);
+  const mine = price === 0;
+  const on = currentSet(s) === st.id;
+  return (
+    <li className={`rs-card ${st.plus ? 'is-plus' : ''}`} style={{ ['--rs-tone' as string]: st.tone ?? '#FBEFE3' }}>
+      <RoomPreview st={st} />
+      {st.plus && (
+        <span className="rs-plus">
+          <Crown size={13} /> Lumbi+
+        </span>
+      )}
+      <div className="rs-foot">
+        <span className="min-w-0">
+          <b>{st.name}</b>
+          <small>
+            {st.items.length} peças, parede e piso{st.outfit ? ' + roupinha' : ''}
+          </small>
+        </span>
+        {on ? (
+          <span className="rs-btn is-on">
+            <Check size={16} strokeWidth={3} /> Na casa
+          </span>
+        ) : mine ? (
+          <button className="rs-btn" onClick={() => applySet(st.id) && (play('colocar'), toast(`${st.name} montado!`))}>
+            Montar
+          </button>
+        ) : locked ? (
+          <button className="rs-btn is-plus" onClick={onPlus}>
+            <Crown size={15} /> Plus
+          </button>
+        ) : (
+          <button
+            className="rs-btn"
+            disabled={s.coins < price}
+            onClick={() => {
+              const r = buyStyle(st.id);
+              if (r === 'ok') play('compra');
+              toast(r === 'ok' ? `${st.name} montado na casa!` : r === 'sem-sementes' ? 'Faltam lumis para esse quarto.' : 'Esse quarto é do Lumbi+.');
+            }}
+          >
+            <Seed size={18} /> {price}
+          </button>
+        )}
+      </div>
+    </li>
   );
 }
 /** Looks prontos: o Lumbi vestido e o preço do conjunto (o nome do look aparece para leitores de tela). */
@@ -680,12 +719,19 @@ function ColorRoom({ item, list, onPick, onClose, onPlus, onGift }: { item: Item
 }
 
 /** Seis destaques que mudam todo dia (um deles do Lumbi+, quando houver). */
-function dailyCollection(today: string): Item[] {
-  const rnd = mulberry32(hashStr(`colecao:${today}`));
+function dailyCollection(today: string, spin = 0): Item[] {
+  const rnd = mulberry32(hashStr(spin ? `colecao:${today}:${spin}` : `colecao:${today}`));
   const pool = ITEMS.filter((i) => !i.souvenir && !i.chestOnly && i.price > 0 && inSeason(i) && i.kind !== 'comida' && i.kind !== 'parede' && i.kind !== 'piso');
   const free = pool.filter((i) => !i.plus).sort(() => rnd() - 0.5);
   const plus = pool.filter((i) => i.plus).sort(() => rnd() - 0.5);
   return [...free.slice(0, plus.length ? 5 : 6), ...plus.slice(0, 1)];
+}
+
+/** O quarto completo da vitrine: muda a cada giro. */
+function roomOfDay(today: string, spin: number, kids: boolean) {
+  const pool = ROOM_SETS.filter((st) => !(kids && st.plus));
+  if (!pool.length) return null;
+  return pool[hashStr(`quarto:${today}:${spin}`) % pool.length];
 }
 
 /** A casa da pessoa com a peça escolhida (parede e piso trocam; móvel entra num cantinho livre). */

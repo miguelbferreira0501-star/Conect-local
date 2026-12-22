@@ -40,5 +40,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Câmera: foto real do feed e o contador de movimentos (a imagem fica no aparelho). -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Passear com o Lumbi: distância andada (só com o app aberto; nada sai do celular) -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>

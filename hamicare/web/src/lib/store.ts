@@ -19,7 +19,7 @@ import {
 } from '../logic/evolution';
 import { HAMMER_MAX, repairPlan, streakOf, type RepairPlan } from '../logic/streak';
 import { activeQuests, claimKey, levelOf, newAchievements, periodStart, questProgress, QUESTS } from '../logic/progress';
-import { addUsage, arenaItemsOf, arenaOf, baseGrant, canCraft, capGrant, chestPool, collectionProgress, emptyPity, emptyUsage, FRIEND_LADDER, HAMMER_PRICE, JOGO, PLUS_GAMES, PLUS_WEEKLY, gameCoins, type GameId, SEASON_PLUS, TREK, levelUps, migrateXp, openChest, reflectionCoins, xpAt, type ChestId, type DayUsage, type Pity, type QuickId, type Rarity, type Source } from '../shared/game';
+import { addUsage, arenaItemsOf, arenaOf, baseGrant, canCraft, capGrant, chestPool, collectionProgress, emptyPity, emptyUsage, FRIEND_LADDER, HAMMER_PRICE, JOGO, SPIN_MAX, spinPrice, PLUS_GAMES, PLUS_WEEKLY, gameCoins, type GameId, SEASON_PLUS, TREK, levelUps, migrateXp, openChest, reflectionCoins, xpAt, type ChestId, type DayUsage, type Pity, type QuickId, type Rarity, type Source } from '../shared/game';
 import { arenaHouse, isWheel, MOON_ITEMS, MOON_N, MOON_PRICE, upgradeHouse } from '../data/arenas';
 import { companionById, eggWarmth, HATCH_DAYS, withEggs } from '../data/companions';
 import { KIT_PLACE } from '../components/room/kit';
@@ -615,11 +615,19 @@ function logEventIn(s: State, name: string, key = todayKey()): State {
 }
 
 /** Ferramentas de bem-estar que valem XP (uma vez por dia cada). */
-const TOOL_EVENTS = ['respirar', 'aterrar', 'meditar', 'relaxar', 'dormir', 'foco', 'sos', 'movimento'];
+const TOOL_EVENTS = ['respirar', 'aterrar', 'meditar', 'relaxar', 'dormir', 'foco', 'sos', 'movimento', 'passeio'];
 
 export function logEvent(name: string) {
   const next = logEventIn(state, name);
   commit(TOOL_EVENTS.includes(name) ? grant(next, { kind: 'bemestar', tool: name, date: todayKey() }) : next);
+}
+
+/** Guarda um passeio de verdade com o Lumbi (vale como momento de bem-estar do dia). */
+export function logWalk(w: { place: string; secs: number; meters: number; feel?: 'leve' | 'igual' | 'cansada' }) {
+  const date = todayKey();
+  const walks = [...(state.walks ?? []), { date, ...w }].slice(-120);
+  const next = logEventIn({ ...state, walks }, 'passeio');
+  commit(grant(next, { kind: 'bemestar', tool: 'passeio', date }));
 }
 
 /** Aplica efeitos de tempo, pesagens, fases e conquistas, depois salva. */
@@ -1181,6 +1189,23 @@ export function quickReflection(text: string, prompt?: string): number {
 /** Todo mundo começa com 1 martelinho. */
 export const hammersOf = (s: State) => s.hammers ?? 1;
 export const streakRepair = (s: State, today = todayKey()): RepairPlan | null => repairPlan(s.days, today, s.createdAt);
+
+/** Quantas vezes a Vendinha já girou hoje. */
+export function spinsToday(s: State = state): number {
+  return s.shopSpin?.day === todayKey() ? s.shopSpin.n : 0;
+}
+
+/** Gira a Vendinha: aparece outra coleção (roupas, móveis e um quarto). O 1º giro do dia é grátis. */
+export function spinShop(): 'ok' | 'sem-sementes' | 'max' {
+  const day = todayKey();
+  const n = spinsToday();
+  if (n >= SPIN_MAX) return 'max';
+  const price = spinPrice(n);
+  if (state.coins < price) return 'sem-sementes';
+  const base = price ? spend(state, price, `Girou a Vendinha (${n + 1}º giro)`, `giro:${day}:${n}`) : state;
+  commit({ ...base, shopSpin: { day, n: n + 1 } });
+  return 'ok';
+}
 
 export function buyHammer(): 'ok' | 'sem-sementes' | 'cheio' {
   if (hammersOf(state) >= HAMMER_MAX) return 'cheio';

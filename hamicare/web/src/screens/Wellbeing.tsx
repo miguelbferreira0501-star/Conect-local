@@ -1,3 +1,5 @@
+import { Walk } from './Walk';
+import { WalkLumbi } from '../components/WalkLumbi';
 import { play } from '../lib/sound';
 import { MoodSlider } from '../components/MoodSlider';
 import { PlusCard } from '../components/PlusCard';
@@ -14,7 +16,7 @@ import type { PetMood } from '../types';
 import { Glyph } from '../components/art';
 import { ILUSTRA } from '../lib/ilustra';
 
-type Tool = 'sos' | 'respirar' | 'meditar' | 'foco' | 'relaxar' | 'sono' | 'afirmacoes' | 'aterrar' | 'pote' | 'quiz' | 'humor' | 'diario' | 'ajuda' | null;
+type Tool = 'passeio' | 'sos' | 'respirar' | 'meditar' | 'foco' | 'relaxar' | 'sono' | 'afirmacoes' | 'aterrar' | 'pote' | 'quiz' | 'humor' | 'diario' | 'ajuda' | null;
 
 /** Abrir uma ferramenta vindo de outra aba (ex.: o SOS do cantinho da calma, no Início). */
 let requested: Tool = null;
@@ -61,6 +63,17 @@ export function Wellbeing({ onPlus }: { onPlus: () => void }) {
           <Lock size={12} /> Só você vê
         </span>
       </header>
+
+      <button className="wb-walk" onClick={() => setTool('passeio')}>
+        <span className="min-w-0 flex-1 text-left">
+          <small>Novo</small>
+          <b>Leve o {s.pet.name} para passear</b>
+          <em>Café, praça, parque ou só até o portão. Ele vai junto.</em>
+        </span>
+        <span className="wb-walk-art" aria-hidden="true">
+          <WalkLumbi fur={s.pet.fur} width={86} walking />
+        </span>
+      </button>
 
       <div className="wb-grid">
         {TILES.map((t, i) => (
@@ -111,6 +124,7 @@ export function Wellbeing({ onPlus }: { onPlus: () => void }) {
           <SosCard />
         </ToolScreen>
       )}
+      {tool === 'passeio' && <Walk onClose={() => setTool(null)} />}
       {tool === 'sos' && <Sos onClose={() => setTool(null)} />}
       {tool === 'respirar' && <Breath onClose={() => setTool(null)} />}
       {tool === 'aterrar' && <Grounding onClose={() => setTool(null)} />}

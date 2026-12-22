@@ -11,7 +11,7 @@ import { pool, withUser } from '../db';
 import { AppError, invalid } from '../lib/errors';
 import { type AppEnv, requireAuth } from '../auth';
 import {
-  CHEST_ORDER, DEFAULT_GAME, FRIEND_LADDER, GAMES, HAMMER_PRICE, JOGO, PLUS_GAMES, SEASON_PLUS, addUsage, arenaItemsOf, canCraft, arenaOf, baseGrant, capGrant, chestOdds, chestPool, emptyPity, emptyUsage, isChest, levelOf, levelUps, openChest, pityInfo, rarityOf, xpAt,
+  CHEST_ORDER, DEFAULT_GAME, FRIEND_LADDER, GAMES, HAMMER_PRICE, SPIN_MAX, spinPrice, JOGO, PLUS_GAMES, SEASON_PLUS, addUsage, arenaItemsOf, canCraft, arenaOf, baseGrant, capGrant, chestOdds, chestPool, emptyPity, emptyUsage, isChest, levelOf, levelUps, openChest, pityInfo, rarityOf, xpAt,
   type ChestId, type DayUsage, type GameConfig, type Pity, type Rarity, type Source,
 } from '../../../web/src/shared/game';
 import { ITEMS, LOOKS, STYLES, itemById, stylePrice, styleIds } from '../../../web/src/data/items';
@@ -143,7 +143,7 @@ const sourceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('diario'), date: day }),
   z.object({ kind: z.literal('pote'), date: day }),
   z.object({ kind: z.literal('humor'), date: day }),
-  z.object({ kind: z.literal('bemestar'), tool: z.enum(['respirar', 'aterrar', 'meditar', 'relaxar', 'dormir', 'foco', 'sos', 'movimento']), date: day }),
+  z.object({ kind: z.literal('bemestar'), tool: z.enum(['respirar', 'aterrar', 'meditar', 'relaxar', 'dormir', 'foco', 'sos', 'movimento', 'passeio']), date: day }),
   z.object({ kind: z.literal('desafio'), period: z.enum(['dia', 'semana', 'mes']), id: z.string().max(40), key: day }),
   z.object({ kind: z.literal('conquista'), id: z.string().max(40), coins: z.number().int() }),
   z.object({ kind: z.literal('aventura'), place: z.string().max(40), xp: z.number().int(), coins: z.number().int(), date: day, n: z.number().int().min(1).max(10) }),
@@ -411,6 +411,11 @@ async function applySpend(db: pg.PoolClient, userId: string, w: WalletRow, op: {
     if (MOON_ITEMS.every((x) => owned.has(x))) return { w, ok: false, error: 'ja-tem' };
     price = MOON_PRICE;
     give.push(...MOON_ITEMS.filter((x) => !owned.has(x)));
+  } else if (kind === 'giro') {
+    // Giro da Vendinha: ref giro:<dia>:<n>; o preço cresce a cada giro do dia (o 1º é grátis e nem chega aqui).
+    const n = Number(op.ref.split(':')[2]);
+    if (!Number.isInteger(n) || n < 1 || n >= SPIN_MAX || !/^\d{4}-\d{2}-\d{2}$/.test(id ?? '')) return { w, ok: false, error: 'invalido' };
+    price = spinPrice(n);
   } else if (kind === 'martelinho') {
     // Martelinho que conserta a ofensiva: preço fixo do catálogo do jogo.
     price = HAMMER_PRICE;
