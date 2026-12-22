@@ -1056,6 +1056,17 @@ export function updateTask(id: string, patch: Partial<TaskInput>) {
   });
 }
 
+/** Muda a missão de lugar na lista: vai para antes (subindo) ou depois (descendo) da missão `toId`. */
+export function moveTask(id: string, toId: string) {
+  const from = state.tasks.findIndex((t) => t.id === id);
+  const to = state.tasks.findIndex((t) => t.id === toId);
+  if (from < 0 || to < 0 || from === to) return;
+  const list = [...state.tasks];
+  const [t] = list.splice(from, 1);
+  list.splice(list.findIndex((x) => x.id === toId) + (from < to ? 1 : 0), 0, t);
+  commit({ ...state, tasks: list });
+}
+
 export function deleteTask(id: string) {
   commit({ ...state, tasks: state.tasks.filter((t) => t.id !== id) });
 }

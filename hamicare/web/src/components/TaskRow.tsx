@@ -1,6 +1,6 @@
 // Uma missão do dia com o botão de concluir "fofo" e o selo de calorias.
 import { play } from '../lib/sound';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { Check, Pencil } from 'lucide-react';
 import { KcalChip } from './Journey';
 import { Seed } from './ui';
@@ -9,7 +9,7 @@ import { burstConfetti } from '../lib/confetti';
 import type { Direction, Task } from '../types';
 import { Glyph } from './art';
 
-export function TaskRow({ task, done, kcal, dir, sub, onToggle, onEdit, onOpen, className = '', quiet }: {
+export function TaskRow({ task, done, kcal, dir, sub, onToggle, onEdit, onOpen, onGrip, className = '', quiet }: {
   task: Task;
   done: boolean;
   kcal: number;
@@ -19,13 +19,22 @@ export function TaskRow({ task, done, kcal, dir, sub, onToggle, onEdit, onOpen, 
   onEdit?: () => void;
   /** Tocar na missão (fora do botão de concluir) abre o cartão com Pular · Concluir · Adiar. */
   onOpen?: (rect: DOMRect) => void;
+  /** Alça de três pontinhos: segurar e arrastar muda a missão de lugar. */
+  onGrip?: (e: RPointerEvent<HTMLElement>) => void;
   className?: string;
   /** Sem animação nem confete (no Início a tarefa sai na hora). */
   quiet?: boolean;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
   return (
-    <li className={`task ${className}`} data-done={done}>
+    <li className={`task ${className}`} data-done={done} data-id={task.id}>
+      {onGrip && (
+        <span className="task-grip" onPointerDown={onGrip} role="button" aria-label={`Arrastar para mudar de lugar: ${task.title}`}>
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
       {onOpen && (
         <button
           className="task-open"

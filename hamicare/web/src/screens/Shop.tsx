@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom';
 import { Check, ChevronLeft, ChevronRight, Crown, Gift, Heart, Lock } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { Room } from '../components/Room';
+import { RoomPreview } from '../components/RoomPreview';
 import { ItemIcon } from '../components/ItemIcon';
 import { NovaThumb, hasNovaThumb } from '../components/novo/roupas';
 import { PlaceFurniture } from '../components/PlaceFurniture';
@@ -347,14 +348,14 @@ function AisleBody({ kinds, looks, onTry, onPlus }: { kinds: ItemKind[]; looks?:
           ))}
         </div>
       )}
-      {kind === 'looks' ? <LookTiles onPlus={onPlus} /> : kind === 'quartos' ? <RoomSets /> : <TileGrid items={items} onTry={onTry} group={wear} />}
+      {kind === 'looks' ? <LookTiles onPlus={onPlus} /> : kind === 'quartos' ? <RoomSets onPlus={onPlus} /> : <TileGrid items={items} onTry={onTry} group={wear} />}
     </>
   );
 }
 
 /** Quartos prontos da coleção nova: parede, piso e móveis já arrumados (compra tudo com desconto e monta na casa). */
-const ROOM_SETS = STYLES.filter((st) => !st.outfit && st.items.every((it) => /^[nc]-/.test(it.itemId)));
-function RoomSets() {
+const ROOM_SETS = STYLES.filter((st) => st.items.every((it) => /^[nc]-/.test(it.itemId))).sort((a, b) => +!!b.plus - +!!a.plus);
+function RoomSets({ onPlus }: { onPlus: () => void }) {
   const s = useApp();
   const kids = s.profile.ageGroup === 'ate12';
   const now = currentSet(s);
@@ -366,12 +367,19 @@ function RoomSets() {
         const mine = price === 0;
         const on = now === st.id;
         return (
-          <li key={st.id} className="rs-card" style={{ ['--rs-tone' as string]: st.tone ?? '#FBEFE3' }}>
+          <li key={st.id} className={`rs-card ${st.plus ? 'is-plus' : ''}`} style={{ ['--rs-tone' as string]: st.tone ?? '#FBEFE3' }}>
             <RoomPreview st={st} />
+            {st.plus && (
+              <span className="rs-plus">
+                <Crown size={13} /> Lumbi+
+              </span>
+            )}
             <div className="rs-foot">
               <span className="min-w-0">
                 <b>{st.name}</b>
-                <small>{st.items.length} peças, parede e piso</small>
+                <small>
+                  {st.items.length} peças, parede e piso{st.outfit ? ' + roupinha' : ''}
+                </small>
               </span>
               {on ? (
                 <span className="rs-btn is-on">
@@ -381,17 +389,21 @@ function RoomSets() {
                 <button className="rs-btn" onClick={() => applySet(st.id) && (play('colocar'), toast(`${st.name} montado!`))}>
                   Montar
                 </button>
+              ) : locked ? (
+                <button className="rs-btn is-plus" onClick={onPlus}>
+                  <Crown size={15} /> Plus
+                </button>
               ) : (
                 <button
                   className="rs-btn"
-                  disabled={locked || s.coins < price}
+                  disabled={s.coins < price}
                   onClick={() => {
                     const r = buyStyle(st.id);
                     if (r === 'ok') play('compra');
                     toast(r === 'ok' ? `${st.name} montado na casa!` : r === 'sem-sementes' ? 'Faltam lumis para esse quarto.' : 'Esse quarto é do Lumbi+.');
                   }}
                 >
-                  {locked ? <Lock size={14} /> : <Seed size={18} />} {price}
+                  <Seed size={18} /> {price}
                 </button>
               )}
             </div>
@@ -401,29 +413,6 @@ function RoomSets() {
     </ul>
   );
 }
-/** A miniatura do quarto: a mesma casa do Início (larga), encolhida para caber no cartão. */
-function RoomPreview({ st }: { st: (typeof STYLES)[number] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [k, setK] = useState(0.6);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const fit = () => setK(el.clientWidth / 565);
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  const house = useMemo(() => ({ wallpaper: st.wallpaper, floor: st.floor, items: st.items.map((it, i) => ({ uid: `${st.id}${i}`, itemId: it.itemId, x: it.x, y: it.y, z: i + 1 })) }), [st]);
-  return (
-    <div ref={ref} className="rs-art" style={{ height: 330 * k }} aria-hidden="true">
-      <div style={{ width: 565, transform: `scale(${k})`, transformOrigin: '0 0' }}>
-        <Room house={house} period="tarde" height={330} wide={1.45} />
-      </div>
-    </div>
-  );
-}
-
 /** Looks prontos: o Lumbi vestido e o preço do conjunto (o nome do look aparece para leitores de tela). */
 export function LookTiles({ onPlus }: { onPlus: () => void }) {
   const s = useApp();

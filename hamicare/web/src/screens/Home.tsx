@@ -1,6 +1,6 @@
 import { PlusWeeklyCard } from '../components/PlusWeekly';
 import { MoonTeaser } from '../components/MoonTeaser';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
 import { PetView } from '../components/Hamster';
 import { ChevronDown, ChevronRight, Flame, Mail, Plus } from 'lucide-react';
 import { StickerChat, StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
@@ -21,7 +21,8 @@ import { WalkLumbi } from '../components/WalkLumbi';
 import type { TrekResult } from '../lib/store';
 import { introDay, startTrek, trekPlaceOf, trekReady } from '../lib/store';
 import { isUnlocked } from '../lib/unlock';
-import { DestinationSheet, TrekGo } from '../components/Destinations';
+import { TrekGo } from '../components/Destinations';
+import { PlanetMap } from '../components/Planets';
 import { destById } from '../data/destinations';
 import { TrailCard, WeekReportCard } from '../components/Trail';
 import { unreadMail } from '../lib/mail';
@@ -40,7 +41,7 @@ import { Modal, Sheet, toast } from '../components/ui';
 import { MOODS, periodOf } from '../data/lines';
 import { placeById } from '../data/world';
 import { streakOf } from '../logic/streak';
-import { homeArenaOf, dayGoalOf, setDayGoal, dayOf, finishAdventure, kcalOf, care as doCare, todayKey, todayTasks, toggleTask, useApp, type AdventureResult } from '../lib/store';
+import { moveTask, homeArenaOf, dayGoalOf, setDayGoal, dayOf, finishAdventure, kcalOf, care as doCare, todayKey, todayTasks, toggleTask, useApp, type AdventureResult } from '../lib/store';
 import { prefersReducedMotion } from '../lib/util';
 import type { PetMood, Task } from '../types';
 import { Glyph } from '../components/art';
@@ -165,6 +166,53 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
   const petRef = useRef<HTMLDivElement>(null);
   const mood: PetMood | null = null;
   const [addOpen, setAddOpen] = useState(false);
+  /** Arrastar a missão pela alça: o cartão segue o dedo e troca de lugar com o vizinho quando passa da metade dele. */
+  const dragTask = (id: string, e: ReactPointerEvent<HTMLElement>) => {
+    const li = e.currentTarget.closest('li') as HTMLElement | null;
+    const ul = li?.parentElement;
+    if (!li || !ul) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    let base = e.clientY;
+    let last = e.clientY;
+    let wait = false;
+    li.classList.add('is-drag');
+    play('toque');
+    const place = () => (li.style.transform = `translateY(${last - base}px)`);
+    const move = (ev: PointerEvent) => {
+      last = ev.clientY;
+      place();
+      if (wait) return;
+      const dy = last - base;
+      const sibs = [...ul.children] as HTMLElement[];
+      const i = sibs.indexOf(li);
+      const next = dy > 0 ? sibs[i + 1] : sibs[i - 1];
+      if (!next?.dataset.id) return;
+      const r = next.getBoundingClientRect();
+      const me = li.getBoundingClientRect();
+      if (dy > 0 ? me.bottom < r.top + r.height / 2 : me.top > r.top + r.height / 2) return;
+      // troca de lugar; quando a lista se reorganiza, desconta o pulo para o cartão continuar embaixo do dedo
+      const top = li.offsetTop;
+      wait = true;
+      moveTask(id, next.dataset.id);
+      requestAnimationFrame(() => {
+        base += li.offsetTop - top;
+        wait = false;
+        place();
+      });
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      li.classList.remove('is-drag');
+      li.style.transform = '';
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  };
   // tocar numa missão: cartão com Pular · Concluir · Adiar; e o editor quando a pessoa escolhe Editar
   const [focusTask, setFocusTask] = useState<{ task: Task; rect: DOMRect } | null>(null);
   const [editTask, setEditTask] = useState<Task | null>(null);
@@ -516,7 +564,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
       </section>
       <PlusBanner onOpen={onPlus} />
       <TrekGo open={trekGo && !s.trek} onClose={() => setTrekGo(false)} onGo={() => (setTrekGo(false), startTrek() && setTrekStart(true))} />
-      <DestinationSheet open={destOpen} onClose={() => setDestOpen(false)} />
+      <PlanetMap open={destOpen} onClose={() => setDestOpen(false)} />
       <DayGoalSheet open={areaOpen} onClose={() => setAreaOpen(false)} total={tasks.length} />
       <WalletSheet open={wallet} onClose={() => setWallet(false)} />
       {focusTask && (
@@ -558,7 +606,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
             <p className="hc-part">{label}</p>
             <ul className="grid gap-2.5">
               {items.map((t) => (
-                <TaskRow key={t.id} task={t} done={t.id in day.done} kcal={kcalOf(s, t)} dir={dir} sub={t.at} onToggle={(el) => onToggle(t, el)} onOpen={(r) => setFocusTask({ task: t, rect: r })} quiet />
+                <TaskRow key={t.id} task={t} done={t.id in day.done} kcal={kcalOf(s, t)} dir={dir} sub={t.at} onToggle={(el) => onToggle(t, el)} onOpen={(r) => setFocusTask({ task: t, rect: r })} onGrip={items.length > 1 ? (e) => dragTask(t.id, e) : undefined} quiet />
               ))}
             </ul>
           </div>

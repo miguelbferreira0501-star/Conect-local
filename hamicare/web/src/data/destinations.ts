@@ -27,6 +27,9 @@ export const DESTINATIONS: Destination[] = [
   { id: 'castelo', name: 'Reino Encantado', line: 'Fui convidado para um chá no castelo. Que chique!', price: 2500, plus: true, souvenir: { name: 'Coroinha', emoji: '👑' } },
   { id: 'espaco', name: 'Estação Espacial', line: 'Contagem regressiva: 3, 2, 1… rumo às estrelas!', price: 3000, plus: true, souvenir: { name: 'Planetinha', emoji: '🪐' } },
   { id: 'celeste', name: 'Ilha Celeste', line: 'Uma ilha flutuando no céu. Vou de pena em pena!', price: 3000, plus: true, souvenir: { name: 'Pena dourada', emoji: '🪶' } },
+  { id: 'cerejeiras', name: 'Vale das Cerejeiras', line: 'As cerejeiras floriram! Vou ver a chuva de pétalas cor-de-rosa.', price: 3000, plus: true, souvenir: { name: 'Pétala', emoji: '🌸' } },
+  { id: 'aurora', name: 'Lago da Aurora', line: 'Dizem que o céu dança em cores lá no lago. Vou olhar bem quietinho.', price: 3500, plus: true, souvenir: { name: 'Gota de aurora', emoji: '💧' } },
+  { id: 'cristais', name: 'Caverna de Cristal', line: 'Uma caverna que brilha sozinha… vou levar minha lanterninha!', price: 3500, plus: true, souvenir: { name: 'Cristal', emoji: '💎' } },
   { id: 'lua', name: 'Lua', line: 'Vou visitar a Lua de novo. Será que tem queijo?', price: 0, souvenir: { name: 'Estrelinha', emoji: '⭐' } },
 ];
 

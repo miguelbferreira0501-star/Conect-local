@@ -9,7 +9,7 @@ type Kind =
   | 'casa' | 'arvore' | 'moita' | 'cerca' | 'arco' | 'canteiro' | 'lago' | 'barraca' | 'lanternas' | 'poste'
   | 'pinheiro' | 'cogumelos' | 'tenda' | 'palmeira' | 'guarda-sol' | 'castelo-areia' | 'pinheiro-neve' | 'chale'
   | 'boneco' | 'predio' | 'balao' | 'coral' | 'alga' | 'concha' | 'arcoiris' | 'nuvem' | 'estrela' | 'torre'
-  | 'bandeira' | 'foguete' | 'planeta' | 'cratera' | 'antena' | 'coluna' | 'ilha' | 'pedra';
+  | 'bandeira' | 'foguete' | 'planeta' | 'cratera' | 'antena' | 'coluna' | 'ilha' | 'pedra' | 'cerejeira' | 'cristal';
 
 interface Look {
   sky: [string, string];
@@ -38,6 +38,9 @@ export const TRIP: Record<string, Look> = {
   castelo: { sky: ['#9C8BE2', '#EDE2FF'], clouds: '#FFFFFF', far: 'castelo', farC: ['#B7A6E8', '#A592DD'], path: '#EAE3F7', edge: '#9AC88D', grass: '#6BAE6A', mid: ['torre', 'arvore', 'bandeira', 'moita', 'torre'], sun: '#FFF3B0' },
   espaco: { sky: ['#10133A', '#3A2E72'], clouds: '#2A2862', far: 'crateras', farC: ['#3A3478', '#2F2A66'], path: '#7B76A8', edge: '#625D93', grass: '#4E4987', mid: ['foguete', 'planeta', 'antena', 'cratera', 'pedra'], night: true, fx: 'estrelas' },
   celeste: { sky: ['#9FD8FF', '#FFF5D2'], clouds: '#FFFFFF', far: 'ilhas', farC: ['#BFE6C4', '#A6D7AE'], path: '#F7EDD4', edge: '#E8D7A8', grass: '#9DD39B', mid: ['coluna', 'nuvem', 'ilha', 'coluna', 'nuvem'], sun: '#FFF6D0' },
+  cerejeiras: { sky: ['#FFC6DD', '#FFF3F8'], clouds: '#FFFFFF', far: 'arvores', farC: ['#F6BCD5', '#EEA6C6'], path: '#FBEFF3', edge: '#A9D48E', grass: '#7DBF6E', mid: ['cerejeira', 'moita', 'arco', 'cerejeira', 'lago'], sun: '#FFF3D6' },
+  aurora: { sky: ['#122050', '#3FA79A'], clouds: '#24407A', far: 'montanhas', farC: ['#2E4A7C', '#263F6C'], path: '#E6EEF8', edge: '#C9D8EE', grass: '#B4C8E6', mid: ['pinheiro-neve', 'cristal', 'pinheiro-neve', 'pedra', 'pinheiro-neve'], night: true, fx: 'estrelas' },
+  cristais: { sky: ['#3E2C86', '#9C80E0'], clouds: '#5A43A8', far: 'montanhas', farC: ['#5C44A4', '#4E3894'], path: '#C9BDEB', edge: '#A796DC', grass: '#8A74CC', mid: ['cristal', 'cogumelos', 'cristal', 'pedra', 'cristal'], night: true, fx: 'vagalumes' },
   lua: { sky: ['#0B0E2C', '#24285A'], clouds: '#1C2050', far: 'crateras', farC: ['#5A6086', '#4C5277'], path: '#B6BBD0', edge: '#9AA0BA', grass: '#8E94AE', mid: ['bandeira', 'cratera', 'foguete', 'pedra', 'cratera'], night: true, fx: 'terra' },
 };
 
@@ -467,6 +470,34 @@ function Thing({ k, x, L }: { k: Kind; x: number; L: Look }) {
           <rect x="-27" y="-80" width="6" height="12" fill="#8A5A3A" />
         </>,
         0.9,
+      );
+    case 'cerejeira':
+      return g(
+        <>
+          <path d="M-9 0 Q-4 -40 -14 -72 M-2 -44 Q14 -60 30 -74" stroke="#8E5A4C" strokeWidth="16" strokeLinecap="round" fill="none" />
+          <circle cx="0" cy="-114" r="46" fill="#F6A6C6" />
+          <circle cx="-36" cy="-88" r="30" fill="#FBBDD6" />
+          <circle cx="36" cy="-92" r="32" fill="#F193BA" />
+          <circle cx="-14" cy="-134" r="18" fill="#FFD2E4" />
+          <circle cx="18" cy="-120" r="8" fill="#FFE6EF" />
+          {[[-52, -40, 20], [48, -30, -30], [20, -16, 40], [-30, -10, -10]].map(([px, py, r], i) => (
+            <ellipse key={i} cx={px} cy={py} rx="6" ry="3.6" fill={i % 2 ? '#FBBDD6' : '#F6A6C6'} transform={`rotate(${r} ${px} ${py})`} />
+          ))}
+        </>,
+      );
+    case 'cristal':
+      return g(
+        <>
+          <ellipse cx="0" cy="0" rx="50" ry="8" fill="#FFFFFF" opacity={glow ? 0.12 : 0.2} />
+          <path d="M-38 0 L-44 -48 L-30 -70 L-18 -44 L-18 0 Z" fill="#B9A2FF" />
+          <path d="M-30 -70 L-18 -44 L-18 0 L-26 0 Z" fill="#8F75E8" />
+          <path d="M-14 0 L-17 -86 L3 -126 L20 -84 L17 0 Z" fill="#DCCEFF" />
+          <path d="M3 -126 L20 -84 L17 0 L3 0 Z" fill="#A890F5" />
+          <path d="M20 0 L23 -40 L40 -60 L48 -32 L43 0 Z" fill="#A5E6F4" />
+          <path d="M40 -60 L48 -32 L43 0 L34 0 Z" fill="#6FC6DC" />
+          <path d="M-5 -92 L0 -108" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" opacity="0.85" />
+          {glow && <ellipse cx="0" cy="-60" rx="56" ry="60" fill="#C9B6FF" opacity="0.14" />}
+        </>,
       );
     case 'pedra':
       return g(

@@ -138,6 +138,49 @@ export const CASA_ITEMS: Item[] = [
   ...casa('fogao', 'Fogão com panelinha', 'movel', 110, [C_CREME, ['menta', 'menta', '#A8DCCB', '#E9857A'], C_ROSA], { level: 2 }),
   ...casa('aquario', 'Aquário com peixinhos', 'movel', 150, [C_MAD, C_BRANCO, C_ROSA], { level: 3 }),
 ];
+/** Peças dos quartos temáticos do Lumbi+ (components/casa/temas.tsx): uma cor cada, combinando com o quarto. */
+const tema = (base: string, nome: string, kind: ItemKind, price: number, c1: string, c2: string, suf: string): Item => W(`c-${base}-${suf}`, nome, kind, price, { svg: `c-${base}`, c1, c2, plus: true });
+export const TEMA_ITEMS: Item[] = [
+  // Fundo do mar
+  tema('cama-concha', 'Cama de concha', 'movel', 320, '#6FC6E2', '#F7A9C4', 'rosa'),
+  tema('escotilha', 'Escotilha de navio', 'decor', 140, '#E8B64F', '#FFFFFF', 'dourada'),
+  tema('coral', 'Coral rosa', 'decor', 90, '#FF8FA8', '#FFD9C2', 'rosa'),
+  tema('coral', 'Coral laranja', 'decor', 90, '#FF9A6B', '#F7A9C4', 'laranja'),
+  tema('algas', 'Algas do mar', 'decor', 70, '#4FB57A', '#FFFFFF', 'verdes'),
+  tema('bau-tesouro', 'Baú do tesouro', 'brinquedo', 200, '#B97A4A', '#FFFFFF', 'madeira'),
+  tema('agua-viva', 'Luminária de água-viva', 'decor', 120, '#C9A8F5', '#FFB8D6', 'lilas'),
+  tema('agua-viva', 'Luminária de água-viva rosa', 'decor', 120, '#FFA9CB', '#B9E4F5', 'rosa'),
+  tema('tapete-estrela', 'Tapete de estrela-do-mar', 'decor', 140, '#FFA27A', '#FFE0C9', 'coral'),
+  tema('poltrona-concha', 'Poltrona de concha', 'movel', 220, '#F7A9C4', '#8ED1E8', 'rosa'),
+  W('p-oceano', 'Azul oceano', 'parede', 90, { plus: true }),
+  W('f-areia-dourada', 'Areia dourada', 'piso', 70, { plus: true }),
+  // Noite estrelada
+  tema('cama-nuvem', 'Cama de nuvem', 'movel', 320, '#5E6FC9', '#B9A6F0', 'azul'),
+  tema('abajur-lua', 'Abajur de lua', 'decor', 110, '#FFE27A', '#FFB8D6', 'amarelo'),
+  tema('mobile-estrelas', 'Móbile de estrelas', 'decor', 90, '#FFE27A', '#F4A7BE', 'colorido'),
+  tema('telescopio', 'Telescópio', 'brinquedo', 160, '#A58BE6', '#FFD66B', 'lilas'),
+  tema('pufe-estrela', 'Pufe de estrela', 'movel', 80, '#FFD66B', '#FFFFFF', 'amarelo'),
+  tema('tapete-nuvem', 'Tapete de nuvem', 'decor', 140, '#C9BAF5', '#FFE27A', 'lilas'),
+  tema('janela-lua', 'Janela de noite', 'decor', 150, '#8C7BE0', '#FFD66B', 'lilas'),
+  W('p-noite', 'Azul noite estrelada', 'parede', 90, { plus: true }),
+  // Jardim encantado
+  tema('cama-flor', 'Cama de flor', 'movel', 320, '#8FD19A', '#F7A9C4', 'rosa'),
+  tema('cogumelo', 'Luminária de cogumelo', 'decor', 120, '#F0646E', '#FFFFFF', 'vermelho'),
+  tema('toco', 'Mesinha de toco', 'movel', 110, '#B98257', '#F0646E', 'madeira'),
+  tema('arco-flores', 'Arco de flores', 'decor', 130, '#F7A9C4', '#FFD66B', 'colorido'),
+  tema('pote-vagalumes', 'Pote de vaga-lumes', 'decor', 80, '#F4A7BE', '#E8B64F', 'rosa'),
+  tema('tapete-flor', 'Tapete de flor', 'decor', 140, '#F7B5CF', '#FFD66B', 'rosa'),
+  tema('poltrona-flor', 'Poltrona de tulipa', 'movel', 220, '#F38FB4', '#FFF1D6', 'rosa'),
+  W('p-encantado', 'Verde encantado', 'parede', 90, { plus: true }),
+  W('f-relva', 'Relva macia', 'piso', 70, { plus: true }),
+  // Roupas novas do Lumbi+ (mesmos moldes, cores só do Plus)
+  W('sereia-lilas', 'Roupa de sereia lilás', 'roupa', 130, { base: 'sereia', c1: '#B9A3F0', c2: '#FFE3F7', plus: true }),
+  W('astronauta-rosa', 'Roupa de astronauta rosa', 'roupa', 120, { base: 'astronauta', c1: '#FFF0F5', c2: '#F38FB4', plus: true }),
+  W('pijama-nuvem-lilas', 'Pijama de nuvenzinhas lilás', 'roupa', 100, { base: 'pijama-nuvem', c1: '#C9B5EC', c2: '#FFE27A', plus: true }),
+  W('manto-mago-rosa', 'Manto de maga rosa', 'roupa', 140, { base: 'manto-mago', c1: '#D9649E', c2: '#FFE27A', plus: true }),
+  W('chapeu-mago-rosa', 'Chapéu de maga rosa', 'chapeu', 110, { base: 'mago', c1: '#D9649E', c2: '#FFE27A', plus: true }),
+  W('estrelado-rosa', 'Vestido noite cor-de-rosa', 'roupa', 110, { base: 'estrelado', c1: '#C2558F', c2: '#FFE27A', plus: true }),
+];
 const fem = (c: Cor): Cor => [c[0], c[1].replace(/o$/, 'a'), c[2], c[3]];
 export const NOVO_ITEMS: Item[] = [
   ...novos('caminha', 'Caminha', 'movel', 110, 26, [['rosa', 'rosa', '#F49BB0', '#FFE3EA'], ['azul', 'azul', '#6FBEDC', '#E0F4FB'], ['amarelo', 'amarela', '#F2BC45', '#FFF3D1'], ['lilas', 'lilás', '#A08BE8', '#EFEAFF']]),
@@ -882,6 +925,7 @@ export const ITEMS: Item[] = [
   // Roupas e móveis da coleção nova (feita do zero)
   ...NOVA_ROUPA_ITEMS,
   ...CASA_ITEMS,
+  ...TEMA_ITEMS,
   ...NOVO_ITEMS,
   // Móveis do kit antigo (fora da loja; quem já tem continua usando)
   ...KIT_ITEMS,
@@ -1342,6 +1386,10 @@ export const STYLES: StyleSet[] = [
   { id: 'sala-menta', name: 'Sala menta', tone: '#D8F0E4', wallpaper: 'p-menta', floor: 'f-madeira', items: [{ itemId: 'n-tapete-ret-verde', x: 50, y: 93 }, { itemId: 'c-porta-verde', x: 7, y: 61 }, { itemId: 'n-estante-madeira', x: 19, y: 66 }, { itemId: 'c-lareira-branca', x: 70, y: 66 }, { itemId: 'n-quadro-madeira', x: 70, y: 32 }, { itemId: 'c-pendente-salvia', x: 59, y: 16 }, { itemId: 'n-sofa-verde', x: 32, y: 86 }, { itemId: 'c-mesa-centro-madeira', x: 33, y: 97 }, { itemId: 'n-poltrona-amarelo', x: 74, y: 86 }, { itemId: 'n-planta-terracota', x: 90, y: 70 }, { itemId: 'n-luminaria-amarelo', x: 53, y: 80 }] },
   { id: 'cozinha-docinha', name: 'Cozinha docinha', tone: '#FFF1D6', wallpaper: 'p-creme', floor: 'f-pistache', items: [{ itemId: 'c-tapete-redondo-salvia', x: 72, y: 93 }, { itemId: 'c-geladeira-menta', x: 9, y: 66 }, { itemId: 'c-pia-menta', x: 27, y: 66 }, { itemId: 'c-fogao-creme', x: 47, y: 66 }, { itemId: 'c-cuco-madeira', x: 66, y: 38 }, { itemId: 'n-prateleira-branco', x: 84, y: 36 }, { itemId: 'n-mesa-branco', x: 72, y: 86 }, { itemId: 'n-cadeira-amarelo', x: 61, y: 87 }, { itemId: 'n-cadeira-azul', x: 83, y: 87 }, { itemId: 'n-tigelas-rosa', x: 38, y: 94 }, { itemId: 'n-planta-alta-terracota', x: 92, y: 68 }] },
   { id: 'banheiro-azul', name: 'Banheiro azulzinho', tone: '#DCEFFA', wallpaper: 'p-azulzinho', floor: 'f-azulejo', items: [{ itemId: 'c-tapete-redondo-azul', x: 50, y: 93 }, { itemId: 'c-porta-azul', x: 7, y: 61 }, { itemId: 'c-cesto-rosa', x: 22, y: 70 }, { itemId: 'c-espelho-madeira', x: 62, y: 66 }, { itemId: 'n-banheira-branco', x: 80, y: 74 }, { itemId: 'n-prateleira-branco', x: 80, y: 36 }, { itemId: 'c-arandela-rosa', x: 20, y: 34 }, { itemId: 'n-planta-alta-branco', x: 94, y: 68 }, { itemId: 'c-pufe-azul', x: 36, y: 88 }, { itemId: 'c-ursinho-branco', x: 58, y: 95 }, { itemId: 'n-bola-azul', x: 22, y: 95 }] },
+  // Quartos temáticos do Lumbi+: móveis desenhados para o tema e a roupinha que combina (já vestida ao comprar).
+  { id: 'plus-fundo-mar', name: 'Mundo do fundo do mar', plus: true, tone: '#CDEFFA', wallpaper: 'p-oceano', floor: 'f-areia-dourada', outfit: { roupa: 'sereia-turquesa' }, items: [{ itemId: 'c-tapete-estrela-coral', x: 50, y: 93 }, { itemId: 'c-escotilha-dourada', x: 66, y: 34 }, { itemId: 'c-agua-viva-lilas', x: 18, y: 22 }, { itemId: 'c-agua-viva-rosa', x: 88, y: 18 }, { itemId: 'c-aquario-branco', x: 61, y: 68 }, { itemId: 'c-algas-verdes', x: 34, y: 66 }, { itemId: 'c-algas-verdes', x: 7, y: 68 }, { itemId: 'c-coral-rosa', x: 18, y: 68 }, { itemId: 'c-bau-tesouro-madeira', x: 45, y: 68 }, { itemId: 'c-cama-concha-rosa', x: 79, y: 72 }, { itemId: 'c-poltrona-concha-rosa', x: 26, y: 89 }, { itemId: 'c-coral-laranja', x: 70, y: 96 }, { itemId: 'n-caminha-azul', x: 9, y: 95 }] },
+  { id: 'plus-noite', name: 'Noite estrelada', plus: true, tone: '#DCDDF8', wallpaper: 'p-noite', floor: 'f-nuvem', outfit: { roupa: 'pijama-nuvem-azul' }, items: [{ itemId: 'c-tapete-nuvem-lilas', x: 50, y: 93 }, { itemId: 'c-janela-lua-lilas', x: 31, y: 38 }, { itemId: 'c-mobile-estrelas-colorido', x: 60, y: 22 }, { itemId: 'c-telescopio-lilas', x: 10, y: 68 }, { itemId: 'c-abajur-lua-amarelo', x: 55, y: 68 }, { itemId: 'c-cama-nuvem-azul', x: 80, y: 72 }, { itemId: 'c-pufe-estrela-amarelo', x: 30, y: 90 }, { itemId: 'n-estrelinhas-amarelo', x: 86, y: 28 }, { itemId: 'n-caminha-lilas', x: 11, y: 95 }, { itemId: 'c-ursinho-branco', x: 72, y: 95 }, { itemId: 'n-estante-branco', x: 22, y: 66 }] },
+  { id: 'plus-jardim', name: 'Jardim encantado', plus: true, tone: '#E2F5D6', wallpaper: 'p-encantado', floor: 'f-relva', outfit: { roupa: 'vestido-flores', chapeu: 'coroa-estrelas' }, items: [{ itemId: 'c-tapete-flor-rosa', x: 50, y: 93 }, { itemId: 'c-arco-flores-colorido', x: 31, y: 36 }, { itemId: 'c-cogumelo-vermelho', x: 9, y: 68 }, { itemId: 'c-toco-madeira', x: 54, y: 70 }, { itemId: 'c-cama-flor-rosa', x: 80, y: 72 }, { itemId: 'c-poltrona-flor-rosa', x: 28, y: 88 }, { itemId: 'c-pote-vagalumes-rosa', x: 66, y: 95 }, { itemId: 'n-planta-alta-terracota', x: 20, y: 66 }, { itemId: 'c-planta-pendurada-terracota', x: 88, y: 26 }, { itemId: 'c-cogumelo-vermelho', x: 40, y: 70 }, { itemId: 'c-ursinho-rosa', x: 12, y: 95 }, { itemId: 'c-pote-vagalumes-rosa', x: 94, y: 95 }] },
   { id: 'cantinho-leitura', name: 'Cantinho de leitura', tone: '#FFF0C2', wallpaper: 'p-girassois', floor: 'f-clara', items: [{ itemId: 'n-tapete-amarelo', x: 50, y: 93 }, { itemId: 'n-estante-madeira', x: 10, y: 66 }, { itemId: 'n-estante-branco', x: 22, y: 66 }, { itemId: 'c-piano-madeira', x: 72, y: 68 }, { itemId: 'c-cuco-azul', x: 64, y: 36 }, { itemId: 'n-quadro-branco', x: 84, y: 34 }, { itemId: 'n-poltrona-amarelo', x: 32, y: 85 }, { itemId: 'n-luminaria-amarelo', x: 45, y: 80 }, { itemId: 'c-banquinho-madeira', x: 74, y: 89 }, { itemId: 'n-planta-alta-terracota', x: 92, y: 68 }, { itemId: 'n-caminha-amarelo', x: 15, y: 95 }] },
 
   {

@@ -43,7 +43,9 @@ type Prop =
   | 'planeta'
   | 'cratera'
   | 'foguete'
-  | 'templo';
+  | 'templo'
+  | 'cerejeira'
+  | 'cristal';
 interface Theme {
   sky: [string, string];
   far: string;
@@ -68,11 +70,14 @@ export const TREK_THEMES: Record<string, Theme> = {
   castelo: { sky: ['#9D8BE0', '#E9DDFF'], far: '#B9A3E6', ground: '#9A7FD6', props: ['torre', 'arvore', 'bandeira', 'torre'] },
   espaco: { sky: ['#14183F', '#3B2F73'], far: '#2A2F6B', ground: '#5A4F9A', props: ['planeta', 'estrela', 'cratera', 'foguete'], night: true, extra: 'estrelas' },
   celeste: { sky: ['#9FD6FF', '#FFF3C9'], far: '#DFF1FF', ground: '#E3CB93', props: ['nuvem', 'templo', 'estrela', 'nuvem'] },
+  cerejeiras: { sky: ['#FFC2DA', '#FFF2F7'], far: '#F5B5D0', ground: '#A6D48C', props: ['cerejeira', 'arbusto', 'cerejeira', 'flor'] },
+  aurora: { sky: ['#14214F', '#49B4A2'], far: '#2E4C7C', ground: '#BCD0EA', props: ['pinheiro-neve', 'cristal', 'pinheiro-neve', 'pedra'], night: true, extra: 'estrelas' },
+  cristais: { sky: ['#4A3492', '#A98CE6'], far: '#6A4FB0', ground: '#8C73CC', props: ['cristal', 'pedra', 'cristal', 'cogumelo'], night: true },
   lua: { sky: ['#0D1030', '#262A5C'], far: '#3A3F73', ground: '#8E94AE', props: ['cratera', 'pedra', 'bandeira', 'foguete'], night: true, extra: 'terra' },
 };
 
 /** Temas com vegetação (moitas e flores entre as árvores). */
-const GREEN = new Set(['casinha', 'jardim', 'vila', 'floresta', 'castelo']);
+const GREEN = new Set(['casinha', 'jardim', 'vila', 'floresta', 'castelo', 'cerejeiras']);
 /** O que passa em primeiro plano em cada tema. */
 const NEAR: Record<string, 'grama' | 'praia' | 'neve' | 'pedra' | 'nuvem'> = {
   casinha: 'grama',
@@ -91,6 +96,9 @@ const NEAR: Record<string, 'grama' | 'praia' | 'neve' | 'pedra' | 'nuvem'> = {
   lua: 'pedra',
   sonhos: 'nuvem',
   celeste: 'nuvem',
+  cerejeiras: 'grama',
+  aurora: 'neve',
+  cristais: 'pedra',
 };
 
 /** Tema da viagem: a arena onde o Lumbi mora (ou a Lua). */
@@ -276,6 +284,33 @@ function PropArt({ kind, x, t }: { kind: Prop; x: number; t: Theme }) {
           <circle cx="0" cy="-58" r="8" fill="#7FB8F0" />
           <path d="M-12 -30 L-26 -8 H-12 Z M12 -30 L26 -8 H12 Z" fill="#E0554F" />
           <path d="M0 -96 C8 -86 10 -80 11 -74 H-11 C-10 -80 -8 -86 0 -96 Z" fill="#E0554F" />
+        </>,
+      );
+    case 'cerejeira':
+      // cerejeira florida: tronco torto e a copa cor-de-rosa em bolinhas, com pétalas caindo
+      return g(
+        <>
+          <path d="M-5 0 C-6 -30 -2 -48 -10 -66 M2 -40 C10 -52 16 -58 24 -66" stroke="#8C5A4A" strokeWidth="10" strokeLinecap="round" fill="none" />
+          <circle cx="-4" cy="-96" r="34" fill="#F7A8C8" />
+          <circle cx="-30" cy="-78" r="22" fill="#FBBED6" />
+          <circle cx="24" cy="-80" r="24" fill="#F296BB" />
+          <circle cx="-12" cy="-110" r="14" fill="#FFD3E4" />
+          <circle cx="14" cy="-100" r="8" fill="#FFE3EE" />
+          <ellipse cx="34" cy="-36" rx="4" ry="2.6" fill="#FBBED6" transform="rotate(30 34 -36)" />
+          <ellipse cx="-34" cy="-30" rx="4" ry="2.6" fill="#F7A8C8" transform="rotate(-20 -34 -30)" />
+        </>,
+      );
+    case 'cristal':
+      // tufo de cristais: três pontas com uma face clara e outra escura
+      return g(
+        <>
+          <path d="M-26 0 L-30 -34 L-20 -50 L-12 -30 L-12 0 Z" fill="#B9A2FF" />
+          <path d="M-20 -50 L-12 -30 L-12 0 L-18 0 Z" fill="#8F75E8" />
+          <path d="M-10 0 L-12 -60 L2 -88 L14 -58 L12 0 Z" fill="#D8C9FF" />
+          <path d="M2 -88 L14 -58 L12 0 L2 0 Z" fill="#A890F5" />
+          <path d="M14 0 L16 -28 L28 -42 L34 -22 L30 0 Z" fill="#9FE3F2" />
+          <path d="M28 -42 L34 -22 L30 0 L24 0 Z" fill="#6FC6DC" />
+          <path d="M-4 -64 L0 -76" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
         </>,
       );
     case 'templo':

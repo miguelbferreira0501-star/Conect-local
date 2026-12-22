@@ -106,3 +106,6 @@
 .rs-btn:active:not(:disabled) { transform: translateY(2px) scale(0.98); box-shadow: 0 1px 0 #d3628a; }
 .rs-btn:disabled { opacity: 0.55; }
 .rs-btn.is-on { background: #7cd389; box-shadow: 0 3px 0 #58b066; }
+.rs-card.is-plus { position: relative; box-shadow: 0 0 0 3px #ffd56a, 0 5px 0 3px #e6b23f; }
+.rs-plus { position: absolute; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px; background: #ffd34d; color: #5a3d0a; font-size: 12.5px; font-weight: 900; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12); }
+.rs-btn.is-plus { background: linear-gradient(180deg, #ffd96b, #f6b93b); color: #4a3008; box-shadow: 0 3px 0 #c98d1c; }

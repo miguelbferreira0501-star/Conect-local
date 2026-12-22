@@ -5080,3 +5080,32 @@
 .unp-btn:active { transform: scale(0.97); box-shadow: 0 4px 12px rgba(40, 20, 90, 0.18); }
 .unp-btn:disabled { opacity: 0.6; }
 .unp-body .grid > .unp-btn { justify-self: center; width: 100%; }
+
+/* ---------- Alça de três pontinhos: segurar e arrastar para mudar a missão de lugar ---------- */
+.task-grip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; flex-shrink: 0; align-self: stretch; width: 18px; margin: -6px -6px -6px -4px; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.task-grip i { display: block; width: 5px; height: 5px; border-radius: 50%; background: #e2d3cb; transition: background 160ms ease; }
+.task-grip:active i, .task.is-drag .task-grip i { background: #c9a796; }
+.task.is-drag { z-index: 5; box-shadow: 0 14px 30px rgba(43, 47, 85, 0.22) !important; scale: 1.02; transition: scale 160ms ease-out, box-shadow 160ms ease-out; }
+
+/* ---------- Carrossel do Lumbi+ ---------- */
+.ps { display: grid; gap: 10px; }
+.ps-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; }
+.ps-track::-webkit-scrollbar { display: none; }
+.ps-slide { flex: 0 0 100%; scroll-snap-align: center; display: grid; gap: 6px; padding: 0 16px; text-align: center; }
+.ps-slide b { font-family: var(--font-display, inherit); font-size: 20px; font-weight: 800; line-height: 1.2; margin-top: 6px; }
+.ps-slide p { font-size: 15px; font-weight: 600; line-height: 1.35; opacity: 0.92; text-wrap: balance; }
+.ps-art { position: relative; display: grid; place-items: center; height: 196px; overflow: hidden; border: 3px solid rgba(255, 255, 255, 0.55); border-radius: 26px; box-shadow: 0 6px 0 rgba(30, 30, 90, 0.25); }
+.ps-dots { display: flex; justify-content: center; gap: 7px; }
+.ps-dots i { width: 8px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.4); transition: width 200ms ease-out, background 200ms ease-out; }
+.ps-dots i.is-on { width: 22px; background: #ffd166; }
+.ps-planets { position: absolute; inset: 0; }
+.ps-planet { position: absolute; }
+.ps-planet-0 { left: 8%; top: 14%; }
+.ps-planet-1 { right: 8%; top: 8%; }
+.ps-planet-2 { right: 16%; bottom: 4%; }
+.ps-planet-pet { position: absolute; left: 14%; bottom: 6%; animation: pl-bob 2.4s ease-in-out infinite; }
+.ps-planets::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1.6px 1.6px at 30% 20%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 50% 60%, #fff 50%, transparent 51%), radial-gradient(1.8px 1.8px at 62% 30%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 12% 70%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 90% 70%, #fff 50%, transparent 51%); }
+.ps-room { position: absolute; inset: 0; background: #eac98a; }
+.ps-room .rs-art { height: 100% !important; }
+.ps-pets { display: flex; align-items: flex-end; justify-content: center; gap: 0; padding-top: 18px; }
+.ps-icons { display: flex; gap: 18px; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.12)); }

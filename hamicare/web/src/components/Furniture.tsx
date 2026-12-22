@@ -150,6 +150,9 @@ export const WALLPAPER_CSS: Record<string, string> = {
   'p-lua': '#CBCDF0',
   'p-espaco': '#2C2E6E',
   'p-celeste': '#FFE59C',
+  'p-oceano': '#5FC0E2',
+  'p-noite': '#4D58A8',
+  'p-encantado': '#B9E6A8',
 };
 
 /** Cor de cada chão: lisa, viva, uma só (no quarto e na página do Início, que continua o chão). */
@@ -180,6 +183,8 @@ export const FLOOR_TONE: Record<string, string> = {
   'f-metal': '#98A2BD',
   'f-ouro': '#E8B735',
   'f-lua': '#BEC1DB',
+  'f-areia-dourada': '#EAC98A',
+  'f-relva': '#7CC66C',
 };
 
 /**
