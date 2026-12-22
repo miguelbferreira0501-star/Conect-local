@@ -154,3 +154,32 @@ export function StickerTrophy({ size = 44 }: P) {
     </svg>
   );
 }
+
+/** Planeta com anel e estrelinhas (botão Planetas do Início). */
+export function StickerPlanet({ size = 44 }: P) {
+  return (
+    <svg {...box(size)}>
+      <circle cx="32" cy="32" r="17" fill="#B79BF2" />
+      <path d="M17 28c6 2 12-3 18 0s10 1 13-1" stroke="#9A7DE6" strokeWidth="4" fill="none" strokeLinecap="round" />
+      <circle cx="26" cy="37" r="3.4" fill="#F6B3CB" />
+      <circle cx="38" cy="24" r="2.4" fill="#F6B3CB" />
+      <path d="M10 41c-4 6 3 8 22 2s29-15 24-20c-2-2-6-1-10 0" fill="none" stroke="#FFD34D" strokeWidth="4.4" strokeLinecap="round" />
+      <path d="M49 10l1.6 3.6 3.6 1.6-3.6 1.6L49 20.4l-1.6-3.6-3.6-1.6 3.6-1.6Z" fill="#FFD34D" />
+      <circle cx="13" cy="15" r="2.2" fill="#FFFFFF" />
+    </svg>
+  );
+}
+
+/** Mapinho dobrado com a trilha e o X (botão Passeios do Início). */
+export function StickerMap({ size = 44 }: P) {
+  return (
+    <svg {...box(size)}>
+      <path d="M8 16l15-5 18 5 15-5v38l-15 5-18-5-15 5Z" fill="#FFF1D6" />
+      <path d="M23 11v38M41 16v38" stroke="#E8D3AE" strokeWidth="2.4" />
+      <path d="M8 16l15-5v38L8 54Z" fill="#F6E1BB" />
+      <path d="M14 44c4-6 10-2 14-8s8-2 12-7" fill="none" stroke="#E8606A" strokeWidth="2.8" strokeDasharray="4 3.4" strokeLinecap="round" />
+      <path d="M43 23l6 6M49 23l-6 6" stroke="#E8606A" strokeWidth="3.4" strokeLinecap="round" />
+      <circle cx="14" cy="45" r="3.2" fill="#7BD36B" />
+    </svg>
+  );
+}

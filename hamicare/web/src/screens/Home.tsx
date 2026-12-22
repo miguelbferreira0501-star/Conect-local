@@ -3,7 +3,7 @@ import { MoonTeaser } from '../components/MoonTeaser';
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
 import { PetView } from '../components/Hamster';
 import { ChevronDown, ChevronRight, Flame, Mail, Plus } from 'lucide-react';
-import { StickerChat, StickerGlobe, StickerHouse, StickerLines, StickerTree } from '../components/Stickers';
+import { StickerChat, StickerGlobe, StickerHouse, StickerLines, StickerMap, StickerPlanet, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
 import { FriendsBanner } from '../components/FriendsBanner';
 import { WidgetTip } from '../components/WidgetTip';
@@ -75,6 +75,8 @@ export function useNow(ms: number) {
 const ROOM_H = HOME_ROOM_H;
 /** Largura do Lumbi sentado (adulto): a cabeça fica do mesmo tamanho de quando ele está em pé (LivePet 140). */
 const SIT_W = 152;
+/** Dormindo deitado: a cabecinha fica do mesmo tamanho da dele em pé (antes ficava bem maior). */
+const SLEEP_W = 98;
 
 export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, onWorld, onBag, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onArenas: () => void; onPlus: () => void; onTeam?: () => void; onCopa?: () => void; onWorld?: (tab?: 'arenas' | 'casa' | 'mapa') => void; onBag?: () => void; onInvite?: () => void }) {
   const [railOpen, setRailOpenRaw] = useState(() => {
@@ -355,11 +357,11 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
     </div>
   ) : s.pet.sleeping ? (
     <button className="sleep-spot" onClick={() => toast(`${s.pet.name} está dormindo. Shhh…`)} aria-label={`${s.pet.name} dormindo`} data-sound="none">
-      <SleepingHami fur={s.pet.fur} size={152} place="chao" outfit={s.pet.outfit} />
+      <SleepingHami fur={s.pet.fur} size={SLEEP_W} place="chao" outfit={s.pet.outfit} />
     </button>
   ) : napping && !inBed ? (
     <button className="sleep-spot" onClick={wake} aria-label={`${s.pet.name} cochilando. Toque para acordar`} data-sound="none">
-      <SleepingHami fur={s.pet.fur} size={152} place="chao" outfit={s.pet.outfit} />
+      <SleepingHami fur={s.pet.fur} size={SLEEP_W} place="chao" outfit={s.pet.outfit} />
     </button>
   ) : sittingNow ? (
     <button className="sleep-spot sit-spot" onClick={() => (setAwake(true), play('latido'))} aria-label={`${s.pet.name} sentadinho. Toque para ele levantar`} data-sound="none">
@@ -425,12 +427,29 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
         {/* Botões do cenário, em estilo adesivo: o menu (três tracinhos, com as cartas) e, no trilho
             da direita, conversar com o Lumbi, o Mundo e sair pra fora / voltar pra casa. */}
         <div className="hr-top">
-          <button className="stk-btn" onClick={onSettings} aria-label={`Menu${mailN ? `: ${mailN} cartas novas` : ''}`}>
-            <span className="stk">
-              <StickerLines size={30} />
-            </span>
-            {mailN > 0 && <span className="stk-badge">{mailN}</span>}
-          </button>
+          <div className="hr-left">
+            <button className="stk-btn" onClick={onSettings} aria-label={`Menu${mailN ? `: ${mailN} cartas novas` : ''}`}>
+              <span className="stk">
+                <StickerLines size={30} />
+              </span>
+              {mailN > 0 && <span className="stk-badge">{mailN}</span>}
+            </button>
+            {/* mundos e passeios sempre à mostra, logo abaixo do menu */}
+            <button className="stk-btn hr-explore" onClick={() => setDestOpen(true)} aria-label={`Planetas: escolher para onde o ${s.pet.name} vai explorar`}>
+              <span className="stk">
+                <StickerPlanet size={30} />
+              </span>
+              <small>Planetas</small>
+            </button>
+            {onWorld && (
+              <button className="stk-btn hr-explore" onClick={() => onWorld('mapa')} aria-label="Passeios: lugares para viajar">
+                <span className="stk">
+                  <StickerMap size={30} />
+                </span>
+                <small>Passeios</small>
+              </button>
+            )}
+          </div>
           <div className={`hr-rail ${railOpen ? 'is-open' : 'is-closed'}`}>
             {/* só o primeiro botão fica à mostra; a setinha embaixo abre (e fecha) os outros */}
             {[

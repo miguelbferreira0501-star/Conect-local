@@ -9,7 +9,6 @@ import { formatDay } from '../lib/util';
 import { socialBlocked, syncProfile, useSocial } from '../lib/social';
 import { clearInvite, pendingInvite, shareInvite } from '../lib/social/invite';
 import { isNativeApp } from '../lib/native';
-import { openUi } from '../lib/bus';
 import { codeKey, isServerKey } from '../shared/friendCode';
 import { VisitsCard } from './social/Ranking';
 import { LigaTab } from './social/Liga';
@@ -17,6 +16,7 @@ import { DuoCard } from '../components/Duo';
 import { postKey, type Feed, type FriendState, type Gift, type GroupChallenge, type Profile, type SocialApi } from '../lib/social/types';
 import { Avatar, Composer, PostCard, type ShareDraft } from './social/Post';
 import { MyHeader, ProfilePage } from './social/Profile';
+import { LumbiTop } from './social/LumbiTop';
 import { GroupsTab } from './social/Groups';
 import { Glyph } from '../components/art';
 import { FriendLadder } from '../components/FriendLadder';
@@ -135,8 +135,8 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
   ];
   return (
     <Shell>
-      <DuoCard api={api} friends={fs?.friends ?? []} />
       <MyHeader me={me} api={api} postsCount={myPosts} friendsCount={fs?.friends.length ?? 0} onAdd={() => setMenu(true)} error={profileErr} onRetry={refreshFriends} />
+      <DuoCard api={api} friends={fs?.friends ?? []} />
       <div ref={tabsRef} className="fr-tabs" role="tablist" aria-label="Seções">
         {TABS.map((t) => (
           <button
@@ -180,38 +180,9 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid gap-4">
-      <header className="fr-head">
-        <p className="eyebrow">Amigos · só vale gentileza por aqui</p>
-        <h1 className="font-display text-[30px] font-bold leading-tight">
-          Lumbi <span className="fr-spark" aria-hidden="true" />
-        </h1>
-      </header>
-      <PlayCard />
+      <LumbiTop />
       {children}
     </div>
-  );
-}
-
-/** Brincar com o seu cachorrinho (área de Interações): um botão simples, sem desenho. */
-function PlayCard() {
-  const s = useApp();
-  return (
-    <button className="pc5" onClick={() => openUi('interacoes')}>
-      <PawIcon />
-      Brincar com o {s.pet.name}
-    </button>
-  );
-}
-
-function PawIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <ellipse cx="12" cy="16" rx="5.4" ry="4.6" fill="#fff" />
-      <circle cx="5.6" cy="10.4" r="2.4" fill="#fff" />
-      <circle cx="9.6" cy="6.4" r="2.4" fill="#fff" />
-      <circle cx="14.4" cy="6.4" r="2.4" fill="#fff" />
-      <circle cx="18.4" cy="10.4" r="2.4" fill="#fff" />
-    </svg>
   );
 }
 

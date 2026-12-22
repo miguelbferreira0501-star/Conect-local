@@ -204,6 +204,40 @@ interface DogGeo {
 }
 const NO_T = "translate(0 0)";
 
+/** Perninhas cruzadas do Lumbi meditando (de frente): duas coxinhas fofas que se cruzam na frente da barriga e
+ *  as solinhas dos pés viradas para cima, com os dedinhos no mesmo traço das patinhas. */
+function LotusLegs({ c }: { c: DogColors }) {
+  const rim = c.rim ?? shadeHex(c.body, 0.12);
+  const leg = (d: string) => (
+    <>
+      <path d={d} fill="none" stroke={rim} strokeWidth="31" strokeLinecap="round" />
+      <path d={d} fill="none" stroke={c.body} strokeWidth="27" strokeLinecap="round" />
+    </>
+  );
+  const sole = (x: number, y: number, r: number) => (
+    <g transform={`translate(${x} ${y}) rotate(${r})`}>
+      <ellipse rx="11.5" ry="9.4" fill={rim} />
+      <ellipse rx="10.2" ry="8.1" fill={c.body} />
+      <ellipse cy="1.8" rx="5.4" ry="4" fill="#F6B0A6" opacity="0.75" />
+      {[-6, 0, 6].map((dx) => (
+        <circle key={dx} cx={dx} cy={-5.4} r="2.1" fill="#F6B0A6" opacity="0.75" />
+      ))}
+    </g>
+  );
+  return (
+    <g>
+      {leg("M42 174 Q78 194 124 188")}
+      {/* sombrinha onde a perna da frente passa por cima da de trás: mostra que elas se cruzam */}
+      <path d="M86 192 Q104 200 124 190" fill="none" stroke={rim} strokeWidth="9" strokeLinecap="round" opacity="0.55" />
+      {leg("M158 174 Q122 194 76 188")}
+      <path d="M148 168 Q122 182 96 183" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.3" />
+      <path d="M52 168 Q62 174 70 177" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.3" />
+      {sole(74, 184, 22)}
+      {sole(126, 184, -22)}
+    </g>
+  );
+}
+
 /** Contornos das patinhas (mãos e pés), como no desenho do Lumbi: a beirada de baixo e os dedinhos. */
 const PAW_LINE = {
   l: "M38.8 141.9 C39.6 146.2 43.2 150.6 47.5 152.4 C51.5 153.4 55.4 151.2 58.1 147.0 C59.2 145.4 60 143.6 60.5 141.9 M50.2 152.6 C50.6 151 50.6 149.6 50.2 148.4",
@@ -927,6 +961,8 @@ export function Hamster({
           )}
           <PropInHands prop={pose === "segurar" ? undefined : prop} />
 
+          {/* meditando: perninhas cruzadas na frente (posição de lótus), com as solinhas dos pés para cima */}
+          {pose === "meditar" && !B.is3q && <LotusLegs c={dogC} />}
           {/* bracinhos (com manga, se a roupa tiver); acenando ou na festa, o da esquerda sobe na frente da orelha */}
           {(["l", "r"] as const).filter((sd) => !(sd === "l" && armUp)).map(arm)}
 

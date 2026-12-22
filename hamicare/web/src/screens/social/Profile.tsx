@@ -10,7 +10,7 @@ import { postKey, type Feed, type Post, type Profile, type SocialApi, type UserP
 import { Avatar, PostCard, PostMedia } from './Post';
 import { VisitView } from './Ranking';
 import { Glyph } from '../../components/art';
-import { Hamster } from '../../components/Hamster';
+import { LtCard } from './LumbiTop';
 import { copyText } from '../../lib/util';
 
 function Counter({ value, label, icon }: { value: number | string; label: string; icon?: string }) {
@@ -46,40 +46,27 @@ export function MyHeader({ me, api, postsCount, friendsCount, onAdd, error, onRe
   if (!me) return <div className="card h-40 animate-pulse" />;
   return (
     <section className="pf" aria-label="Seu perfil">
-      <div className="pf-card">
-        <span className="pf-clip" aria-hidden="true" />
-        <span className="pf-stamp" aria-hidden="true" />
-        <div className="pf-top">
-          <span className="pf-photo" role="img" aria-label={`Lumbi de ${me.name}`}>
-            <Hamster fur={me.pet.fur} phase={me.pet.phase} outfit={me.pet.outfit} size={112} idle={false} neutral label="" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="pf-name">{me.name}</p>
-            <p className="pf-sub">
-              {me.pet.name} · nível {me.level}
-            </p>
-            <p className="pf-label">Código de amigo</p>
-            <button className="pf-code" onClick={async () => toast((await copyText(me.code)) ? 'Código copiado!' : me.code)} aria-label={`Copiar código ${me.code}`}>
-              {me.code} <Copy size={15} />
-            </button>
-          </div>
-        </div>
-        <p className="pf-bio">{me.bio || <span className="opacity-60">Escreva uma bio curtinha e gentil.</span>}</p>
-        <div className="pf-strip">
-          <Counter value={postsCount} label="posts" />
-          <Counter value={friendsCount} label="amigos" />
-          <Counter value={me.streak ?? 0} icon="🔥" label="ofensiva" />
-        </div>
+      <div className="lt-sec-head">
+        <h2>Bem-estar do {s.pet.name}</h2>
+        <button className="lt-plus" onClick={() => (setBioText(s.bio), setEdit(true))} aria-label="Editar o perfil">
+          <Pencil size={14} strokeWidth={2.6} />
+        </button>
       </div>
-      <div className="pf-streak">
-        <span className="pf-sun" aria-hidden="true">✓</span>
-        <span className="min-w-0 flex-1">
-          <b>
-            <em>{me.streak ?? 0}</em> {(me.streak ?? 0) === 1 ? 'dia de ofensiva' : 'dias de ofensiva'}
-          </b>
-          <small>Sua sequência de autocuidado</small>
-        </span>
+      <div className="lt-cards">
+        <LtCard ico="osso" tone="#C9B6F5" value={`Nível ${me.level}`} label={`Nível do ${me.pet.name}`} />
+        <LtCard ico="fogo" tone="#FFD9B8" value={`${me.streak ?? 0} ${(me.streak ?? 0) === 1 ? 'dia' : 'dias'}`} label="Ofensiva de autocuidado" />
+        <LtCard ico="coracao" tone="#FFD3E2" value={friendsCount} label={friendsCount === 1 ? 'Amigo' : 'Amigos'} />
+        <LtCard
+          ico="lista"
+          tone="#CFEFDF"
+          value={<span className="lt-code">{me.code} <Copy size={14} /></span>}
+          label="Código de amigo"
+          onClick={async () => toast((await copyText(me.code)) ? 'Código copiado!' : me.code)}
+        />
       </div>
+      <p className="lt-bio">
+        {me.bio || <span className="opacity-60">Escreva uma bio curtinha e gentil.</span>} <span className="lt-posts">· {postsCount} {postsCount === 1 ? 'post' : 'posts'}</span>
+      </p>
       <div className="grid grid-cols-3 gap-2">
         <button className="pf-btn" onClick={() => (setBioText(s.bio), setEdit(true))}>
           <Pencil size={15} /> Editar

@@ -1,6 +1,6 @@
-// Parcão dos amigos: um parque de cachorro (cerquinha, placa de osso, potinhos, bolinha), com o seu Lumbi na
-// casinha grande do meio e cada amigo morando na sua casinha de cachorro. As casinhas vazias mostram
-// uma carinha tracejada com "+" para convidar. Embaixo, o prêmio do próximo amigo e o menu de adicionar.
+// Parcão dos amigos: um parque de cachorro (placa de osso, potinhos, bolinha, hidrante), com o seu Lumbi na
+// frente da casinha dele e cada amigo morando na sua casinha de cachorro (as de trás menores, por estarem mais
+// longe). As casinhas vazias têm um "+" na porta para convidar. Embaixo, o prêmio do próximo amigo.
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, Gift, Plus, QrCode, ScanLine, Search, Share2 } from 'lucide-react';
 import qrcode from 'qrcode-generator';
@@ -14,26 +14,23 @@ import { FRIEND_LADDER } from '../shared/game';
 import { inviteLink, shareInvite } from '../lib/social/invite';
 import type { Profile } from '../lib/social/types';
 
-/** Cantinhos do prédio (em % da cena): os 5 primeiros amigos. */
-const SLOTS = [
-  { x: 20, y: 73 },
-  { x: 80, y: 73 },
-  { x: 22, y: 38 },
-  { x: 78, y: 38 },
-  { x: 50, y: 16 },
+/** Tamanho da cena (unidades do desenho): a cena mantém essa proporção, então as casinhas e os amigos se alinham. */
+const W = 390;
+const H = 420;
+/**
+ * As casinhas dos 5 primeiros amigos (centro da porta em x, y; largura w): duas na frente, nas laterais, e três
+ * menores lá atrás (mais longe, por isso menores). A do Lumbi fica no meio, na frente.
+ */
+const HOUSES = [
+  { x: 64, y: 300, w: 92, wall: '#FFB9CF', roof: '#E0668F', back: false },
+  { x: 326, y: 300, w: 92, wall: '#D9C8FF', roof: '#8C6FD8', back: false },
+  { x: 74, y: 172, w: 72, wall: '#FFD27A', roof: '#E58E3E', back: true },
+  { x: 316, y: 172, w: 72, wall: '#B9E3C6', roof: '#4FA37A', back: true },
+  { x: 195, y: 158, w: 72, wall: '#9EC4FF', roof: '#5C7FD6', back: true },
 ];
-// (cada cantinho fica na porta de uma casinha de cachorro do parque)
-
-/** Cantinho vazio: carinha de cachorro tracejada com "+". */
-function Sign() {
-  return (
-    <svg viewBox="0 0 80 70" width="68" height="60" aria-hidden="true">
-      <path d="M20 22c-8-4-14 2-13 12 1 7 5 10 8 9M60 22c8-4 14 2 13 12-1 7-5 10-8 9" fill="rgba(255,255,255,0.6)" stroke="#B07A52" strokeWidth="2.5" strokeDasharray="5 4" strokeLinecap="round" />
-      <ellipse cx="40" cy="38" rx="24" ry="22" fill="rgba(255,255,255,0.6)" stroke="#B07A52" strokeWidth="2.5" strokeDasharray="5 4" />
-      <path d="M40 30v16M32 38h16" stroke="#B07A52" strokeWidth="4" strokeLinecap="round" />
-    </svg>
-  );
-}
+const ME = { x: 195, y: 286, w: 104, wall: '#F2A65A', roof: '#C0583F' };
+/** Onde o Lumbi pisa (logo na frente da porta da casinha dele). */
+const ME_FEET = 326;
 
 /** Casinha de cachorro de madeira (centro da porta em x, y): telhado, plaquinha de osso e a porta em arco. */
 function DogHouse({ x, y, w, wall, roof }: { x: number; y: number; w: number; wall: string; roof: string }) {
@@ -43,16 +40,15 @@ function DogHouse({ x, y, w, wall, roof }: { x: number; y: number; w: number; wa
   const dw = w * 0.5;
   return (
     <g>
-      <ellipse cx={x} cy={base + 4} rx={w * 0.62} ry={7} fill="rgba(60,90,40,0.22)" />
-      <rect x={x - w / 2} y={top} width={w} height={base - top} rx={6} fill={wall} />
-      {[0.28, 0.52, 0.76].map((t) => (
-        <path key={t} d={`M${x - w / 2} ${top + (base - top) * t} H${x + w / 2}`} stroke="rgba(0,0,0,0.07)" strokeWidth="2" />
+      <ellipse cx={x} cy={base + 2} rx={w * 0.6} ry={w * 0.07} fill="rgba(50,90,40,0.22)" />
+      <rect x={x - w / 2} y={top} width={w} height={base - top} rx={w * 0.07} fill={wall} />
+      {[0.3, 0.55, 0.8].map((t) => (
+        <path key={t} d={`M${x - w / 2} ${top + (base - top) * t} H${x + w / 2}`} stroke="rgba(0,0,0,0.07)" strokeWidth={w * 0.022} />
       ))}
-      <path d={`M${x - w / 2 - 10} ${top + 6} L${x} ${top - w * 0.42} L${x + w / 2 + 10} ${top + 6} Z`} fill={roof} stroke={roof} strokeWidth="8" strokeLinejoin="round" />
-      <path d={`M${x - w / 2 - 6} ${top + 4} L${x} ${top - w * 0.36}`} stroke="rgba(255,255,255,0.35)" strokeWidth="4" strokeLinecap="round" />
+      <path d={`M${x - w / 2 - w * 0.1} ${top + w * 0.06} L${x} ${top - w * 0.42} L${x + w / 2 + w * 0.1} ${top + w * 0.06} Z`} fill={roof} stroke={roof} strokeWidth={w * 0.08} strokeLinejoin="round" />
+      <path d={`M${x - w / 2 - w * 0.05} ${top + w * 0.04} L${x} ${top - w * 0.35}`} stroke="rgba(255,255,255,0.35)" strokeWidth={w * 0.04} strokeLinecap="round" />
       <path d={`M${x - dw / 2} ${base} V${y - dw * 0.15} a${dw / 2} ${dw / 2} 0 0 1 ${dw} 0 V${base} Z`} fill="#5A3826" />
-      {/* plaquinha de osso em cima da porta */}
-      <g transform={`translate(${x} ${top - w * 0.12})`}>
+      <g transform={`translate(${x} ${top - w * 0.13}) scale(${w / 100})`}>
         <path d="M-12 -3 H12 M-12 3 H12" stroke="#FFF6E2" strokeWidth="6" strokeLinecap="round" />
         {[-1, 1].map((sd) => [-1, 1].map((sv) => <circle key={`${sd}${sv}`} cx={sd * 13} cy={sv * 3.4} r={4.2} fill="#FFF6E2" />))}
       </g>
@@ -60,151 +56,151 @@ function DogHouse({ x, y, w, wall, roof }: { x: number; y: number; w: number; wa
   );
 }
 
+const Paw = ({ x, y, c }: { x: number; y: number; c: string }) => (
+  <g fill={c}>
+    <ellipse cx={x} cy={y} rx="5.4" ry="4.6" />
+    <circle cx={x - 5.6} cy={y - 6.4} r="2.2" />
+    <circle cx={x - 1.8} cy={y - 9.2} r="2.2" />
+    <circle cx={x + 2.2} cy={y - 9.2} r="2.2" />
+    <circle cx={x + 6} cy={y - 6.4} r="2.2" />
+  </g>
+);
+
 function Scenery() {
   return (
-    <svg className="ft-bg" viewBox="0 0 390 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {/* céu, sol e nuvens */}
+    <svg className="ft-bg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
       <defs>
         <linearGradient id="ftSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#9FD8FF" />
           <stop offset="1" stopColor="#E4F5FF" />
         </linearGradient>
+        <linearGradient id="ftGrass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#9ED486" />
+          <stop offset="1" stopColor="#7DC266" />
+        </linearGradient>
       </defs>
-      <rect width="390" height="460" fill="url(#ftSky)" />
-      <circle cx="338" cy="44" r="22" fill="#FFE27A" />
-      <circle cx="338" cy="44" r="32" fill="#FFE27A" opacity="0.3" />
-      {[[70, 40, 1], [250, 26, 0.8]].map(([x, y, k], i) => (
+      {/* céu, sol e nuvens */}
+      <rect width={W} height={H} fill="url(#ftSky)" />
+      <circle cx="340" cy="40" r="20" fill="#FFE27A" />
+      <circle cx="340" cy="40" r="30" fill="#FFE27A" opacity="0.3" />
+      {[[150, 34, 0.9], [262, 60, 0.7]].map(([x, y, k], i) => (
         <g key={i} fill="#fff" transform={`translate(${x} ${y}) scale(${k})`}>
           <ellipse cx="0" cy="8" rx="30" ry="11" />
           <circle cx="-10" cy="2" r="12" />
           <circle cx="8" cy="-2" r="15" />
         </g>
       ))}
-      {/* colinas ao fundo e o morrinho da casinha de cima */}
-      <ellipse cx="80" cy="190" rx="170" ry="70" fill="#B9E3A0" />
-      <ellipse cx="330" cy="196" rx="160" ry="66" fill="#AEDD94" />
-      <ellipse cx="195" cy="106" rx="92" ry="34" fill="#9CD483" />
-      {/* árvores redondinhas */}
-      {[[350, 120, 26], [128, 112, 16], [262, 110, 17]].map(([x, y, r], i) => (
+      {/* colinas e a fileira de arbustos no fim do parque (o horizonte) */}
+      <ellipse cx="60" cy="160" rx="170" ry="56" fill="#B9E3A0" />
+      <ellipse cx="340" cy="164" rx="160" ry="52" fill="#AEDD94" />
+      {[[358, 110, 22], [26, 116, 18], [252, 120, 14]].map(([x, y, r], i) => (
         <g key={i}>
-          <rect x={x - 4} y={y} width="8" height={r * 1.1} rx="3" fill="#9A6A44" />
+          <rect x={x - 3} y={y} width="6" height={r} rx="3" fill="#9A6A44" />
           <circle cx={x} cy={y - r * 0.2} r={r} fill="#6FBF6A" />
           <circle cx={x - r * 0.35} cy={y - r * 0.5} r={r * 0.4} fill="#8ED07F" />
         </g>
       ))}
-      {/* gramado do parque */}
-      <rect y="206" width="390" height="254" fill="#8FCB74" />
-      <rect y="206" width="390" height="10" fill="#A6D88C" />
-      {/* cerquinha branca */}
-      <g>
-        <rect x="0" y="196" width="390" height="7" rx="3" fill="#FFFFFF" />
-        <rect x="0" y="214" width="390" height="7" rx="3" fill="#FFFFFF" />
-        {Array.from({ length: 21 }, (_, i) => (
-          <path key={i} d={`M${i * 19 + 2} 230 V190 L${i * 19 + 8} 182 L${i * 19 + 14} 190 V230 Z`} fill="#FFFFFF" stroke="#E3E8EE" strokeWidth="1.2" />
-        ))}
-      </g>
-      {/* trilha de patinhas até a casinha do Lumbi */}
-      {[[196, 446], [178, 426], [198, 406], [180, 386]].map(([x, y], i) => (
-        <g key={i} fill="#79B862">
-          <ellipse cx={x} cy={y} rx="6" ry="5" />
-          <circle cx={x - 6} cy={y - 7} r="2.4" />
-          <circle cx={x - 2} cy={y - 10} r="2.4" />
-          <circle cx={x + 2.5} cy={y - 10} r="2.4" />
-          <circle cx={x + 6.5} cy={y - 7} r="2.4" />
-        </g>
+      <rect y="150" width={W} height={H - 150} fill="url(#ftGrass)" />
+      {Array.from({ length: 14 }, (_, i) => (
+        <circle key={i} cx={i * 30 + 4} cy={150} r={i % 2 ? 15 : 12} fill={i % 3 ? '#86C66F' : '#79BD62'} />
       ))}
       {/* placa de osso do parque */}
-      <g transform="translate(66 70)">
-        <rect x="-3" y="0" width="6" height="52" rx="3" fill="#9A6A44" />
-        <path d="M-34 -10 H34 M-34 6 H34" stroke="#FFF6E2" strokeWidth="18" strokeLinecap="round" />
-        {[-1, 1].map((sd) => [-1, 1].map((sv) => <circle key={`${sd}${sv}`} cx={sd * 38} cy={-2 + sv * 9} r={11} fill="#FFF6E2" />))}
-        <text x="0" y="2" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#9A6A44" fontFamily="inherit">PARCÃO</text>
+      <g transform="translate(46 76)">
+        <rect x="-3" y="0" width="6" height="56" rx="3" fill="#9A6A44" />
+        <path d="M-30 -9 H30 M-30 5 H30" stroke="#FFF6E2" strokeWidth="16" strokeLinecap="round" />
+        {[-1, 1].map((sd) => [-1, 1].map((sv) => <circle key={`${sd}${sv}`} cx={sd * 34} cy={-2 + sv * 8} r={10} fill="#FFF6E2" />))}
+        <text x="0" y="2.4" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#9A6A44" fontFamily="inherit">PARCÃO</text>
       </g>
-      {/* casinhas dos amigos (nos cantinhos) e a casinha grande do Lumbi */}
-      <DogHouse x={195} y={62} w={70} wall="#9EC4FF" roof="#5C7FD6" />
-      <DogHouse x={95} y={163} w={78} wall="#FFD27A" roof="#E58E3E" />
-      <DogHouse x={295} y={163} w={78} wall="#B9E3C6" roof="#4FA37A" />
-      <DogHouse x={88} y={322} w={84} wall="#FFB9CF" roof="#E0668F" />
-      <DogHouse x={302} y={322} w={84} wall="#D9C8FF" roof="#8C6FD8" />
-      <DogHouse x={195} y={268} w={124} wall="#F2A65A" roof="#C0583F" />
-      {/* potinhos de água e ração, bolinha, ossinho e hidrante */}
+      {/* trilha de patinhas que chega na casinha do Lumbi */}
+      {[[200, 412], [186, 398], [202, 384], [188, 370]].map(([x, y], i) => <Paw key={i} x={x} y={y} c="#6DB056" />)}
+      {/* casinhas: as de trás primeiro (ficam atrás das da frente) */}
+      {HOUSES.filter((h) => h.back).map((h, i) => <DogHouse key={`b${i}`} {...h} />)}
+      {HOUSES.filter((h) => !h.back).map((h, i) => <DogHouse key={`f${i}`} {...h} />)}
+      <DogHouse {...ME} />
+      {/* potinhos de água e ração dos dois lados do Lumbi */}
       <g>
-        <ellipse cx="250" cy="372" rx="16" ry="5" fill="#3F7FD0" />
-        <path d="M234 366 H266 L262 376 H238 Z" fill="#5B9BEA" />
-        <ellipse cx="250" cy="366" rx="16" ry="4.5" fill="#BFE6FF" />
-        <ellipse cx="142" cy="374" rx="16" ry="5" fill="#C9405F" />
-        <path d="M126 368 H158 L154 378 H130 Z" fill="#E8607A" />
-        <ellipse cx="142" cy="368" rx="16" ry="4.5" fill="#B9773E" />
-        {[[-7, 367], [0, 366], [7, 367], [-3, 369], [4, 369]].map(([dx, y], i) => <circle key={i} cx={142 + dx} cy={y} r="2.2" fill="#8A5528" />)}
+        <ellipse cx="256" cy="336" rx="14" ry="4.5" fill="#3F7FD0" />
+        <path d="M242 331 H270 L266 340 H246 Z" fill="#5B9BEA" />
+        <ellipse cx="256" cy="331" rx="14" ry="4" fill="#BFE6FF" />
+        <ellipse cx="134" cy="336" rx="14" ry="4.5" fill="#C9405F" />
+        <path d="M120 331 H148 L144 340 H124 Z" fill="#E8607A" />
+        <ellipse cx="134" cy="331" rx="14" ry="4" fill="#B9773E" />
+        {[[-6, 330], [0, 329], [6, 330], [-3, 332], [3, 332]].map(([dx, y], i) => <circle key={i} cx={134 + dx} cy={y} r="2" fill="#8A5528" />)}
       </g>
+      {/* bolinha, ossinho e hidrante */}
       <g>
-        <circle cx="36" cy="262" r="11" fill="#E8F45A" />
-        <path d="M26 258 Q36 266 46 258 M26 266 Q36 258 46 266" stroke="#FFFFFF" strokeWidth="2" fill="none" />
+        <circle cx="140" cy="214" r="9" fill="#E8F45A" />
+        <path d="M132 211 Q140 217 148 211 M132 217 Q140 211 148 217" stroke="#FFFFFF" strokeWidth="1.8" fill="none" />
       </g>
-      <g transform="translate(360 402) rotate(-20)">
-        <path d="M-12 0 H12" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" />
-        {[-1, 1].map((sd) => [-1, 1].map((sv) => <circle key={`${sd}${sv}`} cx={sd * 13} cy={sv * 3.4} r={4.4} fill="#FFFFFF" />))}
+      <g transform="translate(262 222) rotate(-20)">
+        <path d="M-10 0 H10" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
+        {[-1, 1].map((sd) => [-1, 1].map((sv) => <circle key={`${sd}${sv}`} cx={sd * 11} cy={sv * 3} r={3.8} fill="#FFFFFF" />))}
       </g>
-      <g transform="translate(26 400)">
-        <rect x="-9" y="-6" width="18" height="30" rx="4" fill="#E8505B" />
-        <path d="M-11 -6 Q0 -22 11 -6 Z" fill="#E8505B" />
-        <rect x="-15" y="2" width="30" height="7" rx="3.5" fill="#C93A46" />
-        <rect x="-12" y="22" width="24" height="6" rx="2" fill="#C93A46" />
+      <g transform="translate(366 368)">
+        <rect x="-8" y="-6" width="16" height="26" rx="4" fill="#E8505B" />
+        <path d="M-10 -6 Q0 -20 10 -6 Z" fill="#E8505B" />
+        <rect x="-13" y="1" width="26" height="6" rx="3" fill="#C93A46" />
+        <rect x="-11" y="19" width="22" height="5" rx="2" fill="#C93A46" />
       </g>
       {/* florzinhas no gramado */}
-      {[[54, 300], [360, 268], [236, 430], [128, 248], [262, 240], [370, 360], [20, 340]].map(([x, y], i) => (
+      {[[22, 380], [118, 396], [280, 402], [350, 210], [30, 226], [236, 376], [180, 206]].map(([x, y], i) => (
         <g key={i}>
           {[0, 72, 144, 216, 288].map((a) => (
-            <circle key={a} cx={x + Math.cos((a * Math.PI) / 180) * 3.4} cy={y + Math.sin((a * Math.PI) / 180) * 3.4} r="2.6" fill={['#FFFFFF', '#FFB9CF', '#FFE27A'][i % 3]} />
+            <circle key={a} cx={x + Math.cos((a * Math.PI) / 180) * 3.2} cy={y + Math.sin((a * Math.PI) / 180) * 3.2} r="2.4" fill={['#FFFFFF', '#FFB9CF', '#FFE27A'][i % 3]} />
           ))}
-          <circle cx={x} cy={y} r="1.8" fill="#F2A65A" />
+          <circle cx={x} cy={y} r="1.6" fill="#F2A65A" />
         </g>
       ))}
     </svg>
   );
 }
 
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
+
 export function FriendTree({ me, friends, onAdd, onOpenProfile }: { me: Profile | null; friends: Profile[]; onAdd: () => void; onOpenProfile: (id: string) => void }) {
   const s = useApp();
-  const shown = friends.slice(0, SLOTS.length);
+  const shown = friends.slice(0, HOUSES.length);
   const next = FRIEND_LADDER.findIndex((_, i) => !friendRewardClaimed(s, i + 1));
   return (
     <div className="grid gap-3">
-      <section className="ft ft-house" aria-label="Parcão dos amigos">
+      <section className="ft ft-house ft-park" aria-label="Parcão dos amigos">
         <Scenery />
-        {SLOTS.map((p, i) => {
+        {HOUSES.map((h, i) => {
           const f = shown[i];
+          // a porta ocupa metade da largura da casinha: o amigo (ou o "+") fica bem na porta
+          const door = `calc(${pct(h.w * 0.5, W)} * 1)`;
           return (
-            <div key={i} className="ft-slot" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+            <div key={i} className={`ft-slot ${h.back ? 'is-back' : ''}`} style={{ left: pct(h.x, W), top: pct(h.y, H) }}>
               {f ? (
                 <button className="ft-friend" onClick={() => onOpenProfile(f.id)} aria-label={`Perfil de ${f.name}`}>
-                  <Avatar pet={f.pet} id={f.id} size={58} ring />
+                  <Avatar pet={f.pet} id={f.id} size={h.back ? 42 : 52} ring />
                   <b>{f.pet.name}</b>
-                  <small>{f.name}</small>
                 </button>
               ) : (
-                <button className="ft-sign" onClick={onAdd} aria-label="Lugar vazio: adicionar amigo">
-                  <Sign />
+                <button className="ft-door" style={{ width: door }} onClick={onAdd} aria-label="Casinha vazia: convidar um amigo">
+                  <Plus strokeWidth={3.4} />
                 </button>
               )}
             </div>
           );
         })}
-        {friends.length > SLOTS.length && <span className="ft-more">+{friends.length - SLOTS.length} amigos</span>}
-        <div className="ft-me">
-          <Alive>
-            <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={92} label={s.pet.name} />
-          </Alive>
+        {friends.length > HOUSES.length && <span className="ft-more">+{friends.length - HOUSES.length} amigos</span>}
+        <div className="ft-me" style={{ left: '50%', top: pct(ME_FEET, H) }}>
+          <span className="ft-me-pet">
+            <Alive>
+              <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={84} label={s.pet.name} />
+            </Alive>
+          </span>
           <b>{s.pet.name}</b>
           <small>{me?.name ?? s.profile.name}</small>
         </div>
-        <button className="ft-add" onClick={onAdd}>
-          <span className="ft-add-plus">
-            <Plus size={18} strokeWidth={3.5} />
-          </span>
-          Convide amigos para se mudarem!
-        </button>
       </section>
+      <button className="ft-add ft-add-out" onClick={onAdd}>
+        <span className="ft-add-plus">
+          <Plus size={18} strokeWidth={3.5} />
+        </span>
+        Convide amigos para se mudarem!
+      </button>
       {next >= 0 && (
         <button className="ft-reward" onClick={onAdd}>
           <span className="ft-reward-shine" aria-hidden="true" />

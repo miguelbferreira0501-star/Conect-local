@@ -2,7 +2,7 @@ import { play } from '../lib/sound';
 import { MoodSlider } from '../components/MoodSlider';
 import { PlusCard } from '../components/PlusCard';
 import { useEffect, useRef, useState } from 'react';
-import { Copy, Lock, Maximize2, Minimize2, Pause, Phone, Play, RotateCcw, Shuffle, Square, Trash2, X } from 'lucide-react';
+import { Copy, Lock, Maximize2, Minimize2, Pause, Phone, Play, RefreshCw, RotateCcw, Shuffle, Smartphone, Square, Trash2, X } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { LineChart, toast } from '../components/ui';
 import { AFFIRMATIONS, EMOTIONS, MOODS, REFLECTIONS } from '../data/lines';
@@ -708,7 +708,7 @@ function Meditate({ onClose }: { onClose: () => void }) {
       <div className="grid justify-items-center gap-4 text-center">
         {!mins ? (
           <>
-            <PetBig mood="calmo" size={180} className="levitate" />
+            <ZenPet size={180} />
             <p className="tool-text text-[16px]">Escolha quanto tempo. Feche os olhos se quiser: o Lumbi avisa quando acabar.</p>
             <div className="grid w-full grid-cols-3 gap-2">
               {[
@@ -738,9 +738,9 @@ function Meditate({ onClose }: { onClose: () => void }) {
         ) : (
           <>
             <Ring progress={(total - left) / total} color="#B9A6FF">
-              <div className="aura-glow" />
-              <PetBig mood="calmo" size={170} className="levitate" />
+              <ZenPet size={170} breathe />
             </Ring>
+            <BreathCue />
             <p className="tool-text font-display text-[40px] font-bold tabular-nums">{mmss(left)}</p>
             <p className="cue tool-text min-h-[56px] text-[19px] font-semibold" key={cueIdx} aria-live="polite">
               {MEDITATION_CUES[cueIdx]}
@@ -760,6 +760,65 @@ const FOCUS_PLANS = [
   { id: 'longo', focus: 50, rest: 10, label: 'Profundo' },
 ] as const;
 type FocusPlan = (typeof FOCUS_PLANS)[number];
+
+/** Acompanha uma media query (ex.: celular deitado de verdade). */
+function useMedia(q: string) {
+  const [on, setOn] = useState(() => typeof matchMedia === 'function' && matchMedia(q).matches);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const m = matchMedia(q);
+    const f = () => setOn(m.matches);
+    m.addEventListener?.('change', f);
+    return () => m.removeEventListener?.('change', f);
+  }, [q]);
+  return on;
+}
+
+/** O Lumbi meditando de perninhas cruzadas numa almofada, flutuando de leve; com `breathe`, um halo cresce
+ *  quando é para puxar o ar (4 s) e diminui quando é para soltar (6 s). */
+function ZenPet({ size, breathe }: { size: number; breathe?: boolean }) {
+  const s = useApp();
+  return (
+    <div className="zen" style={{ width: size * 1.2 }}>
+      {breathe && <span className="zen-halo" aria-hidden="true" />}
+      <svg className="zen-cushion" viewBox="0 0 160 46" aria-hidden="true">
+        <ellipse cx="80" cy="40" rx="70" ry="5" fill="rgba(20,10,60,0.25)" />
+        <ellipse cx="80" cy="22" rx="72" ry="19" fill="#7E6FE0" />
+        <ellipse cx="80" cy="19" rx="60" ry="12" fill="#978AF0" />
+        <path d="M30 14 Q80 4 130 14" fill="none" stroke="#B9AEFF" strokeWidth="3" strokeLinecap="round" opacity="0.6" />
+      </svg>
+      <div className="zen-float">
+        <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="calmo" pose="meditar" size={size} idle={false} label={`${s.pet.name} meditando`} />
+      </div>
+      <ZenSparks />
+    </div>
+  );
+}
+
+/** "Puxe o ar" / "Solte devagar", no mesmo ritmo do halo (4 s + 6 s). */
+function BreathCue() {
+  const [inhale, setInhale] = useState(true);
+  useEffect(() => {
+    const id = setTimeout(() => setInhale((v) => !v), inhale ? 4000 : 6000);
+    return () => clearTimeout(id);
+  }, [inhale]);
+  return (
+    <p className="zen-cue" aria-hidden="true">
+      {inhale ? 'Puxe o ar…' : 'Solte devagar…'}
+    </p>
+  );
+}
+
+/** Brilhinhos subindo devagar em volta do Lumbi meditando. */
+function ZenSparks() {
+  return (
+    <span className="zen-sparks" aria-hidden="true">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <i key={i} style={{ left: `${[14, 80, 30, 68, 50][i]}%`, animationDelay: `${i * -1.6}s` }} />
+      ))}
+    </span>
+  );
+}
 
 /** Relógio que pode pausar: guarda quando acaba e, pausado, quanto falta. */
 function usePausableTimer(onEnd: () => void) {
@@ -796,6 +855,11 @@ function Focus({ onClose }: { onClose: () => void }) {
   const [phase, setPhase] = useState<'pronto' | 'foco' | 'pausa' | 'fim'>('pronto');
   const [blocks, setBlocks] = useState(0);
   const [full, setFull] = useState(false);
+  /** Celular deitado: 0 = em pé; 90 / -90 = a tela gira para quem virou o celular de lado (quando o aparelho não gira sozinho). */
+  const [land, setLand] = useState<0 | 90 | -90>(0);
+  const [nativeLand, setNativeLand] = useState(false);
+  const wideMq = useMedia('(orientation: landscape) and (max-height: 600px)');
+  const wide = land !== 0 || nativeLand || wideMq;
   const root = useRef<HTMLDivElement>(null);
   const timer = usePausableTimer(() => {
     play('conquista');
@@ -839,6 +903,43 @@ function Focus({ onClose }: { onClose: () => void }) {
     };
   }, []);
 
+  // deitar o celular: primeiro tenta girar a tela de verdade (tela cheia + travar em paisagem);
+  // se o aparelho não deixar, a tela gira por dentro do app e a pessoa só vira o celular
+  type Orient = { lock?: (o: string) => Promise<void>; unlock?: () => void };
+  const orient = () => (screen as Screen & { orientation?: Orient }).orientation;
+  const toggleLand = async () => {
+    if (land !== 0 || nativeLand) {
+      setLand(0);
+      setNativeLand(false);
+      try {
+        orient()?.unlock?.();
+        if (document.fullscreenElement && !full) await document.exitFullscreen?.();
+      } catch {
+        /* nada a destravar */
+      }
+      return;
+    }
+    try {
+      if (!document.fullscreenElement) await root.current?.requestFullscreen?.();
+      await orient()?.lock?.('landscape');
+      // alguns aparelhos dizem que travaram mas a tela não gira: confere antes de usar o layout deitado
+      await new Promise((r) => setTimeout(r, 450));
+      if (!matchMedia('(orientation: landscape)').matches) throw new Error('não girou');
+      setNativeLand(true);
+    } catch {
+      if (document.fullscreenElement && !full) document.exitFullscreen?.().catch(() => {});
+      setLand(90);
+      toast('Vire o celular de lado');
+    }
+  };
+  useEffect(() => () => {
+    try {
+      orient()?.unlock?.();
+    } catch {
+      /* nada a destravar */
+    }
+  }, []);
+
   const begin = () => {
     setPhase('foco');
     timer.start(plan.focus * 60);
@@ -851,8 +952,14 @@ function Focus({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div ref={root} className={`fullscreen fx ${full ? 'is-full' : ''} is-${phase}`} role="dialog" aria-modal="true" aria-label="Foco">
-      <FocusScene meditating={phase !== 'pausa'} paused={timer.paused} />
+    <div
+      ref={root}
+      className={`fullscreen fx ${full ? 'is-full' : ''} ${wide ? 'is-wide' : ''} ${land ? (land === 90 ? 'is-land' : 'is-land is-land-r') : ''} is-${phase}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Foco"
+    >
+      <FocusScene meditating={phase !== 'pausa'} paused={timer.paused} wide={wide} />
 
       <header className="fx-top">
         <div className="min-w-0">
@@ -862,6 +969,14 @@ function Focus({ onClose }: { onClose: () => void }) {
           </p>
         </div>
         <div className="fx-actions">
+          {land !== 0 && (
+            <button className="fx-icon" onClick={() => setLand(land === 90 ? -90 : 90)} aria-label="Girar para o outro lado">
+              <RefreshCw size={19} />
+            </button>
+          )}
+          <button className={`fx-icon fx-land ${wide ? 'is-on' : ''}`} onClick={toggleLand} aria-pressed={land !== 0 || nativeLand} aria-label={land !== 0 || nativeLand ? 'Voltar o celular em pé' : 'Deitar o celular'}>
+            <Smartphone size={20} />
+          </button>
           {running && (
             <button className="fx-icon" onClick={toggleFull} aria-label={full ? 'Sair da tela cheia' : 'Tela cheia'}>
               {full ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
@@ -935,11 +1050,12 @@ function Focus({ onClose }: { onClose: () => void }) {
 }
 
 /** Céu azul, sol, nuvens passando e um gramado em camadas; o Lumbi sentado na grama, de olhos fechados. */
-function FocusScene({ meditating, paused }: { meditating: boolean; paused: boolean }) {
+function FocusScene({ meditating, paused, wide }: { meditating: boolean; paused: boolean; wide?: boolean }) {
   const s = useApp();
   return (
     <div className={`fx-scene ${paused ? 'is-paused' : ''}`} aria-hidden="true">
-      <svg className="fx-sky" viewBox="0 0 400 860" preserveAspectRatio="xMidYMax slice">
+      {/* deitado, a cena mostra só a faixa do céu baixo, do sol e dos morros (o resto sobraria) */}
+      <svg className="fx-sky" viewBox={wide ? '0 330 400 330' : '0 0 400 860'} preserveAspectRatio="xMidYMax slice">
         <defs>
           <linearGradient id="fxSky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#3F8FE6" />
@@ -1009,13 +1125,8 @@ function FocusScene({ meditating, paused }: { meditating: boolean; paused: boole
         </svg>
         <div className="fx-pet-body">
           <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood={meditating ? 'calmo' : 'feliz'} pose={meditating ? 'meditar' : undefined} size={190} idle={!meditating} label="" />
+          {meditating && <ZenSparks />}
         </div>
-        {/* frente da almofada: cobre as patinhas, ele fica afundadinho nela */}
-        <svg className="fx-cushion is-front" viewBox="0 0 160 70">
-          <path d="M6 24 C6 36 38 44 80 44 C122 44 154 36 154 24 L154 40 C154 54 122 64 80 64 C38 64 6 54 6 40 Z" fill="#5B4FB8" />
-          <path d="M6 24 C6 36 38 44 80 44 C122 44 154 36 154 24 L154 29 C150 40 120 48 80 48 C40 48 10 40 6 29 Z" fill="#6C60CC" />
-          <path d="M22 50 C48 58 112 58 138 50" fill="none" stroke="#8B80E4" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
-        </svg>
       </div>
     </div>
   );

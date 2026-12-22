@@ -13,6 +13,7 @@ import { addDays, dayDiff, fmtNum, hashStr, weekStart } from '../lib/util';
 import { isActive } from '../logic/evolution';
 import type { Photo } from '../types';
 import { Glyph } from './art';
+import { Alive } from './LivePet';
 import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
 const DAY_FULL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -304,28 +305,35 @@ export function CelebrationModal({ c, onClose }: { c: Celebration | undefined; o
   const art =
     c.type === 'plus' ? ILUSTRA.plusHero
     : (c.type === 'phase' || c.type === 'grow') && furArt ? ILUSTRA.evolucao
-    : c.type === 'achievement' && furArt ? ILUSTRA.missoesFeitas
     : null;
+  // conquista: cena desenhada (nítida em qualquer tela) com o Lumbi comemorando e a medalha da conquista
+  const medal = c.type === 'achievement';
   return (
     <Modal open onClose={onClose} label={content.title}>
       <div className={`celebrate celebrate-${content.tone} ${art ? 'has-art' : ''}`}>
-        {art === ILUSTRA.missoesFeitas ? (
-          <span className="celebrate-art is-near">
-            <img src={art} alt="" draggable={false} />
-          </span>
-        ) : art ? (
+        {art ? (
           <img className="celebrate-art" src={art} alt="" draggable={false} />
         ) : (
           <CelebrateScene tone={content.tone} />
         )}
         <div className="relative grid justify-items-center gap-2 p-6 text-center">
           {!art && (
-            <div className="evolve-pop">
-              <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="animado" size={170} />
+            <div className={`evolve-pop ${medal ? 'ach-pop' : ''}`}>
+              <Alive>
+                <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" pose={medal ? 'festa' : undefined} size={170} />
+              </Alive>
+              {medal && content.icon && (
+                <span className="ach-medal" aria-hidden="true">
+                  <i className="ach-ribbon" />
+                  <span className="ach-disc">
+                    <Glyph e={content.icon} size={38} />
+                  </span>
+                </span>
+              )}
             </div>
           )}
           {c.type === 'plus' && <LumiPile className="celebrate-gems" />}
-          {content.icon && <Glyph e={content.icon} size={48} />}
+          {content.icon && !medal && <Glyph e={content.icon} size={48} />}
           <h2 className="font-display text-[27px] font-bold leading-tight">{content.title}</h2>
           <p className="text-[15px] font-semibold">{content.text}</p>
           <button className="btn btn-primary mt-2 w-full" onClick={onClose}>
