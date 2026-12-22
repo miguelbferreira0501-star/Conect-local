@@ -3,6 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      // Mesmo tamanho em todo celular: o app é desenhado para 390 de largura e, em qualquer celular
+      // (até 500 de largura), a página inteira encolhe ou cresce por igual até caber certinho. Assim os
+      // Androids pequenos ou com "tamanho de exibição" aumentado não ficam gigantes nem precisam
+      // arrastar para o lado. Tablets ficam na largura deles. Sem zoom de pinça.
+      (function () {
+        var m = document.querySelector('meta[name=viewport]');
+        function fit() {
+          var w = Math.min(screen.width || innerWidth, screen.height || innerHeight);
+          m.setAttribute('content', w && w < 500 && w !== 390
+            ? 'width=390, initial-scale=' + (w / 390).toFixed(4) + ', maximum-scale=' + (w / 390).toFixed(4) + ', user-scalable=no, viewport-fit=cover'
+            : 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+        }
+        fit();
+        addEventListener('orientationchange', function () { setTimeout(fit, 120); });
+      })();
+    </script>
     <title>Lumbi</title>
     <meta name="claude:viewport-fit-sides" content="cover" />
     <meta name="theme-color" content="#82D2BF" />

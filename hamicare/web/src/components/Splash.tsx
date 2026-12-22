@@ -1,9 +1,14 @@
-// Abertura do app: a carinha da marca (o ícone do Lumbi de fone) cai na tela com um pulinho, as ondinhas do
-// fone balançam, o nome "Lumbi" sobe letra por letra, brilhinhos piscam e tudo some suave, mostrando o app.
-// Continua o verde da tela de carregamento do celular, para a passagem não dar "pulo". Uma vez por abertura;
-// tocar pula. Com "reduzir movimento" do aparelho, só aparece e some.
+// Abertura do app, minimalista e num verde só (o mesmo da tela de carregamento do celular): o ícone,
+// pequeno e no mesmo lugar dessa tela (a passagem não dá pulo), dá uma respirada, o nome aparece embaixo
+// e um portal redondo se abre a partir do Lumbi e mostra o app. Em dezembro a logo é a de Natal.
+// Uma vez por abertura; tocar pula. Com "reduzir movimento" do aparelho, só aparece e some.
 import { useEffect, useState } from 'react';
-import icon from '../assets/brand/lumbi-icon.webp';
+import iconNormal from '../assets/brand/lumbi-icon.webp';
+import iconNatal from '../assets/brand/lumbi-icon-natal.webp';
+
+// Em dezembro a abertura usa a logo de Natal; a partir de 1º de janeiro volta sozinha ao normal.
+const NATAL = new Date().getMonth() === 11;
+const icon = NATAL ? iconNatal : iconNormal;
 import { prefersReducedMotion } from '../lib/util';
 
 let shown = false;
@@ -47,7 +52,7 @@ export function afterSplash(cb: () => void): () => void {
   }
   const on = () => cb();
   window.addEventListener('lumbi:splash-out', on, { once: true });
-  const safety = window.setTimeout(on, 3200);
+  const safety = window.setTimeout(on, 4200);
   return () => (window.removeEventListener('lumbi:splash-out', on), clearTimeout(safety));
 }
 
@@ -67,7 +72,7 @@ export function Splash() {
     if (stage === 'off') return;
     shown = true;
     const calm = prefersReducedMotion();
-    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 700 : 1900) : setTimeout(() => setStage('off'), calm ? 300 : 450);
+    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 700 : 1750) : setTimeout(() => setStage('off'), calm ? 300 : 820);
     return () => clearTimeout(t);
   }, [stage]);
   useEffect(() => {
@@ -78,26 +83,20 @@ export function Splash() {
   if (stage === 'off') return null;
   return (
     <div className={`splash ${stage === 'out' ? 'is-out' : ''}`} onPointerDown={() => setStage('out')} aria-hidden="true">
-      <span className="splash-cloud is-a" />
-      <span className="splash-cloud is-b" />
-      <span className="splash-cloud is-c" />
-      <div className="splash-mark">
-        <span className="splash-ring" />
-        <img className="splash-icon" src={icon} alt="" draggable={false} />
-        <span className="splash-wave is-1" />
-        <span className="splash-wave is-2" />
-        {[0, 1, 2, 3].map((i) => (
-          <i key={i} className="splash-star" style={{ ['--i' as string]: i }} />
-        ))}
+      <div className="sp-bg">
+        <p className="sp-name">
+          {NAME.split('').map((ch, i) => (
+            <span key={i} style={{ ['--i' as string]: i }}>
+              {ch}
+            </span>
+          ))}
+        </p>
       </div>
-      <p className="splash-name">
-        {NAME.split('').map((ch, i) => (
-          <span key={i} style={{ ['--i' as string]: i }}>
-            {ch}
-          </span>
-        ))}
-      </p>
-      <p className="splash-tag">um dia de cada vez, juntinhos</p>
+      <div className="sp-mark">
+        <span className="sp-icon">
+          <img src={icon} alt="" draggable={false} />
+        </span>
+      </div>
     </div>
   );
 }

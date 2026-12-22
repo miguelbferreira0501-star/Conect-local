@@ -92,6 +92,8 @@ body,
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* sem zoom de dois toques (o app tem tamanho fixo; ver index.html) */
+  touch-action: manipulation;
 }
 body {
   background: var(--bg);
