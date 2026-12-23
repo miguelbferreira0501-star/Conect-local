@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { configureSound, renderAt, SOUND_IDS, soundForClick, startLoop, useContextForRendering } from './sound';
+import { configureSound, renderAt, SILENT_SOUNDS, SOUND_IDS, soundForClick, startLoop, useContextForRendering } from './sound';
 import { soundForChange } from './appSounds';
 import { fresh } from './store';
 
@@ -48,6 +48,7 @@ describe('efeitos sonoros', () => {
     configureSound({ enabled: () => true, volume: () => 1 });
     useContextForRendering(f.ctx);
     for (const id of SOUND_IDS) {
+      if (SILENT_SOUNDS.includes(id)) continue;
       const before = f.started();
       renderAt(1, id, { step: 3, rarity: 'lendario', ms: 4000 });
       expect(f.started(), id).toBeGreaterThan(before);
