@@ -1451,8 +1451,7 @@ export const STYLES: StyleSet[] = [
     { itemId: 'c-tapete-redondo-rosa', x: 50, y: 92 }, { itemId: 'n-guarda-roupa-rosa', x: 9, y: 66 }, { itemId: 'c-penteadeira-branco', x: 24, y: 66 },
     { itemId: 'c-quadro-coracao-rosa', x: 24, y: 30 }, { itemId: 'n-relogio-coral', x: 58, y: 24 }, { itemId: 'c-vaso-flores-rosa', x: 37, y: 66 },
     { itemId: 'n-estante-branco', x: 50, y: 66 }, { itemId: 'c-galeria-rosa', x: 75, y: 30 }, { itemId: 'n-cama-rosa', x: 76, y: 72 },
-    { itemId: 'n-criado-branco', x: 94, y: 66 }, { itemId: 'c-planta-pendurada-rosa', x: 94, y: 16 }, { itemId: 'c-pendente-rosa', x: 63, y: 8 },
-    { itemId: 'c-pufe-lilas', x: 31, y: 90 }, { itemId: 'c-ursinho-rosa', x: 63, y: 95 }, { itemId: 'n-planta-alta-branco', x: 4, y: 94 }, { itemId: 'c-cesto-rosa', x: 90, y: 93 },
+    { itemId: 'n-criado-branco', x: 94, y: 66 }, { itemId: 'c-planta-pendurada-rosa', x: 94, y: 16 }, { itemId: 'c-pufe-lilas', x: 31, y: 90 }, { itemId: 'c-ursinho-rosa', x: 63, y: 95 }, { itemId: 'n-planta-alta-branco', x: 4, y: 94 }, { itemId: 'c-cesto-rosa', x: 90, y: 93 },
   ] },
   { id: 'deco-margarida', name: 'Quarto margarida', tone: '#E4DCFA', wallpaper: 'p-margaridas', floor: 'f-xadrez-lilas', items: [
     { itemId: 'n-tapete-lilas', x: 50, y: 92 }, { itemId: 'n-cama-amarelo', x: 22, y: 72 }, { itemId: 'n-criado-branco', x: 5, y: 66 },
