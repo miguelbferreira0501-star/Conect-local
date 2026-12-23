@@ -16,8 +16,45 @@
             ? 'width=390, initial-scale=' + (w / 390).toFixed(4) + ', maximum-scale=' + (w / 390).toFixed(4) + ', user-scalable=no, viewport-fit=cover'
             : 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
         }
+        // Conferência depois de aplicar: em alguns Androids o "zoom da página" (que segue o tamanho da
+        // fonte do sistema) não muda screen.width, e a página ficava mais larga que a tela (rolar para o lado).
+        // Aqui mede o que sobrou de verdade e encolhe até caber.
+        function check() {
+          var vv = window.visualViewport, cw = document.documentElement.clientWidth;
+          if (!vv || !cw || cw > 520) return;
+          if (vv.width < cw - 2) {
+            var k = (vv.scale * vv.width / cw).toFixed(4);
+            m.setAttribute('content', 'width=390, initial-scale=' + k + ', minimum-scale=' + k + ', maximum-scale=' + k + ', user-scalable=no, viewport-fit=cover');
+          }
+        }
+        // Letras maiores que o desenho (tamanho da fonte do Android em navegadores e WebViews antigos):
+        // compara a largura de um texto na página com a mesma medida no canvas (que o sistema não aumenta)
+        // e desfaz o aumento. Assim nenhum botão cresce a ponto de sair da tela.
+        var adj = 1;
+        function text() {
+          try {
+            var b = document.body; if (!b) return;
+            var t = 'Lumbi cuida de você MMMM', f = '40px sans-serif';
+            var c = document.createElement('canvas').getContext('2d'); c.font = f;
+            var want = c.measureText(t).width; if (!want) return;
+            var sp = document.createElement('span');
+            sp.textContent = t;
+            sp.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:nowrap;font:' + f + ';letter-spacing:0;visibility:hidden';
+            b.appendChild(sp); var got = sp.getBoundingClientRect().width; b.removeChild(sp);
+            var r = got / want;
+            if (r > 1.04 || (adj < 1 && r < 0.96)) {
+              adj = Math.max(0.4, Math.min(1, adj / r));
+              var v = Math.round(adj * 100) + '%', h = document.documentElement.style;
+              h.webkitTextSizeAdjust = v; h.textSizeAdjust = v;
+            }
+          } catch (e) {}
+        }
+        function all() { check(); text(); }
         fit();
-        addEventListener('orientationchange', function () { setTimeout(fit, 120); });
+        addEventListener('orientationchange', function () { setTimeout(function () { fit(); setTimeout(all, 300); }, 120); });
+        addEventListener('DOMContentLoaded', function () { setTimeout(all, 50); });
+        addEventListener('load', function () { setTimeout(all, 300); });
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(all, 200); });
       })();
     </script>
     <title>Lumbi</title>
