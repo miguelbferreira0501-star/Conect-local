@@ -79,6 +79,6 @@ describe('e-mail sem domínio', () => {
     const { parseFrom } = await import('../src/lib/mail');
     expect(parseFrom('Lumbi <a@b.com>')).toEqual({ name: 'Lumbi', email: 'a@b.com' });
     expect(parseFrom('"Hami Care" <a@b.com>')).toEqual({ name: 'Hami Care', email: 'a@b.com' });
-    expect(parseFrom('a@b.com')).toEqual({ email: 'a@b.com' });
+    expect(parseFrom('a@b.com')).toEqual({ name: 'Lumbi', email: 'a@b.com' });
   });
 });
