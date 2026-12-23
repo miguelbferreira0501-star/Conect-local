@@ -25,8 +25,9 @@ push.post('/subscribe', async (c) => {
 });
 
 push.delete('/subscribe', async (c) => {
-  const { endpoint } = await c.req.json().catch(() => ({}));
-  await withUser(c.get('userId'), (db) => db.query('DELETE FROM push_subscriptions WHERE endpoint = $1', [String(endpoint ?? '')]));
+  const body = z.object({ endpoint: z.string().url().max(1000) }).safeParse(await c.req.json().catch(() => ({})));
+  if (!body.success) throw invalid('Inscrição inválida.');
+  await withUser(c.get('userId'), (db) => db.query('DELETE FROM push_subscriptions WHERE endpoint = $1', [body.data.endpoint]));
   return c.json({ ok: true });
 });
 
@@ -36,7 +37,7 @@ push.put('/prefs', async (c) => {
       enabled: z.boolean(),
       time: z.string().regex(/^[0-2]\d:[0-5]\d$/),
       tz: z.string().max(60).default('America/Sao_Paulo'),
-      kinds: z.record(z.boolean()).default({}),
+      kinds: z.record(z.string(), z.boolean()).default({}),
       water: z.enum(['pouco', 'normal', 'muito']).default('normal'),
       bedtime: z.string().regex(/^[0-2]\d:[0-5]\d$/).default('22:00'),
     })

@@ -52,7 +52,7 @@ ${body}
 }
 
 export function legalHtml(doc: LegalDoc): string {
-  const other = doc.id === 'termos' ? LEGAL.privacidade : LEGAL.termos;
+  const others = Object.values(LEGAL).filter((d) => d.id !== doc.id);
   return pageShell(
     doc.title,
     `${doc.title} do Lumbi, app de autocuidado com o hamster Lumbi.`,
@@ -60,7 +60,7 @@ export function legalHtml(doc: LegalDoc): string {
     <p class="date">Versão de ${esc(formatLegalDate(LEGAL_INFO.atualizado))}</p>
     <div class="summary"><strong>Em poucas palavras</strong><ul>${doc.summary.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>
     ${doc.sections.map((s) => `<section><h2>${esc(s.h)}</h2>${s.body.map(block).join('')}</section>`).join('\n    ')}`,
-    `<a href="/${other.id}">${esc(other.title)}</a> · <a href="/excluir-conta">Excluir conta</a> · <a href="/">Abrir o Lumbi</a>`,
+    `${others.map((o) => `<a href="/${o.id}">${esc(o.title)}</a>`).join(' · ')} · <a href="/excluir-conta">Excluir conta</a> · <a href="/">Abrir o Lumbi</a>`,
   );
 }
 

@@ -42,9 +42,15 @@ export function LegalHost() {
             ))}
           </section>
         ))}
-        <button className="btn btn-ghost" onClick={() => setId(doc.id === 'termos' ? 'privacidade' : 'termos')}>
-          Ler {doc.id === 'termos' ? 'a Política de Privacidade' : 'os Termos de Uso'}
-        </button>
+        <div className="grid gap-2">
+          {(['privacidade', 'termos', 'reembolso'] as const)
+            .filter((k) => k !== doc.id)
+            .map((k) => (
+              <button key={k} className="btn btn-ghost" onClick={() => setId(k)}>
+                Ler {k === 'privacidade' ? 'a Política de Privacidade' : k === 'termos' ? 'os Termos de Uso' : 'a Política de Reembolso'}
+              </button>
+            ))}
+        </div>
       </article>
     </Sheet>
   );

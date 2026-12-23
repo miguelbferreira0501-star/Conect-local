@@ -4,6 +4,7 @@ import { Hono } from 'hono';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { env } from './env';
 import { AppError } from './lib/errors';
+import { allow, clientIp } from './lib/rateLimit';
 import { type AppEnv, csrfMiddleware, NATIVE_ORIGINS, sessionMiddleware } from './auth';
 import { account } from './routes/account';
 import { social } from './routes/social';
@@ -27,6 +28,9 @@ export function createApp() {
     c.header('X-Content-Type-Options', 'nosniff');
     c.header('Referrer-Policy', 'same-origin');
     c.header('X-Frame-Options', 'DENY');
+    c.header('Permissions-Policy', 'geolocation=(), microphone=(), usb=()');
+    // HTTPS sempre (o Render já redireciona; isto avisa o navegador para nunca tentar sem cadeado).
+    if (env.COOKIE_SECURE) c.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   });
 
   const api = new Hono<AppEnv>();
@@ -47,7 +51,23 @@ export function createApp() {
     }
     await next();
   });
+  // Limite geral de pedidos por IP (protege a API e o banco de robôs). Bem acima do uso normal do app.
+  api.use('*', async (c, next) => {
+    if (c.req.method !== 'OPTIONS' && !allow(`api:${clientIp(c)}`, 600, 60_000)) {
+      c.header('Retry-After', '60');
+      return c.json({ error: 'limite', message: 'Muitos pedidos em pouco tempo. Espere um minutinho.' }, 429);
+    }
+    await next();
+  });
   api.use('*', sessionMiddleware, csrfMiddleware);
+  // Gravações por pessoa logada: no máximo 120 por minuto.
+  api.use('*', async (c, next) => {
+    const uid = c.get('userId');
+    if (uid && !['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) && !allow(`w:${uid}`, 120, 60_000)) {
+      return c.json({ error: 'limite', message: 'Muitas ações seguidas. Espere um minutinho.' }, 429);
+    }
+    await next();
+  });
   api.get('/health', (c) => c.json({ ok: true, app: 'hamicare' }));
   api.route('/', account);
   api.route('/social', social);

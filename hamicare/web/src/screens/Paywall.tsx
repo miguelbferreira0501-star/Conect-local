@@ -269,6 +269,10 @@ function AppStoreBuy({ plan, price, userId, onClose, store = 'apple', trial }: {
           Privacidade
         </button>
         {' · '}
+        <button className="underline" onClick={() => openLegal('reembolso')}>
+          Reembolso
+        </button>
+        {' · '}
         <button className="underline" disabled={busy} onClick={() => (userId ? run(google && !iapAvailable() ? restorePlayPlans : restorePlans, google ? 'Não encontramos uma assinatura ativa nesta conta Google.' : 'Não encontramos uma assinatura ativa nesta conta Apple.') : needAccount())}>
           Restaurar compras
         </button>

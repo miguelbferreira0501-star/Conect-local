@@ -15,6 +15,8 @@ export interface User {
   role: 'user' | 'admin';
   premiumUntil: string | null;
   trialUsed: boolean;
+  /** E-mail confirmado pelo link (contas antigas já vêm confirmadas). */
+  emailVerified?: boolean;
 }
 
 let reachable: Promise<boolean> | null = null;
@@ -128,6 +130,18 @@ export async function finishReset(token: string, password: string) {
   const r = await http<{ user: User }>('POST', '/auth/reset', { token, password });
   setUser(r.user);
   return firstSync();
+}
+
+/** Confirma o e-mail com o código do link (…/#confirmar=TOKEN) e atualiza a conta. */
+export async function confirmEmail(token: string) {
+  await http('POST', '/auth/verify', { token });
+  const r = await http<{ user: User | null }>('GET', '/auth/me').catch(() => null);
+  if (r?.user) setUser(r.user);
+}
+
+/** Manda de novo o e-mail de confirmação. `false` = já estava confirmado. */
+export async function resendConfirm(): Promise<boolean> {
+  return http<{ sent: boolean }>('POST', '/auth/verify/resend').then((r) => r.sent);
 }
 
 export async function logout() {

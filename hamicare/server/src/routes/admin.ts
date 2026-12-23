@@ -159,7 +159,7 @@ admin.get('/game-config', (c) =>
 /** Salva uma versão nova (o servidor confere tudo antes; nada muda se houver erro). */
 admin.post('/game-config', (c) =>
   asAdmin(c, async (db) => {
-    const body = z.object({ config: z.record(z.unknown()), note: z.string().max(120).default('') }).safeParse(await c.req.json().catch(() => ({})));
+    const body = z.object({ config: z.record(z.string(), z.unknown()), note: z.string().max(120).default('') }).safeParse(await c.req.json().catch(() => ({})));
     if (!body.success) throw invalid('Configuração inválida.');
     const cfg = { ...DEFAULT_GAME, ...body.data.config } as GameConfig;
     const errors = validateGameConfig(cfg, POOL, (id) => !!itemById(id));

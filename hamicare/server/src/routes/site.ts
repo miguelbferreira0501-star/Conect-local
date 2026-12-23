@@ -66,9 +66,11 @@ export function siteHtml(): string {
 <meta property="og:description" content="Cuide de você, ele cresce junto.">
 <meta property="og:image" content="/hami-icon-512.png">
 <link rel="icon" href="/hami-icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
+  /* Fontes servidas pelo próprio site (sem Google Fonts: o IP de quem visita não vai para outra empresa). */
+  @font-face { font-family: 'Baloo 2'; font-weight: 600; font-display: swap; src: url(/site/fonts/baloo-2-600.woff2) format('woff2'); }
+  @font-face { font-family: 'Baloo 2'; font-weight: 800; font-display: swap; src: url(/site/fonts/baloo-2-800.woff2) format('woff2'); }
+  @font-face { font-family: Nunito; font-weight: 200 1000; font-display: swap; src: url(/site/fonts/nunito-sans.woff2) format('woff2'); }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body { margin: 0; font-family: Nunito, system-ui, sans-serif; color: #2b3240; background: #4FAA67; }
@@ -137,6 +139,7 @@ export function siteHtml(): string {
   footer nav { display: grid; gap: 14px; margin-bottom: 18px; font-size: 20px; }
   footer a { text-decoration: none; }
   footer p { margin: 0; opacity: .85; }
+  .wait-note { display: block; margin-top: 8px; font-size: 13px; font-weight: 700; opacity: .8; }
   @media (prefers-reduced-motion: reduce) { .pets img:nth-child(2) { animation: none; } html { scroll-behavior: auto; } }
 </style>
 </head>
@@ -200,6 +203,7 @@ export function siteHtml(): string {
           <input type="email" name="email" required maxlength="254" placeholder="seu@email.com" aria-label="Seu e-mail" autocomplete="email">
           <button type="submit">Me avise</button>
         </form>
+        <small class="wait-note">Usamos seu e-mail só para esse aviso. Para sair da lista, é só pedir pelo nosso e-mail. Veja a <a href="/privacidade">Política de Privacidade</a>.</small>
         <output id="wait-msg" aria-live="polite"></output>
       </div>
     </div>
@@ -210,10 +214,11 @@ export function siteHtml(): string {
     <a href="#guardioes">Guardiões</a>
     <a href="/privacidade">Privacidade</a>
     <a href="/termos">Termos de uso</a>
+    <a href="/reembolso">Reembolso</a>
     <a href="/excluir-conta">Excluir conta</a>
     <a href="mailto:${esc(LEGAL_INFO.email)}">Contato</a>
   </nav>
-  <p>© ${new Date().getFullYear()} Lumbi</p>
+  <p>© ${new Date().getFullYear()} Lumbi · ${esc([LEGAL_INFO.controlador, LEGAL_INFO.documento && `CNPJ ${LEGAL_INFO.documento}`, LEGAL_INFO.cidade].filter(Boolean).join(' · '))}</p>
 </footer>
 <script>
   document.getElementById('wait-form').addEventListener('submit', async (e) => {

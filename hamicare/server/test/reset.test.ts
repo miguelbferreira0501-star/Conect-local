@@ -38,7 +38,7 @@ describe('esqueci minha senha', () => {
 
     // Senha antiga não entra mais; a nova entra.
     resetLimits();
-    expect((await call('POST', '/auth/login', { email: u.email, password: 'Senha1234' })).status).toBe(401);
+    expect((await call('POST', '/auth/login', { email: u.email, password: 'Cachorro#Azul7' })).status).toBe(401);
     expect((await call('POST', '/auth/login', { email: u.email, password: 'NovaSenha99' })).status).toBe(200);
 
     // O mesmo link não serve de novo.
@@ -69,7 +69,7 @@ describe('esqueci minha senha', () => {
     expect((await call('POST', '/auth/reset', { token: 'x'.repeat(43), password: 'NovaSenha99' })).status).toBe(410);
     expect((await call('POST', '/auth/reset', { token: '../../', password: 'NovaSenha99' })).status).toBe(422);
     resetLimits();
-    expect((await call('POST', '/auth/login', { email: u.email, password: 'Senha1234' })).status).toBe(200);
+    expect((await call('POST', '/auth/login', { email: u.email, password: 'Cachorro#Azul7' })).status).toBe(200);
   });
 
   it('limita os pedidos por e-mail e a API não lê a tabela de pedidos', async () => {
@@ -93,7 +93,7 @@ describe('consentimento e páginas legais', () => {
     expect(row.terms_accepted_at).toBeTruthy();
     expect(row.health_consent_at).toBeTruthy();
     resetLimits();
-    const no = await call('POST', '/auth/register', { name: 'X', email: `x${Date.now()}@teste.com`, password: 'Senha1234', ageGroup: '18mais', acceptTerms: true });
+    const no = await call('POST', '/auth/register', { name: 'X', email: `x${Date.now()}@teste.com`, password: 'Cachorro#Azul7', ageGroup: '18mais', acceptTerms: true });
     expect(no.status).toBe(422);
     expect(no.body.message).toContain('dados de saúde');
   });
