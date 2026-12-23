@@ -1398,6 +1398,8 @@ span.tcal-ico { background: transparent; }
 .fw { position: fixed; inset: 0; z-index: 80; background: var(--fw, #4a97db); color: #fff; overflow: hidden auto; display: grid; padding: max(28px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 22px max(22px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); animation: fw-in 0.35s ease-out; }
 @keyframes fw-in { from { opacity: 0; } to { opacity: 1; } }
 .fw-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; max-width: 420px; width: 100%; margin: 0 auto; min-height: 100%; }
+.fw-step > * { flex-shrink: 0; } /* tela baixa (barra do navegador): rola em vez de espremer o botão e cortar o texto */
+.fw-step .fw-rays { position: fixed; } /* os raios ficam atrás sem criar espaço vazio para rolar */
 .fw-day { margin-top: 18px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; font-size: 15px; opacity: 0.92; }
 .fw-title { font-family: var(--font-display, inherit); font-size: 26px; font-weight: 900; line-height: 1.15; }
 .fw-card { margin: 18px 0 10px; width: min(330px, 86vw); aspect-ratio: 1; background: #fff; border-radius: 22px; padding: 12px; transform: rotate(-1.6deg); box-shadow: 0 10px 0 rgba(0, 0, 0, 0.1); animation: fw-card 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }

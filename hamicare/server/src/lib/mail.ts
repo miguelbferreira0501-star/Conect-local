@@ -20,9 +20,10 @@ export type MailVia = 'resend' | 'brevo' | 'smtp' | 'nenhum';
 export const mailVia = (): MailVia => (env.RESEND_API_KEY ? 'resend' : env.BREVO_API_KEY ? 'brevo' : env.SMTP_USER && env.SMTP_PASS ? 'smtp' : 'nenhum');
 
 /** "Lumbi <a@b.com>" → { name: 'Lumbi', email: 'a@b.com' } */
-export function parseFrom(from: string): { name?: string; email: string } {
+/** Sem nome no MAIL_FROM, o remetente aparece como "Lumbi" (e não com o nome antigo cadastrado no Brevo). */
+export function parseFrom(from: string): { name: string; email: string } {
   const m = from.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
-  return m ? { name: m[1].trim() || undefined, email: m[2].trim() } : { email: from.trim() };
+  return m ? { name: m[1].trim() || 'Lumbi', email: m[2].trim() } : { name: 'Lumbi', email: from.trim() };
 }
 
 async function sendBrevo(m: Mail): Promise<boolean> {
