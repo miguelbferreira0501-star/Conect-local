@@ -4,7 +4,7 @@
 //   Google exige em até 3 dias, senão devolve o dinheiro) e libera o Plus até o vencimento.
 // - POST /api/google-webhook/:token (sem cookie): avisos do Google (Real-time developer notifications, via
 //   Pub/Sub) com renovações, cancelamentos e reembolsos; o servidor busca o estado de novo na API.
-import { createSign } from 'node:crypto';
+import { createSign, createHash, timingSafeEqual } from 'node:crypto';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { withUser } from '../db';
@@ -124,9 +124,16 @@ googleBilling.post('/', requireAuth, async (c) => {
   return c.json({ premiumUntil, pending: sub.state === 'PENDING', bonus });
 });
 
+/** Compara segredos em tempo constante (não deixa adivinhar o token pela demora da resposta). */
+function sameSecret(a: string, b: string) {
+  const x = createHash('sha256').update(a).digest();
+  const y = createHash('sha256').update(b).digest();
+  return timingSafeEqual(x, y);
+}
+
 export const googleWebhook = new Hono();
 googleWebhook.post('/:token', async (c) => {
-  if (!env.GOOGLE_RTDN_TOKEN || c.req.param('token') !== env.GOOGLE_RTDN_TOKEN) return c.json({ ok: false }, 403);
+  if (!env.GOOGLE_RTDN_TOKEN || !sameSecret(c.req.param('token') ?? '', env.GOOGLE_RTDN_TOKEN)) return c.json({ ok: false }, 403);
   const body = z.object({ message: z.object({ data: z.string().max(20000) }) }).safeParse(await c.req.json().catch(() => ({})));
   if (!body.success) return c.json({ ok: true }); // formato desconhecido: confirma para o Pub/Sub não reenviar
   let n: {

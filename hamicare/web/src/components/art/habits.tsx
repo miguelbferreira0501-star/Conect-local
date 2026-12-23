@@ -1,5 +1,6 @@
 // Ilustrações das missões (hábitos) e do bem-estar.
 import { LumbiFace } from './world';
+import type { ReactNode } from 'react';
 import { C, Face, Hi, Sh, drop, heart, sparkle, star, type Draw } from './kit';
 
 const shoe = (body: string, sole: string, lace = C.white): Draw => () => (
@@ -13,22 +14,45 @@ const shoe = (body: string, sole: string, lace = C.white): Draw => () => (
   </g>
 );
 
+/** Pessoinha simples (cabeça, coque, blusa e legging) para os exercícios. */
+const SKIN = '#FFD9B8';
+const HAIR = '#7A4E32';
+const person = (arms: string, legs: string, top: string, leg: string, tilt = 0, extra: ReactNode = null) => (
+  <g>
+    <ellipse cx="32" cy="59.5" rx="13" ry="2.2" fill="#000" opacity="0.1" />
+    <path d={legs} stroke={leg} strokeWidth="6.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <g transform={tilt ? `rotate(${tilt} 32 46)` : undefined}>
+    <path d={arms} stroke={SKIN} strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <rect x="24.5" y="30" width="15" height="17" rx="6.5" fill={top} />
+    <Sh d="M34 30 h-0 a6.5 6.5 0 0 1 5.5 6.5 v4 a6.5 6.5 0 0 1 -6.5 6.5 h-1 Q37 41 34 30Z" o={0.1} />
+    <circle cx="32" cy="22" r="7.6" fill={SKIN} />
+    <path d="M24.4 21.5 Q25 13.6 32 13.6 Q39 13.6 39.6 21.5 Q36 17.6 32 18 Q28 17.6 24.4 21.5Z" fill={HAIR} />
+    <circle cx="32" cy="11.6" r="3.6" fill={HAIR} />
+    <path d="M28.4 23 q1.3 -1.4 2.6 0 M33 23 q1.3 -1.4 2.6 0" stroke={C.dark} strokeWidth="1.3" fill="none" strokeLinecap="round" />
+    <circle cx="27.6" cy="25.6" r="1.4" fill="#FF9FB5" opacity="0.8" />
+    <circle cx="36.4" cy="25.6" r="1.4" fill="#FF9FB5" opacity="0.8" />
+    <Hi x={28} y={35} rx={1.6} ry={3.2} o={0.45} />
+    {extra}
+    </g>
+  </g>
+);
+
+/** Marca de pegada de tênis (sola com frente e calcanhar). */
+const sole = (x: number, y: number, r: number, fill: string) => (
+  <g transform={`rotate(${r} ${x} ${y})`}>
+    <path d={`M${x - 7} ${y - 6} Q${x - 7.5} ${y - 17} ${x} ${y - 17} Q${x + 7.5} ${y - 17} ${x + 7} ${y - 6} Q${x + 6.4} ${y} ${x} ${y} Q${x - 6.4} ${y} ${x - 7} ${y - 6}Z`} fill={fill} />
+    <path d={`M${x - 5.2} ${y + 3} Q${x - 5.6} ${y + 1.6} ${x} ${y + 1.6} Q${x + 5.6} ${y + 1.6} ${x + 5.2} ${y + 3} L${x + 4.6} ${y + 8} Q${x} ${y + 12} ${x - 4.6} ${y + 8}Z`} fill={fill} />
+    <path d={`M${x - 4} ${y - 12} h8 M${x - 4.8} ${y - 8} h9.6 M${x - 4} ${y - 4} h8 M${x - 2.6} ${y + 5.5} h5.2`} stroke="#fff" strokeWidth="1.6" strokeLinecap="round" opacity="0.75" />
+    <Hi x={x - 3.6} y={y - 12} rx={1.4} ry={3} o={0.5} />
+  </g>
+);
+
 export const HABITS: Record<string, Draw> = {
   // ---------- Corpo em movimento ----------
   '🚶': () => (
     <g>
-      <g transform="rotate(-14 22 40)">
-        <ellipse cx="22" cy="44" rx="8" ry="12" fill={C.brown} />
-        {[0, 1, 2, 3, 4].map((i) => (
-          <circle key={i} cx={14.5 + i * 3.8} cy={28.5 - Math.abs(2 - i) * 1.2} r={i === 0 ? 2.8 : 2.1} fill={C.brown} />
-        ))}
-      </g>
-      <g transform="rotate(10 44 24)">
-        <ellipse cx="44" cy="28" rx="8" ry="12" fill={C.brownD} />
-        {[0, 1, 2, 3, 4].map((i) => (
-          <circle key={i} cx={36.5 + i * 3.8} cy={12.5 - Math.abs(2 - i) * 1.2} r={i === 4 ? 2.8 : 2.1} fill={C.brownD} />
-        ))}
-      </g>
+      <g transform="translate(20 41) scale(1.6)">{sole(0, 0, -14, C.purple)}</g>
+      <g transform="translate(44 29) scale(1.6)">{sole(0, 0, 12, C.pinkD)}</g>
     </g>
   ),
   '🏃': () => (
@@ -40,14 +64,8 @@ export const HABITS: Record<string, Draw> = {
   '👟': shoe(C.teal, C.white, C.white),
   '🙆': () => (
     <g>
-      <path d="M14 16 Q32 34 50 16" stroke={C.pink} strokeWidth="6" fill="none" strokeLinecap="round" />
-      <path d="M14 48 Q32 30 50 48" stroke={C.pinkD} strokeWidth="6" fill="none" strokeLinecap="round" />
-      <rect x="6" y="10" width="10" height="44" rx="5" fill={C.purple} />
-      <rect x="48" y="10" width="10" height="44" rx="5" fill={C.purple} />
-      <Sh d="M11 10 h0 a5 5 0 0 1 5 5 v34 a5 5 0 0 1 -5 5Z" />
-      <Sh d="M53 10 a5 5 0 0 1 5 5 v34 a5 5 0 0 1 -5 5Z" />
-      <Hi x={9.5} y={22} rx={1.4} ry={6} />
-      <Hi x={51.5} y={22} rx={1.4} ry={6} />
+      {person('M26.5 33 Q15 15 33 8 M38 34 Q45 38 40.5 43', 'M29 45 L27.5 57 M35 45 L36.5 57', C.pink, C.purple, 13, <circle cx="33.4" cy="8" r="3.2" fill={SKIN} />)}
+      <path d="M12 22 q-4 6 0 12 M17 16 q-2.6 3 -1.2 6" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" opacity="0.9" />
     </g>
   ),
   '🚲': () => (
@@ -63,12 +81,10 @@ export const HABITS: Record<string, Draw> = {
   ),
   '🤸': () => (
     <g>
-      <path d="M22 22 Q22 10 32 10 Q42 10 42 22" stroke={C.orangeD} strokeWidth="5" fill="none" strokeLinecap="round" />
-      <path d="M12 38 Q12 22 32 22 Q52 22 52 38 Q52 56 32 56 Q12 56 12 38Z" fill={C.orange} />
-      <Sh d="M40 24 Q52 28 52 38 Q52 56 32 56 Q44 50 44 38 Q44 28 40 24Z" />
-      <Hi x={22} y={32} rx={4} ry={6} r={-25} />
-      <rect x="24" y="36" width="16" height="9" rx="4.5" fill="#fff" opacity="0.85" />
-      <path d="M29 40.5 h6" stroke={C.orangeD} strokeWidth="2.4" strokeLinecap="round" />
+      {person('M26 34 L14 21 M38 34 L50 21', 'M29 45 L21 57 M35 45 L43 57', C.teal, C.purple)}
+      <circle cx="13.4" cy="20.4" r="2.8" fill={SKIN} />
+      <circle cx="50.6" cy="20.4" r="2.8" fill={SKIN} />
+      <path d="M8 12 l2.4 2.4 M56 12 l-2.4 2.4 M7 32 h3.4 M57 32 h-3.4" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity="0.9" />
     </g>
   ),
   '🏋️': () => (
@@ -247,14 +263,24 @@ export const HABITS: Record<string, Draw> = {
   ),
   '🛋️': () => (
     <g>
-      <rect x="12" y="18" width="40" height="22" rx="8" fill={C.teal} />
-      <rect x="14" y="34" width="36" height="14" rx="5" fill="#7BD8C9" />
-      <path d="M32 35 V47" stroke={C.tealD} strokeWidth="1.6" opacity="0.6" />
-      <rect x="5" y="28" width="13" height="22" rx="6" fill={C.tealD} />
-      <rect x="46" y="28" width="13" height="22" rx="6" fill={C.tealD} />
-      <rect x="10" y="49" width="4" height="7" rx="1.5" fill={C.brownD} />
-      <rect x="50" y="49" width="4" height="7" rx="1.5" fill={C.brownD} />
-      <Hi x={20} y={24} rx={5} ry={2} />
+      <ellipse cx="32" cy="57.5" rx="25" ry="2.4" fill="#000" opacity="0.09" />
+      <rect x="9" y="14" width="46" height="28" rx="11" fill={C.teal} />
+      <rect x="13" y="18" width="18.5" height="19" rx="7" fill="#7BD8C9" />
+      <rect x="32.5" y="18" width="18.5" height="19" rx="7" fill="#7BD8C9" />
+      <Hi x={19} y={23} rx={3.6} ry={1.6} o={0.55} />
+      <Hi x={38.5} y={23} rx={3.6} ry={1.6} o={0.55} />
+      <rect x="11" y="35" width="42" height="14" rx="6" fill="#8FE3D5" />
+      <path d="M32 36.5 V47.5" stroke={C.tealD} strokeWidth="1.6" opacity="0.5" strokeLinecap="round" />
+      <rect x="3.5" y="27" width="13" height="24" rx="6.5" fill={C.tealD} />
+      <rect x="47.5" y="27" width="13" height="24" rx="6.5" fill={C.tealD} />
+      <Hi x={8} y={33} rx={1.8} ry={3.6} o={0.45} />
+      <Hi x={52} y={33} rx={1.8} ry={3.6} o={0.45} />
+      <rect x="9" y="50" width="4.5" height="7" rx="2" fill={C.brownD} />
+      <rect x="50.5" y="50" width="4.5" height="7" rx="2" fill={C.brownD} />
+      <g transform="rotate(-12 40 30)">
+        <rect x="33" y="23" width="14" height="13" rx="4.5" fill={C.pink} />
+        <path d={heart(40, 29.6, 3.4)} fill="#fff" opacity="0.9" />
+      </g>
     </g>
   ),
   '📵': () => (
@@ -270,9 +296,13 @@ export const HABITS: Record<string, Draw> = {
   // ---------- Hábitos ----------
   '💧': () => (
     <g>
-      <path d={drop(32, 36, 17)} fill={C.blue} />
-      <Sh d="M45 26 Q49 33 49 42 A17 17 0 0 1 32 59 Q44 52 45 26Z" />
-      <Hi x={24} y={40} rx={3.6} ry={7} r={15} />
+      <ellipse cx="32" cy="60" rx="12" ry="2.2" fill="#000" opacity="0.08" />
+      <path d={drop(32, 35, 17)} fill={C.blue} />
+      <Sh d="M45 25 Q49 32 49 41 A17 17 0 0 1 32 58 Q44 51 45 25Z" />
+      <Hi x={24} y={39} rx={3.6} ry={7} r={15} />
+      <circle cx="26" cy="50" r="1.8" fill="#fff" opacity="0.55" />
+      <path d={drop(51, 14, 5.4)} fill={C.sky} />
+      <path d="M13 16 v6 M10 19 h6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
     </g>
   ),
   '🚰': () => (

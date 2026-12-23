@@ -7,13 +7,6 @@
 // startLoop('chuveiro')          → som contínuo (devolve a função que para)
 // useSoundLoop('secador', ativo) → o mesmo, ligado enquanto `ativo` for verdade
 import { useEffect } from 'react';
-// latidos de filhote (domínio público), limpos e tratados para o app (ver assets/sons/CREDITOS.md)
-import au1 from '../assets/sons/au-1.mp3';
-import au2 from '../assets/sons/au-2.mp3';
-import au3 from '../assets/sons/au-3.mp3';
-import au4 from '../assets/sons/au-4.mp3';
-import auAu1 from '../assets/sons/au-au-1.mp3';
-import auAu2 from '../assets/sons/au-au-2.mp3';
 
 export type SoundId =
   // Interface
@@ -92,7 +85,6 @@ function build(c: Ctx, dest: AudioNode) {
   out = master;
   verb = send;
   masterGain = master;
-  if (c === live) preloadBarks();
 }
 
 function context(): Ctx | null {
@@ -114,57 +106,7 @@ export function unlockSound() {
   if (!isOn()) return;
   const c = context();
   if (live && c === live && live.state !== 'running') live.resume().catch(() => {});
-  preloadBarks();
 }
-
-// ---------- Latidos gravados ----------
-
-/** Vozinhas de um toque (carinho, chamar) e as de festa (comemorações). */
-const BARK_ONE = [au1, au2, au3, au4];
-const BARK_TWO = [auAu1, auAu2];
-const samples = new Map<string, AudioBuffer>();
-const loading = new Set<string>();
-
-function loadSample(url: string) {
-  const c = ac;
-  if (!c || samples.has(url) || loading.has(url) || typeof fetch !== 'function') return;
-  loading.add(url);
-  fetch(url)
-    .then((r) => r.arrayBuffer())
-    .then((b) => new Promise<AudioBuffer>((ok, bad) => c.decodeAudioData(b, ok, bad)))
-    .then((buf) => samples.set(url, buf))
-    .catch(() => loading.delete(url));
-}
-function preloadBarks() {
-  [...BARK_ONE, ...BARK_TWO].forEach(loadSample);
-}
-
-/** Toca uma gravação (com leve variação de altura). Devolve false se ainda não carregou. */
-function sample(url: string, o: { t?: number; v?: number; rate?: number } = {}): boolean {
-  const buf = samples.get(url);
-  if (!buf || !ac || !out) {
-    loadSample(url);
-    return false;
-  }
-  const src = ac.createBufferSource();
-  src.buffer = buf;
-  src.playbackRate.value = o.rate ?? 0.96 + Math.random() * 0.12;
-  const g = ac.createGain();
-  g.gain.value = o.v ?? 0.8;
-  src.connect(g);
-  g.connect(out);
-  if (verb) {
-    const wet = ac.createGain();
-    wet.gain.value = 0.06;
-    g.connect(wet);
-    wet.connect(verb);
-  }
-  voices++;
-  src.onended = () => voices--;
-  src.start(now() + (o.t ?? 0));
-  return true;
-}
-const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
 function whiteNoise(c: Ctx, seconds: number) {
   const buf = c.createBuffer(1, Math.floor(c.sampleRate * seconds), c.sampleRate);
@@ -305,10 +247,6 @@ const jitter = (x: number, amt = 0.04) => x * (1 + (Math.random() * 2 - 1) * amt
 
 // ---------- Os sons ----------
 
-/** Latidinho sintetizado (enquanto a gravação não carregou, e na geração de vídeos): o mesmo "au!" do squeak. */
-function latidoSintetico() {
-  SOUNDS.squeak({});
-}
 
 const SOUNDS: Record<SoundId, (o: PlayOpts) => void> = {
   // Abertura: a bolha estoura soltando confete; as nuvens chegam com vento e um trovão.
@@ -487,52 +425,11 @@ const SOUNDS: Record<SoundId, (o: PlayOpts) => void> = {
   },
   escova: () => noise({ f: 2600, type: 'highpass', q: 0.6, d: 0.09, v: 0.09, a: 0.02, pan: Math.random() * 0.6 - 0.3 }),
   brilho: () => [2093, 2637, 3136, 4186].forEach((f, i) => bell(f, i * 0.04, 0.045, 0.3, 0.45)),
-  // latidinho de filhote: um ou dois "au!" curtinhos (voz rouquinha que cai no fim) com um soprinho no começo
-  squeak: () => {
-    const c = ac!;
-    const n = Math.random() < 0.55 ? 2 : 1;
-    const base = 620 + Math.random() * 120;
-    for (let i = 0; i < n; i++) {
-      const t0 = now() + i * (0.17 + Math.random() * 0.04);
-      const f0 = base * (1 - i * 0.05);
-      const osc = c.createOscillator();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(f0 * 0.9, t0);
-      osc.frequency.exponentialRampToValueAtTime(f0 * 1.12, t0 + 0.02);
-      osc.frequency.exponentialRampToValueAtTime(f0 * 0.62, t0 + 0.11);
-      // boquinha: formante do "a" e do "u"
-      const f1 = c.createBiquadFilter();
-      f1.type = 'bandpass';
-      f1.frequency.setValueAtTime(1500, t0);
-      f1.frequency.exponentialRampToValueAtTime(800, t0 + 0.11);
-      f1.Q.value = 2.2;
-      const lp = c.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.value = 3200;
-      const g = c.createGain();
-      env(g, t0, 0.16, 0.008, 0.13);
-      osc.connect(f1);
-      f1.connect(lp);
-      lp.connect(g);
-      route(g, 0.06, (Math.random() - 0.5) * 0.2);
-      osc.start(t0);
-      osc.stop(t0 + 0.16);
-      voices++;
-      osc.onended = () => voices--;
-      noise({ f: 1800, type: 'bandpass', q: 0.8, t: i * 0.17, d: 0.04, v: 0.03, a: 0.004 });
-    }
-  },
-  // ao tocar nele: um latidinho de filhote (às vezes dois, "au-au!")
-  latido: () => {
-    const rate = 0.96 + Math.random() * 0.1;
-    if (Math.random() < 0.75 ? sample(pick(BARK_ONE), { v: 0.55, rate }) : sample(pick(BARK_TWO), { v: 0.52, rate })) return;
-    latidoSintetico();
-  },
-  // felicidade (comemorações): dois latidinhos contentes
-  feliz: () => {
-    if (sample(pick(BARK_TWO), { rate: 1 + Math.random() * 0.06, v: 0.55 })) return;
-    latidoSintetico();
-  },
+  // O Lumbi não late nem faz "au!": o som fino ficou feio. Tocar nele, comemorar e brincar ficam só com o
+  // toque normal do botão e os outros sons da cena.
+  squeak: () => undefined,
+  latido: () => undefined,
+  feliz: () => undefined,
   iii: () => {
     tone({ f: 1500, to: 2100, d: 0.09, v: 0.06, vib: 30 });
     tone({ f: 1700, to: 2350, t: 0.11, d: 0.09, v: 0.06, vib: 30 });
@@ -640,6 +537,8 @@ const SOUNDS: Record<SoundId, (o: PlayOpts) => void> = {
   },
 };
 
+/** Sons mudos de propósito: o Lumbi não late (o som fino ficou feio). */
+export const SILENT_SOUNDS: readonly SoundId[] = ['squeak', 'latido', 'feliz'];
 export const SOUND_IDS = Object.keys(SOUNDS) as SoundId[];
 
 /** Intervalo mínimo entre repetições (sons de arrastar o dedo não viram chiado). */
@@ -663,9 +562,6 @@ function render(id: SoundId, o: PlayOpts) {
   (globalThis as { __soundLog?: string[] }).__soundLog?.push(id);
   try {
     SOUNDS[id](o);
-    // o Lumbi comemora junto: latidinhos de felicidade nas conquistas e, às vezes, ao concluir missão
-    if (id === 'conquista' || id === 'nivel' || id === 'ofensiva') sample(pick(BARK_TWO), { t: 0.45, rate: 1.06, v: 0.5 });
-    else if (id === 'tarefa' && Math.random() < 0.3) sample(pick(BARK_ONE), { t: 0.25, rate: 1.1, v: 0.38 });
   } catch {
     /* som é enfeite: nunca derruba o app */
   }

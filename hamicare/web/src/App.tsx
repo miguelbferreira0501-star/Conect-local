@@ -28,7 +28,7 @@ import { Paywall } from './screens/Paywall';
 import { AccountSection, SyncChoiceModal } from './screens/Account';
 import { AccountGate } from './components/AccountGate';
 import { captureRef, useAccount } from './lib/account';
-import { ResetPassword } from './screens/ResetPassword';
+import { ConfirmEmailLink, ResetPassword } from './screens/ResetPassword';
 import { LegalHost } from './components/Legal';
 import { UpdateNotice } from './components/UpdateNotice';
 import { getState, markWelcomed, onCelebrate, tick, todayKey, useApp, type Celebration } from './lib/store';
@@ -241,6 +241,7 @@ export default function App() {
       <GrowthContext.Provider value={growth.scale}>
         <Onboarding />
         <ResetPassword />
+        <ConfirmEmailLink />
         <div className="relative z-[64]">
           <SyncChoiceModal />
         </div>
@@ -310,6 +311,7 @@ export default function App() {
       {showWelcome && !needAccount && <DailyWelcome onClose={markWelcomed} />}
       {needAccount && <AccountGate onSkip={() => setSkipAccount(true)} />}
       <ResetPassword />
+      <ConfirmEmailLink />
       <div className="relative z-[64]">
         <SyncChoiceModal />
       </div>

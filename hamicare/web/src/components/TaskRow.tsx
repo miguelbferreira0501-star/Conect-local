@@ -50,19 +50,22 @@ export function TaskRow({ task, done, kcal, dir, sub, onToggle, onEdit, onOpen, 
       </span>
       <span className="min-w-0 flex-1">
         <span className="task-title block text-[15.5px] font-bold leading-snug">{task.title}</span>
-        <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[12px] font-bold text-muted">
-          <span className="inline-flex items-center gap-1">
-            <Seed size={11} /> {task.reward}
+        {(sub || kcal > 0) && (
+          <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[12px] font-bold text-muted">
+            {sub && <span>{sub}</span>}
+            <KcalChip kcal={kcal} dir={dir} small />
           </span>
-          {sub && <span>· {sub}</span>}
-          <KcalChip kcal={kcal} dir={dir} small />
-        </span>
+        )}
       </span>
       {onEdit && (
         <button className="icon-btn !h-9 !w-9" onClick={onEdit} aria-label={`Editar: ${task.title}`}>
           <Pencil size={15} />
         </button>
       )}
+      <span className="task-coin" aria-label={`Vale ${task.reward} lumis`}>
+        <Seed size={15} />
+        {task.reward}
+      </span>
       <button
         ref={ref}
         className="check3d"

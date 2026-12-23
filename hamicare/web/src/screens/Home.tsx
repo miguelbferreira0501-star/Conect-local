@@ -623,7 +623,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
             <p className="hc-part">{label}</p>
             <ul className="grid gap-2.5">
               {items.map((t) => (
-                <TaskRow key={t.id} task={t} done={t.id in day.done} kcal={kcalOf(s, t)} dir={dir} sub={t.at} onToggle={(el) => onToggle(t, el)} onOpen={(r) => setFocusTask({ task: t, rect: r })} onGrip={items.length > 1 ? (e) => dragTask(t.id, e) : undefined} quiet />
+                <TaskRow key={t.id} task={t} done={t.id in day.done} kcal={kcalOf(s, t)} dir={dir} sub={t.at} onToggle={(el) => onToggle(t, el)} onOpen={(r) => setFocusTask({ task: t, rect: r })} onGrip={(e) => dragTask(t.id, e)} quiet />
               ))}
             </ul>
           </div>

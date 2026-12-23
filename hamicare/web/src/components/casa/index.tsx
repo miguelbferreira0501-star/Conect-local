@@ -7,8 +7,9 @@ import { ENFEITES } from './enfeites';
 import { TEMAS } from './temas';
 import { TEMAS2 } from './temas2';
 import { TEMAS3 } from './temas3';
+import { LUA } from './lua';
 
-export const CASA: Record<string, CasaPiece> = { ...QUARTO, ...SALA, ...ENFEITES, ...TEMAS, ...TEMAS2, ...TEMAS3 };
+export const CASA: Record<string, CasaPiece> = { ...QUARTO, ...SALA, ...ENFEITES, ...TEMAS, ...TEMAS2, ...TEMAS3, ...LUA };
 
 /** Desenha uma peça da coleção (a base do desenho é o chão). */
 export function CasaArt({ k, c1, c2 }: { k: string; c1: string; c2: string }) {

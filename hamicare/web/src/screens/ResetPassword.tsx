@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { KeyRound } from 'lucide-react';
 import { Modal, toast } from '../components/ui';
 import { Hamster } from '../components/Hamster';
-import { checkReset, finishReset } from '../lib/account';
+import { checkReset, confirmEmail, finishReset } from '../lib/account';
 import { ApiError } from '../lib/social/api';
 import { useApp } from '../lib/store';
 
@@ -101,7 +101,7 @@ export function ResetPassword() {
                 }
               }}
             >
-              <p className="text-[14px] text-muted">Escolha uma senha com pelo menos 8 caracteres. Ao salvar, sua conta sai dos outros aparelhos por segurança.</p>
+              <p className="text-[14px] text-muted">Escolha uma senha com pelo menos 8 caracteres, misturando letras e números (nada de 12345678 ou seu nome). Ao salvar, sua conta sai dos outros aparelhos por segurança.</p>
               <label className="grid gap-1" htmlFor="reset-pass">
                 <span className="text-[14px] font-extrabold">Senha nova</span>
                 <input id="reset-pass" type="password" autoComplete="new-password" minLength={8} className="field" value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -120,4 +120,26 @@ export function ResetPassword() {
       </Modal>
     </div>
   );
+}
+
+/** Link do e-mail "Confirme seu e-mail" (…/#confirmar=TOKEN): confirma na hora e avisa com um recado. */
+export function ConfirmEmailLink() {
+  useEffect(() => {
+    const run = () => {
+      const m = location.hash.match(/^#confirmar=([\w-]{32,128})$/);
+      if (!m) return;
+      try {
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch {
+        /* segue do mesmo jeito */
+      }
+      confirmEmail(m[1])
+        .then(() => toast('E-mail confirmado! Obrigado.'))
+        .catch((e) => toast(e instanceof ApiError ? e.message : 'Não deu para confirmar agora. Tente de novo mais tarde.'));
+    };
+    run();
+    window.addEventListener('hashchange', run);
+    return () => window.removeEventListener('hashchange', run);
+  }, []);
+  return null;
 }

@@ -6,7 +6,7 @@ import { PieceArt, StillPet } from '../components/StillPet';
 import type { Outfit } from '../types';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronLeft, ChevronRight, Crown, Gift, Heart, Lock, RefreshCw } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Crown, Gift, Heart, Lock, RefreshCw } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { Room } from '../components/Room';
 import { RoomPreview } from '../components/RoomPreview';
@@ -645,6 +645,8 @@ function ColorRoom({ item, list, onPick, onClose, onPlus, onGift }: { item: Item
   const wished = s.wishlist.includes(item.id);
   const wearing = s.pet.outfit[item.kind as WearSlot] === item.id;
   const many = list.length > 1;
+  // as cores ficam guardadas: só aparecem quando a pessoa toca em "Ver cores"
+  const [colors, setColors] = useState(false);
   return (
     <div className="fitting fit-cz" role="dialog" aria-modal="true" aria-label={item.name}>
       <div className="cz-stage">
@@ -668,8 +670,8 @@ function ColorRoom({ item, list, onPick, onClose, onPlus, onGift }: { item: Item
         </div>
       </div>
       <div className="cz-sheet">
-        <p className="cz-title">{many ? 'Escolha a cor que você mais gosta!' : item.name}</p>
-        {many && <p className="cz-sub">{item.name}</p>}
+        <p className="cz-title">{colors ? 'Escolha a cor que você mais gosta!' : item.name}</p>
+        {colors && <p className="cz-sub">{item.name}</p>}
         {res === 'ja-tem' ? (
           <button className="cz-buy" disabled={wearing} onClick={() => (wearItem(item.id), toast('Vestido!'))}>
             <Check size={18} strokeWidth={3} /> {wearing ? 'Vestindo' : 'Vestir agora'}
@@ -689,6 +691,17 @@ function ColorRoom({ item, list, onPick, onClose, onPlus, onGift }: { item: Item
         )}
         {res === 'sem-sementes' && <p className="cz-note">Faltam {item.price - s.coins} lumis</p>}
         {many && (
+          <button className={`cz-colors ${colors ? 'is-open' : ''}`} onClick={() => (play('toque'), setColors((v) => !v))} aria-expanded={colors} data-sound="none">
+            <span className="cz-dots" aria-hidden="true">
+              {list.slice(0, 4).map((it) => (
+                <i key={it.id} style={{ background: it.c1 ?? '#ddd' }} />
+              ))}
+            </span>
+            {colors ? 'Esconder cores' : `Ver cores (${list.length})`}
+            <ChevronDown size={16} strokeWidth={3} />
+          </button>
+        )}
+        {many && colors && (
           <div className="cz-grid" role="radiogroup" aria-label="Cores">
             {list.map((it) => {
               const r = canBuy(s, it.id);

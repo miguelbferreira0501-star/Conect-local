@@ -36,7 +36,7 @@ describe('administração', () => {
     // Banimento derruba a sessão e impede o login
     expect((await call('POST', `/admin/users/${bia.id}/ban`, { banned: true }, chefe.cookie)).status).toBe(200);
     expect((await call('GET', '/auth/me', undefined, bia.cookie)).body.user).toBeNull();
-    expect((await call('POST', '/auth/login', { email: bia.email, password: 'Senha1234' })).status).toBe(403);
+    expect((await call('POST', '/auth/login', { email: bia.email, password: 'Cachorro#Azul7' })).status).toBe(403);
 
     // Evento com recompensa: resgate uma vez
     const today = new Date().toISOString().slice(0, 10);
@@ -55,7 +55,7 @@ describe('admin dá sementes', () => {
     const comum = await newUser('Curioso');
     expect((await call('POST', `/admin/users/${quem.id}/coins`, { coins: 10000 }, comum.cookie)).status).toBe(403);
     // a conta de admin já existe neste arquivo: entra com ela
-    const chefe = { cookie: (await call('POST', '/auth/login', { email: 'chefe@teste.com', password: 'Senha1234' })).cookie as string };
+    const chefe = { cookie: (await call('POST', '/auth/login', { email: 'chefe@teste.com', password: 'Cachorro#Azul7' })).cookie as string };
     expect((await call('POST', `/admin/users/${quem.id}/coins`, { coins: 0 }, chefe.cookie)).status).toBe(422);
     expect((await call('POST', `/admin/users/${quem.id}/coins`, { coins: 999999 }, chefe.cookie)).status).toBe(422);
     const r = await call('POST', `/admin/users/${quem.id}/coins`, { coins: 10000 }, chefe.cookie);
@@ -68,11 +68,11 @@ describe('admin dá sementes', () => {
 
 describe('métricas de produto', () => {
   it('retenção, origem e teste grátis; só admin vê', async () => {
-    const r = await call('POST', '/auth/register', { name: 'Origem', email: `origem${Date.now()}@teste.com`, password: 'Senha1234', ageGroup: '18mais', acceptTerms: true, healthConsent: true, ref: 'tiktok' });
+    const r = await call('POST', '/auth/register', { name: 'Origem', email: `origem${Date.now()}@teste.com`, password: 'Cachorro#Azul7', ageGroup: '18mais', acceptTerms: true, healthConsent: true, ref: 'tiktok' });
     expect(r.status).toBe(201);
     await call('GET', '/auth/me', undefined, r.cookie);
     expect((await call('GET', '/admin/metrics', undefined, r.cookie)).status).toBe(403);
-    const chefe = { cookie: (await call('POST', '/auth/login', { email: 'chefe@teste.com', password: 'Senha1234' })).cookie as string };
+    const chefe = { cookie: (await call('POST', '/auth/login', { email: 'chefe@teste.com', password: 'Cachorro#Azul7' })).cookie as string };
     const m = (await call('GET', '/admin/metrics', undefined, chefe.cookie)).body.metrics;
     expect(m.origem.tiktok).toBe(1);
     expect(m.ativosHoje).toBeGreaterThanOrEqual(1);
@@ -88,7 +88,7 @@ describe('métricas de produto', () => {
     await owner.query(`UPDATE users SET created_at = now() - interval '8 days' WHERE id = $1`, [u.id]);
     await owner.query(`INSERT INTO user_days (user_id, day) VALUES ($1, current_date - 7), ($1, current_date - 1) ON CONFLICT DO NOTHING`, [u.id]);
     await owner.end();
-    const chefe = (await call('POST', '/auth/login', { email: 'chefe@teste.com', password: 'Senha1234' })).cookie as string;
+    const chefe = (await call('POST', '/auth/login', { email: 'chefe@teste.com', password: 'Cachorro#Azul7' })).cookie as string;
     const r = await call('GET', '/admin/cohorts', undefined, chefe);
     expect(r.status).toBe(200);
     const total = (k: string, f: 'elegiveis' | 'voltaram') => r.body.cohorts.reduce((n: number, w: { dias: Record<string, Record<string, number>> }) => n + (w.dias[k]?.[f] ?? 0), 0);
@@ -104,7 +104,7 @@ describe('painel do negócio', () => {
     const comum = await newUser('Comum Painel');
     expect((await call('GET', '/admin/dashboard', undefined, comum.cookie)).status).toBe(403);
     // O admin (chefe@teste.com) já foi criado no teste de cima: entra de novo.
-    const login = await call('POST', '/auth/login', { email: 'chefe@teste.com', password: 'Senha1234' });
+    const login = await call('POST', '/auth/login', { email: 'chefe@teste.com', password: 'Cachorro#Azul7' });
     const r = await call('GET', '/admin/dashboard', undefined, login.cookie);
     expect(r.status).toBe(200);
     const d = r.body.dashboard;

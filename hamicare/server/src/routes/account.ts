@@ -7,22 +7,21 @@ import { pool, withUser } from '../db';
 import { env } from '../env';
 import { AppError, invalid, notFound } from '../lib/errors';
 import { LEGAL_INFO } from '../../../web/src/shared/legal';
-import { resetMail, sendLater } from '../lib/mail';
-import { allow } from '../lib/rateLimit';
+import { resetMail, sendLater, verifyMail } from '../lib/mail';
+import { allow, clientIp as ip } from '../lib/rateLimit';
+import { checkPassword } from '../lib/password';
 import { type AppEnv, clearSessionCookie, hashToken, newSessionToken, requireAuth, SESSION_COOKIE, setSessionCookie } from '../auth';
 
 export const account = new Hono<AppEnv>();
-
-const ip = (c: { req: { header: (n: string) => string | undefined } }) => c.req.header('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
 
 const registerSchema = z.object({
   name: z.string().trim().min(1).max(40),
   email: z.string().trim().toLowerCase().email().max(200),
   password: z.string().min(8, 'A senha precisa de pelo menos 8 caracteres.').max(200),
   ageGroup: z.enum(['ate12', '13a17', '18mais']),
-  acceptTerms: z.literal(true, { errorMap: () => ({ message: 'É preciso aceitar os termos e a política de privacidade.' }) }),
+  acceptTerms: z.literal(true, { message: 'É preciso aceitar os termos e a política de privacidade.' }),
   /** Consentimento destacado para dados de saúde (LGPD, art. 11): o backup guarda peso, calorias, humor e diário. */
-  healthConsent: z.literal(true, { errorMap: () => ({ message: 'Para guardar o backup na nuvem, é preciso autorizar os dados de saúde. Sem conta, tudo fica só no aparelho.' }) }),
+  healthConsent: z.literal(true, { message: 'Para guardar o backup na nuvem, é preciso autorizar os dados de saúde. Sem conta, tudo fica só no aparelho.' }),
   termsVersion: z.string().max(20).optional(),
   guardianConsent: z.boolean().optional(),
   /** De onde a pessoa veio (link com ?ref=, anúncio, convite de amigo). */
@@ -40,7 +39,8 @@ export async function me(userId: string) {
     await db.query('UPDATE users SET last_seen_at = now() WHERE id = $1', [userId]);
     await db.query('SELECT app.touch_day()');
     const { rows } = await db.query(
-      `SELECT id, email, name, age_group AS "ageGroup", role, premium_until AS "premiumUntil", trial_used AS "trialUsed", banned_at IS NOT NULL AS banned FROM users WHERE id = $1`,
+      `SELECT id, email, name, age_group AS "ageGroup", role, premium_until AS "premiumUntil", trial_used AS "trialUsed", banned_at IS NOT NULL AS banned,
+         email_verified_at IS NOT NULL AS "emailVerified" FROM users WHERE id = $1`,
       [userId],
     );
     return rows[0] ?? null;
@@ -53,6 +53,8 @@ account.post('/auth/register', async (c) => {
   if (!parsed.success) throw invalid(parsed.error.issues[0]?.message ?? 'Confira os dados.');
   const b = parsed.data;
   if (b.ageGroup === 'ate12' && !b.guardianConsent) throw invalid('Para menores de 13 anos, um adulto responsável precisa autorizar.');
+  const pwErr = await checkPassword(b.password, b.email, b.name);
+  if (pwErr) throw invalid(pwErr);
   const hash = await bcrypt.hash(b.password, 10);
   let id: string;
   try {
@@ -68,7 +70,36 @@ account.post('/auth/register', async (c) => {
   const admins = (env.ADMIN_EMAILS ?? '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
   if (admins.includes(b.email)) await pool.query('SELECT app.promote_admins($1)', [[b.email]]);
   await openSession(c, id);
+  await sendVerify(id);
   return c.json({ user: await me(id) }, 201);
+});
+
+// ---------- Confirmação de e-mail ----------
+
+const tokenSchema = z.string().regex(/^[\w-]{32,128}$/);
+
+const VERIFY_HOURS = 48;
+
+/** Cria o link de confirmação e manda por e-mail (não faz nada se já está confirmado ou passou do limite). */
+async function sendVerify(userId: string) {
+  const token = newSessionToken();
+  const row = await withUser(userId, (db) => db.query('SELECT * FROM app.start_email_verify($1, $2)', [hashToken(token), VERIFY_HOURS]).then((r) => r.rows[0]));
+  if (row) sendLater(verifyMail(row.email, row.name, `${env.APP_URL}/#confirmar=${token}`));
+  return !!row;
+}
+
+account.post('/auth/verify/resend', requireAuth, async (c) => {
+  if (!allow(`verify:${c.get('userId')}`, 3, 3600_000)) throw new AppError(429, 'limite', 'Já mandamos alguns e-mails. Confira a caixa de entrada e o spam, ou tente mais tarde.');
+  const sent = await sendVerify(c.get('userId')!);
+  return c.json({ ok: true, sent });
+});
+
+account.post('/auth/verify', async (c) => {
+  const body = z.object({ token: tokenSchema }).safeParse(await c.req.json().catch(() => ({})));
+  if (!allow(`verify-link:${ip(c)}`, 20, 15 * 60_000)) throw new AppError(429, 'limite', 'Muitas tentativas. Espere alguns minutos.');
+  const id = body.success ? ((await pool.query('SELECT app.finish_email_verify($1) AS id', [hashToken(body.data.token)])).rows[0].id as string | null) : null;
+  if (!id) throw new AppError(410, 'link_vencido', 'Este link venceu ou já foi usado. Peça outro em Conta.');
+  return c.json({ ok: true });
 });
 
 account.post('/auth/login', async (c) => {
@@ -86,7 +117,6 @@ account.post('/auth/login', async (c) => {
 // ---------- Esqueci minha senha ----------
 
 const RESET_MINUTES = 60;
-const tokenSchema = z.string().regex(/^[\w-]{32,128}$/);
 
 /** Manda o link por e-mail. Responde igual exista a conta ou não, para ninguém descobrir quem usa o app. */
 account.post('/auth/forgot', async (c) => {
@@ -115,6 +145,8 @@ account.post('/auth/reset', async (c) => {
     .safeParse(await c.req.json().catch(() => ({})));
   if (!body.success) throw invalid(body.error.issues.find((i) => i.path[0] === 'password')?.message ?? 'Este link não é válido. Peça outro.');
   if (!allow(`reset:${ip(c)}`, 20, 15 * 60_000)) throw new AppError(429, 'limite', 'Muitas tentativas. Espere alguns minutos.');
+  const pwErr = await checkPassword(body.data.password);
+  if (pwErr) throw invalid(pwErr);
   const hash = await bcrypt.hash(body.data.password, 10);
   const id = (await pool.query('SELECT app.finish_password_reset($1, $2) AS id', [hashToken(body.data.token), hash])).rows[0].id as string | null;
   if (!id) throw new AppError(410, 'link_vencido', 'Este link venceu ou já foi usado. Peça um novo em "Esqueci minha senha".');
@@ -138,7 +170,9 @@ account.get('/auth/me', async (c) => {
 /** Exclui a conta e tudo ligado a ela (cascata no banco). Pede a senha de novo. */
 account.delete('/account', requireAuth, async (c) => {
   const userId = c.get('userId')!;
-  const { password } = await c.req.json().catch(() => ({}));
+  if (!allow(`del:${userId}`, 5, 15 * 60_000)) throw new AppError(429, 'limite', 'Muitas tentativas. Espere alguns minutos.');
+  const body = z.object({ password: z.string().max(200) }).safeParse(await c.req.json().catch(() => ({})));
+  const password = body.success ? body.data.password : '';
   const user = await me(userId);
   const row = (await pool.query('SELECT * FROM app.login_lookup($1)', [user.email])).rows[0];
   if (!row || !(await bcrypt.compare(String(password ?? ''), row.password_hash))) throw new AppError(401, 'credenciais', 'Senha incorreta.');
@@ -157,7 +191,13 @@ account.get('/state', requireAuth, async (c) => {
 account.put('/state', requireAuth, async (c) => {
   const raw = await c.req.text();
   if (raw.length > 3_000_000) throw invalid('Backup grande demais.');
-  const body = z.object({ state: z.record(z.unknown()), clientUpdatedAt: z.number().int().positive() }).safeParse(JSON.parse(raw || '{}'));
+  let json: unknown = null;
+  try {
+    json = JSON.parse(raw || '{}');
+  } catch {
+    throw invalid('Backup inválido.');
+  }
+  const body = z.object({ state: z.record(z.string(), z.unknown()), clientUpdatedAt: z.number().int().positive() }).safeParse(json);
   if (!body.success || body.data.state.v !== 2) throw invalid('Backup inválido.');
   await withUser(c.get('userId'), (db) =>
     db.query(

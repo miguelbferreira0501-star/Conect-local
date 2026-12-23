@@ -2,7 +2,7 @@
 // (verde = lugar livre, vermelha = ocupado). A pessoa arrasta para onde quiser, vira para o outro lado,
 // escolhe a cor e compra: o móvel já fica naquele lugar.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, Crown, FlipHorizontal2, Lock } from 'lucide-react';
+import { ChevronDown, ChevronLeft, Crown, FlipHorizontal2, Lock } from 'lucide-react';
 import { Hamster } from './Hamster';
 import { HOME_ROOM_H, HOME_WIDE, Room, placeOf } from './Room';
 import { ItemIcon } from './ItemIcon';
@@ -73,6 +73,8 @@ export function PlaceFurniture({ item, onPick, onClose, onPlus, moveUid }: { ite
   // a peça que está sendo arrumada sai da casa enquanto vira a "fantasminha" que a pessoa arrasta
   const s = useMemo(() => (moveUid ? { ...s0, house: { ...s0.house, items: s0.house.items.filter((i) => i.uid !== moveUid) } } : s0), [s0, moveUid]);
   const variants = useMemo(() => (moveUid ? [item] : variantsOf(item)), [item.id, moveUid]); // eslint-disable-line react-hooks/exhaustive-deps
+  // as cores ficam guardadas: só aparecem quando a pessoa toca em "Ver cores"
+  const [colors, setColors] = useState(false);
   const [pos, setPos] = useState<Pos>(() => {
     const at = placed && clampFor(item, { x: placed.x, y: placed.y });
     return at && spotOk(s.house, item, at) ? at : freeSpot(s.house, item);
@@ -147,7 +149,7 @@ export function PlaceFurniture({ item, onPick, onClose, onPlus, moveUid }: { ite
         <p className={`pl-hint ${ok ? '' : 'is-bad'}`}>{ok ? 'Arraste a peça para onde quiser' : 'Lugar ocupado: arraste até ficar verde'}</p>
       </div>
       <div className="pl-panel">
-        <p className="pl-title">{variants.length > 1 ? 'Escolha a cor que você mais gosta!' : item.name}</p>
+        <p className="pl-title">{colors ? 'Escolha a cor que você mais gosta!' : item.name}</p>
         {moveUid ? (
           <button className={`pl-buy ${ok ? '' : 'is-blocked'}`} onClick={confirm}>
             Colocar aqui
@@ -173,6 +175,17 @@ export function PlaceFurniture({ item, onPick, onClose, onPlus, moveUid }: { ite
         )}
         {!moveUid && res === 'sem-sementes' && <p className="pl-note">Faltam {item.price - s.coins} lumis</p>}
         {variants.length > 1 && (
+          <button className={`cz-colors ${colors ? 'is-open' : ''}`} onClick={() => (play('toque'), setColors((v) => !v))} aria-expanded={colors} data-sound="none">
+            <span className="cz-dots" aria-hidden="true">
+              {variants.slice(0, 4).map((v) => (
+                <i key={v.id} style={{ background: v.c1 ?? '#ddd' }} />
+              ))}
+            </span>
+            {colors ? 'Esconder cores' : `Ver cores (${variants.length})`}
+            <ChevronDown size={16} strokeWidth={3} />
+          </button>
+        )}
+        {variants.length > 1 && colors && (
           <div className="pl-grid">
             {variants.map((v) => (
               <button key={v.id} className={`pl-var ${v.id === item.id ? 'is-on' : ''}`} onClick={() => (play('toque'), onPick(v))} aria-label={v.name} data-sound="none">

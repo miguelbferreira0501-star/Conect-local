@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Cloud, Eye, EyeOff, LogOut, Shield } from 'lucide-react';
+import { Cloud, Eye, EyeOff, LogOut, MailCheck, Shield } from 'lucide-react';
 import { Modal, Seg, toast } from '../components/ui';
 import { Hamster } from '../components/Hamster';
 import { LegalLinks } from '../components/Legal';
-import { deleteAccount, isPreview, login, logout, onSyncChoice, register, requestReset, resolveChoice, useAccount, type SyncChoice, type User } from '../lib/account';
+import { deleteAccount, resendConfirm, isPreview, login, logout, onSyncChoice, register, requestReset, resolveChoice, useAccount, type SyncChoice, type User } from '../lib/account';
 import { ApiError } from '../lib/social/api';
 import { useApp } from '../lib/store';
 import { formatDay } from '../lib/util';
@@ -43,6 +43,37 @@ export function AccountSection() {
   );
 }
 
+/** Aviso para confirmar o e-mail (o link chega logo depois do cadastro). */
+function ConfirmEmail() {
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="flex items-start gap-3 rounded-2xl bg-accent-soft p-3 text-[14px]">
+      <MailCheck className="mt-0.5 shrink-0 text-accent" size={20} aria-hidden="true" />
+      <div className="grid min-w-0 flex-1 gap-2">
+        <p>
+          <b>Confirme seu e-mail.</b> Mandamos um link para a sua caixa de entrada (olhe também o spam). Assim você consegue recuperar a conta se esquecer a senha.
+        </p>
+        <button
+          className="btn btn-soft btn-sm justify-self-start"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              toast((await resendConfirm()) ? 'Mandamos o link de novo.' : 'Seu e-mail já está confirmado.');
+            } catch (e) {
+              toast(e instanceof ApiError ? e.message : 'Não deu para mandar agora. Tente mais tarde.');
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {busy ? 'Mandando…' : 'Mandar o link de novo'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function LoggedIn({ user, onAdmin }: { user: User; onAdmin: () => void }) {
   const [confirm, setConfirm] = useState(false);
   const [password, setPassword] = useState('');
@@ -55,6 +86,7 @@ function LoggedIn({ user, onAdmin }: { user: User; onAdmin: () => void }) {
           <p className="text-[13px] text-muted">Backup automático ligado{user.premiumUntil ? ` · Plus até ${formatDay(user.premiumUntil, { day: 'numeric', month: 'short' })}` : ''}</p>
         </div>
       </div>
+      {user.emailVerified === false && <ConfirmEmail />}
       {user.role === 'admin' && (
         <button className="btn btn-soft" onClick={onAdmin}>
           <Shield size={18} /> Painel de administração
@@ -145,7 +177,7 @@ export function AuthForm({ name, ageGroup, initialMode = 'criar', gate, onDone, 
         <input id="acc-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" className="field" placeholder="voce@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
       </label>
       <label className="grid gap-1" htmlFor="acc-pass">
-        <span className="text-[14px] font-extrabold">Senha{mode === 'criar' && <span className="font-semibold text-muted"> (mínimo 8 caracteres)</span>}</span>
+        <span className="text-[14px] font-extrabold">Senha{mode === 'criar' && <span className="font-semibold text-muted"> (8 ou mais, com letras e números)</span>}</span>
         <span className="relative block">
           <input id="acc-pass" type={show ? 'text' : 'password'} autoComplete={mode === 'criar' ? 'new-password' : 'current-password'} minLength={8} className="field w-full !pr-12" value={password} onChange={(e) => setPassword(e.target.value)} />
           <button type="button" className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-xl text-muted" onClick={() => setShow((v) => !v)} aria-label={show ? 'Esconder senha' : 'Mostrar senha'}>

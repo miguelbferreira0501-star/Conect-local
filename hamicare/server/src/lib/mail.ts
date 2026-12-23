@@ -127,3 +127,31 @@ export function resetMail(to: string, name: string, link: string, minutes: numbe
 </div></body></html>`;
   return { to, subject: 'Trocar a senha do Lumbi', text, html };
 }
+
+/** E-mail "Confirme seu e-mail" logo depois do cadastro. */
+export function verifyMail(to: string, name: string, link: string): Mail {
+  const first = name.split(' ')[0] || 'Oi';
+  const text = [
+    `${first}, que bom ter você no Lumbi!`,
+    '',
+    'Para confirmar que este e-mail é seu, abra este link (ele vale por 48 horas):',
+    link,
+    '',
+    'Se não foi você que criou a conta, é só ignorar este e-mail.',
+    '',
+    'Com carinho,',
+    'Lumbi 🐶',
+  ].join('\n');
+  const html = `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#E9F6F1;font-family:Arial,Helvetica,sans-serif;color:#24323A">
+<div style="max-width:480px;margin:0 auto;padding:28px 18px">
+  <div style="background:#ffffff;border-radius:24px;padding:26px 22px;border:2px solid #CBE9DF">
+    <p style="font-size:34px;margin:0 0 6px">🐶</p>
+    <h1 style="font-size:22px;margin:0 0 12px">Confirme seu e-mail</h1>
+    <p style="font-size:16px;line-height:1.5;margin:0 0 18px">${esc(first)}, que bom ter você no Lumbi! Toque no botão para confirmar que este e-mail é seu.</p>
+    <p style="margin:0 0 18px"><a href="${esc(link)}" style="display:inline-block;background:#2F9E83;color:#ffffff;text-decoration:none;font-weight:bold;font-size:17px;padding:14px 22px;border-radius:16px;border-bottom:4px solid #1F7461">Confirmar e-mail</a></p>
+    <p style="font-size:14px;line-height:1.5;color:#55656E;margin:0 0 10px">O link vale por 48 horas. Se não foi você que criou a conta, ignore este e-mail.</p>
+    <p style="font-size:12px;line-height:1.5;color:#7A8A92;margin:0;word-break:break-all">Se o botão não abrir, copie este endereço: ${esc(link)}</p>
+  </div>
+</div></body></html>`;
+  return { to, subject: 'Confirme seu e-mail no Lumbi', text, html };
+}

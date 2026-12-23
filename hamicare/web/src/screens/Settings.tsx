@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ChevronRight, Copy, Download, FileText, Lock, Sparkles } from 'lucide-react';
+import { ChevronRight, Copy, Download, FileText, Lock, RotateCcw, Sparkles } from 'lucide-react';
 import { Sheet, toast } from '../components/ui';
 import { Hamster } from '../components/Hamster';
 import { openLegal } from '../components/Legal';
@@ -313,6 +313,11 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
           <button className="opt" onClick={() => openLegal('termos')}>
             <FileText size={20} className="text-accent" />
             <span className="min-w-0 flex-1">Termos de Uso</span>
+            <ChevronRight size={18} className="text-muted" />
+          </button>
+          <button className="opt" onClick={() => openLegal('reembolso')}>
+            <RotateCcw size={20} className="text-accent" />
+            <span className="min-w-0 flex-1">Política de Reembolso</span>
             <ChevronRight size={18} className="text-muted" />
           </button>
         </Group>

@@ -130,7 +130,7 @@ describe('lista de espera', () => {
     expect((await call('POST', '/lista-espera', { email: 'nao-e-email' })).status).toBe(422);
     const u = await newUser('Comum', '18mais');
     expect((await call('GET', '/admin/lista-espera', undefined, u.cookie)).status).toBe(403);
-    const chefe = await call('POST', '/auth/login', { email: 'chefe@teste.com', password: 'Senha1234' });
+    const chefe = await call('POST', '/auth/login', { email: 'chefe@teste.com', password: 'Cachorro#Azul7' });
     const list = (await call('GET', '/admin/lista-espera', undefined, chefe.cookie)).body.list;
     expect(list.filter((w: { email: string }) => w.email === 'fulana@teste.com')).toHaveLength(1);
   });

@@ -16,10 +16,10 @@ export const LEGAL_INFO = {
   /** E-mail para dúvidas e pedidos de privacidade. */
   email: 'jessikan.borges01@gmail.com',
   /** Data desta versão (AAAA-MM-DD). */
-  atualizado: '2026-12-18',
+  atualizado: '2026-12-23',
 };
 
-export type LegalId = 'privacidade' | 'termos';
+export type LegalId = 'privacidade' | 'termos' | 'reembolso';
 /** Um parágrafo (texto) ou uma lista (vários itens). */
 export type LegalBlock = string | string[];
 export interface LegalSection {
@@ -99,6 +99,7 @@ export const PRIVACY: LegalDoc = {
         [
           'Hospedagem do servidor (por exemplo, Render).',
           'Banco de dados (por exemplo, Neon).',
+          'Have I Been Pwned, só na hora de criar ou trocar a senha: recebe 5 caracteres de um código embaralhado (não a senha, nem o e-mail) e responde se ela aparece em vazamentos.',
           'Envio de e-mails (por exemplo, Resend ou Brevo): o de troca de senha, os de acompanhamento descritos acima e o aviso da lista de espera. Nunca mandamos propaganda de outras empresas.',
           'Serviço de notificações do seu navegador ou aparelho (Google, Apple ou Mozilla), que recebe só o endereço de notificação e o texto do lembrete.',
           'Lojas de aplicativos e meios de pagamento, se você assinar o Lumbi+. Eles cuidam do pagamento; nós não recebemos os dados do seu cartão.',
@@ -119,7 +120,7 @@ export const PRIVACY: LegalDoc = {
         [
           'Enquanto sua conta existir, guardamos o backup e a parte social.',
           'Ao excluir a conta (Ajustes → Conta e nuvem → Excluir minha conta), apagamos na hora o backup, o perfil, amizades, grupos que você criou, posts, comentários, reações, presentes e lembretes. Cópias de segurança do banco de dados somem automaticamente em até 30 dias.',
-          'O link de troca de senha vence em 1 hora e vale uma vez só.',
+          'O link de troca de senha vence em 1 hora e vale uma vez só. O link de confirmação de e-mail vence em 48 horas.',
           'Registros de acesso ao servidor (data, hora e IP) podem ser guardados pelo prazo exigido em lei, de 6 meses (Marco Civil da Internet, Lei nº 12.965/2014, art. 15).',
           'Denúncias e registros de moderação ficam pelo tempo necessário para proteger a comunidade e cumprir a lei.',
         ],
@@ -162,7 +163,10 @@ export const PRIVACY: LegalDoc = {
           'Senhas embaralhadas com bcrypt; o link de troca de senha é guardado embaralhado, vence rápido e derruba as sessões antigas.',
           'Cookie de sessão protegido (httpOnly) e proteção contra requisições forjadas.',
           'Regras de acesso no próprio banco de dados: cada pessoa só lê o que é dela ou o que os amigos compartilharam.',
-          'Limite de tentativas de login e de pedidos de troca de senha.',
+          'Limite de tentativas de login e de pedidos de troca de senha, e limite geral de pedidos por aparelho para barrar robôs.',
+          'Senha forte: recusamos senhas óbvias e senhas que já apareceram em vazamentos conhecidos. Para conferir, mandamos ao serviço Have I Been Pwned só os 5 primeiros caracteres de um código embaralhado da senha; a senha nunca sai do nosso servidor.',
+          'Confirmação do e-mail por link logo depois do cadastro.',
+          'Pacotes do app e do servidor revisados e atualizados quando aparece uma falha conhecida.',
         ],
         'Nenhum sistema é 100% seguro. Se acontecer um incidente que possa trazer risco ou dano relevante, avisaremos você e a ANPD (art. 48).',
       ],
@@ -171,6 +175,8 @@ export const PRIVACY: LegalDoc = {
       h: '10. Cookies e armazenamento no aparelho',
       body: [
         'Usamos apenas o que é essencial: um cookie de sessão (hc_session) para manter você conectado e o armazenamento local do aparelho para guardar seu progresso. Não usamos cookies de publicidade nem de análise de terceiros.',
+        'Por serem estritamente necessários para o app funcionar, esses itens não dependem de consentimento e por isso não mostramos um aviso de cookies. Se um dia passarmos a usar cookies de análise ou de publicidade, eles só serão ligados depois que você aceitar, e você poderá recusar.',
+        'O app e o site não carregam fontes, vídeos, anúncios nem botões de redes sociais de outras empresas: tudo vem do nosso próprio servidor.',
       ],
     },
     {
@@ -279,7 +285,7 @@ export const TERMS: LegalDoc = {
           'O Lumbi+ libera itens e recursos extras. O preço, o período e a forma de renovação aparecem antes de você confirmar.',
           'O teste grátis é feito pela Google Play ou pela App Store, com a sua forma de pagamento cadastrada na loja, e pode ser usado uma vez. Nada é cobrado durante o teste. Se você não cancelar até o fim dele, a assinatura começa e é cobrada no plano escolhido.',
           'Quando a assinatura for paga pela Google Play ou pela App Store, a cobrança, a renovação automática e o cancelamento seguem a conta da loja. Você pode cancelar quando quiser nas configurações da loja, e o acesso continua até o fim do período já pago.',
-          'Você pode desistir da compra em até 7 dias a partir da contratação e receber o valor de volta (Código de Defesa do Consumidor, art. 49). Peça pela loja ou pelo nosso e-mail.',
+          'Você pode desistir da compra em até 7 dias a partir da contratação e receber o valor de volta (Código de Defesa do Consumidor, art. 49). Peça pela loja ou pelo nosso e-mail. O passo a passo está na Política de Reembolso.',
         ],
       ],
     },
@@ -330,7 +336,82 @@ export const TERMS: LegalDoc = {
   ],
 };
 
-export const LEGAL: Record<LegalId, LegalDoc> = { privacidade: PRIVACY, termos: TERMS };
+export const REFUND: LegalDoc = {
+  id: 'reembolso',
+  title: 'Política de Reembolso',
+  summary: [
+    'Comprou e se arrependeu? Você tem 7 dias para desistir e receber o dinheiro de volta, sem precisar explicar o motivo.',
+    'Assinatura pela Google Play ou App Store: o reembolso sai pela própria loja, no mesmo meio de pagamento.',
+    'Guardiões (Pix ou cartão no site): devolvemos pelo Mercado Pago o valor das vagas que ainda não foram entregues.',
+    'Lumis e itens virtuais do app não são vendidos com dinheiro, então não há o que reembolsar por eles.',
+  ],
+  sections: [
+    {
+      h: '1. Direito de arrependimento (7 dias)',
+      body: [
+        'Pelo Código de Defesa do Consumidor (art. 49), toda compra feita pela internet pode ser cancelada em até 7 dias corridos a partir da contratação, com devolução integral do valor pago. Isso vale para o Lumbi+ e para os Guardiões do Lumbi.',
+      ],
+    },
+    {
+      h: '2. Lumbi+ pela Google Play (Android)',
+      body: [
+        [
+          'Nas primeiras 48 horas, você pode pedir o reembolso direto na Google Play: abra play.google.com, entre em Pagamentos e assinaturas → Orçamento e histórico, escolha a compra e toque em "Solicitar reembolso".',
+          'Depois disso, e até 7 dias da contratação, peça pelo nosso e-mail: nós fazemos o reembolso pelo painel da Google Play.',
+          'O dinheiro volta para a mesma forma de pagamento usada na loja, no prazo da Google e do seu banco ou cartão.',
+        ],
+      ],
+    },
+    {
+      h: '3. Lumbi+ pela App Store (iPhone)',
+      body: [
+        [
+          'A Apple cuida dos reembolsos das compras feitas no iPhone. Peça em reportaproblem.apple.com, entrando com o seu Apple ID e escolhendo a compra do Lumbi.',
+          'Se tiver dificuldade, escreva para o nosso e-mail que ajudamos você no passo a passo.',
+        ],
+      ],
+    },
+    {
+      h: '4. Cancelar a renovação automática',
+      body: [
+        'Cancelar a assinatura não é a mesma coisa que pedir reembolso: ao cancelar, a cobrança seguinte não acontece e o Lumbi+ continua até o fim do período já pago. Cancele quando quiser nas assinaturas da Google Play ou nos Ajustes do iPhone (seu nome → Assinaturas).',
+        'Fora do prazo de 7 dias, o período já pago normalmente não é devolvido, a não ser em caso de cobrança indevida, falha nossa que impeça o uso ou quando a lei garantir.',
+      ],
+    },
+    {
+      h: '5. Guardiões do Lumbi (site, Mercado Pago)',
+      body: [
+        [
+          'Você pode desistir em até 7 dias do pagamento. Escreva para o nosso e-mail com o e-mail usado no pagamento.',
+          'As vagas de Lumbi+ que já foram entregues para alguém da fila continuam com quem recebeu; devolvemos o valor das vagas ainda não entregues.',
+          'A devolução é feita pelo Mercado Pago, no mesmo meio de pagamento (Pix ou cartão), no prazo do Mercado Pago e do seu banco.',
+          'Os lumis que você ganhou como agradecimento podem ser retirados da sua conta junto com o reembolso.',
+        ],
+      ],
+    },
+    {
+      h: '6. Lumis, baús e itens do app',
+      body: [
+        'Lumis, baús, roupas, móveis e outros itens são ganhos dentro do app ou fazem parte dos benefícios do Lumbi+. Eles não são vendidos avulsos com dinheiro e não têm valor em dinheiro, por isso não são reembolsáveis. Se um item sumiu por erro nosso, avise que devolvemos o item.',
+      ],
+    },
+    {
+      h: '7. Cobrança que você não reconhece',
+      body: [
+        'Se apareceu uma cobrança do Lumbi que você não fez, fale com a gente na hora e também com a loja (Google ou Apple) ou com o Mercado Pago. Vamos conferir e, se não foi você, devolver o valor.',
+      ],
+    },
+    {
+      h: '8. Como pedir',
+      body: [
+        `Escreva para ${I.email} com: o e-mail da sua conta, o que foi comprado, a data e onde pagou (Google Play, App Store ou Mercado Pago). Respondemos em até 5 dias úteis.`,
+        [I.controlador, I.documento && `CNPJ ${I.documento}`, I.cidade, I.email].filter(Boolean).join(' · '),
+      ],
+    },
+  ],
+};
+
+export const LEGAL: Record<LegalId, LegalDoc> = { privacidade: PRIVACY, termos: TERMS, reembolso: REFUND };
 
 export function formatLegalDate(iso: string) {
   const [y, m, d] = iso.split('-').map(Number);

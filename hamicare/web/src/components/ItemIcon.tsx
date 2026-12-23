@@ -42,8 +42,9 @@ function KitIcon({ item, size }: { item: Item; size: number }) {
           if (tries++ < 12) raf = requestAnimationFrame(fit);
           return;
         }
-        const pad = Math.max(b.width, b.height) * 0.05;
-        svg.setAttribute('viewBox', `${b.x - pad} ${b.y - pad} ${b.width + pad * 2} ${b.height + pad * 2}`);
+        const v = visibleBox(svg as SVGSVGElement) ?? b;
+        const pad = Math.max(v.width, v.height) * 0.05;
+        svg.setAttribute('viewBox', `${v.x - pad} ${v.y - pad} ${v.width + pad * 2} ${v.height + pad * 2}`);
         svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
       } catch {
         if (tries++ < 12) raf = requestAnimationFrame(fit);
@@ -61,8 +62,41 @@ function KitIcon({ item, size }: { item: Item; size: number }) {
   );
 }
 
+/**
+ * Caixa do desenho sem os cordões finos e compridos (luminária pendurada, água-viva, lanterna): assim a peça
+ * pendurada aparece grande como as outras. Mede na tela e converte para as medidas do desenho.
+ */
+function visibleBox(svg: SVGSVGElement): { x: number; y: number; width: number; height: number } | null {
+  const m = svg.getScreenCTM();
+  if (!m) return null;
+  const rects: DOMRect[] = [];
+  for (const el of svg.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line,image')) {
+    if (el.closest('defs,clipPath,mask,pattern,symbol,marker')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 || r.height > 0) rects.push(r);
+  }
+  if (!rects.length) return null;
+  const all = rects.reduce((a, r) => ({ l: Math.min(a.l, r.left), t: Math.min(a.t, r.top), r: Math.max(a.r, r.right), b: Math.max(a.b, r.bottom) }), { l: 1e9, t: 1e9, r: -1e9, b: -1e9 });
+  const big = Math.max(all.r - all.l, all.b - all.t);
+  if (!(big > 0)) return null;
+  // cordão: bem fino e comprido em relação à peça
+  const keep = rects.filter((r) => !(Math.min(r.width, r.height) < big * 0.04 && Math.max(r.width, r.height) > big * 0.25));
+  if (!keep.length) return null;
+  const k = keep.reduce((a, r) => ({ l: Math.min(a.l, r.left), t: Math.min(a.t, r.top), r: Math.max(a.r, r.right), b: Math.max(a.b, r.bottom) }), { l: 1e9, t: 1e9, r: -1e9, b: -1e9 });
+  const inv = m.inverse();
+  const p = (x: number, y: number) => new DOMPoint(x, y).matrixTransform(inv);
+  const a = p(k.l, k.t);
+  const z = p(k.r, k.b);
+  const box = { x: Math.min(a.x, z.x), y: Math.min(a.y, z.y), width: Math.abs(z.x - a.x), height: Math.abs(z.y - a.y) };
+  return box.width > 0 && box.height > 0 ? box : null;
+}
+
 function OtherIcon({ item, size, fur }: { item: Item; size: number; fur: string }) {
-  if (item.art || item.emoji) return <Glyph e={item.art ?? item.emoji} size={Math.round(size * 1.25)} />;
+  if (item.art || item.emoji) {
+    const g = <Glyph e={item.art ?? item.emoji} size={Math.round(size * 1.25)} />;
+    // móveis e enfeites desenhados (foguete, bandeirinha, luminária de lua…): enquadrados no meio do quadrado
+    return item.art && (item.kind === 'movel' || item.kind === 'decor' || item.kind === 'brinquedo') ? <FitGlyph id={item.id}>{g}</FitGlyph> : g;
+  }
   if (item.kind === 'parede') return <span className="block rounded-xl" style={{ width: size * 1.3, height: size * 1.3, background: WALLPAPER_CSS[item.id] }} />;
   if (item.kind === 'piso') return <span className="block rounded-xl" style={{ width: size * 1.3, height: size * 1.3, background: FLOOR_CSS[item.id] }} />;
   if (WEARABLE_KINDS.includes(item.kind)) {
@@ -74,6 +108,24 @@ function OtherIcon({ item, size, fur }: { item: Item; size: number; fur: string 
     );
   }
   return null;
+}
+
+/** Desenho de enfeite no quadradinho: a caixa do desenho vira o próprio desenho (sem o espaço vazio em volta). */
+function FitGlyph({ id, children }: { id: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const svg = ref.current?.querySelector('svg.glyph') as SVGSVGElement | null;
+    if (!svg) return;
+    const v = visibleBox(svg);
+    if (!v) return;
+    const side = Math.max(v.width, v.height) * 1.08;
+    svg.setAttribute('viewBox', `${v.x + v.width / 2 - side / 2} ${v.y + v.height / 2 - side / 2} ${side} ${side}`);
+  }, [id]);
+  return (
+    <span ref={ref} className="icon-fit-glyph">
+      {children}
+    </span>
+  );
 }
 
 /**
@@ -88,7 +140,7 @@ function FitPiece({ id, children }: { id: string; children: React.ReactNode }) {
     let raf = 0;
     const fit = () => {
       const svg = ref.current?.querySelector('.piece-art > svg') as SVGGraphicsElement | null;
-      if (!svg || typeof svg.getBBox !== 'function') return;
+      if (!svg || typeof svg.getBBox !== 'function' || svg.getAttribute('data-fit') === 'fixo') return;
       try {
         const b = svg.getBBox();
         if (!b.width || !b.height) {

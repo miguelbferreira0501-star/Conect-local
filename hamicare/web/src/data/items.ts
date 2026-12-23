@@ -1159,17 +1159,17 @@ export const ITEMS: Item[] = [
   // Móveis lunares (base na Lua): também vêm junto com a viagem.
   ...(
     [
-      ['lua-cama', 'Cama de lua crescente', 'movel', { svg: 'k-lua-cama', size: 44, c1: '#5B5FC7', c2: '#FFD45C' }],
-      ['lua-poltrona', 'Poltrona-ovo da nave', 'movel', { svg: 'k-lua-poltrona', size: 19, c1: '#B79CF2', c2: '#FFE27A' }],
-      ['lua-mesa', 'Mesinha de meteorito', 'movel', { svg: 'k-lua-mesa', size: 21, c1: '#A9A5C6' }],
-      ['lua-luminaria', 'Luminária de planeta', 'movel', { svg: 'k-lua-luminaria', size: 11, c1: '#FF9FC2', c2: '#FFD45C' }],
-      ['lua-estante', 'Estante-foguete', 'movel', { svg: 'k-lua-estante', size: 17, c1: '#E2547A', c2: '#A9AECB' }],
-      ['lua-tapete', 'Tapete de cratera', 'movel', { svg: 'k-lua-tapete', size: 56, c1: '#B9B5D8', c2: '#FFE27A' }],
-      ['lua-banheira', 'Banheira-cápsula', 'movel', { svg: 'k-lua-banheira', size: 28, c1: '#7FE3FF', c2: '#FF9FC2' }],
-      ['lua-rodinha', 'Rodinha de órbita', 'movel', { svg: 'k-lua-rodinha', size: 19, c1: '#B79CF2', c2: '#FFD45C' }],
-      ['lua-planta', 'Plantinha espacial', 'decor', { svg: 'k-lua-planta', size: 11, c1: '#C27CF0' }],
-      ['lua-telescopio', 'Telescópio', 'decor', { svg: 'k-lua-telescopio', size: 15, c1: '#B79CF2', c2: '#FFE27A' }],
-      ['lua-quadro', 'Quadro da Terra', 'decor', { svg: 'k-lua-quadro', size: 13, c1: '#C9CDE3' }],
+      ['lua-cama', 'Cama de lua crescente', 'movel', { svg: 'c-lua-cama', size: 44, c1: '#5B5FC7', c2: '#FFD45C' }],
+      ['lua-poltrona', 'Poltrona-ovo da nave', 'movel', { svg: 'c-lua-poltrona', size: 19, c1: '#B79CF2', c2: '#FFE27A' }],
+      ['lua-mesa', 'Mesinha de meteorito', 'movel', { svg: 'c-lua-mesa', size: 21, c1: '#A9A5C6' }],
+      ['lua-luminaria', 'Luminária de planeta', 'movel', { svg: 'c-lua-luminaria', size: 11, c1: '#FF9FC2', c2: '#FFD45C' }],
+      ['lua-estante', 'Estante-foguete', 'movel', { svg: 'c-lua-estante', size: 17, c1: '#E2547A', c2: '#A9AECB' }],
+      ['lua-tapete', 'Tapete de cratera', 'movel', { svg: 'c-lua-tapete', size: 56, c1: '#B9B5D8', c2: '#FFE27A' }],
+      ['lua-banheira', 'Banheira-cápsula', 'movel', { svg: 'c-lua-banheira', size: 28, c1: '#7FE3FF', c2: '#FF9FC2' }],
+      ['lua-rodinha', 'Rodinha de órbita', 'movel', { svg: 'c-lua-rodinha', size: 19, c1: '#B79CF2', c2: '#FFD45C' }],
+      ['lua-planta', 'Plantinha espacial', 'decor', { svg: 'c-lua-planta', size: 11, c1: '#C27CF0' }],
+      ['lua-telescopio', 'Telescópio', 'decor', { svg: 'c-lua-telescopio', size: 15, c1: '#B79CF2', c2: '#FFE27A' }],
+      ['lua-quadro', 'Quadro da Terra', 'decor', { svg: 'c-lua-quadro', size: 13, c1: '#C9CDE3' }],
     ] as [string, string, ItemKind, Partial<Item>][]
   ).map(([id, name, kind, extra]) => W(id, name, kind, 0, { souvenir: true, rarity: 'lendario', ...extra })),
   // Coleções temáticas: móveis desenhados para combinar entre si e com uma roupinha do mesmo tema.
