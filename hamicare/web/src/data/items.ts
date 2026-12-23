@@ -1276,6 +1276,10 @@ export const ITEMS: Item[] = [
   W('p-praia', 'Azul praia', 'parede', 55, { level: 4 }),
   W('p-girassois', 'Amarelo girassol', 'parede', 45),
   W('p-galaxia', 'Roxo galáxia', 'parede', 80, { plus: true }),
+  W('p-ossinhos', 'Rosa ossinhos', 'parede', 45),
+  W('p-margaridas', 'Lilás margaridas', 'parede', 45),
+  W('p-estrelinhas', 'Azul estrelinhas', 'parede', 45),
+  W('p-coracoes-mini', 'Pêssego coraçõezinhos', 'parede', 45),
   // Pisos
   W('f-pervinca', 'Lilás pervinca', 'piso', 0),
   W('f-creme', 'Piso creme', 'piso', 0),
@@ -1292,6 +1296,10 @@ export const ITEMS: Item[] = [
   W('f-azul', 'Azul-turquesa', 'piso', 30),
   W('f-nuvem', 'Azul nuvem', 'piso', 70, { plus: true }),
   W('f-ladrilho', 'Coral', 'piso', 50, { level: 4 }),
+  W('f-xadrez-rosa', 'Xadrez rosa', 'piso', 50),
+  W('f-xadrez-lilas', 'Xadrez lilás', 'piso', 50),
+  W('f-xadrez-menta', 'Xadrez menta', 'piso', 50),
+  W('f-tabuas-mel', 'Tábuas cor de mel', 'piso', 45),
 ];
 
 /** Roupas da coleção da loja (as antigas saíram da loja; quem já tem continua usando). */
@@ -1438,6 +1446,35 @@ export const STYLES: StyleSet[] = [
   { id: 'sala-menta', base: true, name: 'Sala menta', tone: '#D8F0E4', wallpaper: 'p-menta', floor: 'f-madeira', items: [{ itemId: 'n-tapete-ret-verde', x: 50, y: 93 }, { itemId: 'c-porta-verde', x: 16, y: 61 }, { itemId: 'n-estante-madeira', x: 26, y: 66 }, { itemId: 'c-planta-pendurada-terracota', x: 84, y: 18 }, { itemId: 'c-rack-tv-salvia', x: 43, y: 66 }, { itemId: 'c-lareira-branca', x: 68, y: 66 }, { itemId: 'n-quadro-madeira', x: 68, y: 32 }, { itemId: 'c-pendente-salvia', x: 53, y: 14 }, { itemId: 'n-planta-alta-terracota', x: 85, y: 67 }, { itemId: 'n-sofa-verde', x: 30, y: 87 }, { itemId: 'c-mesa-centro-madeira', x: 50, y: 95 }, { itemId: 'n-poltrona-amarelo', x: 74, y: 87 }, { itemId: 'n-luminaria-amarelo', x: 88, y: 86 }, { itemId: 'c-vaso-flores-branco', x: 14, y: 92 }] },
   { id: 'cozinha-docinha', base: true, name: 'Cozinha docinha', tone: '#FFF1D6', wallpaper: 'p-creme', floor: 'f-ladrilho', items: [{ itemId: 'c-tapete-redondo-salvia', x: 66, y: 93 }, { itemId: 'c-geladeira-menta', x: 13, y: 66 }, { itemId: 'c-pia-menta', x: 28, y: 66 }, { itemId: 'c-fogao-creme', x: 43, y: 66 }, { itemId: 'n-prateleira-branco', x: 50, y: 42 }, { itemId: 'c-cuco-madeira', x: 64, y: 36 }, { itemId: 'c-janela-salvia', x: 80, y: 40 }, { itemId: 'n-comoda-menta', x: 80, y: 66 }, { itemId: 'n-mesa-branco', x: 66, y: 87 }, { itemId: 'n-cadeira-amarelo', x: 55, y: 88 }, { itemId: 'n-cadeira-azul', x: 77, y: 88 }, { itemId: 'n-planta-alta-terracota', x: 89, y: 70 }, { itemId: 'n-tigelas-rosa', x: 24, y: 93 }] },
   { id: 'banheiro-azul', base: true, name: 'Banheiro azulzinho', tone: '#DCEFFA', wallpaper: 'p-azulzinho', floor: 'f-azulejo', items: [{ itemId: 'c-tapete-redondo-azul', x: 48, y: 93 }, { itemId: 'c-porta-azul', x: 16, y: 61 }, { itemId: 'c-espelho-madeira', x: 30, y: 66 }, { itemId: 'c-arandela-rosa', x: 23, y: 40 }, { itemId: 'n-prateleira-branco', x: 58, y: 36 }, { itemId: 'c-planta-pendurada-branca', x: 72, y: 22 }, { itemId: 'n-comoda-branco', x: 51, y: 66 }, { itemId: 'n-banheira-branco', x: 78, y: 74 }, { itemId: 'n-planta-alta-branco', x: 89, y: 70 }, { itemId: 'c-cesto-rosa', x: 22, y: 92 }, { itemId: 'c-pufe-azul', x: 32, y: 95 }, { itemId: 'c-ursinho-branco', x: 66, y: 95 }, { itemId: 'n-bola-azul', x: 88, y: 96 }] },
+  // Quartos bem decorados e coloridos (parede estampada, piso xadrez ou de tábuas e muitos móveis arrumados)
+  { id: 'deco-morango', name: 'Quarto morango', tone: '#FCD3E0', wallpaper: 'p-ossinhos', floor: 'f-xadrez-rosa', items: [
+    { itemId: 'c-tapete-redondo-rosa', x: 50, y: 92 }, { itemId: 'n-guarda-roupa-rosa', x: 9, y: 66 }, { itemId: 'c-penteadeira-branco', x: 24, y: 66 },
+    { itemId: 'c-quadro-coracao-rosa', x: 24, y: 30 }, { itemId: 'n-relogio-coral', x: 58, y: 24 }, { itemId: 'c-vaso-flores-rosa', x: 37, y: 66 },
+    { itemId: 'n-estante-branco', x: 50, y: 66 }, { itemId: 'c-galeria-rosa', x: 75, y: 30 }, { itemId: 'n-cama-rosa', x: 76, y: 72 },
+    { itemId: 'n-criado-branco', x: 94, y: 66 }, { itemId: 'c-planta-pendurada-rosa', x: 94, y: 16 }, { itemId: 'c-pendente-rosa', x: 63, y: 8 },
+    { itemId: 'c-pufe-lilas', x: 31, y: 90 }, { itemId: 'c-ursinho-rosa', x: 63, y: 95 }, { itemId: 'n-planta-alta-branco', x: 4, y: 94 }, { itemId: 'c-cesto-rosa', x: 90, y: 93 },
+  ] },
+  { id: 'deco-margarida', name: 'Quarto margarida', tone: '#E4DCFA', wallpaper: 'p-margaridas', floor: 'f-xadrez-lilas', items: [
+    { itemId: 'n-tapete-lilas', x: 50, y: 92 }, { itemId: 'n-cama-amarelo', x: 22, y: 72 }, { itemId: 'n-criado-branco', x: 5, y: 66 },
+    { itemId: 'n-estrelinhas-branco', x: 24, y: 12 }, { itemId: 'c-escrivaninha-branco', x: 54, y: 66 },
+    { itemId: 'n-luminaria-amarelo', x: 42, y: 66 }, { itemId: 'n-prateleira-branco', x: 54, y: 34 }, { itemId: 'c-cuco-rosa', x: 70, y: 28 },
+    { itemId: 'n-guarda-roupa-azul', x: 76, y: 66 }, { itemId: 'n-estante-rosa', x: 92, y: 66 }, { itemId: 'c-planta-pendurada-branca', x: 92, y: 16 },
+    { itemId: 'n-poltrona-lilas', x: 80, y: 89 }, { itemId: 'c-pufe-azul', x: 36, y: 92 }, { itemId: 'n-planta-azul', x: 96, y: 93 }, { itemId: 'c-ursinho-branco', x: 66, y: 95 },
+  ] },
+  { id: 'deco-estrelinha', name: 'Sala estrelinha', tone: '#D6EAFB', wallpaper: 'p-estrelinhas', floor: 'f-tabuas-mel', items: [
+    { itemId: 'n-tapete-ret-azul', x: 50, y: 92 }, { itemId: 'n-estante-madeira', x: 8, y: 66 }, { itemId: 'c-piano-branco', x: 25, y: 66 },
+    { itemId: 'c-porta-azul', x: 45, y: 61 }, { itemId: 'c-lareira-branca', x: 66, y: 66 },
+    { itemId: 'n-quadro-madeira', x: 66, y: 30 }, { itemId: 'n-relogio-azul', x: 84, y: 26 }, { itemId: 'n-planta-alta-terracota', x: 84, y: 66 },
+    { itemId: 'n-comoda-branco', x: 96, y: 66 }, { itemId: 'n-sofa-azul', x: 78, y: 90 },
+    { itemId: 'c-mesa-centro-madeira', x: 52, y: 93 }, { itemId: 'n-poltrona-amarelo', x: 21, y: 90 }, { itemId: 'c-vaso-flores-vidro', x: 96, y: 92 },
+  ] },
+  { id: 'deco-pessego', name: 'Quarto pêssego', tone: '#FFE2D4', wallpaper: 'p-coracoes-mini', floor: 'f-xadrez-menta', items: [
+    { itemId: 'c-tapete-redondo-salvia', x: 48, y: 92 }, { itemId: 'n-guarda-roupa-menta', x: 90, y: 66 }, { itemId: 'n-cama-verde', x: 25, y: 72 },
+    { itemId: 'n-criado-rosa', x: 6, y: 66 }, { itemId: 'c-arandela-rosa', x: 8, y: 36 },
+    { itemId: 'n-comoda-rosa', x: 55, y: 66 }, { itemId: 'c-espelho-dourado', x: 70, y: 66 }, { itemId: 'n-quadro-rosa', x: 55, y: 32 },
+    { itemId: 'c-planta-pendurada-terracota', x: 74, y: 16 }, { itemId: 'n-planta-rosa', x: 42, y: 66 },
+    { itemId: 'c-pufe-rosa', x: 69, y: 92 }, { itemId: 'c-banquinho-madeira', x: 32, y: 92 }, { itemId: 'c-ursinho-caramelo', x: 84, y: 95 },
+  ] },
   // Quartos temáticos do Lumbi+: móveis desenhados para o tema e a roupinha que combina (já vestida ao comprar).
   { id: 'plus-fundo-mar', name: 'Mundo do fundo do mar', plus: true, tone: '#CDEFFA', wallpaper: 'p-oceano', floor: 'f-areia-dourada', outfit: { roupa: 'n-sereia-turquesa' }, items: [{ itemId: 'c-tapete-estrela-coral', x: 46, y: 91 }, { itemId: 'c-algas-verdes', x: 11, y: 66 }, { itemId: 'c-coral-rosa', x: 13, y: 67 }, { itemId: 'c-aquario-branco', x: 33, y: 66 }, { itemId: 'c-bau-tesouro-madeira', x: 49, y: 67 }, { itemId: 'c-criado-concha-branco', x: 63, y: 66 }, { itemId: 'c-cama-concha-rosa', x: 81, y: 73 }, { itemId: 'c-escotilha-dourada', x: 81, y: 33 }, { itemId: 'c-agua-viva-lilas', x: 63, y: 20 }, { itemId: 'c-agua-viva-rosa', x: 89, y: 20 }, { itemId: 'c-poltrona-concha-rosa', x: 28, y: 88 }, { itemId: 'c-pufe-azul', x: 52, y: 92 }, { itemId: 'c-coral-laranja', x: 89, y: 95 }, ] },
   { id: 'plus-noite', name: 'Noite estrelada', plus: true, tone: '#DCDDF8', wallpaper: 'p-noite', floor: 'f-nuvem', outfit: { roupa: 'n-gala-azul', chapeu: 'chapeu-mago-azul' }, items: [{ itemId: 'c-tapete-nuvem-lilas', x: 46, y: 91 }, { itemId: 'n-estante-branco', x: 11, y: 66 }, { itemId: 'c-telescopio-lilas', x: 22, y: 69 }, { itemId: 'c-escrivaninha-branco', x: 48, y: 66 }, { itemId: 'c-criado-lua-azul', x: 64, y: 66 }, { itemId: 'c-cama-nuvem-azul', x: 82, y: 73 }, { itemId: 'c-mobile-estrelas-colorido', x: 82, y: 24 }, { itemId: 'n-estrelinhas-amarelo', x: 13, y: 33 }, { itemId: 'n-poltrona-lilas', x: 28, y: 87 }, { itemId: 'c-pufe-estrela-amarelo', x: 51, y: 93 }, { itemId: 'c-ursinho-branco', x: 66, y: 92 }, ] },

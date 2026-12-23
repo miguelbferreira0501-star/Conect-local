@@ -158,7 +158,23 @@ export const WALLPAPER_CSS: Record<string, string> = {
   'p-atelie': '#F4EEE6',
   'p-zen': '#F4E6C8',
   'p-praia-casa': '#A3DCE0',
+  // estampas próprias do Lumbi (ossinhos, margaridas, estrelinhas e coraçõezinhos), com listras largas e meia-parede
+  'p-ossinhos': '#F7B6CB',
+  'p-margaridas': '#CDBDF6',
+  'p-estrelinhas': '#A8D4F7',
+  'p-coracoes-mini': '#FFC9AE',
 };
+
+
+const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+const BONE = (x: number, y: number, a: number) => `<g transform='translate(${x} ${y}) rotate(${a})' fill='rgba(255,255,255,0.7)'><rect x='-5' y='-1.5' width='10' height='3' rx='1.5'/><circle cx='-5' cy='-1.4' r='1.9'/><circle cx='-5' cy='1.4' r='1.9'/><circle cx='5' cy='-1.4' r='1.9'/><circle cx='5' cy='1.4' r='1.9'/></g>`;
+const DAISY = (x: number, y: number) => `<g transform='translate(${x} ${y})'>${[0, 72, 144, 216, 288].map((d) => `<circle cx='${(Math.cos((d * Math.PI) / 180) * 2.6).toFixed(2)}' cy='${(Math.sin((d * Math.PI) / 180) * 2.6).toFixed(2)}' r='2' fill='rgba(255,255,255,0.8)'/>`).join('')}<circle r='1.5' fill='#FFD66B'/></g>`;
+const STAR = (x: number, y: number, r: number) => `<path transform='translate(${x} ${y})' d='${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5; const rr = i % 2 ? r * 0.45 : r; return `${i ? 'L' : 'M'}${(Math.cos(a) * rr).toFixed(2)} ${(Math.sin(a) * rr).toFixed(2)}`; }).join(' ')}Z' fill='rgba(255,255,255,0.75)'/>`;
+const HEART = (x: number, y: number, c: string) => `<path transform='translate(${x} ${y}) scale(0.62)' d='M0 3.6 C-5 0 -5.6 -4 -2.8 -4.8 C-1.2 -5.2 0 -4 0 -2.8 C0 -4 1.2 -5.2 2.8 -4.8 C5.6 -4 5 0 0 3.6Z' fill='${c}'/>`;
+/** listras largas verticais + motivinho, em ladrilho de 40×40 */
+const tile = (inner: string) => svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='20' height='40' fill='rgba(255,255,255,0.16)'/>${inner}</svg>`);
+/** meia-parede (lambri) clarinha com o friso, na parte de baixo da parede */
+const DADO = (c: string) => `linear-gradient(180deg, transparent 74%, rgba(255,255,255,0.75) 74%, rgba(255,255,255,0.75) 75.6%, ${c} 75.6%)`;
 
 /** Paredes com textura do tema (tijolinho, toras, papel de arroz…), por cima da cor. Medidas em cqw. */
 export const WALL_PATTERN: Record<string, string> = {
@@ -167,6 +183,18 @@ export const WALL_PATTERN: Record<string, string> = {
   'p-atelie': 'linear-gradient(180deg, transparent 66%, #A9CFC1 66%, #A9CFC1 67.5%, #9BC5B6 67.5%), repeating-linear-gradient(90deg, transparent 0 6.6cqw, rgba(120,150,140,0.16) 6.6cqw 7cqw)',
   'p-zen': 'linear-gradient(180deg, transparent 80%, #B98257 80%), repeating-linear-gradient(90deg, rgba(160,110,60,0.55) 0 0.45cqw, transparent 0.45cqw 9cqw), repeating-linear-gradient(180deg, rgba(160,110,60,0.55) 0 0.45cqw, transparent 0.45cqw 9cqw)',
   'p-praia-casa': 'repeating-linear-gradient(180deg, rgba(255,255,255,0.35) 0 0.4cqw, transparent 0.4cqw 3.8cqw, rgba(40,110,120,0.18) 3.8cqw 4.2cqw)',
+  'p-ossinhos': `${DADO('#EE9DB8')}, ${tile(BONE(10, 10, -20) + BONE(30, 30, 20))} 0 0 / 8cqw 8cqw`,
+  'p-margaridas': `${DADO('#B9A5EE')}, ${tile(DAISY(10, 11) + DAISY(30, 31))} 0 0 / 8cqw 8cqw`,
+  'p-estrelinhas': `${DADO('#8FC3EE')}, ${tile(STAR(10, 10, 3.6) + STAR(30, 30, 2.6))} 0 0 / 8cqw 8cqw`,
+  'p-coracoes-mini': `${DADO('#F7AE8E')}, ${tile(HEART(10, 10, 'rgba(255,255,255,0.78)') + HEART(30, 30, 'rgba(240,100,130,0.35)'))} 0 0 / 8cqw 8cqw`,
+};
+
+/** Pisos com desenho (xadrez em perspectiva ou tábuas), por cima da cor do chão. */
+export const FLOOR_PATTERN: Record<string, { kind: 'xadrez' | 'tabuas'; c: string }> = {
+  'f-xadrez-rosa': { kind: 'xadrez', c: '#FFE1EB' },
+  'f-xadrez-lilas': { kind: 'xadrez', c: '#E6DEFF' },
+  'f-xadrez-menta': { kind: 'xadrez', c: '#E0F6EA' },
+  'f-tabuas-mel': { kind: 'tabuas', c: 'rgba(120,64,24,0.22)' },
 };
 
 /** Cor de cada chão: lisa, viva, uma só (no quarto e na página do Início, que continua o chão). */
@@ -202,6 +230,10 @@ export const FLOOR_TONE: Record<string, string> = {
   'f-cafe': '#C4895E',
   'f-cabana': '#A96F45',
   'f-atelie': '#D9C29E',
+  'f-xadrez-rosa': '#F4A2BD',
+  'f-xadrez-lilas': '#B3A2EE',
+  'f-xadrez-menta': '#86D2B0',
+  'f-tabuas-mel': '#E3A56A',
   'f-tatame': '#D6C98C',
   'f-praia': '#F0D7A4',
 };

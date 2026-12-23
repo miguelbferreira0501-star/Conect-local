@@ -3,7 +3,7 @@
 // amigos e os lembretes e é onde o Plus fica registrado. Só some com a conta criada; se o servidor estiver
 // fora do ar, aparece "continuar por agora" para ninguém ficar preso.
 import { useState } from 'react';
-import { ChevronLeft } from 'lucide-react';
+import { Bell, ChevronLeft, Cloud, Heart } from 'lucide-react';
 import { Hamster } from './Hamster';
 import { AuthForm, type AuthResult } from '../screens/Account';
 import { useApp } from '../lib/store';
@@ -39,28 +39,40 @@ export function AccountGate({ fur, petName, gender, name, ageGroup, initialMode 
             <ChevronLeft size={22} />
           </button>
         )}
-        <div className="ag-hero">
-          <span className="ag-halo" aria-hidden="true" />
-          <Hamster fur={fur ?? s.pet.fur} grams={s.pet.grams || 90} phase={0} mood="feliz" outfit={fur ? NO_OUTFIT : s.pet.outfit} size={96} idle={false} label="" />
+        <div className="ag-hello">
+          <span className="min-w-0">
+            <span className="set-hello-t block">{login ? 'Que bom te ver de novo!' : 'Crie sua conta'}</span>
+            <span className="set-hello-s block">{login ? 'Entre para trazer seu Lumbi de volta' : 'É grátis e leva 1 minutinho'}</span>
+          </span>
         </div>
-        <h1 id="ag-title" className="ag-title">{login ? 'Que bom te ver de novo!' : `Salve ${o}${pet} na nuvem`}</h1>
-        <p className="ag-sub">
-          {login ? 'Entre na sua conta para trazer seu Lumbi, seus itens e seus amigos.' : `Crie sua conta grátis. Assim, se trocar ou perder o celular, ${o}${pet} continua com você.`}
-        </p>
+        <div className="ag-pet">
+          <span className="set-pet-ph" aria-hidden="true">
+            <Hamster fur={fur ?? s.pet.fur} grams={s.pet.grams || 90} phase={0} mood="feliz" outfit={fur ? NO_OUTFIT : s.pet.outfit} size={92} idle={false} label="" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <h1 id="ag-title" className="ag-pet-t">{login ? `${pet} está te esperando` : `Salve ${o}${pet} na nuvem`}</h1>
+            <p className="ag-pet-s">
+              {login ? 'Seus itens, sua casa e seus amigos voltam junto.' : `Se trocar ou perder o celular, ${o}${pet} continua com você.`}
+            </p>
+          </span>
+        </div>
         {!login && (
-          <ul className="ag-perks">
-            <li>
-              <b>☁️</b> Backup automático
-            </li>
+          <div className={`ag-perk ${kid ? '!grid-cols-2' : ''}`}>
+            <div>
+              <Cloud size={18} aria-hidden="true" />
+              <b>Backup automático</b>
+            </div>
             {!kid && (
-              <li>
-                <b>💛</b> Amigos
-              </li>
+              <div>
+                <Heart size={18} aria-hidden="true" />
+                <b>Amigos</b>
+              </div>
             )}
-            <li>
-              <b>🔔</b> Lembretes
-            </li>
-          </ul>
+            <div>
+              <Bell size={18} aria-hidden="true" />
+              <b>Lembretes</b>
+            </div>
+          </div>
         )}
         <div className="ag-card">
           <AuthForm gate name={name} ageGroup={ageGroup} initialMode={initialMode} onDone={onDone} onOffline={() => setOffline(true)} />

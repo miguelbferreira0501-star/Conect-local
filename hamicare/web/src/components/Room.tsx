@@ -4,7 +4,7 @@ import type { House } from '../types';
 import { isOldFurniture, itemById } from '../data/items';
 import type { Period } from '../data/lines';
 import { PAINT_PLACE, paintedFor } from './art/moveis';
-import { FLOOR_TONE, Furniture, Garland, WALL_PATTERN, WALLPAPER_CSS } from './Furniture';
+import { FLOOR_PATTERN, FLOOR_TONE, Furniture, Garland, WALL_PATTERN, WALLPAPER_CSS } from './Furniture';
 import { Glyph } from './art';
 import { KIT_PLACE } from './room/kit';
 import { NOVO_PLACE } from './novo/moveis';
@@ -133,6 +133,7 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
           {/* Chão liso de uma cor só, com a beirada de trás reta (encontra a parede no rodapé) */}
           <svg data-room-bg="1" className="room-floor-new" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ top: `${WALL_H - 4}%`, height: `${104 - WALL_H}%` }}>
             <path data-room-bg="1" d="M0 9.1 H100 V100 H0 Z" fill={FLOOR_TONE[house.floor] ?? FLOOR_TONE['f-madeira']} />
+            {FLOOR_PATTERN[house.floor] && <FloorPattern {...FLOOR_PATTERN[house.floor]} />}
           </svg>
           <div data-room-bg="1" className="room-baseboard" style={{ top: `${WALL_H - 2.2}%`, background: trim.wainscot ?? '#FFFFFF' }} />
           {/* luminária do teto e o cone de luz macio que ela joga no cômodo */}
@@ -259,4 +260,31 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
       {total > 0 && !editing && <div className="room-dim" aria-hidden="true" style={{ opacity: dim }} />}
     </div>
   );
+}
+
+/** Desenho do piso em perspectiva: as linhas fogem para um ponto acima do meio (como um chão de verdade). */
+const FLOOR_ROWS = Array.from({ length: 8 }, (_, i) => 9.1 + 90.9 * ((i / 7) ** 1.45));
+const fx = (X: number, y: number) => 50 + (X - 50) * ((y + 60) / 160);
+function FloorPattern({ kind, c }: { kind: 'xadrez' | 'tabuas'; c: string }) {
+  if (kind === 'tabuas') {
+    const cols = Array.from({ length: 15 }, (_, j) => -40 + j * 13);
+    return (
+      <g data-room-bg="1" stroke={c} strokeWidth="0.5" vectorEffect="non-scaling-stroke" fill="none">
+        {cols.map((X) => <path key={X} d={`M${fx(X, 9.1)} 9.1 L${X} 100`} />)}
+        {FLOOR_ROWS.slice(1, -1).map((y, i) =>
+          cols.slice(0, -1).filter((_, j) => (j + i) % 3 === 0).map((X) => <path key={`${X}-${y}`} d={`M${fx(X, y)} ${y} L${fx(X + 13, y)} ${y}`} />),
+        )}
+      </g>
+    );
+  }
+  const cols = Array.from({ length: 14 }, (_, j) => -45 + j * 15);
+  const cells: string[] = [];
+  for (let i = 0; i < FLOOR_ROWS.length - 1; i++)
+    for (let j = 0; j < cols.length - 1; j++)
+      if ((i + j) % 2 === 0) {
+        const [y0, y1] = [FLOOR_ROWS[i], FLOOR_ROWS[i + 1]];
+        const [a, b] = [cols[j], cols[j + 1]];
+        cells.push(`M${fx(a, y0).toFixed(2)} ${y0.toFixed(2)} L${fx(b, y0).toFixed(2)} ${y0.toFixed(2)} L${fx(b, y1).toFixed(2)} ${y1.toFixed(2)} L${fx(a, y1).toFixed(2)} ${y1.toFixed(2)}Z`);
+      }
+  return <path data-room-bg="1" d={cells.join(' ')} fill={c} opacity={0.9} />;
 }

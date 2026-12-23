@@ -31,8 +31,8 @@ interface Planet {
 }
 
 export const PLANETS: Planet[] = [
-  { id: 'verde', name: 'Planeta Verdinho', desc: 'Bosque, jardim, praia e montanha de neve', bg: ['#BDE7F8', '#C9EBC0'], land: '#D7F0C2', globe: ['#6FC4EE', '#7DCB6A'], places: ['casinha', 'jardim', 'vila', 'floresta', 'tropical', 'neve'] },
-  { id: 'cidade', name: 'Planeta Cidade', desc: 'Praças, vitrines e prédios gigantes', bg: ['#D5DDF6', '#EEDDF0'], land: '#E9E4F6', globe: ['#8FA6E6', '#F2C9DC'], places: ['centro', 'cidade', 'shopping', 'predios'] },
+  { id: 'verde', name: 'Planeta Verdinho', desc: 'Bosque, parque de diversões, Velho Oeste, praia e vila nevada', bg: ['#BDE7F8', '#C9EBC0'], land: '#D7F0C2', globe: ['#6FC4EE', '#7DCB6A'], places: ['casinha', 'jardim', 'vila', 'floresta', 'tropical', 'neve'] },
+  { id: 'cidade', name: 'Planeta Cidade', desc: 'Pracinha, vitrines e prédios gigantes', bg: ['#D5DDF6', '#EEDDF0'], land: '#E9E4F6', globe: ['#8FA6E6', '#F2C9DC'], places: ['centro', 'pracinha', 'cidade', 'shopping', 'predios'] },
   { id: 'sonhos', name: 'Planeta dos Sonhos', desc: 'Fundo do mar, nuvens, castelo e estrelas', bg: ['#D9CCFB', '#FCD7EA'], land: '#F4E3FB', globe: ['#B59CF2', '#FFC2DD'], ring: '#FFE08A', places: ['mar', 'sonhos', 'castelo', 'celeste', 'espaco', 'lua'] },
   { id: 'cristal', name: 'Planeta Cristal', desc: 'Cerejeiras, aurora e uma caverna que brilha', bg: ['#2A2466', '#5E4BAE'], land: '#3D3486', globe: ['#5B47B8', '#F7A8C8'], ring: '#A5E6F4', night: true, plus: true, places: ['cerejeiras', 'aurora', 'cristais'] },
 ];
