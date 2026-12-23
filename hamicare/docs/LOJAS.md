@@ -180,10 +180,13 @@ Não use documento de outra pessoa numa conta que não está no nome dela: foi o
    Connect API → gerar chave com acesso **App Manager**. Baixar o arquivo `.p8` (só dá para baixar uma vez)
    e anotar o **Issuer ID** e o **Key ID**.
 4. **Codemagic** (compila no Mac da nuvem, grátis até 500 minutos por mês): [codemagic.io](https://codemagic.io)
-   → entrar com o GitHub → adicionar o repositório. Em **Team settings → Integrations → Developer Portal**,
-   conectar a chave do passo 3 com o nome **`Lumbi ASC`** (tem que ser exatamente esse, é o que o
-   `codemagic.yaml` usa). Depois, no app, rodar o workflow **Lumbi iOS (TestFlight)**. O Codemagic cria
-   os certificados, gera o app assinado e manda para o TestFlight. A primeira compilação leva uns 20 minutos.
+   → entrar com o GitHub → adicionar o repositório. No app → **Environment variables**, crie no grupo
+   **`appstore`** (todas marcadas como **Secure**), colando o texto:
+   `APP_STORE_CONNECT_ISSUER_ID` (Issuer ID), `APP_STORE_CONNECT_KEY_IDENTIFIER` (Key ID),
+   `APP_STORE_CONNECT_PRIVATE_KEY` (o texto inteiro do `.p8`; no celular, renomeie para `.txt` para abrir e copiar)
+   e `CERTIFICATE_PRIVATE_KEY` (chave RSA do certificado de distribuição, guardada em lugar seguro).
+   Não precisa enviar arquivo: o workflow **Lumbi iOS (TestFlight)** cria sozinho o certificado e o perfil da
+   App Store na conta da Apple, gera o app assinado e manda para o TestFlight. A primeira compilação leva uns 20 minutos.
 5. **Testar no seu iPhone (TestFlight):** App Store Connect → Usuários e acesso → **+** → adicionar o seu
    e-mail do Apple ID (a função *Marketing* basta). No app → TestFlight → Testes internos → adicionar você.
    Instale o app **TestFlight** no iPhone e aceite o convite. O teste interno não passa pela revisão da Apple.

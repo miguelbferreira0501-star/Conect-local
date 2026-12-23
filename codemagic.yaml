@@ -5,13 +5,12 @@ workflows:
     name: Lumbi iOS (TestFlight)
     max_build_duration: 60
     instance_type: mac_mini_m2
-    integrations:
-      # Nome da chave de API do App Store Connect cadastrada no Codemagic (Integrations → Developer Portal).
-      app_store_connect: Lumbi ASC
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.hamicare.app
+      # Grupo "appstore" (Codemagic → app → Environment variables, marcados como Secure), colado como texto,
+      # sem precisar enviar arquivo: APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_IDENTIFIER,
+      # APP_STORE_CONNECT_PRIVATE_KEY (texto do arquivo .p8) e CERTIFICATE_PRIVATE_KEY (chave do certificado).
+      groups:
+        - appstore
       node: 22
       xcode: latest
     scripts: &ios_scripts
@@ -35,7 +34,15 @@ workflows:
             echo "Widget desligado (HAMI_WIDGET diferente de 1)."
           fi
       - name: Certificados e perfis de assinatura
-        script: xcode-project use-profiles
+        # Cria (ou reaproveita) o certificado de distribuição e o perfil da App Store direto na conta da Apple.
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "com.hamicare.app" --type IOS_APP_STORE --create
+          if [ "$HAMI_WIDGET" = "1" ]; then
+            app-store-connect fetch-signing-files "com.hamicare.app.widget" --type IOS_APP_STORE --create
+          fi
+          keychain add-certificates
+          xcode-project use-profiles
       - name: Número da versão (cada envio ao TestFlight precisa de um número maior)
         working_directory: hamicare/web/ios/App
         script: |
@@ -48,7 +55,9 @@ workflows:
       - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
-        auth: integration
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
         submit_to_testflight: true
 
   # Igual ao de cima, mas também manda para a REVISÃO da App Store. Roda sozinho quando você cria uma tag
@@ -62,12 +71,9 @@ workflows:
         - tag
       tag_patterns:
         - pattern: 'ios-v*'
-    integrations:
-      app_store_connect: Lumbi ASC
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.hamicare.app
+      groups:
+        - appstore
       node: 22
       xcode: latest
     scripts: *ios_scripts
@@ -76,7 +82,9 @@ workflows:
       - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
-        auth: integration
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
         submit_to_testflight: true
         submit_to_app_store: true
         release_type: MANUAL
