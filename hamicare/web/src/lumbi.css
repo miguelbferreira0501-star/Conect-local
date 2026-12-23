@@ -1551,6 +1551,14 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .copa-hero .copa-step.place-1 .copa-block { background: #fff4cc; }
 .copa-hero .copa-headline { background: #1f1b2d; color: #fff; border-radius: 999px; font-size: 14px; }
 
+/* paredes laterais em perspectiva (um pouco mais escuras: a luz vem da janela do fundo) */
+.room-side { position: absolute; top: 0; height: 104%; z-index: 1; pointer-events: none; }
+.room-side::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(60, 30, 60, 0.13), rgba(60, 30, 60, 0.06)); }
+.room-side.is-l { left: 0; clip-path: polygon(0 0, 100% 0, 100% 58%, 0 100%); }
+.room-side.is-r { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 58%); }
+.room-side.is-r::after { background: linear-gradient(270deg, rgba(60, 30, 60, 0.13), rgba(60, 30, 60, 0.06)); }
+.room-side-trim { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
 /* Cômodo novo (coleção feita do zero): chão liso com a beirada curva, luminária do teto e o cone de luz. */
 .room-floor-new {
   position: absolute;

@@ -135,7 +135,20 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
             <path data-room-bg="1" d="M0 9.1 H100 V100 H0 Z" fill={FLOOR_TONE[house.floor] ?? FLOOR_TONE['f-madeira']} />
             {FLOOR_PATTERN[house.floor] && <FloorPattern {...FLOOR_PATTERN[house.floor]} />}
           </svg>
-          <div data-room-bg="1" className="room-baseboard" style={{ top: `${WALL_H - 2.2}%`, background: trim.wainscot ?? '#FFFFFF' }} />
+          <div data-room-bg="1" className="room-baseboard" style={{ top: `${WALL_H - 2.2}%`, left: `${SIDE}%`, right: `${SIDE}%`, background: trim.wainscot ?? '#FFFFFF' }} />
+          {/* paredes dos lados em perspectiva: o cômodo vira uma caixa de verdade (fundo + dois lados + chão) */}
+          {(['l', 'r'] as const).map((side) => (
+            <div
+              key={side}
+              aria-hidden="true"
+              className={`room-side is-${side}`}
+              style={{ width: `${SIDE}%`, backgroundColor: WALLPAPER_CSS[house.wallpaper] ?? WALLPAPER_CSS['p-creme'], ...(WALL_PATTERN[house.wallpaper] ? { background: `${WALL_PATTERN[house.wallpaper]}, ${WALLPAPER_CSS[house.wallpaper]}` } : {}) }}
+            />
+          ))}
+          <svg className="room-side-trim" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d={`M0 ${CORNER_Y} L${SIDE} ${WALL_H + 0.4} L${SIDE} ${WALL_H - 2.2} L0 ${CORNER_Y - 3.2} Z M100 ${CORNER_Y} L${100 - SIDE} ${WALL_H + 0.4} L${100 - SIDE} ${WALL_H - 2.2} L100 ${CORNER_Y - 3.2} Z`} fill={trim.wainscot ?? '#FFFFFF'} />
+            <path d={`M${SIDE} 0 V${WALL_H} M${100 - SIDE} 0 V${WALL_H}`} stroke="rgba(60,30,60,0.12)" strokeWidth="0.35" vectorEffect="non-scaling-stroke" />
+          </svg>
           {/* luminária do teto e o cone de luz macio que ela joga no cômodo */}
           <div className={`room-cone ${house.lightOff ? 'is-off' : ''}`} aria-hidden="true" />
           <svg className={`room-lamp ${house.lightOff ? 'is-off' : ''}`} viewBox="0 0 40 60" aria-hidden="true">
@@ -262,9 +275,12 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
   );
 }
 
-/** Desenho do piso em perspectiva: as linhas fogem para um ponto acima do meio (como um chão de verdade). */
+/** Largura de cada parede lateral (% do cômodo) e onde o canto do chão encontra a borda da frente. */
+const SIDE = 8;
+const CORNER_Y = 104;
+/** Desenho do piso em perspectiva: as linhas fogem para o meio e batem certinho nos cantos das paredes. */
 const FLOOR_ROWS = Array.from({ length: 8 }, (_, i) => 9.1 + 90.9 * ((i / 7) ** 1.45));
-const fx = (X: number, y: number) => 50 + (X - 50) * ((y + 60) / 160);
+const fx = (X: number, y: number) => 50 + (X - 50) * (1 - ((2 * SIDE) / 100) * ((100 - y) / 90.9));
 function FloorPattern({ kind, c }: { kind: 'xadrez' | 'tabuas'; c: string }) {
   if (kind === 'tabuas') {
     const cols = Array.from({ length: 15 }, (_, j) => -40 + j * 13);

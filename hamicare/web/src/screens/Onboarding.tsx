@@ -24,7 +24,7 @@ import depoisSol from '../assets/onboarding/depois-sol.webp';
 import { isPreview, useAccount } from '../lib/account';
 import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
-type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'challenges' | 'sleep' | 'routine' | 'when' | 'pet' | 'name' | 'you' | 'plan' | 'conta' | 'plus';
+type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'challenges' | 'sleep' | 'routine' | 'when' | 'pet' | 'jeito' | 'name' | 'you' | 'plan' | 'conta' | 'plus';
 
 export function Onboarding() {
   const s = useApp();
@@ -53,7 +53,7 @@ export function Onboarding() {
   const steps: StepId[] = useMemo(() => {
     // Por enquanto só há a área de hábitos saudáveis: sem a pergunta de objetivo nem jornada de peso.
     // Primeiro o Lumbi (menino ou menina, nome, jeitinho), depois você, as áreas e a nossa jornada.
-    const list: StepId[] = ['intro', 'gender', 'name', 'pet', 'you', 'age'];
+    const list: StepId[] = ['intro', 'gender', 'name', 'pet', 'jeito', 'you', 'age'];
     if (weightJourney) list.push('body-data', 'journey');
     list.push('focus', 'minutes', 'feeling', 'challenges', 'sleep', 'routine', 'when', 'j1', 'j2', 'j3', 'plan');
     if (askAccount) list.push('conta');
@@ -77,7 +77,7 @@ export function Onboarding() {
   }
 
   const say = (text: ReactNode) => <h2 className="obx-q">{text}</h2>;
-  const section = ['gender', 'name', 'pet'].includes(step) ? 'Sobre mim' : ['j1', 'j2', 'j3', 'plan'].includes(step) ? 'A nossa jornada' : 'Sobre você';
+  const section = ['gender', 'name', 'pet', 'jeito'].includes(step) ? 'Sobre mim' : ['j1', 'j2', 'j3', 'plan'].includes(step) ? 'A nossa jornada' : 'Sobre você';
   const showPet = !['plus', 'focus', 'j1', 'j2', 'j3', 'pet', 'challenges', 'plan'].includes(step);
 
   // "Já tenho conta" (celular novo): entra e traz o Lumbi da nuvem; se a conta ainda não tem Lumbi salvo,
@@ -505,7 +505,16 @@ export function Onboarding() {
         {step === 'pet' && (
           <>
             {say('Qual é a cor do meu pelinho?')}
-            <FurScene value={a.fur} furs={FURS.filter((f) => !f.price && !f.plus && !f.partner)} onPick={(f) => up({ fur: f.id })} />
+            <FurScene className="fs-full" value={a.fur} furs={FURS.filter((f) => !f.price && !f.plus && !f.partner)} onPick={(f) => up({ fur: f.id })}>
+              <button className="btn btn-primary" onClick={next}>
+                Continuar
+              </button>
+            </FurScene>
+          </>
+        )}
+
+        {step === 'jeito' && (
+          <>
             {say('E qual é o meu jeitinho?')}
             <div className="grid grid-cols-2 gap-2">
               {(Object.keys(TRAITS) as TraitId[]).map((t) => (
