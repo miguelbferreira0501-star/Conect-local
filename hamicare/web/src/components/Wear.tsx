@@ -2036,19 +2036,36 @@ export function CostumeBack({ id, geo }: { id: string | null | undefined; geo: G
           })}
         </g>
       );
-    case 'fantasia-unicornio':
+    case 'fantasia-unicornio': {
+      // crina de verdade: mechas compridas (pontudas, curvadas para trás) saindo da costura do capuz, do alto da
+      // cabeça descendo pelo lado, nas cores do arco-íris em ordem; e orelhinhas de cavalo em pé
+      const MANE = ['#FF9FC2', '#FFC27A', '#FFE27A', '#9FE3C8', '#9CC8F5', '#C3A6F2'];
+      const locks: [number, number, number, number][] = [
+        [0.06, -1, -58, 24],
+        [0.22, 1, -34, 25],
+        [0.36, 7, -12, 25],
+        [0.46, 17, 10, 23],
+        [0.51, 30, 32, 21],
+        [0.52, 43, 54, 18],
+      ];
+      const lock = (L: number, h: number) => `M0 ${-h} C${L * 0.45} ${-h * 1.5} ${L * 0.9} ${-h * 0.6} ${L} ${h * 0.5} C${L * 0.72} ${h * 0.2} ${L * 0.42} ${h * 1.1} 0 ${h} Z`;
       return (
         <g>
-          {[-1, 1].map((s) => (
-            <g key={s}>
-
+          {locks.map(([dx, dy, a, L], i) => (
+            <g key={i} transform={`translate(${100 + dx * w} ${top + dy}) rotate(${a})`}>
+              <path d={lock(L, 8.5)} fill={MANE[i]} />
+              <path d={`M${L * 0.2} ${-3} Q${L * 0.55} ${-5} ${L * 0.82} ${-1}`} stroke="#FFFFFF" strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.45" />
             </g>
           ))}
-          {['#FF9FC2', '#FFD34D', '#7FD8BE', '#7FB8F0', '#B399F0'].map((col, i) => (
-            <ellipse key={col} cx={100 + w * 0.5 + i * 3} cy={top + 18 + i * 12} rx="11" ry="9" fill={col} />
+          {[-1, 1].map((s) => (
+            <g key={s} transform={`rotate(${s * 16} ${100 + s * w * 0.3} ${top + 10})`}>
+              <path d={`M${100 + s * w * 0.3 - 9} ${top + 12} Q${100 + s * w * 0.3 - 7} ${top - 12} ${100 + s * w * 0.3} ${top - 22} Q${100 + s * w * 0.3 + 7} ${top - 12} ${100 + s * w * 0.3 + 9} ${top + 12} Z`} fill={c1} />
+              <path d={`M${100 + s * w * 0.3 - 4.5} ${top + 8} Q${100 + s * w * 0.3 - 3.5} ${top - 6} ${100 + s * w * 0.3} ${top - 13} Q${100 + s * w * 0.3 + 3.5} ${top - 6} ${100 + s * w * 0.3 + 4.5} ${top + 8} Z`} fill={inner} />
+            </g>
           ))}
         </g>
       );
+    }
     case 'fantasia-pintinho':
       return (
         <g>

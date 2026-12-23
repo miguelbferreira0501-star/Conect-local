@@ -4,7 +4,7 @@
 // andando. Cada pose tem os seus pontos (pescoço, peito, cintura, barra); o corpo de cada pose recorta a
 // roupa, então ela nunca sai do corpo. Chapéus e óculos são desenhados no quadro do rosto (olhos em 75 e
 // 125, altura 80), que cada pose já leva para a cabeça dela.
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { mix } from '../room/kit';
 import { itemById } from '../../data/items';
 
@@ -1071,14 +1071,17 @@ export function pantsOf(n: NonNullable<ReturnType<typeof novaOf>>): string {
 
 /** A roupa "no cabide": o corpo da blusa, as mangas abertas e a calça embaixo, tudo chapado. */
 function GarmentFlat({ n }: { n: NonNullable<ReturnType<typeof novaOf>> }) {
-  const uid = `t${n.base}${n.c1.slice(1)}${n.c2.slice(1)}`;
+  // id único por desenho: com o mesmo id repetido na tela, o recorte de uma cópia escondida "some" e a roupa vaza
+  const rid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const uid = `t${n.base}${n.c1.slice(1)}${n.c2.slice(1)}${rid}`;
   const sleeve = novaSleeve(n);
   const cl = costumeLook(n);
   const bodyD = 'M72 98 Q100 92 128 98 L138 112 Q144 150 136 186 Q100 194 64 186 Q56 150 62 112 Z';
   const hasBottom = !!n.def.bottom && !isSkirt(n.def.bottom) && !cl;
   const skirt = skirtOf(n);
   return (
-    <svg viewBox="40 84 120 112" className="block h-full w-full overflow-visible" aria-hidden="true">
+    // o corpo é recortado (clipPath) e a caixa do navegador conta a parte escondida: o quadro já vem certo, sem reenquadrar
+    <svg viewBox="40 84 120 112" data-fit="fixo" className="block h-full w-full overflow-visible" aria-hidden="true">
       <defs>
         <clipPath id={`b${uid}`}>
           <path d={bodyD} />

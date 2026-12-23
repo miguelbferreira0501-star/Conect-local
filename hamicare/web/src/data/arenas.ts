@@ -237,7 +237,7 @@ ARENA_HOME[MOON_N] = {
     { itemId: 'lua-luminaria', x: 49.5, y: 66 },
     { itemId: 'lua-estante', x: 59, y: 66 },
     { itemId: 'lua-poltrona', x: 68.5, y: 70 },
-    { itemId: 'lua-quadro', x: 30, y: 34 },
+    { itemId: 'lua-quadro', x: 79, y: 34 },
     { itemId: 'lua-telescopio', x: 77, y: 74 },
     { itemId: 'lua-banheira', x: 31, y: 92 },
     { itemId: 'lua-planta', x: 41.5, y: 97 },
