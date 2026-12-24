@@ -1031,6 +1031,28 @@ const ANIVER: Record<string, Piece3> = {
       ...[18, 32, 104, 118].map((x, i) => bb([x, 59, 18 + (i % 2) * 14], [13, 9, 5], <><path d="M-6 0 Q-7 -6 0 -9 Q7 -6 6 0 Q0 3 -6 0Z" fill="#FFF1F5" /><circle cy={-8} r={1.8} fill="#F06E7E" /></>)),
     ],
   },
+  'mesa-doces': {
+    // mesa de docinhos: torre de brigadeiros, suqueira, pipoca listrada e copinhos
+    dim: [130, 96, 62],
+    make: (c1, c2) => [
+      ...legs(5, 5, 120, 52, 40, '#FFFFFF', 7, 0),
+      box([0, 34, 0], [130, 18, 62], { c: '#FFFFFF', soft: 2, on: { front: (w, h) => <>{Array.from({ length: 10 }, (_, i) => <path key={i} d={`M${(i * w) / 10} ${h - 5} a${w / 20} 8 0 0 0 ${w / 10} 0Z`} fill={i % 2 ? '#FFFFFF' : c1} />)}{R(0, 0, w, h - 5, 0, lt(c1, 0.35))}{R(0, h - 7, w, 2, 0, c2)}</>, side: (w, h) => R(0, 0, w, h, 0, dk(lt(c1, 0.35), 0.06)), top: (w, h) => R(0, 0, w, h, 0, lt(c1, 0.62)) } }),
+      // torre de docinhos em dois andares
+      lathe([40, 52, 34], [[13, 0], [4, 3], [4, 6], [23, 8], [23, 10]], { c: '#FFFFFF' }),
+      ...[-16, -8, 0, 8, 16].map((x, i) => lathe([40 + x, 62, 34 - Math.sqrt(300 - x * x) * 0.6], [[3.2, 0], [4.6, 3], [4.4, 6], [2.4, 8.4]], { c: ['#8A5238', '#FFF1D9', '#F48FB0'][i % 3], shine: 0.5 })),
+      lathe([40, 62, 34], [[3.4, 0], [3.4, 13], [14, 15], [14, 17]], { c: '#FFFFFF' }),
+      ...[-8.5, 0, 8.5].map((x, i) => lathe([40 + x, 79, 28 + Math.abs(x) * 0.3], [[3, 0], [4.4, 3], [4.2, 6], [2.2, 8.2]], { c: ['#FFF1D9', '#8A5238', '#FFF1D9'][i], shine: 0.5 })),
+      // suqueira de vidro com torneirinha
+      lathe([82, 52, 38], [[10, 0], [10, 6]], { c: c2 }),
+      lathe([82, 58, 38], [[11, 0], [12.5, 3], [12.5, 19]], { c: '#FFB37A', top: '#FFD2A8' }),
+      lathe([82, 77, 38], [[12.5, 0], [12.5, 4], [10, 7]], { c: '#E9F6FB', top: '#F7FCFE' }),
+      lathe([82, 84, 38], [[11, 0], [9, 3.4], [2.4, 4], [2.4, 7]], { c: c2 }),
+      bb([82, 58, 24], [8, 8, 2], <>{R(-2.4, -6, 4.8, 3.4, 1.2, '#A9B2C4')}{R(-1.2, -3.4, 2.4, 3, 0.8, '#8D97AC')}</>),
+      // pipoca
+      ...[106, 119].map((x, i) => bb([x, 52, 22 + i * 12], [15, 24, 8], <g><path d="M-5 0 L-6.8 -15 H6.8 L5 0Z" fill="#FFFFFF" /><path d="M-5 0 L-6.8 -15 H-3.6 L-2.6 0Z M-1.1 0 L-1.4 -15 H1.4 L1.1 0Z M2.6 0 L3.6 -15 H6.8 L5 0Z" fill={i ? c2 : c1} />{([[-4.6, -16, 3], [0, -16.6, 3.4], [4.6, -16, 3], [-2.4, -19.4, 2.8], [2.6, -19.6, 2.8]] as [number, number, number][]).map(([a, b, r]) => <circle key={a} cx={a} cy={b} r={r} fill={a % 2 ? '#FFF6DC' : '#FFE9AE'} />)}</g>)),
+      ...[66, 96].map((x, i) => lathe([x, 52, 12], [[3.4, 0], [4.4, 9]], { c: i ? c1 : c2, top: '#FFD2A8' })),
+    ],
+  },
   'arco-baloes': {
     // arco de balões inteiro, com um lado mais cheio no pé
     dim: [150, 178, 30],

@@ -113,7 +113,7 @@ export const PLANTAS: Record<string, Planta> = {
     solto: [['c-tapete-listrado-menta', ...T], ['c-ilha-cozinha-branca', 524, 312], ['c-banquinho-madeira', 440, 326], ['c-banquinho-madeira', 636, 324], ['n-cadeira-amarelo', 216, 318], ['c-cesto-rosa', 74, 324]],
   },
   aniversario: {
-    fundo: [18, 'c-mesa-junina-rosa', 170, 'c-baloes-chao-coloridos', 240, 'c-arco-baloes-rosa', 412, 'c-presentes-rosa', 500, 'c-baloes-chao-coloridos', 566, 'n-planta-alta-branco'],
+    fundo: [18, 'c-mesa-doces-rosa', 170, 'c-baloes-chao-coloridos', 240, 'c-arco-baloes-rosa', 412, 'c-presentes-rosa', 500, 'c-baloes-chao-coloridos', 566, 'n-planta-alta-branco'],
     lado: [84, 'n-sofa-rosa'],
     parede: [['c-letreiro-festa-colorido', 498, 184], ['c-leques-festa-coloridos', 456, 108]],
     paredeLado: [['c-letreiro-festa-colorido', 160, 134]],

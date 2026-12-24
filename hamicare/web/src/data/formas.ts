@@ -161,6 +161,7 @@ export const FORMAS: Record<string, [number, number, number, number, number]> = 
   'cesta-flores-parede': [44, 58, 12, 1, 1],
   'tapete-listrado': [178, 0, 96, 2, 1],
   'mesa-bolo': [136, 128, 60, 0, 1],
+  'mesa-doces': [130, 96, 62, 0, 1],
   'arco-baloes': [150, 178, 30, 0, 1],
   'baloes-chao': [58, 134, 40, 0, 1],
   'cadeira-festa': [46, 92, 44, 0, 1],

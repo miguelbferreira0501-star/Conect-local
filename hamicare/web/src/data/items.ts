@@ -179,7 +179,7 @@ export const COLECOES_ITEMS: Item[] = [
   ...casa('barraca', 'Barraca do arraiá', 'movel', 200, [['vermelha', 'vermelha', '#E4574F', '#FFF6E4'], ['azul', 'azul', '#5AA9DE', '#FFF6E4']]),
   ...casa('fogueira', 'Fogueira de São João', 'decor', 90, [['junina', '', '#A06B42', '#F2C14E']]),
   ...casa('espantalho', 'Espantalho simpático', 'decor', 70, [['xadrez', 'de camisa xadrez', '#E4574F', '#5AB0DE']]),
-  ...casa('mesa-junina', 'Mesa de quitutes', 'movel', 120, [['vermelha', 'vermelha', '#E4574F', '#F2C14E'], ['rosa', 'cor-de-rosa', '#F48FB0', '#F2C14E']]),
+  ...casa('mesa-junina', 'Mesa de quitutes', 'movel', 120, [['vermelha', 'vermelha', '#E4574F', '#F2C14E'], ['azul', 'azul', '#5E9BD8', '#F2C14E']]),
   ...casa('feno', 'Fardos de feno', 'movel', 60, [['xadrez', 'com manta', '#E4574F', '#FFF6E4']]),
   ...casa('sanfona', 'Sanfona no banquinho', 'decor', 90, [['vermelha', 'vermelha', '#D9485A', '#33294A']]),
   ...casa('bandeirinhas', 'Varal de bandeirinhas', 'decor', 40, [['coloridas', 'coloridas', '#F06E7E', '#F2C14E']]),
@@ -231,6 +231,7 @@ export const COLECOES_ITEMS: Item[] = [
   W('f-roca', 'Lajota de barro', 'piso', 60),
   // Festa
   ...casa('mesa-bolo', 'Mesa do bolo', 'movel', 170, [['rosa', 'rosa', '#F7B4C6', '#8FCDEB'], ['azul', 'azul', '#A9D3F2', '#F7B4C6']]),
+  ...casa('mesa-doces', 'Mesa de docinhos', 'movel', 130, [['rosa', 'rosa', '#F7B4C6', '#8FCDEB'], ['azul', 'azul', '#A9D3F2', '#F7B4C6']]),
   ...casa('arco-baloes', 'Arco de balões', 'decor', 150, [['rosa', 'rosa e lilás', '#F48FB0', '#B39AF0'], ['azul', 'azul e menta', '#7FB8EC', '#9EDCC6']]),
   ...casa('baloes-chao', 'Buquê de balões', 'decor', 60, [['coloridos', '', '#F48FB0', '#B39AF0']]),
   ...casa('cadeira-festa', 'Cadeira com laço', 'movel', 45, [['branca', 'rosa', '#FFFFFF', '#F48FB0']]),
