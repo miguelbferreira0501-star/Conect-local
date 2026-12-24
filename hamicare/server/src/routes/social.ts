@@ -204,13 +204,13 @@ social.get('/friends', (c) =>
 
 // ---------- Feed ----------
 
-/** Monta um feed (posts + reações + comentários + perfis) a partir de uma consulta de posts. */
+/** Monta um feed (posts + reações + comentários + perfis) a partir de uma consulta de posts. Quem foi bloqueado some daqui, também para a administração (que pela regra do banco lê tudo). */
 async function loadFeed(db: pg.PoolClient, me: Me, where: string, params: unknown[]) {
-  const posts = (await db.query(`SELECT ${POST_COLS} FROM posts WHERE NOT hidden AND ${where} ORDER BY created_at DESC LIMIT 60`, params)).rows.map((r: { id: string; authorId: string }) => cleanPost(r));
+  const posts = (await db.query(`SELECT ${POST_COLS} FROM posts WHERE NOT hidden AND NOT app.blocked_between(app.current_user_id(), author_id) AND ${where} ORDER BY created_at DESC LIMIT 60`, params)).rows.map((r: { id: string; authorId: string }) => cleanPost(r));
   const ids = posts.map((p) => p.id);
   const reactions = ids.length ? (await db.query('SELECT post_id, user_id, kind FROM reactions WHERE post_id = ANY($1)', [ids])).rows : [];
   const comments = ids.length
-    ? (await db.query(`SELECT id, post_id, author_id, text, (extract(epoch from created_at) * 1000)::bigint AS created FROM comments WHERE post_id = ANY($1) AND NOT hidden ORDER BY created_at`, [ids])).rows
+    ? (await db.query(`SELECT id, post_id, author_id, text, (extract(epoch from created_at) * 1000)::bigint AS created FROM comments WHERE post_id = ANY($1) AND NOT hidden AND NOT app.blocked_between(app.current_user_id(), author_id) ORDER BY created_at`, [ids])).rows
     : [];
   const author = new Map(posts.map((p) => [p.id, p.authorId]));
   const key = (postId: string) => `${author.get(postId)}:${postId}`;

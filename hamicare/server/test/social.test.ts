@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { befriend, call, house, pet, setupDatabase, withProfile } from './helpers';
+import { befriend, call, house, newUser, pet, setupDatabase, withProfile } from './helpers';
 
 setupDatabase();
 
@@ -93,6 +93,19 @@ describe('amigos e feed', () => {
     const caio = await withProfile('Caio');
     await call('PUT', '/social/profile', { name: 'Caio', pet, house, level: 1, acceptsRequests: false }, caio.cookie);
     expect((await call('POST', `/social/friends/${caio.id}/request`, {}, ana.cookie)).body.result).toBe('fechado');
+  });
+
+  it('bloquear tira os posts do feed também na conta de administração', async () => {
+    const adm = await newUser('Adm', '18mais', 'chefe@teste.com');
+    await call('PUT', '/social/profile', { name: 'Adm', pet, house, level: 2, acceptsRequests: true }, adm.cookie);
+    expect((await call('GET', '/admin/stats', undefined, adm.cookie)).status).toBe(200);
+    const bia = await withProfile('Bia');
+    await befriend(adm, bia);
+    await call('POST', '/social/posts', { kind: 'momento', text: 'Oi' }, bia.cookie);
+    const daBia = async () => (await call('GET', '/social/feed', undefined, adm.cookie)).body.posts.filter((p: { authorId: string }) => p.authorId === bia.id);
+    expect(await daBia()).toHaveLength(1);
+    await call('POST', `/social/blocks/${bia.id}`, {}, adm.cookie);
+    expect(await daBia()).toHaveLength(0);
   });
 
   it('presentes só para amigos e abertos uma vez', async () => {
