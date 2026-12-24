@@ -19,6 +19,10 @@ async function asAdmin<T>(c: { get: (k: 'userId') => string | null }, fn: (db: p
   });
 }
 
+/** Guarda no histórico quem fez o quê. */
+const logAction = (db: pg.PoolClient, action: string, target: string) =>
+  db.query('INSERT INTO moderation_log (actor, action, target) VALUES (app.current_user_id(), $1, $2)', [action, target]);
+
 admin.get('/stats', (c) => asAdmin(c, async (db) => c.json({ stats: (await db.query('SELECT app.admin_stats() AS s')).rows[0].s })));
 
 // Painel do negócio: usuários, ativos, assinantes por loja, receita estimada (preço de tabela) e pagamentos recentes.
@@ -29,20 +33,70 @@ admin.get('/dashboard', (c) =>
 admin.get('/metrics', (c) => asAdmin(c, async (db) => c.json({ metrics: (await db.query('SELECT app.admin_metrics() AS m')).rows[0].m })));
 admin.get('/cohorts', (c) => asAdmin(c, async (db) => c.json({ cohorts: (await db.query('SELECT app.admin_cohorts() AS c')).rows[0].c })));
 
+/** O que está esperando a equipe: denúncias abertas, ideias para ler, eventos no ar e a lista de espera. */
+admin.get('/pendencias', (c) =>
+  asAdmin(c, async (db) => {
+    const { rows } = await db.query(
+      `SELECT (SELECT count(DISTINCT (target_type, target_id))::int FROM reports WHERE status = 'aberta') AS denuncias,
+         (SELECT count(*)::int FROM ideas WHERE status = 'nova') AS ideias,
+         (SELECT count(*)::int FROM events WHERE current_date BETWEEN starts_on AND ends_on) AS eventos,
+         jsonb_array_length(coalesce(app.admin_waitlist(), '[]'::jsonb)) AS espera`,
+    );
+    return c.json(rows[0]);
+  }),
+);
+
+/** Filtros da lista de pessoas (cada um é uma condição fixa: nada do que a pessoa digita entra no SQL). */
+const USER_FILTER = {
+  todas: 'true',
+  plus: 'premium_until >= current_date',
+  novas: "created_at > now() - interval '7 days'",
+  sumidas: "last_seen_at < now() - interval '14 days'",
+  menores: "age_group <> '18mais'",
+  suspensas: 'banned_at IS NOT NULL',
+} as const;
+const USERS_PAGE = 30;
+
 admin.get('/users', (c) =>
   asAdmin(c, async (db) => {
     const q = `%${(c.req.query('q') ?? '').trim().toLowerCase()}%`;
-    const users = (
-      await db.query(
-        `SELECT id, email, name, age_group AS "ageGroup", role, premium_until AS "premiumUntil", banned_at IS NOT NULL AS banned,
-           to_char(created_at, 'YYYY-MM-DD') AS "createdAt", to_char(last_seen_at, 'YYYY-MM-DD') AS "lastSeen"
-         FROM users WHERE lower(email) LIKE $1 OR lower(name) LIKE $1
-           OR id IN (SELECT user_id FROM profiles WHERE lower(code) LIKE $1)
-         ORDER BY created_at DESC LIMIT 50`,
-        [q],
-      )
-    ).rows;
-    return c.json({ users });
+    const filtro = c.req.query('filtro') ?? 'todas';
+    const where = Object.hasOwn(USER_FILTER, filtro) ? USER_FILTER[filtro as keyof typeof USER_FILTER] : 'true';
+    const pagina = Math.min(1000, Math.max(0, Math.floor(Number(c.req.query('pagina')) || 0)));
+    const { rows } = await db.query(
+      `SELECT id, email, name, age_group AS "ageGroup", role, premium_until AS "premiumUntil", banned_at IS NOT NULL AS banned,
+         to_char(created_at, 'YYYY-MM-DD') AS "createdAt", to_char(last_seen_at, 'YYYY-MM-DD') AS "lastSeen", count(*) OVER ()::int AS total
+       FROM users WHERE (${where}) AND (lower(email) LIKE $1 OR lower(name) LIKE $1
+         OR id IN (SELECT user_id FROM profiles WHERE lower(code) LIKE $1))
+       ORDER BY created_at DESC, id LIMIT ${USERS_PAGE} OFFSET $2`,
+      [q, pagina * USERS_PAGE],
+    );
+    return c.json({ users: rows.map(({ total: _, ...u }) => u), total: rows[0]?.total ?? 0, porPagina: USERS_PAGE });
+  }),
+);
+
+/** Ficha de uma pessoa (sem diário, humor nem peso: isso é só dela). */
+admin.get('/users/:id', (c) =>
+  asAdmin(c, async (db) => {
+    const id = z.string().uuid().safeParse(c.req.param('id'));
+    const user = id.success ? (await db.query('SELECT app.admin_user($1) AS u', [id.data])).rows[0].u : null;
+    if (!user) throw notFound('Pessoa não encontrada.');
+    return c.json({ user });
+  }),
+);
+
+/** Histórico do que a equipe (e a proteção automática) fez, do mais novo para o mais antigo. */
+admin.get('/historico', (c) =>
+  asAdmin(c, async (db) => {
+    const antes = Math.floor(Number(c.req.query('antes')) || 0);
+    const { rows } = await db.query(
+      `SELECT m.id::int AS id, m.action, m.target, (extract(epoch from m.created_at) * 1000)::bigint AS at,
+         (SELECT u.name FROM users u WHERE u.id = m.actor) AS author,
+         (SELECT u.name FROM users u WHERE u.id::text = replace(m.target, 'user:', '')) AS person
+       FROM moderation_log m WHERE $1 = 0 OR m.id < $1 ORDER BY m.id DESC LIMIT 40`,
+      [antes],
+    );
+    return c.json({ log: rows.map((r) => ({ ...r, at: Number(r.at) })) });
   }),
 );
 
@@ -88,7 +142,8 @@ admin.get('/reports', (c) =>
            CASE r.target_type WHEN 'post' THEN (SELECT p.image IS NOT NULL FROM posts p WHERE p.id = r.target_id) ELSE false END AS "hasImage",
            CASE r.target_type WHEN 'post' THEN (SELECT p.hidden FROM posts p WHERE p.id = r.target_id)
              WHEN 'comment' THEN (SELECT x.hidden FROM comments x WHERE x.id = r.target_id) ELSE false END AS hidden,
-           (SELECT u.name || ' (' || u.email || ')' FROM users u WHERE u.id = max(r.target_user::text)::uuid) AS "targetUser"
+           (SELECT u.name || ' (' || u.email || ')' FROM users u WHERE u.id = max(r.target_user::text)::uuid) AS "targetUser",
+           max(r.target_user::text) AS "targetUserId"
          FROM reports r WHERE r.status = 'aberta'
          GROUP BY r.target_type, r.target_id ORDER BY count(*) DESC, min(r.created_at) LIMIT 100`,
       )
@@ -110,14 +165,14 @@ admin.post('/reports/resolve', (c) =>
       `UPDATE reports SET status = $3, resolved_at = now(), resolved_by = app.current_user_id() WHERE target_type = $1 AND target_id = $2 AND status = 'aberta'`,
       [type, targetId, hidden ? 'removida' : 'mantida'],
     );
-    await db.query('INSERT INTO moderation_log (actor, action, target) VALUES (app.current_user_id(), $1, $2)', [`denuncia:${action}`, `${type}:${targetId}`]);
+    await logAction(db, `denuncia:${action}`, `${type}:${targetId}`);
     return c.json({ ok: true });
   }),
 );
 
 admin.get('/events', (c) =>
   asAdmin(c, async (db) => {
-    const events = (await db.query(`SELECT id, title, description, starts_on AS "startsOn", ends_on AS "endsOn", reward_coins AS "rewardCoins", item_id AS "itemId", (SELECT count(*) FROM event_claims x WHERE x.event_id = e.id) AS claims FROM events e ORDER BY starts_on DESC LIMIT 50`)).rows;
+    const events = (await db.query(`SELECT id, title, description, starts_on AS "startsOn", ends_on AS "endsOn", reward_coins AS "rewardCoins", item_id AS "itemId", coalesce(k.claims, 0)::int AS claims FROM events e LEFT JOIN app.admin_event_claims() k ON k.event_id = e.id ORDER BY starts_on DESC LIMIT 50`)).rows;
     return c.json({ events });
   }),
 );
@@ -130,13 +185,17 @@ admin.post('/events', (c) =>
     if (!body.success || body.data.endsOn < body.data.startsOn) throw invalid('Evento inválido.');
     const b = body.data;
     const { rows } = await db.query('INSERT INTO events (title, description, starts_on, ends_on, reward_coins, item_id, created_by) VALUES ($1, $2, $3, $4, $5, $6, app.current_user_id()) RETURNING id', [b.title, b.description, b.startsOn, b.endsOn, b.rewardCoins, b.itemId]);
+    await logAction(db, 'evento:criar', b.title);
     return c.json({ id: rows[0].id }, 201);
   }),
 );
 
 admin.delete('/events/:id', (c) =>
   asAdmin(c, async (db) => {
-    await db.query('DELETE FROM events WHERE id = $1', [c.req.param('id')]);
+    const id = z.string().uuid().safeParse(c.req.param('id'));
+    if (!id.success) throw notFound('Evento não encontrado.');
+    const gone = (await db.query('DELETE FROM events WHERE id = $1 RETURNING title', [id.data])).rows[0];
+    if (gone) await logAction(db, 'evento:apagar', gone.title);
     return c.json({ ok: true });
   }),
 );
@@ -166,7 +225,7 @@ admin.post('/game-config', (c) =>
     if (errors.length) return c.json({ error: 'invalido', message: 'A configuração tem problemas.', errors }, 422);
     const next = (await db.query('SELECT COALESCE(max(version), 1) + 1 AS v FROM game_config')).rows[0].v;
     await db.query('INSERT INTO game_config (version, config, created_by) VALUES ($1, $2, app.current_user_id())', [next, { ...cfg, version: next, note: body.data.note }]);
-    await db.query('INSERT INTO moderation_log (actor, action, target) VALUES (app.current_user_id(), $1, $2)', ['jogo:config', `versao:${next}`]);
+    await logAction(db, 'jogo:config', `versao:${next}`);
     resetGameConfigCache();
     return c.json({ version: next }, 201);
   }),
@@ -180,7 +239,7 @@ admin.post('/game-config/:version/restore', (c) =>
     if (!row) throw notFound('Versão não encontrada.');
     const next = (await db.query('SELECT COALESCE(max(version), 1) + 1 AS n FROM game_config')).rows[0].n;
     await db.query('INSERT INTO game_config (version, config, created_by) VALUES ($1, $2, app.current_user_id())', [next, { ...row.config, version: next, note: `Volta para a versão ${v}` }]);
-    await db.query('INSERT INTO moderation_log (actor, action, target) VALUES (app.current_user_id(), $1, $2)', ['jogo:voltar', `versao:${v}`]);
+    await logAction(db, 'jogo:voltar', `versao:${v}`);
     resetGameConfigCache();
     return c.json({ version: next }, 201);
   }),
@@ -221,6 +280,7 @@ admin.post('/ideias/:id', (c) =>
       [id.data, body.data.status, body.data.text?.replace(/\s+/g, ' ').trim() ?? null],
     );
     if (!r.rowCount) throw notFound('Ideia não encontrada.');
+    await logAction(db, `ideia:${body.data.status}`, `ideia:${id.data}`);
     return c.json({ ok: true });
   }),
 );
