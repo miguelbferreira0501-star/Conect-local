@@ -1387,10 +1387,6 @@ span.tcal-ico { background: transparent; }
 .st-theme-buy { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border-radius: 999px; background: #7CC765; color: #FFFFFF; font-size: 17px; font-weight: 900; box-shadow: 0 4px 0 #5DA549; }
 .st-theme-buy:disabled { background: #D9D4CC; box-shadow: 0 4px 0 #C2BCB2; color: #6b6259; }
 
-/* ficha da arena: paisagem larga que arrasta para os lados */
-.arena-pan { position: relative; overflow-x: auto; overflow-y: hidden; border-radius: 22px; scrollbar-width: none; overscroll-behavior-x: contain; }
-.arena-pan::-webkit-scrollbar { display: none; }
-.arena-pan-hint { position: sticky; left: 0; display: block; width: 100%; margin-top: -26px; padding-bottom: 6px; text-align: center; font-size: 11.5px; font-weight: 800; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); pointer-events: none; }
 
 /* ===== Abertura do dia, cor viva (boas-vindas + sequência) ===== */
 .fw { position: fixed; inset: 0; z-index: 80; background: var(--fw, #4a97db); color: #fff; overflow: hidden auto; display: grid; padding: max(28px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 22px max(22px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); animation: fw-in 0.35s ease-out; }

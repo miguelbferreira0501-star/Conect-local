@@ -1,18 +1,20 @@
-// O lumi: a moeda do Lumbi. Uma moedinha dourada de borda ondulada (como uma florzinha), com uma estrelinha
-// de luz no meio e um brilhinho. Desenho chapado (sem degradê), como o resto do app. Quadro 0–64.
+// O lumi: a moeda do Lumbi. Uma moeda dourada e gordinha, com a borda grossa, o fundo rebaixado e um ossinho
+// de creme no meio, meio de lado. Desenho chapado (sem degradê), como o resto do app. Quadro 0–64.
+const OSSO = 'M-9.6 -4.4 C-10.2 -8.6 -16.6 -9.6 -17.6 -5.2 C-18.1 -3 -17.2 -1.2 -15.8 0 C-17.2 1.2 -18.1 3 -17.6 5.2 C-16.6 9.6 -10.2 8.6 -9.6 4.4 H9.6 C10.2 8.6 16.6 9.6 17.6 5.2 C18.1 3 17.2 1.2 15.8 0 C17.2 -1.2 18.1 -3 17.6 -5.2 C16.6 -9.6 10.2 -8.6 9.6 -4.4 Z';
 export function LumiShapes() {
   return (
     <g>
-      {/* moeda de borda ondulada (como uma florzinha), dourada, com uma estrelinha de luz no meio: o "lumi" */}
-      <path d="M25.01 5.92 A7.4 7.4 0 0 1 38.99 5.92 A7.4 7.4 0 0 1 51.09 12.91 A7.4 7.4 0 0 1 58.08 25.01 A7.4 7.4 0 0 1 58.08 38.99 A7.4 7.4 0 0 1 51.09 51.09 A7.4 7.4 0 0 1 38.99 58.08 A7.4 7.4 0 0 1 25.01 58.08 A7.4 7.4 0 0 1 12.91 51.09 A7.4 7.4 0 0 1 5.92 38.99 A7.4 7.4 0 0 1 5.92 25.01 A7.4 7.4 0 0 1 12.91 12.91 A7.4 7.4 0 0 1 25.01 5.92 Z" fill="#E8932A" />
-      <path d="M25.68 8.43 A6.6 6.6 0 0 1 38.32 8.43 A6.6 6.6 0 0 1 49.25 14.75 A6.6 6.6 0 0 1 55.57 25.68 A6.6 6.6 0 0 1 55.57 38.32 A6.6 6.6 0 0 1 49.25 49.25 A6.6 6.6 0 0 1 38.32 55.57 A6.6 6.6 0 0 1 25.68 55.57 A6.6 6.6 0 0 1 14.75 49.25 A6.6 6.6 0 0 1 8.43 38.32 A6.6 6.6 0 0 1 8.43 25.68 A6.6 6.6 0 0 1 14.75 14.75 A6.6 6.6 0 0 1 25.68 8.43 Z" fill="#FFC440" />
-      <circle cx="32" cy="32" r="17.5" fill="#FFD76A" />
-      <circle cx="32" cy="32" r="17.5" fill="none" stroke="#F2A93B" strokeWidth="1.6" />
-      {/* estrelinha de quatro pontas, gordinha */}
-      <path d="M32 19.5 C33.5 27 37 30.5 44.5 32 C37 33.5 33.5 37 32 44.5 C30.5 37 27 33.5 19.5 32 C27 30.5 30.5 27 32 19.5 Z" fill="#FFFBEA" stroke="#FFFBEA" strokeWidth="2.6" strokeLinejoin="round" />
-      <circle cx="41.5" cy="22.5" r="2" fill="#FFFBEA" />
-      {/* brilho */}
-      <path d="M14.5 22 C16 17.5 19.5 14 24 12.5" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" fill="none" opacity="0.85" />
+      {/* lateral da moeda (a grossura) e a face */}
+      <circle cx="32" cy="34" r="28" fill="#D67F1C" />
+      <circle cx="32" cy="30.5" r="28" fill="#FFC53D" />
+      {/* fundo rebaixado: sombra em cima, claro embaixo */}
+      <circle cx="32" cy="30.5" r="23.4" fill="#E99A26" />
+      <circle cx="32" cy="32" r="21.9" fill="#F9B233" />
+      {/* o ossinho, com a sombra dele */}
+      <g transform="translate(32 33.4) rotate(-38) scale(1.26)"><path d={OSSO} fill="#D67F1C" stroke="#D67F1C" strokeWidth="1.4" strokeLinejoin="round" /></g>
+      <g transform="translate(32 31) rotate(-38) scale(1.26)"><path d={OSSO} fill="#FFF8E6" stroke="#FFF8E6" strokeWidth="1.4" strokeLinejoin="round" /></g>
+      {/* brilho na borda */}
+      <path d="M8.6 24 C10.6 16.6 15.8 11 22.6 8.2" stroke="#FFF1C2" strokeWidth="3.4" strokeLinecap="round" fill="none" />
     </g>
   );
 }
