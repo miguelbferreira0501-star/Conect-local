@@ -1,5 +1,5 @@
 // Cenário vivo do Início: o jardim do Lumbi com céu que acompanha a hora do dia.
-// Arte própria do Lumbi: colinas, a toca no tronco, nuvens, flores, borboletas e vaga-lumes.
+// Arte própria do Lumbi: colinas, a toca no tronco, nuvens, flores e vaga-lumes.
 import type { ReactNode } from 'react';
 
 export type SkyTime = 'amanhecer' | 'dia' | 'entardecer' | 'noite';
@@ -125,22 +125,11 @@ export function Scene({ time = skyOf(), height = 300, children, overlay, fade }:
           const x = 10 + i * 29;
           return <path key={i} d={`M${x} 290 q2 -10 4 0 q2 -8 4 0`} stroke={night ? '#21463A' : '#4FA35C'} strokeWidth="2" fill="none" />;
         })}
-        {/* Borboletas de dia, vaga-lumes à noite */}
-        {night
-          ? [
-              [110, 200], [300, 214], [250, 186], [356, 232],
-            ].map(([x, y], i) => <circle key={i} className="firefly" style={{ animationDelay: `${i * 0.8}s` }} cx={x} cy={y} r="2.6" fill="#FFF49A" />)
-          : [
-              [120, 150], [310, 176],
-            ].map(([x, y], i) => (
-              <g key={i} className="butterfly" style={{ animationDelay: `${i * 2.2}s` }}>
-                <g transform={`translate(${x} ${y})`}>
-                  <ellipse className="wing" cx="-4" cy="0" rx="5" ry="6.5" fill={i ? '#FFB3C7' : '#B7A6FF'} />
-                  <ellipse className="wing wing-r" cx="4" cy="0" rx="5" ry="6.5" fill={i ? '#FFB3C7' : '#B7A6FF'} />
-                  <rect x="-0.8" y="-4" width="1.6" height="8" rx="0.8" fill="#4A3B55" />
-                </g>
-              </g>
-            ))}
+        {/* Vaga-lumes à noite */}
+        {night &&
+          [
+            [110, 200], [300, 214], [250, 186], [356, 232],
+          ].map(([x, y], i) => <circle key={i} className="firefly" style={{ animationDelay: `${i * 0.8}s` }} cx={x} cy={y} r="2.6" fill="#FFF49A" />)}
       </svg>
       {fade && <div className="scene-fade" aria-hidden="true" />}
       <div className="relative z-[1] flex h-full items-end justify-center pb-3">{children}</div>

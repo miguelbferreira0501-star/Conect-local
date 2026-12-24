@@ -185,3 +185,23 @@
   .hc-tasks .task-emoji > * { width: 31px !important; height: 31px !important; }
   .task-coin { font-size: 12.5px; }
 }
+
+/* ---------- a casa em 3/4: parede do fundo, parede da esquerda e chão no mesmo ângulo dos móveis ---------- */
+.room-stage { position: absolute; left: 50%; bottom: 0; transform-origin: 50% 100%; container-type: inline-size; }
+.room-stage .room-wall { left: auto; right: 0; }
+.room-left { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.room-left > div { position: absolute; }
+.room-shell { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.room-stage .room-window { max-width: none; translate: none; z-index: 2; }
+.room-stage .room-window svg { display: block; width: 100%; height: auto; }
+.room-stage .room-cone { width: 250px; }
+.room-stage .room-lamp { translate: -50% 0; z-index: 6; }
+.room-stage .room-dim { z-index: 299; }
+.room-stage .room-item.is-ghost { z-index: 300; }
+/* amostra de parede e piso, com a estampa */
+.swatch { position: relative; display: block; overflow: hidden; }
+.swatch-wall { position: absolute; top: 0; left: 0; width: 520%; height: 100%; container-type: inline-size; }
+.swatch-wall > span { position: absolute; inset: 0; }
+.swatch > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sm-art .swatch { width: 86% !important; height: 84% !important; }
+.sm-art .swatch > svg { width: 100%; height: 100%; }

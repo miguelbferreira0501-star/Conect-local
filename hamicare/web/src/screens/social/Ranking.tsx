@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Eye } from 'lucide-react';
 import { ArenaScene } from '../../components/ArenaScene';
 import { Hamster } from '../../components/Hamster';
+import { casaNaTela } from '../../data/vaga';
 import { Room } from '../../components/Room';
 import { Glyph } from '../../components/art';
 import { Empty, toast } from '../../components/ui';
@@ -38,7 +39,7 @@ export function VisitView({ p, api, canReact }: { p: Profile; api: SocialApi; ca
   return (
     <div className="grid gap-3">
       {inside ? (
-        <Room house={p.house} period={periodOf()} height={260}>
+        <Room house={casaNaTela(p.house)} period={periodOf()} height={260}>
           {pet}
         </Room>
       ) : (

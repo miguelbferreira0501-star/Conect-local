@@ -1,6 +1,9 @@
 // Catálogo da loja. Roupas são desenhadas no próprio Lumbi (Hamster.tsx); móveis e decoração
 // vão para a casa (Room.tsx); comidas são consumíveis.
-import { CASA_EMOJI, CASA_SIZE, casaKeyOf } from './casa';
+import { CASA_EMOJI, casaKeyOf } from './casa';
+import { formaDe, larguraDaChave } from './forma';
+import type { Forma } from './planta';
+import { montar, PLANTAS } from './quartos';
 export type ItemKind = 'chapeu' | 'oculos' | 'roupa' | 'acessorio' | 'efeito' | 'movel' | 'decor' | 'brinquedo' | 'comida' | 'parede' | 'piso';
 export type Season = 'natal' | 'junina' | 'halloween';
 
@@ -142,6 +145,110 @@ export const CASA_ITEMS: Item[] = [
 const tema = (base: string, nome: string, kind: ItemKind, price: number, c1: string, c2: string, suf: string): Item => W(`c-${base}-${suf}`, nome, kind, price, { svg: `c-${base}`, c1, c2, plus: true });
 /** Peças dos quartos temáticos (components/casa/temas2.tsx e temas3.tsx), para todo mundo. */
 const peca = (base: string, nome: string, kind: ItemKind, price: number, c1: string, c2: string, suf: string): Item => W(`c-${base}-${suf}`, nome, kind, price, { svg: `c-${base}`, c1, c2 });
+/** Coleções temáticas em 3/4 (components/casa/temas3d.tsx): Natal, futebol, arraiá, música, jogos, biblioteca, cozinha da roça, festa e plantas. */
+export const COLECOES_ITEMS: Item[] = [
+  // Natal
+  ...casa('arvore-natal', 'Árvore de Natal', 'decor', 150, [['classica', 'clássica', '#3F8F63', '#D9485A'], ['dourada', 'com enfeites dourados', '#3F8F63', '#F2C14E'], ['rosa', 'rosa', '#F4A7BE', '#FFFFFF'], ['nevada', 'azul-gelo', '#A9D6D0', '#5AB0DE']]),
+  ...casa('lareira-natal', 'Lareira de Natal', 'movel', 200, [['tijolo', 'de tijolinho', '#D9826B', '#D9485A'], ['branca', 'branca', '#F0E8EA', '#D9485A']]),
+  ...casa('cama-natal', 'Cama bengala doce', 'movel', 220, [['vermelha', 'vermelha', '#D9485A', '#8A5A38'], ['verde', 'verde', '#4F9A74', '#8A5A38']]),
+  ...casa('poltrona-natal', 'Poltrona com almofada de rena', 'movel', 120, [['verde', 'verde', '#4F9A74', '#D9485A'], ['vermelha', 'vermelha', '#D9485A', '#4F9A74']]),
+  ...casa('presentes', 'Pilha de presentes', 'decor', 50, [['classicos', 'de Natal', '#D9485A', '#F2C14E'], ['rosa', 'cor-de-rosa', '#F48FB0', '#8FCDEB']]),
+  ...casa('quebra-nozes', 'Quebra-nozes', 'decor', 70, [['vermelho', 'vermelho', '#D9485A', '#33548A'], ['azul', 'azul', '#4A7FC0', '#8A3A48']]),
+  ...casa('trem-natal', 'Trenzinho de Natal', 'brinquedo', 90, [['vermelho', '', '#D9485A', '#5AB0DE']]),
+  ...casa('boneco-neve', 'Boneco de neve', 'decor', 60, [['cachecol', 'de cachecol', '#D9485A', '#33294A']]),
+  ...casa('mesa-natal', 'Mesa da ceia', 'movel', 130, [['vermelha', 'vermelha', '#D9485A', '#4F9A74'], ['verde', 'verde', '#4F9A74', '#D9485A']]),
+  ...casa('guirlanda-natal', 'Guirlanda', 'decor', 40, [['verde', 'de pinheiro', '#4F9A74', '#D9485A']]),
+  ...casa('luzes-natal', 'Pisca-pisca de bolinhas', 'decor', 50, [['coloridas', 'colorido', '#3F8F63', '#D9485A']]),
+  ...casa('tapete-natal', 'Tapete de flocos de neve', 'decor', 80, [['vermelho', 'vermelho', '#D9485A', '#8FCBA8'], ['verde', 'verde', '#4F9A74', '#F7C6CE']]),
+  W('p-natal', 'Pinheirinhos de Natal', 'parede', 80),
+  W('f-natal', 'Tábuas de avelã', 'piso', 60),
+  // Futebol
+  ...casa('cama-futebol', 'Cama gol de placa', 'movel', 210, [['campo', 'com colcha de campo', '#5FB45F', '#4A6FB0']]),
+  ...casa('vestiario', 'Armário de vestiário', 'movel', 140, [['azul', 'azul', '#4A7FC0', '#F2C14E'], ['vermelho', 'vermelho', '#D9545F', '#FFFFFF'], ['verde', 'verde', '#4F9A74', '#F2C14E']]),
+  ...casa('trofeus', 'Estante de troféus', 'movel', 160, [['madeira', 'de madeira', '#B9835A', '#F2C14E']]),
+  ...casa('banco-reservas', 'Banco com chuteira', 'movel', 70, [['madeira', 'de madeira', '#D9A066', '#4A7FC0']]),
+  ...casa('mini-gol', 'Golzinho', 'brinquedo', 80, [['branco', 'com bola', '#FFFFFF', '#FFFFFF']]),
+  ...casa('pufe-bola', 'Pufe de bola', 'movel', 60, [['classico', 'de futebol', '#FFFFFF', '#33294A']]),
+  ...casa('camisa', 'Quadro de camisa', 'decor', 50, [['amarela', 'amarela', '#F2C14E', '#3F8F63'], ['azul', 'azul', '#4A7FC0', '#FFFFFF'], ['vermelha', 'vermelha', '#D9545F', '#FFFFFF']]),
+  ...casa('placar', 'Placar do jogo', 'decor', 70, [['verde', 'verde', '#3F8F63', '#F2C14E']]),
+  ...casa('flamulas', 'Varal de flâmulas', 'decor', 40, [['azul', 'de futebol', '#4A7FC0', '#F2C14E']]),
+  ...casa('tapete-campo', 'Tapete de campo', 'decor', 90, [['verde', 'de futebol', '#5FB45F', '#FFFFFF']]),
+  W('p-futebol', 'Listras do time', 'parede', 80),
+  W('f-quadra', 'Tábuas da quadra', 'piso', 60),
+  // Arraiá
+  ...casa('barraca', 'Barraca do arraiá', 'movel', 200, [['vermelha', 'vermelha', '#E4574F', '#FFF6E4'], ['azul', 'azul', '#5AA9DE', '#FFF6E4']]),
+  ...casa('fogueira', 'Fogueira de São João', 'decor', 90, [['junina', '', '#A06B42', '#F2C14E']]),
+  ...casa('espantalho', 'Espantalho simpático', 'decor', 70, [['xadrez', 'de camisa xadrez', '#E4574F', '#5AB0DE']]),
+  ...casa('mesa-junina', 'Mesa de quitutes', 'movel', 120, [['vermelha', 'vermelha', '#E4574F', '#F2C14E'], ['rosa', 'cor-de-rosa', '#F48FB0', '#F2C14E']]),
+  ...casa('feno', 'Fardos de feno', 'movel', 60, [['xadrez', 'com manta', '#E4574F', '#FFF6E4']]),
+  ...casa('sanfona', 'Sanfona no banquinho', 'decor', 90, [['vermelha', 'vermelha', '#D9485A', '#33294A']]),
+  ...casa('bandeirinhas', 'Varal de bandeirinhas', 'decor', 40, [['coloridas', 'coloridas', '#F06E7E', '#F2C14E']]),
+  ...casa('balao-junino', 'Balões de papel', 'decor', 45, [['colorido', 'coloridos', '#F06E7E', '#F2C14E']]),
+  ...casa('chapeu-palha-parede', 'Chapéu de palha de parede', 'decor', 25, [['palha', '', '#E4574F', '#F2C14E']]),
+  ...casa('tapete-chita', 'Tapete de chita', 'decor', 80, [['vermelho', 'vermelho', '#D9485A', '#F2C14E'], ['azul', 'azul', '#4A7FC0', '#F2C14E']]),
+  W('p-arraia', 'Bandeirinhas do arraiá', 'parede', 80),
+  W('f-arraia', 'Tábuas de sítio', 'piso', 60),
+  // Música
+  ...casa('violao', 'Violão no suporte', 'decor', 90, [['natural', 'natural', '#E0A05A', '#8A5A38'], ['rosa', 'rosa', '#F4A7BE', '#B9607F']]),
+  ...casa('bateria', 'Bateria', 'movel', 220, [['vermelha', 'vermelha', '#E4574F', '#FFFFFF'], ['azul', 'azul', '#5AA9DE', '#FFFFFF']]),
+  ...casa('vitrola', 'Vitrola com discos', 'movel', 130, [['rosa', 'rosa', '#B9835A', '#F4A7BE'], ['menta', 'menta', '#B9835A', '#9ED3C2']]),
+  ...casa('caixa-som', 'Amplificador', 'decor', 80, [['marrom', 'marrom', '#8A5A38', '#F0DFC0'], ['rosa', 'rosa', '#F4A7BE', '#FFF1E8']]),
+  ...casa('microfone', 'Microfone de pedestal', 'decor', 60, [['prata', 'prateado', '#C9CDDA', '#F2C14E']]),
+  ...casa('discos', 'Trio de discos na parede', 'decor', 50, [['coloridos', '', '#F06E7E', '#5AB0DE']]),
+  ...casa('notas-parede', 'Notas musicais de parede', 'decor', 35, [['roxas', '', '#8A6FD0', '#F06E7E']]),
+  ...casa('tapete-piano', 'Tapete de piano', 'decor', 90, [['roxo', 'roxo', '#8A6FD0', '#FFFFFF']]),
+  W('p-musica', 'Lilás com notinhas', 'parede', 80),
+  W('f-palco', 'Tábuas de palco', 'piso', 60),
+  // Jogos
+  ...casa('mesa-gamer', 'Mesa de jogos', 'movel', 200, [['rosa', 'rosa', '#F7C4D4', '#B39AF0'], ['azul', 'azul', '#BFDDF7', '#5B8DEF']]),
+  ...casa('cadeira-gamer', 'Cadeira gamer de orelhinha', 'movel', 120, [['rosa', 'rosa', '#F4A7BE', '#B39AF0'], ['azul', 'azul', '#8FB8F0', '#5B6FD0']]),
+  ...casa('fliperama', 'Fliperama', 'movel', 240, [['roxo', 'roxo', '#8FB8F0', '#B39AF0'], ['rosa', 'rosa', '#B39AF0', '#F48FB0']]),
+  ...casa('puff-pera', 'Pufe-pera', 'movel', 70, [['roxo', 'roxo', '#B39AF0', '#FFFFFF'], ['rosa', 'rosa', '#F48FB0', '#FFFFFF'], ['azul', 'azul', '#7FB2EC', '#FFFFFF']]),
+  ...casa('estante-jogos', 'Estante de jogos', 'movel', 130, [['branca', 'branca', '#FFFFFF', '#F4A7BE']]),
+  ...casa('luz-nuvem', 'Luz de nuvem', 'decor', 45, [['azul', 'com raio', '#7FC8F5', '#FFD34D']]),
+  ...casa('quadro-controle', 'Quadro de controle', 'decor', 35, [['roxo', 'roxo', '#B39AF0', '#F06E9E'], ['rosa', 'rosa', '#F7B4C6', '#8A6FD0']]),
+  ...casa('tapete-pixel', 'Tapete de coração em pixel', 'decor', 80, [['lilas', 'lilás', '#C9B8F5', '#F27CA2']]),
+  W('p-jogos', 'Lilás com botõezinhos', 'parede', 80),
+  W('f-jogos', 'Xadrez azul-lavanda', 'piso', 60),
+  // Biblioteca
+  ...casa('estante-biblioteca', 'Estante de biblioteca com escada', 'movel', 260, [['nogueira', 'de nogueira', '#A86F48', '#F2C14E'], ['branca', 'branca', '#F3EDE4', '#D9A066']]),
+  ...casa('bergere', 'Poltrona bergère', 'movel', 150, [['verde', 'verde', '#4F8A72', '#F2C46B'], ['mostarda', 'mostarda', '#E3AC4A', '#FFF1D6'], ['rosa', 'rosa', '#E88FA8', '#FFF1D6']]),
+  ...casa('globo', 'Globo terrestre', 'decor', 90, [['antigo', 'de pedestal', '#C98A5B', '#F2C14E']]),
+  ...casa('relogio-pe', 'Relógio de pé', 'decor', 140, [['madeira', 'de madeira', '#9A6240', '#F2C14E']]),
+  ...casa('mesa-leitura', 'Mesinha de leitura', 'movel', 80, [['nogueira', 'com luminária', '#A86F48', '#4F9A74']]),
+  ...casa('quadro-mapa', 'Mapa antigo', 'decor', 50, [['antigo', '', '#8A5A38', '#F2C14E']]),
+  ...casa('tapete-persa', 'Tapete persa', 'decor', 120, [['vermelho', 'vermelho', '#B9544A', '#3F5E7C'], ['verde', 'verde', '#4F7A66', '#B9544A']]),
+  W('p-biblioteca', 'Verde com lambri de madeira', 'parede', 80),
+  W('f-biblioteca', 'Tábuas de nogueira', 'piso', 60),
+  // Cozinha da roça
+  ...casa('fogao-lenha', 'Fogão a lenha', 'movel', 190, [['tijolo', 'de tijolinho', '#D9826B', '#5E9FC0']]),
+  ...casa('armario-louca', 'Armário de louças', 'movel', 170, [['menta', 'menta', '#A9CDBE', '#E9A25A'], ['azul', 'azul', '#9CC3E0', '#F2C46B'], ['branco', 'branco', '#F6F0E6', '#D9826B']]),
+  ...casa('ilha-cozinha', 'Bancada com frutas', 'movel', 130, [['branca', 'branca', '#F4EEE0', '#D9A066']]),
+  ...casa('panelas-parede', 'Prateleira de panelas', 'decor', 60, [['cobre', 'de cobre', '#B9835A', '#D98A5A']]),
+  ...casa('cesta-flores-parede', 'Cestinha de lavanda', 'decor', 35, [['lilas', '', '#D8A765', '#A98AE0']]),
+  ...casa('tapete-listrado', 'Passadeira listrada', 'decor', 60, [['menta', 'menta', '#8FC0B0', '#F0B48A'], ['azul', 'azul', '#8FB8DE', '#F2C46B']]),
+  W('p-roca', 'Menta de fazenda', 'parede', 80),
+  W('f-roca', 'Lajota de barro', 'piso', 60),
+  // Festa
+  ...casa('mesa-bolo', 'Mesa do bolo', 'movel', 170, [['rosa', 'rosa', '#F7B4C6', '#8FCDEB'], ['azul', 'azul', '#A9D3F2', '#F7B4C6']]),
+  ...casa('arco-baloes', 'Arco de balões', 'decor', 150, [['rosa', 'rosa e lilás', '#F48FB0', '#B39AF0'], ['azul', 'azul e menta', '#7FB8EC', '#9EDCC6']]),
+  ...casa('baloes-chao', 'Buquê de balões', 'decor', 60, [['coloridos', '', '#F48FB0', '#B39AF0']]),
+  ...casa('cadeira-festa', 'Cadeira com laço', 'movel', 45, [['branca', 'rosa', '#FFFFFF', '#F48FB0']]),
+  ...casa('letreiro-festa', 'Letreiro Parabéns', 'decor', 45, [['colorido', '', '#F48FB0', '#B39AF0']]),
+  ...casa('leques-festa', 'Leques de papel', 'decor', 40, [['coloridos', '', '#F48FB0', '#8FCDEB']]),
+  ...casa('tapete-confete', 'Tapete de confete', 'decor', 80, [['rosa', 'rosa', '#F48FB0', '#B39AF0']]),
+  W('p-festa', 'Rosa com confete', 'parede', 80),
+  W('f-festa', 'Xadrez algodão-doce', 'piso', 60),
+  // Plantas
+  ...casa('estante-plantas', 'Estante de plantas', 'movel', 150, [['madeira', 'de madeira', '#D9A066', '#F0B48A']]),
+  ...casa('cadeira-suspensa', 'Cadeira suspensa', 'movel', 180, [['palha', 'de palha', '#D9A867', '#FFF6E4']]),
+  ...casa('macrame', 'Macramê de parede', 'decor', 45, [['cru', '', '#F4E8D0', '#D98A5A']]),
+  ...casa('vaso-pampas', 'Vaso de capim-dos-pampas', 'decor', 60, [['terracota', 'terracota', '#D98A6A', '#EAD3AC'], ['branco', 'branco', '#F3EDE4', '#EAD3AC']]),
+  ...casa('pufe-juta', 'Pufe de corda', 'movel', 45, [['natural', 'natural', '#DDB77C', '#FFFFFF'], ['verde', 'verde', '#9CC49A', '#FFFFFF']]),
+  ...casa('tapete-juta', 'Tapete de juta', 'decor', 70, [['natural', 'natural', '#DDB980', '#FFF6E4']]),
+  W('p-plantas', 'Areia com arcos', 'parede', 80),
+  W('f-plantas', 'Tábuas claras', 'piso', 60),
+];
 export const TEMATICO_ITEMS: Item[] = [
   // Cafeteria
   peca('balcao-cafe', 'Balcão de café', 'movel', 260, '#9ED3C2', '#F07F7A', 'menta'),
@@ -235,14 +342,14 @@ export const TEMA_ITEMS: Item[] = [
 ];
 const fem = (c: Cor): Cor => [c[0], c[1].replace(/o$/, 'a'), c[2], c[3]];
 export const NOVO_ITEMS: Item[] = [
-  ...novos('cama', 'Cama', 'movel', 130, 40, [N_AZUL, N_ROSA, N_VERDE, N_AMAR]),
+  ...novos('cama', 'Cama', 'movel', 130, 40, [N_AZUL, N_ROSA, N_VERDE, N_AMAR, N_LILAS]),
   ...novos('criado', 'Criado-mudo', 'movel', 50, 13, [[N_BRANCO[0], N_BRANCO[1], N_BRANCO[2], '#F6C453'], [N_MAD[0], N_MAD[1], N_MAD[2], '#F7A6B8'], [N_ROSA[0], N_ROSA[1], N_ROSA[2], '#F6C453'], [N_AZUL[0], N_AZUL[1], N_AZUL[2], '#F6C453']]),
-  ...novos('comoda', 'Cômoda', 'movel', 80, 24, [fem(N_MENTA), fem(N_ROSA), fem(N_AZUL), [N_BRANCO[0], 'branca', N_BRANCO[2], '#7EC8E3']].map((c) => [c[0], c[1], c[2], c[0] === 'branco' ? c[3] : '#FFFFFF'] as Cor)),
+  ...novos('comoda', 'Cômoda', 'movel', 80, 24, [fem(N_MENTA), fem(N_ROSA), fem(N_AZUL), N_MAD, [N_BRANCO[0], 'branca', N_BRANCO[2], '#7EC8E3']].map((c) => [c[0], c[1], c[2], c[0] === 'branco' ? c[3] : '#FFFFFF'] as Cor)),
   ...novos('guarda-roupa', 'Guarda-roupa', 'movel', 110, 21, [N_ROSA, N_MENTA, N_AZUL, N_MAD]),
   ...novos('estante', 'Estante', 'movel', 90, 21, [[N_MAD[0], N_MAD[1], N_MAD[2], '#F7A6B8'], [N_BRANCO[0], 'branca', N_BRANCO[2], '#7EC8E3'], [N_ROSA[0], N_ROSA[1], N_ROSA[2], '#FFFFFF'], [N_AZUL[0], N_AZUL[1], N_AZUL[2], '#FFFFFF']]),
   ...novos('bau', 'Baú de brinquedos', 'brinquedo', 50, 18, [['amarelo', 'amarelo', N_AMAR[2], '#F28C74'], ['azul', 'azul', N_AZUL[2], '#F6C453'], ['rosa', 'rosa', N_ROSA[2], '#FFFFFF']]),
   ...novos('poltrona', 'Poltrona', 'movel', 90, 22, [[N_AMAR[0], 'amarela', N_AMAR[2], '#FFF2C9'], [N_VERDE[0], N_VERDE[1], N_VERDE[2], '#E3F6E6'], [N_ROSA[0], N_ROSA[1], N_ROSA[2], '#FFE6EC'], [N_LILAS[0], N_LILAS[1], N_LILAS[2], '#EEE8FF']]),
-  ...novos('sofa', 'Sofá', 'movel', 140, 36, [[N_AZUL[0], N_AZUL[1], N_AZUL[2], '#F6C453'], [N_CORAL[0], N_CORAL[1], N_CORAL[2], '#FFFFFF'], [N_VERDE[0], N_VERDE[1], N_VERDE[2], '#F6C453'], [N_LILAS[0], N_LILAS[1], N_LILAS[2], '#F7A6B8']]),
+  ...novos('sofa', 'Sofá', 'movel', 140, 36, [[N_AZUL[0], N_AZUL[1], N_AZUL[2], '#F6C453'], [N_CORAL[0], N_CORAL[1], N_CORAL[2], '#FFFFFF'], [N_VERDE[0], N_VERDE[1], N_VERDE[2], '#F6C453'], [N_LILAS[0], N_LILAS[1], N_LILAS[2], '#F7A6B8'], [N_ROSA[0], N_ROSA[1], N_ROSA[2], '#FFF1D6']]),
   ...novos('mesa', 'Mesinha', 'movel', 60, 20, [[N_BRANCO[0], 'branca', N_BRANCO[2], '#7EC8E3'], [N_MAD[0], N_MAD[1], N_MAD[2], '#FFFFFF'], [N_ROSA[0], N_ROSA[1], N_ROSA[2], '#FFFFFF']]),
   ...novos('cadeira', 'Cadeira', 'movel', 35, 12, [[N_AMAR[0], 'amarela', N_AMAR[2], '#F28C74'], [N_AZUL[0], N_AZUL[1], N_AZUL[2], '#FFFFFF'], [N_MAD[0], N_MAD[1], N_MAD[2], '#F7A6B8']]),
   ...novos('planta', 'Planta', 'decor', 30, 13, [['terracota', 'no vaso terracota', '#E9875B', '#FFFFFF'], ['branco', 'no vaso branco', '#F6F3FA', '#7EC8E3'], ['azul', 'no vaso azul', '#7EC8E3', '#FFFFFF'], ['rosa', 'no vaso rosa', '#F7A6B8', '#FFFFFF']]),
@@ -966,6 +1073,7 @@ export const ITEMS: Item[] = [
   ...CASA_ITEMS,
   ...TEMA_ITEMS,
   ...TEMATICO_ITEMS,
+  ...COLECOES_ITEMS,
   ...NOVO_ITEMS,
   // Móveis do kit antigo (fora da loja; quem já tem continua usando)
   ...KIT_ITEMS,
@@ -1317,7 +1425,8 @@ for (const i of ITEMS) {
     i.c2 = c2;
   }
   const k = casaKeyOf(i.svg);
-  if (k && CASA_SIZE[k]) i.size = CASA_SIZE[k];
+  const w = k && larguraDaChave(k);
+  if (w) i.size = w;
 }
 /** Móveis de antes da coleção nova (casinhas de galho, emojis, kits antigos…) saíram do jogo: só ficam os da coleção
  *  nova (n-/c-) e os da base lunar. Somem da loja, dos baús, das casas e da Bolsa. */
@@ -1423,7 +1532,7 @@ export interface StyleSet {
   name: string;
   wallpaper: string;
   floor: string;
-  items: { itemId: string; x: number; y: number }[];
+  items: { itemId: string; x: number; y: number; flip?: boolean }[];
   plus?: boolean;
   /** Quarto só de cores (base das casas das arenas): não aparece mais na loja de quartos. */
   base?: boolean;
@@ -1433,52 +1542,46 @@ export interface StyleSet {
   tone?: string;
 }
 
+/** Forma (medidas e lugar) de um item da casa. */
+export const formaDoItem = (id: string): Forma => formaDe(itemById(id) ?? { id });
+/** Um quarto montado pela planta (data/quartos.ts). */
+export const planta = (id: string, troca?: Record<string, string>) => montar(PLANTAS[id], formaDoItem, troca);
+
 export const STYLES: StyleSet[] = [
+  // Coleções: cada quarto com móveis, parede e piso do tema
+  { id: 'quarto-natal', name: 'Natal em casa', tone: '#F7DCD2', wallpaper: 'p-natal', floor: 'f-natal', items: planta('natal') },
+  { id: 'quarto-futebol', name: 'Quarto do time', tone: '#D3E8F7', wallpaper: 'p-futebol', floor: 'f-quadra', items: planta('futebol') },
+  { id: 'quarto-arraia', name: 'Arraiá do Lumbi', tone: '#FFE9C2', wallpaper: 'p-arraia', floor: 'f-arraia', items: planta('arraia') },
+  { id: 'quarto-musica', name: 'Estúdio de música', tone: '#E4DAF8', wallpaper: 'p-musica', floor: 'f-palco', items: planta('musica') },
+  { id: 'quarto-jogos', name: 'Quarto dos jogos', tone: '#DDD8FA', wallpaper: 'p-jogos', floor: 'f-jogos', items: planta('gamer') },
+  { id: 'quarto-biblioteca', name: 'Biblioteca', tone: '#DCE8DF', wallpaper: 'p-biblioteca', floor: 'f-biblioteca', items: planta('biblioteca') },
+  { id: 'quarto-roca', name: 'Cozinha da roça', tone: '#DDF0E6', wallpaper: 'p-roca', floor: 'f-roca', items: planta('roca') },
+  { id: 'quarto-festa', name: 'Festa de aniversário', tone: '#FFE3EC', wallpaper: 'p-festa', floor: 'f-festa', items: planta('aniversario') },
+  { id: 'quarto-plantas', name: 'Cantinho das plantas', tone: '#F3E8D6', wallpaper: 'p-plantas', floor: 'f-plantas', items: planta('plantas') },
   // Quartos prontos da coleção nova (Marcenaria → Quartos): parede, piso e móveis já arrumados.
   // Quartos temáticos para todos: cada um com móveis desenhados para o tema, parede e piso próprios.
-  { id: 'tema-cafeteria', name: 'Cafeteria aconchegante', tone: '#FCE1D6', wallpaper: 'p-cafe', floor: 'f-cafe', items: [{ itemId: 'c-vitrine-doces-rosa', x: 17, y: 66 }, { itemId: 'c-lousa-cafe-madeira', x: 64, y: 34 }, { itemId: 'c-balcao-cafe-menta', x: 76, y: 66 }, { itemId: 'n-prateleira-branco', x: 16, y: 32 }, { itemId: 'c-mesa-bistro-marmore', x: 40, y: 88 }, { itemId: 'c-cadeira-bistro-madeira', x: 28, y: 90 }, { itemId: 'c-cadeira-bistro-madeira', x: 53, y: 91 }, { itemId: 'c-mesa-bistro-marmore', x: 80, y: 91 }, { itemId: 'c-cadeira-bistro-madeira', x: 93, y: 94 }, { itemId: 'n-planta-terracota', x: 64, y: 94 }] },
-  { id: 'tema-chale', name: 'Chalé no bosque', tone: '#F3DCC4', wallpaper: 'p-toras', floor: 'f-cabana', items: [{ itemId: 'c-tapete-trancado-vermelho', x: 56, y: 93 }, { itemId: 'c-prateleira-potes-madeira', x: 16, y: 32 }, { itemId: 'c-cama-tronco-xadrez', x: 25, y: 72 }, { itemId: 'c-lanterna-verde', x: 49, y: 66 }, { itemId: 'c-lareira-pedra-pedra', x: 75, y: 66 }, { itemId: 'c-lenha-vime', x: 91, y: 77 }, { itemId: 'c-cadeira-balanco-madeira', x: 62, y: 87 }, ] },
-  { id: 'tema-atelie', name: 'Ateliê da artista', tone: '#E6F2EC', wallpaper: 'p-atelie', floor: 'f-atelie', items: [{ itemId: 'c-tapete-tinta-creme', x: 50, y: 92 }, { itemId: 'c-varal-desenhos-colorido', x: 77, y: 20 }, { itemId: 'n-estante-branco', x: 11, y: 66 }, { itemId: 'c-carrinho-tintas-azul', x: 47, y: 70 }, { itemId: 'c-mesa-desenho-clara', x: 75, y: 68 }, { itemId: 'n-planta-alta-amarelo', x: 94, y: 70 }, { itemId: 'c-cavalete-madeira', x: 30, y: 77 }, { itemId: 'c-banquinho-madeira', x: 72, y: 84 }, { itemId: 'c-pufe-salvia', x: 36, y: 94 }] },
-  { id: 'tema-zen', name: 'Cantinho zen', tone: '#F6EEDB', wallpaper: 'p-zen', floor: 'f-tatame', items: [{ itemId: 'c-tatame-palha', x: 52, y: 91 }, { itemId: 'c-biombo-madeira', x: 17, y: 67 }, { itemId: 'c-lanterna-papel-branca', x: 63, y: 30 }, { itemId: 'c-lanterna-papel-branca', x: 86, y: 26 }, { itemId: 'c-bonsai-azul', x: 70, y: 66 }, { itemId: 'c-fonte-pedras-pedra', x: 89, y: 74 }, { itemId: 'c-almofada-zen-salvia', x: 42, y: 87 }, { itemId: 'c-almofada-zen-salvia', x: 61, y: 89 }, { itemId: 'c-velas-creme', x: 27, y: 93 }, { itemId: 'n-planta-alta-terracota', x: 36, y: 67 }] },
-  { id: 'tema-praia', name: 'Casinha de praia', tone: '#DDF3F5', wallpaper: 'p-praia-casa', floor: 'f-praia', items: [{ itemId: 'c-tapete-palha-palha', x: 46, y: 93 }, { itemId: 'c-boia-vermelha', x: 23, y: 34 }, { itemId: 'c-quadro-praia-branco', x: 66, y: 30 }, { itemId: 'c-palmeira-vime', x: 13, y: 70 }, { itemId: 'c-rede-listrada', x: 67, y: 74 }, { itemId: 'c-prancha-azul', x: 94, y: 69 }, { itemId: 'c-cadeira-praia-listrada', x: 28, y: 88 }, { itemId: 'n-bola-amarelo', x: 50, y: 96 }, ] },
-  { id: 'quarto-princesa', base: true, name: 'Quarto de princesa', tone: '#FBD7E3', wallpaper: 'p-rosinha', floor: 'f-creme', items: [{ itemId: 'n-tapete-rosa', x: 50, y: 93 }, { itemId: 'c-porta-rosa', x: 16, y: 61 }, { itemId: 'c-penteadeira-rosa', x: 31, y: 66 }, { itemId: 'n-luminaria-rosa', x: 45, y: 66 }, { itemId: 'c-planta-pendurada-rosa', x: 47, y: 22 }, { itemId: 'n-criado-branco', x: 62, y: 65 }, { itemId: 'c-quadro-coracao-rosa', x: 63, y: 40 }, { itemId: 'n-cama-rosa', x: 81, y: 72 }, { itemId: 'n-estrelinhas-amarelo', x: 80, y: 24 }, { itemId: 'n-planta-alta-branco', x: 10, y: 93 }, { itemId: 'c-pufe-rosa', x: 27, y: 91 }, { itemId: 'c-ursinho-rosa', x: 67, y: 95 }, ] },
-  { id: 'quarto-lavanda', base: true, name: 'Quarto lavanda', tone: '#E6DDF8', wallpaper: 'p-lavanda', floor: 'f-clara', items: [{ itemId: 'n-tapete-lilas', x: 50, y: 93 }, { itemId: 'n-guarda-roupa-azul', x: 14, y: 66 }, { itemId: 'n-estante-branco', x: 29, y: 66 }, { itemId: 'c-planta-pendurada-branca', x: 70, y: 20 }, { itemId: 'c-galeria-branca', x: 52, y: 38 }, { itemId: 'c-escrivaninha-branco', x: 52, y: 66 }, { itemId: 'n-luminaria-branco', x: 66, y: 66 }, { itemId: 'n-cama-azul', x: 83, y: 72 }, { itemId: 'n-estrelinhas-branco', x: 83, y: 24 }, { itemId: 'n-poltrona-lilas', x: 22, y: 88 }, { itemId: 'c-pufe-lilas', x: 34, y: 94 }, { itemId: 'n-planta-azul', x: 73, y: 93 }, ] },
-  { id: 'sala-menta', base: true, name: 'Sala menta', tone: '#D8F0E4', wallpaper: 'p-menta', floor: 'f-madeira', items: [{ itemId: 'n-tapete-ret-verde', x: 50, y: 93 }, { itemId: 'c-porta-verde', x: 16, y: 61 }, { itemId: 'n-estante-madeira', x: 26, y: 66 }, { itemId: 'c-planta-pendurada-terracota', x: 84, y: 18 }, { itemId: 'c-rack-tv-salvia', x: 43, y: 66 }, { itemId: 'c-lareira-branca', x: 68, y: 66 }, { itemId: 'n-quadro-madeira', x: 68, y: 32 }, { itemId: 'c-pendente-salvia', x: 53, y: 14 }, { itemId: 'n-planta-alta-terracota', x: 85, y: 67 }, { itemId: 'n-sofa-verde', x: 30, y: 87 }, { itemId: 'c-mesa-centro-madeira', x: 50, y: 95 }, { itemId: 'n-poltrona-amarelo', x: 74, y: 87 }, { itemId: 'n-luminaria-amarelo', x: 88, y: 86 }, { itemId: 'c-vaso-flores-branco', x: 14, y: 92 }] },
-  { id: 'cozinha-docinha', base: true, name: 'Cozinha docinha', tone: '#FFF1D6', wallpaper: 'p-creme', floor: 'f-ladrilho', items: [{ itemId: 'c-tapete-redondo-salvia', x: 66, y: 93 }, { itemId: 'c-geladeira-menta', x: 13, y: 66 }, { itemId: 'c-pia-menta', x: 28, y: 66 }, { itemId: 'c-fogao-creme', x: 43, y: 66 }, { itemId: 'n-prateleira-branco', x: 50, y: 42 }, { itemId: 'c-cuco-madeira', x: 64, y: 36 }, { itemId: 'c-janela-salvia', x: 80, y: 40 }, { itemId: 'n-comoda-menta', x: 80, y: 66 }, { itemId: 'n-mesa-branco', x: 66, y: 87 }, { itemId: 'n-cadeira-amarelo', x: 55, y: 88 }, { itemId: 'n-cadeira-azul', x: 77, y: 88 }, { itemId: 'n-planta-alta-terracota', x: 89, y: 70 }, { itemId: 'n-tigelas-rosa', x: 24, y: 93 }] },
-  { id: 'banheiro-azul', base: true, name: 'Banheiro azulzinho', tone: '#DCEFFA', wallpaper: 'p-azulzinho', floor: 'f-azulejo', items: [{ itemId: 'c-tapete-redondo-azul', x: 48, y: 93 }, { itemId: 'c-porta-azul', x: 16, y: 61 }, { itemId: 'c-espelho-madeira', x: 30, y: 66 }, { itemId: 'c-arandela-rosa', x: 23, y: 40 }, { itemId: 'n-prateleira-branco', x: 58, y: 36 }, { itemId: 'c-planta-pendurada-branca', x: 72, y: 22 }, { itemId: 'n-comoda-branco', x: 51, y: 66 }, { itemId: 'n-banheira-branco', x: 78, y: 74 }, { itemId: 'n-planta-alta-branco', x: 89, y: 70 }, { itemId: 'c-cesto-rosa', x: 22, y: 92 }, { itemId: 'c-pufe-azul', x: 32, y: 95 }, { itemId: 'c-ursinho-branco', x: 66, y: 95 }, { itemId: 'n-bola-azul', x: 88, y: 96 }] },
+  { id: 'tema-cafeteria', name: 'Cafeteria aconchegante', tone: '#FCE1D6', wallpaper: 'p-cafe', floor: 'f-cafe', items: planta('tema-cafeteria') },
+  { id: 'tema-chale', name: 'Chalé no bosque', tone: '#F3DCC4', wallpaper: 'p-toras', floor: 'f-cabana', items: planta('tema-chale') },
+  { id: 'tema-atelie', name: 'Ateliê da artista', tone: '#E6F2EC', wallpaper: 'p-atelie', floor: 'f-atelie', items: planta('tema-atelie') },
+  { id: 'tema-zen', name: 'Cantinho zen', tone: '#F6EEDB', wallpaper: 'p-zen', floor: 'f-tatame', items: planta('tema-zen') },
+  { id: 'tema-praia', name: 'Casinha de praia', tone: '#DDF3F5', wallpaper: 'p-praia-casa', floor: 'f-praia', items: planta('tema-praia') },
+  { id: 'quarto-princesa', base: true, name: 'Quarto de princesa', tone: '#FBD7E3', wallpaper: 'p-rosinha', floor: 'f-creme', items: planta('quarto-princesa') },
+  { id: 'quarto-lavanda', base: true, name: 'Quarto lavanda', tone: '#E6DDF8', wallpaper: 'p-lavanda', floor: 'f-clara', items: planta('quarto-lavanda') },
+  { id: 'sala-menta', base: true, name: 'Sala menta', tone: '#D8F0E4', wallpaper: 'p-menta', floor: 'f-madeira', items: planta('sala-menta') },
+  { id: 'cozinha-docinha', base: true, name: 'Cozinha docinha', tone: '#FFF1D6', wallpaper: 'p-creme', floor: 'f-ladrilho', items: planta('cozinha-docinha') },
+  { id: 'banheiro-azul', base: true, name: 'Banheiro azulzinho', tone: '#DCEFFA', wallpaper: 'p-azulzinho', floor: 'f-azulejo', items: planta('banheiro-azul') },
   // Quartos bem decorados e coloridos (parede estampada, piso xadrez ou de tábuas e muitos móveis arrumados)
   // Quartos arrumados como um quarto de verdade: a cama encostada embaixo da janela, um móvel alto em cada
   // canto, quadros só por cima dos móveis (nunca na janela) e o meio do chão livre para o Lumbi.
-  { id: 'deco-morango', name: 'Quarto morango', tone: '#FCD3E0', wallpaper: 'p-ossinhos', floor: 'f-xadrez-rosa', items: [
-    { itemId: 'c-tapete-redondo-rosa', x: 50, y: 92 }, { itemId: 'n-estante-branco', x: 12, y: 66 }, { itemId: 'n-relogio-coral', x: 12, y: 24 },
-    { itemId: 'n-cama-rosa', x: 33, y: 73 }, { itemId: 'n-criado-branco', x: 51, y: 66 }, { itemId: 'c-quadro-coracao-rosa', x: 51, y: 42 },
-    { itemId: 'c-penteadeira-branco', x: 64, y: 66 }, { itemId: 'c-galeria-rosa', x: 64, y: 36 }, { itemId: 'n-guarda-roupa-rosa', x: 82, y: 66 },
-    { itemId: 'c-planta-pendurada-rosa', x: 91, y: 16 }, { itemId: 'n-planta-alta-branco', x: 92, y: 95 }, { itemId: 'c-pufe-lilas', x: 24, y: 92 },
-    { itemId: 'c-ursinho-rosa', x: 68, y: 95 }, { itemId: 'c-cesto-rosa', x: 80, y: 94 },
-  ] },
-  { id: 'deco-margarida', name: 'Quarto margarida', tone: '#E4DCFA', wallpaper: 'p-margaridas', floor: 'f-xadrez-lilas', items: [
-    { itemId: 'n-tapete-lilas', x: 50, y: 92 }, { itemId: 'n-estante-rosa', x: 12, y: 66 }, { itemId: 'c-planta-pendurada-branca', x: 10, y: 14 },
-    { itemId: 'n-cama-amarelo', x: 33, y: 73 }, { itemId: 'n-criado-branco', x: 51, y: 66 }, { itemId: 'c-cuco-rosa', x: 51, y: 42 },
-    { itemId: 'c-escrivaninha-branco', x: 66, y: 66 }, { itemId: 'n-prateleira-branco', x: 66, y: 34 }, { itemId: 'n-guarda-roupa-azul', x: 83, y: 66 },
-    { itemId: 'n-poltrona-lilas', x: 76, y: 91 }, { itemId: 'c-pufe-azul', x: 22, y: 92 }, { itemId: 'n-planta-azul', x: 92, y: 95 }, { itemId: 'c-ursinho-branco', x: 63, y: 95 },
-  ] },
-  { id: 'deco-estrelinha', name: 'Sala estrelinha', tone: '#D6EAFB', wallpaper: 'p-estrelinhas', floor: 'f-tabuas-mel', items: [
-    { itemId: 'n-tapete-ret-azul', x: 50, y: 92 }, { itemId: 'n-estante-madeira', x: 12, y: 66 }, { itemId: 'c-planta-pendurada-branca', x: 10, y: 14 },
-    { itemId: 'n-sofa-azul', x: 33, y: 74 }, { itemId: 'n-relogio-azul', x: 51, y: 40 }, { itemId: 'c-lareira-branca', x: 66, y: 66 },
-    { itemId: 'n-quadro-madeira', x: 66, y: 34 }, { itemId: 'c-piano-branco', x: 84, y: 66 }, { itemId: 'n-poltrona-amarelo', x: 76, y: 91 },
-    { itemId: 'n-planta-alta-terracota', x: 92, y: 95 }, { itemId: 'c-vaso-flores-vidro', x: 22, y: 93 },
-  ] },
-  { id: 'deco-pessego', name: 'Quarto pêssego', tone: '#FFE2D4', wallpaper: 'p-coracoes-mini', floor: 'f-xadrez-menta', items: [
-    { itemId: 'c-tapete-redondo-salvia', x: 50, y: 92 }, { itemId: 'n-guarda-roupa-menta', x: 12, y: 66 }, { itemId: 'n-cama-verde', x: 33, y: 73 },
-    { itemId: 'n-criado-rosa', x: 51, y: 66 }, { itemId: 'c-arandela-rosa', x: 51, y: 42 }, { itemId: 'n-comoda-rosa', x: 66, y: 66 },
-    { itemId: 'n-quadro-rosa', x: 66, y: 34 }, { itemId: 'c-espelho-dourado', x: 82, y: 67 }, { itemId: 'c-planta-pendurada-terracota', x: 90, y: 14 },
-    { itemId: 'n-planta-rosa', x: 91, y: 95 }, { itemId: 'c-pufe-rosa', x: 24, y: 92 }, { itemId: 'c-banquinho-madeira', x: 70, y: 93 }, { itemId: 'c-ursinho-caramelo', x: 79, y: 95 },
-  ] },
+  { id: 'deco-morango', name: 'Quarto morango', tone: '#FCD3E0', wallpaper: 'p-ossinhos', floor: 'f-xadrez-rosa', items: planta('deco-morango') },
+  { id: 'deco-margarida', name: 'Quarto margarida', tone: '#E4DCFA', wallpaper: 'p-margaridas', floor: 'f-xadrez-lilas', items: planta('deco-margarida') },
+  { id: 'deco-estrelinha', name: 'Sala estrelinha', tone: '#D6EAFB', wallpaper: 'p-estrelinhas', floor: 'f-tabuas-mel', items: planta('deco-estrelinha') },
+  { id: 'deco-pessego', name: 'Quarto pêssego', tone: '#FFE2D4', wallpaper: 'p-coracoes-mini', floor: 'f-xadrez-menta', items: planta('deco-pessego') },
   // Quartos temáticos do Lumbi+: móveis desenhados para o tema e a roupinha que combina (já vestida ao comprar).
-  { id: 'plus-fundo-mar', name: 'Mundo do fundo do mar', plus: true, tone: '#CDEFFA', wallpaper: 'p-oceano', floor: 'f-areia-dourada', outfit: { roupa: 'n-sereia-turquesa' }, items: [{ itemId: 'c-tapete-estrela-coral', x: 46, y: 91 }, { itemId: 'c-algas-verdes', x: 11, y: 66 }, { itemId: 'c-coral-rosa', x: 13, y: 67 }, { itemId: 'c-aquario-branco', x: 33, y: 66 }, { itemId: 'c-bau-tesouro-madeira', x: 49, y: 67 }, { itemId: 'c-criado-concha-branco', x: 63, y: 66 }, { itemId: 'c-cama-concha-rosa', x: 81, y: 73 }, { itemId: 'c-escotilha-dourada', x: 81, y: 33 }, { itemId: 'c-agua-viva-lilas', x: 63, y: 20 }, { itemId: 'c-agua-viva-rosa', x: 89, y: 20 }, { itemId: 'c-poltrona-concha-rosa', x: 28, y: 88 }, { itemId: 'c-pufe-azul', x: 52, y: 92 }, { itemId: 'c-coral-laranja', x: 89, y: 95 }, ] },
-  { id: 'plus-noite', name: 'Noite estrelada', plus: true, tone: '#DCDDF8', wallpaper: 'p-noite', floor: 'f-nuvem', outfit: { roupa: 'n-gala-azul', chapeu: 'chapeu-mago-azul' }, items: [{ itemId: 'c-tapete-nuvem-lilas', x: 46, y: 91 }, { itemId: 'n-estante-branco', x: 11, y: 66 }, { itemId: 'c-telescopio-lilas', x: 22, y: 69 }, { itemId: 'c-escrivaninha-branco', x: 48, y: 66 }, { itemId: 'c-criado-lua-azul', x: 64, y: 66 }, { itemId: 'c-cama-nuvem-azul', x: 82, y: 73 }, { itemId: 'c-mobile-estrelas-colorido', x: 82, y: 24 }, { itemId: 'n-estrelinhas-amarelo', x: 13, y: 33 }, { itemId: 'n-poltrona-lilas', x: 28, y: 87 }, { itemId: 'c-pufe-estrela-amarelo', x: 51, y: 93 }, { itemId: 'c-ursinho-branco', x: 66, y: 92 }, ] },
-  { id: 'plus-jardim', name: 'Jardim encantado', plus: true, tone: '#E2F5D6', wallpaper: 'p-encantado', floor: 'f-relva', outfit: { roupa: 'n-kimono-verde', chapeu: 'coroa-estrelas' }, items: [{ itemId: 'c-tapete-flor-rosa', x: 46, y: 91 }, { itemId: 'n-planta-alta-terracota', x: 11, y: 66 }, { itemId: 'c-cogumelo-vermelho', x: 17, y: 68 }, { itemId: 'c-arco-flores-colorido', x: 31, y: 36 }, { itemId: 'n-comoda-menta', x: 48, y: 66 }, { itemId: 'c-vaso-flores-rosa', x: 48, y: 44 }, { itemId: 'c-toco-madeira', x: 64, y: 69 }, { itemId: 'c-cama-flor-rosa', x: 82, y: 73 }, { itemId: 'c-quadro-coracao-madeira', x: 82, y: 36 }, { itemId: 'c-planta-pendurada-terracota', x: 89, y: 24 }, { itemId: 'c-poltrona-flor-rosa', x: 28, y: 87 }, { itemId: 'c-pote-vagalumes-rosa', x: 52, y: 93 }, { itemId: 'c-ursinho-rosa', x: 10, y: 95 }] },
-  { id: 'cantinho-leitura', base: true, name: 'Cantinho de leitura', tone: '#FFF0C2', wallpaper: 'p-girassois', floor: 'f-clara', items: [{ itemId: 'n-tapete-amarelo', x: 50, y: 93 }, { itemId: 'n-estante-madeira', x: 13, y: 66 }, { itemId: 'n-estante-branco', x: 26, y: 66 }, { itemId: 'c-planta-pendurada-terracota', x: 72, y: 18 }, { itemId: 'n-relogio-amarelo', x: 82, y: 36 }, { itemId: 'c-piano-madeira', x: 64, y: 68 }, { itemId: 'n-quadro-branco', x: 62, y: 34 }, { itemId: 'n-planta-alta-terracota', x: 85, y: 67 }, { itemId: 'n-poltrona-amarelo', x: 28, y: 87 }, { itemId: 'n-luminaria-amarelo', x: 16, y: 86 }, { itemId: 'c-banquinho-madeira', x: 70, y: 90 }, { itemId: 'c-vaso-flores-vidro', x: 40, y: 95 }, ] },
+  { id: 'plus-fundo-mar', name: 'Mundo do fundo do mar', plus: true, tone: '#CDEFFA', wallpaper: 'p-oceano', floor: 'f-areia-dourada', outfit: { roupa: 'n-sereia-turquesa' }, items: planta('plus-fundo-mar') },
+  { id: 'plus-noite', name: 'Noite estrelada', plus: true, tone: '#DCDDF8', wallpaper: 'p-noite', floor: 'f-nuvem', outfit: { roupa: 'n-gala-azul', chapeu: 'chapeu-mago-azul' }, items: planta('plus-noite') },
+  { id: 'plus-jardim', name: 'Jardim encantado', plus: true, tone: '#E2F5D6', wallpaper: 'p-encantado', floor: 'f-relva', outfit: { roupa: 'n-kimono-verde', chapeu: 'coroa-estrelas' }, items: planta('plus-jardim') },
+  { id: 'cantinho-leitura', base: true, name: 'Cantinho de leitura', tone: '#FFF0C2', wallpaper: 'p-girassois', floor: 'f-clara', items: planta('cantinho-leitura') },
 
   {
     id: 'tema-inverno',
@@ -1754,11 +1857,11 @@ export const STYLES: StyleSet[] = [
 /** Tudo o que vem na coleção (casa e, nas temáticas, a roupinha). */
 export const styleIds = (style: StyleSet) => [style.wallpaper, style.floor, ...style.items.map((i) => i.itemId), ...(style.outfit ? [style.outfit.roupa, style.outfit.chapeu].filter((x): x is string => !!x) : [])];
 
-/** Preço da coleção: soma do que falta, com 10% de desconto. */
+/** Preço do quarto inteiro: soma do que falta, com 25% de desconto. */
 export function stylePrice(style: StyleSet, owned: (id: string) => boolean): number {
   const ids = styleIds(style);
   const missing = [...new Set(ids)].filter((id) => !owned(id));
-  return Math.round((missing.reduce((s, id) => s + (itemById(id)?.price ?? 0), 0) * 0.9) / 5) * 5;
+  return Math.round((missing.reduce((s, id) => s + (itemById(id)?.price ?? 0), 0) * 0.75) / 5) * 5;
 }
 
 /** Receitas da cozinha: 3 ingredientes viram um prato que alimenta mais. */

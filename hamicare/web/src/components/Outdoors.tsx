@@ -406,29 +406,11 @@ export function Outdoors({ period = 'tarde', height = 430, children, theme = 'pr
             </g>
           ))}
 
-        {/* vida: neve caindo, borboletas, vagalumes */}
+        {/* vida: neve caindo e vagalumes */}
         {snow &&
           Array.from({ length: 22 }, (_, i) => <circle key={i} className="od-snow" style={{ animationDelay: `-${(i * 0.7) % 8}s` }} cx={(i * 97) % W} cy={-20 - ((i * 37) % 120)} r={i % 3 ? 2 : 3} fill="#FFFFFF" opacity="0.9" />)}
         {night &&
           Array.from({ length: 8 }, (_, i) => <circle key={i} className="od-firefly" style={{ animationDelay: `${(i * 0.6) % 2.6}s` }} cx={40 + ((i * 61) % 400)} cy={240 + ((i * 29) % 120)} r="2.4" fill="#FFF07A" />)}
-        {!night && !snow &&
-          [
-            [150, 230, '#FFFFFF', 0],
-            [280, 200, '#FFD34D', 3],
-            ...(garden ? [[230, 220, '#FF9FC2', 5] as [number, number, string, number]] : []),
-          ].map(([x, y, c, d], i) => (
-            <g key={i} className="od-fly" style={{ animationDelay: `-${d}s` }}>
-              <g transform={`translate(${x} ${y})`}>
-                <g className="od-wing">
-                  <ellipse cx="-5" cy="-3" rx="6" ry="7" fill={c as string} />
-                  <ellipse cx="5" cy="-3" rx="6" ry="7" fill={c as string} />
-                  <ellipse cx="-4" cy="5" rx="4" ry="4.5" fill={c as string} opacity="0.85" />
-                  <ellipse cx="4" cy="5" rx="4" ry="4.5" fill={c as string} opacity="0.85" />
-                </g>
-                <rect x="-1.2" y="-6" width="2.4" height="13" rx="1.2" fill="#3B2F45" />
-              </g>
-            </g>
-          ))}
       </svg>
       {children && <div className="od-pet">{children}</div>}
     </div>

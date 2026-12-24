@@ -104,20 +104,6 @@ const Window = ({ x, y, w = 14, h = 14, night }: { x: number; y: number; w?: num
   </g>
 );
 
-const Butterflies = ({ list }: { list: [number, number, string][] }) => (
-  <>
-    {list.map(([x, y, c], i) => (
-      <g key={i} className="butterfly" style={{ animationDelay: `${i * 2.2}s` }}>
-        <g transform={`translate(${x} ${y})`}>
-          <ellipse className="wing" cx="-4" cy="0" rx="5" ry="6.5" fill={c} />
-          <ellipse className="wing wing-r" cx="4" cy="0" rx="5" ry="6.5" fill={c} />
-          <rect x="-0.8" y="-4" width="1.6" height="8" rx="0.8" fill="#4A3B55" />
-        </g>
-      </g>
-    ))}
-  </>
-);
-
 const Fireflies = ({ list }: { list: [number, number][] }) => (
   <>
     {list.map(([x, y], i) => (
@@ -918,7 +904,6 @@ function Ambient({ kind, night }: { kind: ArenaLook['ambient']; night: boolean }
         <Fireflies list={[[110, 200], [300, 214], [250, 186], [356, 232]]} />
       ) : (
         <>
-          <Butterflies list={[[150, 150, '#B7A6FF'], [300, 176, '#FFB3C7']]} />
           {kind === 'petalas' && [40, 140, 240, 340].map((x, i) => <ellipse key={i} className="fall-slow" style={{ animationDelay: `${i * 1.4}s` }} cx={x} cy="-10" rx="4" ry="2.4" fill="#FFB3C7" />)}
         </>
       );

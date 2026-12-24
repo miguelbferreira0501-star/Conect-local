@@ -1,9 +1,9 @@
 // A casa de cada arena: parede, piso e os móveis já arrumados (kit novo + os exclusivos da arena).
 // x e y em % do cômodo; y é onde a peça toca o chão (ou a parede, para as que ficam penduradas).
 import type { House } from '../types';
-import { STYLES } from './items';
+import { planta, STYLES } from './items';
 
-type Spot = { itemId: string; x: number; y: number };
+type Spot = { itemId: string; x: number; y: number; flip?: boolean };
 
 export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; items: Spot[] }> = {
   // Casinha Inicial: quartinho aconchegante
@@ -14,13 +14,7 @@ export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; item
     // aparece na tela (de ~16% a ~84% da largura). O resto ele ganha com o tempo, nas missões, na Loja e nos baús.
     wallpaper: 'p-rosinha',
     floor: 'f-pervinca',
-    items: [
-      { itemId: 'c-porta-azul', x: 16, y: 61 },
-      { itemId: 'n-criado-rosa', x: 34, y: 64 },
-      { itemId: 'n-sofa-lilas', x: 59, y: 67 },
-      { itemId: 'n-planta-alta-terracota', x: 81, y: 66 },
-      { itemId: 'c-mesa-centro-madeira', x: 53, y: 80 },
-    ],
+    items: planta('inicial'),
   },
   // Jardim: cantinho verde com casinha e flores
   2: {
@@ -186,12 +180,9 @@ export const ARENA_HOME: Record<number, { wallpaper: string; floor: string; item
 
 /** Móveis das casas das arenas: só a coleção nova, montados a partir dos quartos prontos (com as cores de cada lugar).
  *  A parede e o piso continuam os da arena. */
-const fromSet = (id: string, swap: Record<string, string> = {}, extra: Spot[] = []): Spot[] => [
-  ...(STYLES.find((st) => st.id === id)?.items ?? []).map((it) => ({ itemId: swap[it.itemId] ?? it.itemId, x: it.x, y: it.y })),
-  ...extra,
-];
+const fromSet = (id: string, swap: Record<string, string> = {}): Spot[] => planta(id, swap);
 const NEW_ARENA_ITEMS: Record<number, Spot[]> = {
-  2: fromSet('sala-menta', {}, [{ itemId: 'c-planta-pendurada-terracota', x: 88, y: 28 }]),
+  2: fromSet('sala-menta'),
   3: fromSet('cozinha-docinha'),
   4: fromSet('cantinho-leitura', { 'n-tapete-amarelo': 'n-tapete-ret-verde' }),
   5: fromSet('sala-menta', { 'n-sofa-verde': 'n-sofa-coral', 'n-tapete-ret-verde': 'n-tapete-ret-coral', 'c-porta-verde': 'c-porta-azul', 'c-pendente-salvia': 'c-pendente-rosa', 'c-lareira-branca': 'c-aquario-branco' }),
@@ -200,7 +191,7 @@ const NEW_ARENA_ITEMS: Record<number, Spot[]> = {
   8: fromSet('banheiro-azul'),
   9: fromSet('quarto-lavanda'),
   10: fromSet('quarto-princesa'),
-  11: fromSet('quarto-lavanda', { 'n-poltrona-lilas': 'n-poltrona-amarelo', 'n-tapete-lilas': 'n-tapete-amarelo' }, [{ itemId: 'n-estrelinhas-amarelo', x: 46, y: 22 }]),
+  11: fromSet('quarto-lavanda', { 'n-poltrona-lilas': 'n-poltrona-amarelo', 'n-tapete-lilas': 'n-tapete-amarelo' , 'n-estrelinhas-branco': 'n-estrelinhas-amarelo' }),
   12: fromSet('cantinho-leitura'),
 };
 for (const [n, items] of Object.entries(NEW_ARENA_ITEMS)) ARENA_HOME[+n] = { ...ARENA_HOME[+n], items };
@@ -231,23 +222,12 @@ export const MOON_ITEMS = [
 ARENA_HOME[MOON_N] = {
   wallpaper: 'p-lua',
   floor: 'f-lua',
-  items: [
-    { itemId: 'lua-tapete', x: 50, y: 94 },
-    { itemId: 'lua-cama', x: 35, y: 71 },
-    { itemId: 'lua-luminaria', x: 49.5, y: 66 },
-    { itemId: 'lua-estante', x: 59, y: 66 },
-    { itemId: 'lua-poltrona', x: 68.5, y: 70 },
-    { itemId: 'lua-quadro', x: 47, y: 25 },
-    { itemId: 'lua-telescopio', x: 77, y: 74 },
-    { itemId: 'lua-banheira', x: 31, y: 92 },
-    { itemId: 'lua-planta', x: 41.5, y: 97 },
-    { itemId: 'lua-mesa', x: 22, y: 80 },
-  ],
+  items: planta('lua'),
 };
 
 export function arenaHouse(n: number): House {
   const h = ARENA_HOME[n] ?? ARENA_HOME[1];
-  return { wallpaper: h.wallpaper, floor: h.floor, items: h.items.map((it, i) => ({ uid: `arena${n}-${i}`, itemId: it.itemId, x: it.x, y: it.y, z: i + 1 })) };
+  return { wallpaper: h.wallpaper, floor: h.floor, items: h.items.map((it, i) => ({ uid: `arena${n}-${i}`, itemId: it.itemId, x: it.x, y: it.y, z: i + 1, ...(it.flip ? { flip: true } : {}) })) };
 }
 
 /** Como as casas vinham antes da reforma (para atualizar só as que ninguém mexeu). */
