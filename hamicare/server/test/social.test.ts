@@ -108,6 +108,20 @@ describe('amigos e feed', () => {
     expect(await daBia()).toHaveLength(0);
   });
 
+  it('denunciar some com o post na hora só para quem denunciou', async () => {
+    const ana = await withProfile('Ana');
+    const bia = await withProfile('Bia');
+    const caio = await withProfile('Caio');
+    await befriend(ana, bia);
+    await befriend(caio, bia);
+    const { body } = await call('POST', '/social/posts', { kind: 'momento', text: 'Oi' }, bia.cookie);
+    await call('POST', '/social/posts', { kind: 'momento', text: 'Outro' }, bia.cookie);
+    expect((await call('POST', '/social/reports', { type: 'post', id: body.id, userId: bia.id, reason: 'conteudo' }, ana.cookie)).status).toBe(201);
+    expect((await call('GET', '/social/feed', undefined, ana.cookie)).body.posts.map((p: { text: string }) => p.text)).toEqual(['Outro']);
+    expect((await call('GET', `/social/profiles/${bia.id}`, undefined, ana.cookie)).body.posts).toHaveLength(1);
+    expect((await call('GET', '/social/feed', undefined, caio.cookie)).body.posts).toHaveLength(2);
+  });
+
   it('presentes só para amigos e abertos uma vez', async () => {
     const ana = await withProfile('Ana');
     const bia = await withProfile('Bia');
