@@ -1729,3 +1729,27 @@ span.tcal-ico { background: transparent; }
 .obp-note { display: flex; gap: 8px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: #f6f3ff; font-size: 13.5px; font-weight: 700; line-height: 1.4; color: #5b4fb0; }
 .obp-note svg { flex: none; margin-top: 2px; }
 .obp-care { text-align: center; font-size: 12px; font-weight: 600; line-height: 1.4; color: #a29cb6; }
+
+/* ---------- Ofensiva: o Lumbi pulando na frente do fogo ---------- */
+.lv-img { display: block; max-width: none; background: center / 100% 100% no-repeat; margin: 0 auto; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.lf { --lf: 1px; position: relative; display: block; width: calc(286 * var(--lf)); height: calc(300 * var(--lf)); margin: 0 auto; }
+.lf-back { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; transform-origin: 50% 100%; animation: lf-light 760ms cubic-bezier(0.34, 1.56, 0.64, 1) 420ms both; }
+.lf-fire { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 calc(22 * var(--lf)) rgba(255, 150, 40, 0.55)); }
+@keyframes lf-light { 0% { opacity: 0; transform: scale(0.5, 0.2); } 55% { opacity: 1; transform: scale(0.94, 1.14); } 100% { transform: none; } }
+.lf-pet { position: absolute; left: 0; right: 0; bottom: calc(6 * var(--lf)); display: grid; justify-items: center; animation: lf-pet 620ms cubic-bezier(0.34, 1.56, 0.64, 1) 60ms both; }
+.lf-pet .lv-img { height: calc(254 * var(--lf)); width: auto; }
+@keyframes lf-pet { from { opacity: 0; transform: translateY(46px) scale(0.72); } to { opacity: 1; transform: none; } }
+.lf-burst { position: absolute; left: 50%; top: 58%; width: calc(250 * var(--lf)); aspect-ratio: 1; margin: calc(-125 * var(--lf)) 0 0 calc(-125 * var(--lf)); border-radius: 50%; border: calc(12 * var(--lf)) solid #ffd76a; opacity: 0; animation: lf-burst 700ms cubic-bezier(0.23, 1, 0.32, 1) 520ms both; }
+@keyframes lf-burst { 0% { opacity: 0.9; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.6); border-width: 0; } }
+.lf-sparks { position: absolute; inset: 0; }
+.lf-sparks i { position: absolute; bottom: 34%; left: calc(4% + var(--i) * 8.2%); width: calc(8 * var(--lf)); height: calc(8 * var(--lf)); border-radius: 50%; background: #ffd23f; opacity: 0; animation: lf-spark calc(1.7s + var(--i) * 0.06s) ease-out calc(1s + var(--i) * 0.37s) infinite; }
+.lf-sparks i:nth-child(3n) { background: #ff8a1f; }
+.lf-sparks i:nth-child(even) { width: calc(5 * var(--lf)); height: calc(5 * var(--lf)); }
+@keyframes lf-spark { 0% { opacity: 0; transform: translate(0, 0); } 18% { opacity: 1; } 100% { opacity: 0; transform: translate(calc((var(--i) - 5.5) * 7px), calc(-210 * var(--lf))) scale(0.4); } }
+/* O fogo ocupa a altura que sobra no aparelho (já descontando o entalhe), para os botões ficarem sempre à vista. */
+.sk, .fw { --sobra: calc(100svh - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) - var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+.sk .lf { --lf: clamp(0.5px, calc((var(--sobra) - 420px) / 300), 1px); }
+.sk:has(.streak-hammer) .lf { --lf: clamp(0.5px, calc((var(--sobra) - 480px) / 300), 1px); }
+.fw .lf { --lf: clamp(0.5px, calc((var(--sobra) - 512px) / 300), 1px); }
+.fw .lf-fire g:first-of-type path { stroke: #fff; stroke-width: 12px; stroke-linejoin: round; paint-order: stroke; }
+@media (prefers-reduced-motion: reduce) { .lf-back, .lf-pet { animation: none; } .lf-burst, .lf-sparks { display: none; } }

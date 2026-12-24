@@ -46,8 +46,40 @@ export const PLUS_GAMES: readonly GameId[] = ['volei', 'skate', 'nuvens'];
 /** Partidas premiadas por dia (as outras valem só a diversão) e lumis por estrela (1 a 3). */
 export const JOGO = { perDay: 8, coins: [4, 7, 10], plusCoins: [6, 10, 15], xp: 2 };
 export const gameCoins = (game: GameId, stars: number) => (PLUS_GAMES.includes(game) ? JOGO.plusCoins : JOGO.coins)[Math.max(1, Math.min(3, Math.floor(stars))) - 1];
+/** Lumis na carteira de quem está começando (a carteira do servidor começa igual: migração 026). */
+export const START_COINS = 700;
+/** Quem já usava o app começou com 30: ganhou a diferença de presente, uma vez. */
+export const START_GIFT = START_COINS - 30;
 /** Viagem do dia: o Lumbi sai para explorar depois de algumas missões e volta com um presente. */
-export const TREK = { needs: 3, hours: 4, perTaskMin: 15, coins: 20, xp: 10 };
+export const TREK = { needs: 3, hours: 4, perTaskMin: 15, xp: 10 };
+
+/** Sorteio que dá sempre o mesmo resultado para o mesmo texto: o app e o servidor chegam no mesmo número. */
+function roll(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  h = Math.imul(h ^ (h >>> 15), 2246822519);
+  h = Math.imul(h ^ (h >>> 13), 3266489917);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+/** Um valor de 5 em 5 entre o mínimo e o máximo. */
+const between = ([min, max]: [number, number], text: string) => min + (roll(text) % (Math.max(0, Math.floor((max - min) / 5)) + 1)) * 5;
+
+/** Os dois dias de tesouro da semana (0 = segunda), nunca seguidos. Mudam toda semana e valem para todo mundo. */
+function treasureDays(week: number): [number, number] {
+  const a = roll(`tesouro:${week}`) % 7;
+  return [a, (a + 2 + (roll(`tesouro:${week}:b`) % 4)) % 7];
+}
+/** Neste dia o Lumbi acha um tesouro na viagem? */
+export function isTreasureDay(date: string): boolean {
+  const n = Math.floor(Date.parse(`${date}T00:00:00Z`) / 86_400_000) + 3; // o dia 0 dessa conta é uma segunda
+  return Number.isFinite(n) && treasureDays(Math.floor(n / 7)).includes(((n % 7) + 7) % 7);
+}
+/** O que a viagem do dia traz em lumis: o valor do dia e, nos dias de tesouro, o tesouro. */
+export function trekCoins(date: string, cfg: GameConfig): { base: number; treasure: number } {
+  return { base: between(cfg.extra.trek, `viagem:${date}`), treasure: isTreasureDay(date) ? between(cfg.extra.treasure, `bau:${date}`) : 0 };
+}
+/** Saquinho de lumis achado num passeio (mais ou menos 1 a cada 4). */
+export const adventureBag = (date: string, place: string, n: number, cfg: GameConfig) => (roll(`passeio:${date}:${place}:${n}`) % 4 === 0 ? cfg.extra.bag : 0);
 /** Trilha Plus da temporada: um prêmio grande em cada degrau (mesmos dias da trilha grátis). */
 export interface SeasonPlusTier {
   coins?: number;
@@ -117,9 +149,9 @@ export function baseGrant(src: Source, cfg: GameConfig): Grant {
     case 'conquista':
       return { ref: `conquista:${src.id}`, label: 'Conquista', xp: cfg.achievementXp, coins: Math.max(0, Math.min(500, src.coins)), routine: false };
     case 'aventura':
-      return { ref: `aventura:${src.date}:${src.place}:${src.n}`, label: 'Aventura', xp: Math.max(0, Math.min(40, src.xp)), coins: Math.max(0, Math.min(40, src.coins)), routine: false, date: src.date, bucket: 'aventura' };
+      return { ref: `aventura:${src.date}:${src.place}:${src.n}`, label: 'Aventura', xp: Math.max(0, Math.min(40, src.xp)), coins: Math.max(0, Math.min(80, src.coins)) + adventureBag(src.date, src.place, src.n, cfg), routine: false, date: src.date, bucket: 'aventura' };
     case 'presente':
-      return { ref: `presente:${src.date}`, label: 'Presente do dia', xp: 0, coins: Math.max(0, Math.min(20, src.coins)), routine: false, date: src.date };
+      return { ref: `presente:${src.date}`, label: 'Presente do dia', xp: 0, coins: Math.max(cfg.extra.gift[0], Math.min(cfg.extra.gift[1], src.coins)), routine: false, date: src.date };
     case 'temporada':
       return { ref: `temporada:${src.month}`, label: 'Prêmio da temporada', xp: Math.max(0, Math.min(300, src.xp)), coins: Math.max(0, Math.min(300, src.coins)), routine: false };
     case 'evento':
@@ -151,8 +183,10 @@ export function baseGrant(src: Source, cfg: GameConfig): Grant {
     }
     case 'copa':
       return { ref: `copa:${src.week}:${src.prize}`, label: `Copa dos Lumbis: ${PRIZE_LABEL[src.prize].toLowerCase()}`, xp: 0, coins: COPA.premios[src.prize] ?? 0, routine: false };
-    case 'viagem':
-      return { ref: `viagem:${src.date}`, label: 'Viagem do dia', xp: TREK.xp, coins: TREK.coins, routine: false, date: src.date };
+    case 'viagem': {
+      const c = trekCoins(src.date, cfg);
+      return { ref: `viagem:${src.date}`, label: c.treasure ? 'Viagem do dia com tesouro' : 'Viagem do dia', xp: TREK.xp, coins: c.base + c.treasure, routine: false, date: src.date };
+    }
     case 'temporada-plus': {
       const tier = Math.max(0, Math.min(SEASON_PLUS.length - 1, Math.floor(src.tier)));
       return { ref: `temporada:${src.month}:p${tier}`, label: `Temporada Plus: degrau ${tier + 1}`, xp: 0, coins: SEASON_PLUS[tier].coins ?? 0, routine: false };

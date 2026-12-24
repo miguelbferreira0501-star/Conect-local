@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { pool, withUser } from '../db';
 import { AppError, invalid } from '../lib/errors';
 import { type AppEnv, requireAuth } from '../auth';
-import {
+import { START_GIFT,
   CHEST_ORDER, DEFAULT_GAME, FRIEND_LADDER, GAMES, HAMMER_PRICE, SPIN_MAX, spinPrice, JOGO, PLUS_GAMES, SEASON_PLUS, addUsage, arenaItemsOf, canCraft, arenaOf, baseGrant, capGrant, chestOdds, chestPool, emptyPity, emptyUsage, isChest, levelOf, levelUps, openChest, pityInfo, rarityOf, xpAt,
   type ChestId, type DayUsage, type GameConfig, type Pity, type Rarity, type Source,
 } from '../../../web/src/shared/game';
@@ -111,7 +111,7 @@ game.get('/wallet', async (c) => {
 const IMPORT_MAX = { xp: 20_000, coins: 5_000, items: 500 };
 game.post('/import', async (c) => {
   const userId = c.get('userId')!;
-  const body = z.object({ coins: z.number().int().min(0), xp: z.number().int().min(0), items: z.array(z.string().max(80)).max(2000) }).safeParse(await c.req.json().catch(() => ({})));
+  const body = z.object({ coins: z.number().int().min(0), xp: z.number().int().min(0), items: z.array(z.string().max(80)).max(2000), startV: z.number().int().optional() }).safeParse(await c.req.json().catch(() => ({})));
   if (!body.success) throw invalid('Dados inválidos.');
   const cfg = await gameConfig();
   return c.json(
@@ -119,7 +119,8 @@ game.post('/import', async (c) => {
       const w = await lockWallet(db, userId);
       if (w.imported_at) throw new AppError(409, 'ja_importado', 'O progresso deste aparelho já foi trazido para a conta.');
       const xp = Math.min(IMPORT_MAX.xp, body.data.xp);
-      const coins = Math.min(IMPORT_MAX.coins, body.data.coins);
+      // App antigo (que ainda começa com 30 lumis) não manda `startV`: a pessoa também recebe a diferença da carteira inicial.
+      const coins = Math.min(IMPORT_MAX.coins, body.data.coins + (body.data.startV ? 0 : START_GIFT));
       const valid = [...new Set(body.data.items)].filter((id) => itemById(id) || (id.startsWith('fur:') && FURS.some((f) => `fur:${f.id}` === id))).slice(0, IMPORT_MAX.items);
       for (const id of valid) {
         await db.query("INSERT INTO game_inventory (user_id, item_id, qty, origin) VALUES ($1, $2, 1, 'aparelho') ON CONFLICT DO NOTHING", [userId, id]);
@@ -187,10 +188,12 @@ async function trusted(db: pg.PoolClient, userId: string, src: Source, cfg: Game
       const a = ACHIEVEMENTS.find((x) => x.id === src.id);
       return a ? { ...src, coins: a.coins } : null;
     }
-    case 'aventura':
-      return PLACES.some((p) => p.id === src.place) ? src : null;
-    case 'presente':
-      return { ...src, coins: Math.min(8, Math.max(0, src.coins)) };
+    case 'aventura': {
+      // Nunca mais do que a missão que mais rende naquele lugar (o saquinho é o servidor que sorteia).
+      const p = PLACES.find((x) => x.id === src.place);
+      if (!p) return null;
+      return { ...src, coins: Math.min(src.coins, Math.max(...p.missions.map((m) => m.coins))), xp: Math.min(src.xp, Math.max(...p.missions.map((m) => m.xp))) };
+    }
     case 'temporada':
       return src.month === utcDay(0).slice(0, 7) || src.month === utcDay(-1).slice(0, 7) ? { ...src, xp: 30, coins: 120 } : null;
     case 'evento': {

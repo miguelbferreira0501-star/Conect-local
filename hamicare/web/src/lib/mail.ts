@@ -1,6 +1,7 @@
 // Correio do Lumbi: cartinhas do app (temporada nova, Guardiões, mesada do Plus…). Ficam no aparelho.
 import { guardiansHere } from './native';
 import { addDays, dayDiff } from './util';
+import { START_COINS, START_GIFT } from '../shared/game';
 import { isPremium, plusWeek, plusWeeklyClaimed, todayKey } from './store';
 import type { UiTarget } from './bus';
 import type { State } from '../types';
@@ -28,7 +29,7 @@ export function lettersOf(s: State, today = todayKey()): Letter[] {
       id: 'boas-vindas',
       kind: 'coracao',
       title: `Uma cartinha do ${pet}`,
-      body: `Oi${s.profile.name ? `, ${s.profile.name}` : ''}! Que bom que você está aqui. Eu cresço um pouquinho cada vez que você cuida de você. Não precisa ser perfeito: um passo pequeno já conta. Com carinho, ${pet}.`,
+      body: `Oi${s.profile.name ? `, ${s.profile.name}` : ''}! Que bom que você está aqui. Eu cresço um pouquinho cada vez que você cuida de você. Não precisa ser perfeito: um passo pequeno já conta.${s.startGift ? '' : ` Deixei ${START_COINS} lumis na sua carteira para a gente escolher uma roupinha e arrumar o quarto.`} Com carinho, ${pet}.`,
       date: s.createdAt,
     },
     {
@@ -41,6 +42,17 @@ export function lettersOf(s: State, today = todayKey()): Letter[] {
       action: { label: 'Ver a trilha', go: 'temporada' },
     },
   ];
+  if (s.startGift) {
+    list.push({
+      id: 'mais-lumis',
+      kind: 'presente',
+      title: `Presente: +${START_GIFT} lumis para você`,
+      body: `Agora todo mundo começa com ${START_COINS} lumis, e quem já estava aqui não podia ficar de fora: os seus já estão na carteira. E as viagens do ${pet} passaram a trazer mais lumis. De vez em quando ele acha até um tesouro no caminho.`,
+      date: s.startGift,
+      expires: addDays(s.startGift, 30),
+      action: { label: 'Ver a loja', go: 'loja' },
+    });
+  }
   if (s.profile.ageGroup !== 'ate12' && guardiansHere()) {
     list.push({
       id: `guardioes:${month}`,

@@ -340,6 +340,9 @@ export interface State {
   roomV?: number;
   /** Móveis antigos já tirados das casas e da Bolsa (1). */
   furnV?: number;
+  /** Carteira inicial de 700 lumis já aplicada (1) e o dia em que quem já usava o app ganhou a diferença. */
+  startV?: number;
+  startGift?: string;
   /** Lista de missões já completada até o mínimo do plano (migração única). */
   missionsV?: number;
   /** Alimentos que a pessoa criou (para adicionar de novo rapidinho). */

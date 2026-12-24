@@ -1,6 +1,7 @@
 // Biblioteca de missões: só hábitos saudáveis (movimento, água, sono, pausas, cuidado).
 // Comida não entra aqui: fica no Cardápio de hoje, no Início.
 import type { Category } from '../types';
+import { DEFAULT_GAME } from '../shared/game/config';
 
 export interface LibTask {
   id: string;
@@ -128,6 +129,6 @@ export const LIBRARY: LibTask[] = [
 export const libById = (id: string) => LIBRARY.find((t) => t.id === id);
 
 /** Lumis por atividade: o pequeno também vale. */
-export const rewardFor = (energy: 1 | 2 | 3) => (energy === 1 ? 3 : energy === 2 ? 5 : 8);
+export const rewardFor = (energy: 1 | 2 | 3) => DEFAULT_GAME.task.coins[energy - 1];
 
 export const TASK_EMOJIS = ['⭐', '💧', '📚', '🧘', '🎨', '🐶', '🏃', '🍎', '💊', '🧹', '🎵', '💼', '🚲', '🧴', '🌱', '💌'];

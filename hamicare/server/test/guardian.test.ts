@@ -53,7 +53,7 @@ describe('Guardiões do Hami', () => {
     expect(o.status).toBe(201);
     expect(o.body.quote).toEqual({ seats: 3, months: 1, cents: 2970 });
     expect(o.body.checkoutUrl).toContain('#guardiao=teste:');
-    const before = (await coinsOf(g.id)) ?? 30;
+    const before = (await coinsOf(g.id)) ?? 700;
 
     const paid = await call('POST', `/guardiao/teste/${o.body.orderId}/pagar`, {}, g.cookie);
     expect(paid.body).toMatchObject({ ok: true, first: true });

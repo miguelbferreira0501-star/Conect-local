@@ -208,7 +208,7 @@ export function PostCard({ post, feed, api, reload, myId, onOpenProfile }: { pos
             </button>
           ) : (
             <>
-              <button className="opt" onClick={async () => (await api.report({ type: 'post', id: key, userId: post.authorId }, 'conteudo'), setMenu(false), toast('Denúncia enviada. Obrigado por cuidar da comunidade.'))}>
+              <button className="opt" onClick={async () => (await api.report({ type: 'post', id: key, userId: post.authorId }, 'conteudo'), setMenu(false), toast('Denúncia enviada. Esse post não aparece mais para você.'), reload())}>
                 <Flag size={18} /> Denunciar post
               </button>
               <button className="opt" onClick={async () => (await api.block(post.authorId), setMenu(false), toast('Pessoa bloqueada.'), reload())}>

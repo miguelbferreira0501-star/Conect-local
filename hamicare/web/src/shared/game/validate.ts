@@ -24,6 +24,13 @@ export function validateGameConfig(cfg: GameConfig, pool: PoolItem[], itemExists
   for (const [cat, v] of Object.entries(cfg.caps?.category ?? {})) add(between(v, 5, 2000), `Limite da categoria ${cat}: de 5 a 2.000 XP.`);
   add(between(cfg.achievementXp, 0, 1000), 'Conquistas: XP de 0 a 1.000.');
 
+  // Viagens e presentes
+  const faixa = (v: unknown, nome: string) => add(Array.isArray(v) && v.length === 2 && v.every((x) => between(x, 0, 1000)) && v[0] <= v[1], `${nome}: de 0 a 1.000 lumis, com o menor valor primeiro.`);
+  faixa(cfg.extra?.trek, 'Viagem do dia');
+  faixa(cfg.extra?.treasure, 'Tesouro da viagem');
+  faixa(cfg.extra?.gift, 'Presente do dia');
+  add(between(cfg.extra?.bag, 0, 1000), 'Saquinho do passeio: de 0 a 1.000 lumis.');
+
   // Arenas
   const arenas = cfg.arenas ?? [];
   add(arenas.length >= 1 && arenas.length <= 40, 'Arenas: de 1 a 40.');

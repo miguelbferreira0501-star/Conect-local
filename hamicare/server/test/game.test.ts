@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import pg from 'pg';
 import { call, newUser, setupDatabase } from './helpers';
 import { pool } from '../src/db';
-import { DEFAULT_GAME as G, arenaItemsOf, chestPool, rarityRank, xpAt } from '../../web/src/shared/game';
+import { DEFAULT_GAME as G, START_COINS, START_GIFT, adventureBag, arenaItemsOf, chestPool, rarityRank, trekCoins, xpAt } from '../../web/src/shared/game';
 
 setupDatabase();
 
@@ -31,10 +31,10 @@ describe('carteira e ganhos no servidor', () => {
     const r1 = await call('POST', '/game/ops', { ops: [task('agua'), task('agua')] }, u.cookie);
     expect(r1.status).toBe(200);
     expect(r1.body.wallet.xp).toBe(G.task.xp[0]);
-    expect(r1.body.wallet.coins).toBe(30 + G.task.coins[0]);
+    expect(r1.body.wallet.coins).toBe(START_COINS + G.task.coins[0]);
     const r2 = await call('POST', '/game/ops', { ops: [{ op: 'revoke', ref: `tarefa:${today()}:agua` }] }, u.cookie);
     expect(r2.body.wallet.xp).toBe(0);
-    expect(r2.body.wallet.coins).toBe(30);
+    expect(r2.body.wallet.coins).toBe(START_COINS);
     const r3 = await call('POST', '/game/ops', { ops: [task('agua'), task('agua')] }, u.cookie);
     expect(r3.body.wallet.xp).toBe(G.task.xp[0]);
   });
@@ -65,7 +65,7 @@ describe('carteira e ganhos no servidor', () => {
     const arena = G.arenas.find((a) => a.n === 2)!;
     expect(r.body.wallet.level).toBe(2);
     expect(r.body.wallet.arena).toBe(2);
-    expect(r.body.wallet.coins).toBe(30 + 3 + G.levelUp.base + G.levelUp.perLevel * 2 + arena.reward.coins);
+    expect(r.body.wallet.coins).toBe(START_COINS + G.task.coins[0] + G.levelUp.base + G.levelUp.perLevel * 2 + arena.reward.coins);
     expect(r.body.wallet.pending).toEqual([arena.reward.chest]);
     // Os itens exclusivos da arena entram no inventário, com origem "arena".
     const inv = await call('GET', '/game/inventory', undefined, u.cookie);
@@ -87,7 +87,7 @@ describe('carteira e ganhos no servidor', () => {
     // Se o XP da conquista chegar ao nível 2, paga também o nível e a arena 2.
     const levelUp = G.achievementXp >= xpAt(2, G) ? G.levelUp.base + G.levelUp.perLevel * 2 + G.arenas[1].reward.coins : 0;
     expect(r.body.wallet.xp).toBe(G.achievementXp);
-    expect(r.body.wallet.coins).toBe(30 + 10 + levelUp);
+    expect(r.body.wallet.coins).toBe(START_COINS + 10 + levelUp);
     const w = await call('GET', '/game/wallet', undefined, u.cookie);
     expect(w.body.ledger.find((l: { ref: string }) => l.ref === 'conquista:primeira-tarefa').coins).toBe(10);
   });
@@ -100,6 +100,31 @@ describe('carteira e ganhos no servidor', () => {
     expect(r.body.wallet.xp).toBe(20000);
     expect(r.body.items).toBe(2); // 'inventado' e 'fur:mel' (pelagem que não existe mais) ficam de fora
     expect((await call('POST', '/game/import', { coins: 1, xp: 1, items: [] }, u.cookie)).status).toBe(409);
+  });
+
+  it('a carteira começa com 700; quem vem de um app antigo (que começava com 30) recebe a diferença', async () => {
+    const nova = await newUser('Gabi');
+    expect((await call('GET', '/game/wallet', undefined, nova.cookie)).body.wallet.coins).toBe(START_COINS);
+    expect((await call('POST', '/game/import', { coins: 720, xp: 0, items: [], startV: 1 }, nova.cookie)).body.wallet.coins).toBe(720);
+    const antiga = await newUser('Hugo');
+    expect((await call('POST', '/game/import', { coins: 50, xp: 0, items: [] }, antiga.cookie)).body.wallet.coins).toBe(50 + START_GIFT);
+  });
+
+  it('viagem, passeio e presente: o servidor decide o valor, mesmo que o app peça mais', async () => {
+    const u = await newUser('Iara');
+    const r = await call('POST', '/game/ops', { ops: [
+      task('agua'),
+      { op: 'grant', src: { kind: 'viagem', date: today() } },
+      { op: 'grant', src: { kind: 'aventura', place: 'parque', xp: 999, coins: 9999, date: today(), n: 1 } },
+      { op: 'grant', src: { kind: 'presente', coins: 9999, date: today() } },
+    ] }, u.cookie);
+    expect(r.status).toBe(200);
+    const l = (await call('GET', '/game/wallet', undefined, u.cookie)).body.ledger as { ref: string; coins: number }[];
+    const paid = (p: string) => l.find((x) => x.ref.startsWith(p))?.coins;
+    const trip = trekCoins(today(), G);
+    expect(paid('viagem:')).toBe(trip.base + trip.treasure);
+    expect(paid('aventura:')).toBe(70 + adventureBag(today(), 'parque', 1, G));
+    expect(paid('presente:')).toBe(G.extra.gift[1]);
   });
 });
 
@@ -157,13 +182,13 @@ describe('baús no servidor', () => {
 
   it('sem sementes não abre; baú grátis só se tiver prêmio de arena guardado', async () => {
     const u = await newUser('Iara');
-    expect((await call('POST', '/game/chest/open', { chest: 'ouro' }, u.cookie)).status).toBe(409);
+    expect((await call('POST', '/game/chest/open', { chest: 'magico' }, u.cookie)).status).toBe(409);
     expect((await call('POST', '/game/chest/open', { chest: 'prata', free: true }, u.cookie)).status).toBe(409);
     await wallet(u.cookie);
     await owner((c) => c.query("UPDATE game_wallet SET pending_chests = '{prata}' WHERE user_id = $1", [u.id]));
     const r = await call('POST', '/game/chest/open', { chest: 'prata', free: true }, u.cookie);
     expect(r.status).toBe(200);
-    expect(r.body.wallet.coins).toBe(30);
+    expect(r.body.wallet.coins).toBe(START_COINS);
     expect(r.body.wallet.pending).toEqual([]);
   });
 
@@ -204,7 +229,7 @@ describe('baús no servidor', () => {
     await Promise.all(Array.from({ length: 5 }, () => call('POST', '/game/ops', { ops: [task('agua')] }, u.cookie)));
     const w = await call('GET', '/game/wallet', undefined, u.cookie);
     expect(w.body.wallet.xp).toBe(G.task.xp[0]);
-    expect(w.body.wallet.coins).toBe(30 + G.task.coins[0]);
+    expect(w.body.wallet.coins).toBe(START_COINS + G.task.coins[0]);
   });
 
   it('cada pessoa só vê a própria carteira (regras do banco)', async () => {

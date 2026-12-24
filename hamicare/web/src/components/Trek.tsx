@@ -1,6 +1,6 @@
 // Viagem do dia (estilo Finch): o Lumbi passeia de mochilinha, com o cenário da arena
 // onde mora (ou da Lua) passando atrás. Barra de progresso até o "?" e presente na volta.
-import { LumiIcon } from './art/lumi';
+import { LumiBag, LumiIcon } from './art/lumi';
 import { WalkLumbi } from './WalkLumbi';
 import { useEffect, useState, type ReactNode } from 'react';
 import { RotateCw, Zap } from 'lucide-react';
@@ -507,7 +507,7 @@ export function TrekCard({ onStarted }: { onStarted: () => void }) {
       </span>
       <span className="min-w-0 flex-1">
         <b>{ready ? `${s.pet.name} está pronto para explorar!` : `Viagem do ${s.pet.name}`}</b>
-        <small>{ready ? 'Ele sai andando e volta com um presente para você.' : `Faça mais ${missing} ${missing === 1 ? 'missão' : 'missões'} hoje para ele sair em viagem.`}</small>
+        <small>{ready ? 'Ele sai andando e volta com lumis e uma surpresa para você.' : `Faça mais ${missing} ${missing === 1 ? 'missão' : 'missões'} hoje para ele sair e trazer lumis.`}</small>
         {!ready && (
           <span className="trek-card-steps" aria-hidden="true">
             {Array.from({ length: TREK.needs }, (_, i) => (
@@ -702,6 +702,15 @@ export function TrekUnpack({ result, onClose }: { result: TrekResult | null; onC
           <h2>{s.pet.name} voltou pra casa!</h2>
           <p className="unp-sub">Que viagem boa em {placeName(result.place)}. Olha o que veio na mala:</p>
           <div className="unp-gifts">
+            {result.treasure > 0 && (
+              <span className="unp-gift is-tesouro">
+                <LumiBag size={52} />
+                <span>
+                  <b>Ele achou um tesouro!</b>
+                  <small>+{result.treasure} lumis</small>
+                </span>
+              </span>
+            )}
             <span className="unp-gift" style={{ animationDelay: '0.15s' }}>
               <i>{food && food.id !== 'maca' ? <Glyph e={food.art ?? food.emoji} size={40} /> : <img className="unp-gift-img" src={ILUSTRA.iconeMaca} alt="" draggable={false} />}</i>
               <b>{food?.name ?? 'Comidinha'}</b>

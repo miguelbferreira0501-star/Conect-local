@@ -6,6 +6,7 @@ import { KcalChip } from './Journey';
 import { Seed } from './ui';
 import { prefersReducedMotion } from '../lib/util';
 import { burstConfetti } from '../lib/confetti';
+import { taskCoins } from '../lib/game';
 import type { Direction, Task } from '../types';
 import { Glyph } from './art';
 
@@ -62,9 +63,9 @@ export function TaskRow({ task, done, kcal, dir, sub, onToggle, onEdit, onOpen, 
           <Pencil size={15} />
         </button>
       )}
-      <span className="task-coin" aria-label={`Vale ${task.reward} lumis`}>
+      <span className="task-coin" aria-label={`Vale ${taskCoins(task)} lumis`}>
         <Seed size={15} />
-        {task.reward}
+        {taskCoins(task)}
       </span>
       <button
         ref={ref}

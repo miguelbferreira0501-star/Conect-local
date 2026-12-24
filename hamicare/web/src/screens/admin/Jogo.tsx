@@ -32,7 +32,7 @@ const POOL = chestPool();
 /** O que cada página mexe: serve para marcar onde há mudança por salvar. */
 const PARTES: Partial<Record<Pagina, (c: GameConfig) => unknown>> = {
   niveis: (c) => [c.levels, c.levelUp],
-  missoes: (c) => [c.task, c.small, c.quest, c.achievementXp, c.caps],
+  missoes: (c) => [c.task, c.small, c.quest, c.achievementXp, c.extra, c.caps],
   arenas: (c) => c.arenas,
   baus: (c) => c.chests,
   raridades: (c) => [c.rarities, c.pity],
@@ -55,6 +55,8 @@ const FERRAMENTAS: typeof PAGINAS = [
 const RARO = { comum: 'Comum', incomum: 'Incomum', raro: 'Raro', epico: 'Épico', lendario: 'Lendário' } as const;
 const CAT: Record<TaskCat, string> = { fitness: 'Movimento', autocuidado: 'Autocuidado', habitos: 'Hábitos', emocional: 'Emocional' };
 const PEQUENAS: Record<keyof GameConfig['small'], string> = { cuidado: 'Cuidar do Lumbi', diario: 'Escrever no diário', pote: 'Pote da gratidão', humor: 'Contar o humor', bemestar: 'Exercício de bem-estar' };
+
+const FAIXAS = { trek: 'Viagem', treasure: 'Tesouro', gift: 'Presente do dia' } as const;
 
 /** Rascunho guardado fora da tela: trocar de aba não perde o que foi mexido. */
 let rascunho: GameConfig | null = null;
@@ -324,6 +326,16 @@ function Missoes({ cfg, mexer }: P) {
       </Cartao>
       <Cartao title="Outras ações">
         <XpLumis rows={(Object.keys(cfg.small) as (keyof GameConfig['small'])[]).map((k) => ({ label: PEQUENAS[k] ?? k, ...cfg.small[k], set: (f, v) => mexer((c) => (c.small[k][f] = v)) }))} />
+      </Cartao>
+      <Cartao title="Viagens e presentes" sub="O jogo sorteia um valor entre o menor e o maior">
+        <div className="adm-campos">
+          {(['trek', 'treasure', 'gift'] as const).flatMap((k) =>
+            ([0, 1] as const).map((i) => (
+              <Campo key={`${k}${i}`} label={`${FAIXAS[k]}: ${i ? 'maior' : 'menor'}`} moeda value={cfg.extra[k][i]} onChange={(v) => mexer((c) => (c.extra[k][i] = v))} />
+            )),
+          )}
+          <Campo label="Saquinho do passeio" moeda value={cfg.extra.bag} onChange={(v) => mexer((c) => (c.extra.bag = v))} />
+        </div>
       </Cartao>
       <Cartao title="Desafios completos">
         <XpLumis rows={(['dia', 'semana', 'mes'] as const).map((k) => ({ label: { dia: 'Do dia', semana: 'Da semana', mes: 'Do mês' }[k], ...cfg.quest[k], set: (f, v) => mexer((c) => (c.quest[k][f] = v)) }))} />

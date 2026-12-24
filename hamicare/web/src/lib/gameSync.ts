@@ -103,7 +103,7 @@ export async function startGameSync() {
       const items = Object.entries(s.inventory)
         .filter(([, n]) => n > 0)
         .map(([id]) => id);
-      wallet = (await http<{ wallet: ServerWallet }>('POST', '/game/import', { coins: s.coins, xp: s.xp, items })).wallet;
+      wallet = (await http<{ wallet: ServerWallet }>('POST', '/game/import', { coins: s.coins, xp: s.xp, items, startV: 1 })).wallet;
     }
     if (queue.length) await flush();
     else apply(wallet);

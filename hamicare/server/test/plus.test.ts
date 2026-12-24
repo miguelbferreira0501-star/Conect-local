@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import pg from 'pg';
 import { befriend, call, newUser, setupDatabase, withProfile } from './helpers';
-import { PLUS_WEEKLY } from '../../web/src/shared/game';
+import { START_COINS, PLUS_WEEKLY } from '../../web/src/shared/game';
 import { weekStart } from '../../web/src/lib/util';
 
 setupDatabase();
@@ -23,14 +23,14 @@ describe('Lumbi+', () => {
   it('mesada semanal: só com Plus, uma vez por semana, só a semana de agora', async () => {
     const u = await newUser('Lia');
     const sem = await call('POST', '/game/ops', mesada(), u.cookie);
-    expect(sem.body.wallet.coins).toBe(30);
+    expect(sem.body.wallet.coins).toBe(START_COINS);
     await givePlus(u.id);
     const old = await call('POST', '/game/ops', mesada('2020-01-06'), u.cookie);
-    expect(old.body.wallet.coins).toBe(30);
+    expect(old.body.wallet.coins).toBe(START_COINS);
     const r1 = await call('POST', '/game/ops', mesada(), u.cookie);
-    expect(r1.body.wallet.coins).toBe(30 + PLUS_WEEKLY);
+    expect(r1.body.wallet.coins).toBe(START_COINS + PLUS_WEEKLY);
     const r2 = await call('POST', '/game/ops', mesada(), u.cookie);
-    expect(r2.body.wallet.coins).toBe(30 + PLUS_WEEKLY);
+    expect(r2.body.wallet.coins).toBe(START_COINS + PLUS_WEEKLY);
   });
 
   it('turma de quem tem Plus cabe 8 pessoas; sem Plus, 4', async () => {
@@ -61,7 +61,7 @@ describe('viagem do dia e trilha Plus', () => {
   it('a viagem só paga com 3 missões no dia, uma vez', async () => {
     const u = await newUser('Vivi');
     const cedo = await call('POST', '/game/ops', { ops: [{ op: 'grant', src: { kind: 'viagem', date: today() } }] }, u.cookie);
-    expect(cedo.body.wallet.coins).toBe(30);
+    expect(cedo.body.wallet.coins).toBe(START_COINS);
     const r = await call('POST', '/game/ops', { ops: [task('agua'), task('caminhada'), task('alongar'), { op: 'grant', src: { kind: 'viagem', date: today() } }] }, u.cookie);
     const depois = r.body.wallet.coins as number;
     const r2 = await call('POST', '/game/ops', { ops: [{ op: 'grant', src: { kind: 'viagem', date: today() } }] }, u.cookie);

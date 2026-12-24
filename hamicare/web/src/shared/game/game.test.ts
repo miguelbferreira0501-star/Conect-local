@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_GAME as G, RARITY_ORDER, CHEST_ORDER, rarityRank } from './config';
 import { arenaOf, levelOf, levelProgress, migrateXp, nextArena, xpAt, xpToNext } from './levels';
-import { addUsage, baseGrant, capGrant, emptyUsage, levelUps } from './rewards';
+import { addUsage, adventureBag, baseGrant, capGrant, emptyUsage, isTreasureDay, levelUps, trekCoins } from './rewards';
 import { chestOdds, emptyPity, openChest, pityInfo, rollRarity, seeded, type Pity } from './chests';
 import { chestPool } from './catalog';
 
@@ -101,6 +101,8 @@ describe('XP e sementes com limites', () => {
     expect(baseGrant({ kind: 'aventura', place: 'p', xp: 9999, coins: 9999, date: day, n: 1 }, G).xp).toBeLessThanOrEqual(40);
     expect(baseGrant({ kind: 'conquista', id: 'x', coins: 99999 }, G).coins).toBeLessThanOrEqual(500);
     expect(baseGrant({ kind: 'evento', id: 'x', coins: -50 }, G).coins).toBe(0);
+    expect(baseGrant({ kind: 'presente', coins: 9999, date: '2026-12-24' }, G).coins).toBe(G.extra.gift[1]);
+    expect(baseGrant({ kind: 'aventura', place: 'x', xp: 999, coins: 9999, date: '2026-12-24', n: 1 }, G).coins).toBeLessThanOrEqual(80 + G.extra.bag);
   });
 });
 
@@ -207,5 +209,35 @@ describe('fantasias exclusivas do Baú Lendário', async () => {
     let hits = 0;
     for (let i = 0; i < 400; i++) if (stars.has(openChest({ chest: 'lendario', pity, owned: new Set(), pool, rng, cfg }).itemId)) hits++;
     expect(hits / 400).toBeGreaterThan(0.2);
+  });
+});
+
+describe('lumis no caminho (viagens, tesouros e passeios)', () => {
+  const days = Array.from({ length: 364 }, (_, i) => new Date(Date.UTC(2026, 0, 5 + i)).toISOString().slice(0, 10)); // começa numa segunda
+  it('toda semana tem dois dias de tesouro, sem um do lado do outro', () => {
+    for (let w = 0; w < 52; w++) {
+      const hits = days.slice(w * 7, w * 7 + 7).map((d, i) => (isTreasureDay(d) ? i : -1)).filter((i) => i >= 0);
+      expect(hits).toHaveLength(2);
+      expect(hits[1] - hits[0]).toBeGreaterThan(1);
+    }
+    // e muda de semana para semana
+    expect(new Set(days.filter(isTreasureDay).map((d) => new Date(`${d}T00:00:00Z`).getUTCDay())).size).toBe(7);
+  });
+  it('a viagem paga dentro da faixa, varia de um dia para o outro e dá sempre o mesmo valor no mesmo dia', () => {
+    const all = days.map((d) => trekCoins(d, G));
+    for (const [i, c] of all.entries()) {
+      expect(c.base).toBeGreaterThanOrEqual(G.extra.trek[0]);
+      expect(c.base).toBeLessThanOrEqual(G.extra.trek[1]);
+      if (c.treasure) expect(c.treasure).toBeGreaterThanOrEqual(G.extra.treasure[0]);
+      expect(c.treasure).toBeLessThanOrEqual(G.extra.treasure[1]);
+      expect(trekCoins(days[i], G)).toEqual(c);
+      expect(baseGrant({ kind: 'viagem', date: days[i] }, G).coins).toBe(c.base + c.treasure);
+    }
+    expect(new Set(all.map((c) => c.base)).size).toBe(5);
+  });
+  it('o saquinho do passeio aparece mais ou menos 1 vez a cada 4', () => {
+    const n = days.filter((d) => adventureBag(d, 'parque', 1, G) > 0).length / days.length;
+    expect(n).toBeGreaterThan(0.17);
+    expect(n).toBeLessThan(0.33);
   });
 });

@@ -204,13 +204,18 @@ social.get('/friends', (c) =>
 
 // ---------- Feed ----------
 
+/** O que a pessoa bloqueou ou denunciou some para ela na hora (a administração, que pela regra do banco lê tudo, também). */
+const unwanted = (table: 'posts' | 'comments') =>
+  `NOT app.blocked_between(app.current_user_id(), author_id)
+   AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.reporter_id = app.current_user_id() AND r.target_type = '${table === 'posts' ? 'post' : 'comment'}' AND r.target_id = ${table}.id)`;
+
 /** Monta um feed (posts + reações + comentários + perfis) a partir de uma consulta de posts. */
 async function loadFeed(db: pg.PoolClient, me: Me, where: string, params: unknown[]) {
-  const posts = (await db.query(`SELECT ${POST_COLS} FROM posts WHERE NOT hidden AND ${where} ORDER BY created_at DESC LIMIT 60`, params)).rows.map((r: { id: string; authorId: string }) => cleanPost(r));
+  const posts = (await db.query(`SELECT ${POST_COLS} FROM posts WHERE NOT hidden AND ${unwanted('posts')} AND ${where} ORDER BY created_at DESC LIMIT 60`, params)).rows.map((r: { id: string; authorId: string }) => cleanPost(r));
   const ids = posts.map((p) => p.id);
   const reactions = ids.length ? (await db.query('SELECT post_id, user_id, kind FROM reactions WHERE post_id = ANY($1)', [ids])).rows : [];
   const comments = ids.length
-    ? (await db.query(`SELECT id, post_id, author_id, text, (extract(epoch from created_at) * 1000)::bigint AS created FROM comments WHERE post_id = ANY($1) AND NOT hidden ORDER BY created_at`, [ids])).rows
+    ? (await db.query(`SELECT id, post_id, author_id, text, (extract(epoch from created_at) * 1000)::bigint AS created FROM comments WHERE post_id = ANY($1) AND NOT hidden AND ${unwanted('comments')} ORDER BY created_at`, [ids])).rows
     : [];
   const author = new Map(posts.map((p) => [p.id, p.authorId]));
   const key = (postId: string) => `${author.get(postId)}:${postId}`;
@@ -235,7 +240,7 @@ social.get('/profiles/:id', (c) =>
     if (!profile) throw notFound('Perfil não encontrado.');
     const isFriend = id === me.id || (await db.query('SELECT app.are_friends(app.current_user_id(), $1) AS f', [id])).rows[0].f;
     // Os posts seguem as regras do banco: só aparecem para amigos.
-    const posts = (await db.query(`SELECT ${POST_COLS} FROM posts WHERE author_id = $1 AND group_id IS NULL AND NOT hidden ORDER BY created_at DESC LIMIT 30`, [id])).rows.map(cleanPost);
+    const posts = (await db.query(`SELECT ${POST_COLS} FROM posts WHERE author_id = $1 AND group_id IS NULL AND NOT hidden AND ${unwanted('posts')} ORDER BY created_at DESC LIMIT 30`, [id])).rows.map(cleanPost);
     const friendsCount = (await db.query('SELECT app.friend_count($1) AS n', [id])).rows[0].n;
     return c.json({ profile, posts, friendsCount, isFriend });
   }),

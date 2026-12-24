@@ -45,6 +45,8 @@ import { moveTask, homeArenaOf, dayGoalOf, setDayGoal, dayOf, finishAdventure, k
 import { prefersReducedMotion } from '../lib/util';
 import type { PetMood, Task } from '../types';
 import { Glyph } from '../components/art';
+import { LumiBag } from '../components/art/lumi';
+import { PasseioScene } from '../components/lugares/PasseioScene';
 import { WaterCard } from '../components/WaterCard';
 import { StreakRepairCard } from '../components/StreakRepair';
 import { requestTool } from './Wellbeing';
@@ -736,18 +738,20 @@ export function AdventureModal({ result, onClose }: { result: AdventureResult | 
     <Modal open={!!result} onClose={onClose} label="Volta da aventura">
       {result && place && (
         <div>
-          <div className="flex h-40 items-end justify-between rounded-t-[28px] p-5" style={{ background: `linear-gradient(160deg, ${place.colors[0]}, ${place.colors[1]})` }}>
-            <p className="font-display text-[26px] font-bold leading-tight text-[#2B2240]">{place.name}</p>
-            <Glyph e={place.emoji} size={72} />
-          </div>
-          <div className="grid gap-3 p-5">
+          <PasseioScene place={place.id} height={190} className="rounded-t-[28px]" />
+          <div className="grid gap-3 p-5 pt-4">
+            <p className="font-display text-[26px] font-bold leading-tight">{place.name}</p>
             <p className="text-[17px] leading-relaxed">
-              {s.profile.name ? `${s.profile.name}, ` : ''}
-              {result.story}
+              {s.profile.name ? `${s.profile.name}, ${result.story[0].toLowerCase()}${result.story.slice(1)}` : result.story}
             </p>
             <p className="font-display text-[18px] font-semibold text-muted">Com carinho, {s.pet.name}</p>
             <div className="flex flex-wrap gap-2">
               <span className="chip chip-gem">+{result.coins} lumis</span>
+              {result.bag > 0 && (
+                <span className="chip chip-gold">
+                  <LumiBag size={20} /> Achou um saquinho: +{result.bag} lumis
+                </span>
+              )}
               <span className="chip chip-plain">+{result.xp} XP</span>
               {find && (
                 <span className="chip chip-leaf">

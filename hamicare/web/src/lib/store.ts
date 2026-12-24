@@ -20,7 +20,7 @@ import {
 } from '../logic/evolution';
 import { HAMMER_MAX, repairPlan, streakOf, type RepairPlan } from '../logic/streak';
 import { activeQuests, claimKey, levelOf, newAchievements, periodStart, questProgress, QUESTS } from '../logic/progress';
-import { addUsage, arenaItemsOf, arenaOf, baseGrant, canCraft, capGrant, chestPool, collectionProgress, emptyPity, emptyUsage, FRIEND_LADDER, HAMMER_PRICE, JOGO, SPIN_MAX, spinPrice, PLUS_GAMES, PLUS_WEEKLY, gameCoins, type GameId, SEASON_PLUS, TREK, levelUps, migrateXp, openChest, reflectionCoins, xpAt, type ChestId, type DayUsage, type Pity, type QuickId, type Rarity, type Source } from '../shared/game';
+import { START_COINS, START_GIFT, trekCoins, adventureBag, addUsage, arenaItemsOf, arenaOf, baseGrant, canCraft, capGrant, chestPool, collectionProgress, emptyPity, emptyUsage, FRIEND_LADDER, HAMMER_PRICE, JOGO, SPIN_MAX, spinPrice, PLUS_GAMES, PLUS_WEEKLY, gameCoins, type GameId, SEASON_PLUS, TREK, levelUps, migrateXp, openChest, reflectionCoins, xpAt, type ChestId, type DayUsage, type Pity, type QuickId, type Rarity, type Source } from '../shared/game';
 import { arenaHouse, isWheel, MOON_ITEMS, MOON_N, MOON_PRICE, upgradeHouse } from '../data/arenas';
 import { companionById, eggWarmth, HATCH_DAYS, withEggs } from '../data/companions';
 import { casaNaPlantaNova, lugarLivre } from '../data/vaga';
@@ -30,6 +30,8 @@ import { REMINDER_DEFAULTS } from '../shared/reminders';
 
 const KEY = 'hamicare:v2';
 const OLD_KEY = 'xodo:v1';
+/** Linhas guardadas no histórico da carteira (fica aqui em cima porque abrir o app já pode escrever nele). */
+const LEDGER_MAX = 200;
 
 /** Quantas missões o plano monta (e o mínimo que a lista mantém ao atualizar o app). */
 export const PLAN_SIZE = 8;
@@ -76,7 +78,8 @@ export function fresh(): State {
       statsAt: Date.now(), sleeping: false, outfit: { chapeu: null, oculos: null, roupa: null, acessorio: null }, facts: [],
     },
     body: { tracking: false, sync: false, consentAt: null, heightCm: null, logs: [], baselineKg: null, goalKg: null, goalWeeks: null, hideNumbers: false },
-    coins: 30,
+    coins: START_COINS,
+    startV: 1,
     xp: 0,
     xpV: 2,
     game: emptyGame(),
@@ -230,6 +233,13 @@ function normalizeRest(s: State, raw: State): State {
   }
   s.game = { ...emptyGame(), ...(raw.game ?? {}) };
   s.game.maxLevel = Math.max(s.game.maxLevel || 1, levelOf(s.xp));
+  // Agora todo mundo começa com 700 lumis: quem já usava ganha a diferença, uma vez (com conta, o servidor faz o mesmo na carteira dele).
+  if (!raw.startV) {
+    s.coins = (Number(raw.coins) || 0) + START_GIFT;
+    s.game = pushLedger(s.game, { ref: 'boas-vindas:700', label: 'Presente: carteira inicial maior', coins: START_GIFT, xp: 0 });
+    if (s.onboarded) s.startGift = todayKey();
+  }
+  s.startV = 1;
   if (!raw.journey) {
     const dir = directionOf(goal, isMinor(s.profile.ageGroup));
     s.journey = buildJourney(dir, latestKg(s), s.body.goalKg, todayKey(), s.pet.grams);
@@ -273,7 +283,7 @@ export function migrateXodo(old: any): State {
   s.pet.name = old.petName ?? '';
   s.pet.fur = OLD_FUR[old.petColor] ?? 'caramelo';
   s.xp = Number(old.xp) || 0;
-  s.coins = (Number(old.seeds) || 0) + 30;
+  s.coins = (Number(old.seeds) || 0) + START_COINS;
   for (const id of old.inventory ?? []) {
     const mapped = OLD_ITEM[id] ?? id;
     if (itemById(mapped)) s.inventory[mapped] = 1;
@@ -399,7 +409,6 @@ export function setGameHook(fn: ((op: GameOp) => void) | null) {
   gameHook = fn;
 }
 
-const LEDGER_MAX = 200;
 
 function pushLedger(g: GameState, entry: { ref: string; label: string; coins: number; xp: number }): GameState {
   if (!entry.coins && !entry.xp) return g;
@@ -1471,20 +1480,18 @@ export function toggleWish(itemId: string) {
   commit({ ...state, wishlist: has ? state.wishlist.filter((w) => w !== itemId) : [...state.wishlist, itemId] });
 }
 
-/** Presente do dia: lumis ou uma comidinha, uma vez por dia. */
+/** Presente do dia: lumis sempre e, em alguns dias, uma comidinha junto. Uma vez por dia. */
 export function claimDailyGift(): { coins: number; food?: string } | null {
   const today = todayKey();
   if (state.lastGift === today) return null;
-  const roll = hashStr(`${state.seed}:${today}`) % 10;
+  const h = hashStr(`${state.seed}:${today}`);
   const foods = ['morango', 'milho', 'cenoura', 'maca', 'banana'];
-  if (roll < 4) {
-    const food = foods[roll % foods.length];
-    commit({ ...state, lastGift: today, inventory: { ...state.inventory, [food]: (state.inventory[food] ?? 0) + 1 } });
-    return { coins: 0, food };
-  }
-  const coins = 3 + (roll - 4);
-  commit(grant({ ...state, lastGift: today }, { kind: 'presente', coins, date: today }));
-  return { coins };
+  const food = h % 10 < 4 ? foods[h % foods.length] : undefined;
+  const [min, max] = gameCfg().extra.gift;
+  const coins = min + (Math.floor(h / 10) % (max - min + 1));
+  const next = grant({ ...state, lastGift: today }, { kind: 'presente', coins, date: today });
+  commit(food ? { ...next, inventory: { ...next.inventory, [food]: (next.inventory[food] ?? 0) + 1 } } : next);
+  return { coins, food };
 }
 
 // ---------- Pets companheiros ----------
@@ -1762,6 +1769,8 @@ export interface AdventureResult {
   placeId: string;
   story: string;
   coins: number;
+  /** Lumis do saquinho achado no caminho (0 = desta vez não). */
+  bag: number;
   xp: number;
   find: string | null;
 }
@@ -1788,7 +1797,7 @@ export function finishAdventure(now = Date.now()): AdventureResult | null {
   const advN = (dayOf(next, todayKey()).events ?? []).filter((e) => e === 'aventura').length + 1;
   next = logEventIn(grant(next, { kind: 'aventura', place: place.id, xp: mission.xp, coins: mission.coins, date: todayKey(), n: advN }), 'aventura');
   commit(next);
-  return { placeId: place.id, story: mission.story, coins: mission.coins, xp: mission.xp, find };
+  return { placeId: place.id, story: mission.story, coins: mission.coins, bag: adventureBag(todayKey(), place.id, advN, gameCfg()), xp: mission.xp, find };
 }
 
 // ---------- Viagem do dia (o Lumbi sai andando e volta com um presente) ----------
@@ -1810,7 +1819,9 @@ export function startTrek(now = Date.now()): boolean {
 }
 
 export interface TrekResult {
+  /** Lumis da viagem e, nos dias de tesouro, os do tesouro (separados). */
   coins: number;
+  treasure: number;
   xp: number;
   food: string;
   story: string;
@@ -1890,8 +1901,8 @@ export function finishTrek(now = Date.now()): TrekResult | null {
   let next: State = { ...state, trek: null, trekCards: { ...(state.trekCards ?? {}), [place]: cards }, inventory: { ...state.inventory, [food]: (state.inventory[food] ?? 0) + 1 } };
   next = logEventIn(logEventIn(grant(next, { kind: 'viagem', date }), 'aventura'), `viagem:${place}`);
   commit(next);
-  const paid = next.game.paid[`viagem:${date}`];
-  return { coins: paid?.coins ?? TREK.coins, xp: paid?.xp ?? TREK.xp, food, story: TREK_STORIES[Math.abs(h) % TREK_STORIES.length], place, cards, tale: Math.floor(Math.abs(h) / 8) % TREK_TALES.length };
+  const { base, treasure } = trekCoins(date, gameCfg());
+  return { coins: base, treasure, xp: next.game.paid[`viagem:${date}`]?.xp ?? TREK.xp, food, story: TREK_STORIES[Math.abs(h) % TREK_STORIES.length], place, cards, tale: Math.floor(Math.abs(h) / 8) % TREK_TALES.length };
 }
 
 // ---------- Trilha "Hábito que fica" (21 dias) ----------
@@ -2250,7 +2261,8 @@ export function updateSettings(patch: Partial<State['settings']>) {
 // ---------- Água e meta do dia ----------
 
 export const waterGoalOf = (s: State) => s.settings.waterGoal ?? 8;
-export const dayGoalOf = (s: State, total: number) => Math.min(total || 1, s.settings.dayGoal ?? Math.max(3, Math.ceil(total * 0.6)));
+/** Meta do dia: a que a pessoa escolheu ou metade da lista (pelo menos 3). Completar a meta também solta a viagem do dia. */
+export const dayGoalOf = (s: State, total: number) => Math.min(total || 1, s.settings.dayGoal ?? Math.max(3, Math.ceil(total * 0.5)));
 
 /** Água de hoje em copinhos de 250 ml (4 = 1 litro). Bater a meta dá uma comemoração. */
 export function addWater(delta: number): { cups: number; hitGoal: boolean } {

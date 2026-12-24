@@ -3,7 +3,7 @@
 import { LumiPile } from './art/lumi';
 import { useEffect, useState } from 'react';
 import { Hamster } from './Hamster';
-import { PetAct } from './LivePet';
+import { LumbiNoFogo } from './LumbiVideo';
 import { Modal } from './ui';
 import { AFFIRMATIONS, JOURNEY_TEXT } from '../data/lines';
 import { PHASES } from '../logic/evolution';
@@ -112,18 +112,22 @@ export function DailyWelcome({ onClose }: { onClose: () => void }) {
               <i key={i} style={{ ['--i' as string]: i }} />
             ))}
           </span>
-          <span className="fw-pet">
-            <span className="fw-halo" aria-hidden="true" />
-            <span className="fw-pet-idle">{furLikeArt(s.pet.fur) ? <img className="fw-pet-art" src={st.count > 0 ? ILUSTRA.ofensiva : ILUSTRA.ofensivaApagada} alt="" draggable={false} /> : pet('animado', 190)}</span>
-            {furLikeArt(s.pet.fur) && (
-              <span className={`fw-flame ${st.count > 0 ? 'is-lit' : 'is-ember'}`} aria-hidden="true">
-                <b />
-                {Array.from({ length: 6 }, (_, i) => (
-                  <i key={i} style={{ ['--i' as string]: i }} />
-                ))}
-              </span>
-            )}
-          </span>
+          {st.count > 0 ? (
+            <LumbiNoFogo fur={s.pet.fur} />
+          ) : (
+            <span className="fw-pet">
+              <span className="fw-halo" aria-hidden="true" />
+              <span className="fw-pet-idle">{furLikeArt(s.pet.fur) ? <img className="fw-pet-art" src={ILUSTRA.ofensivaApagada} alt="" draggable={false} /> : pet('animado', 190)}</span>
+              {furLikeArt(s.pet.fur) && (
+                <span className="fw-flame is-ember" aria-hidden="true">
+                  <b />
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <i key={i} style={{ ['--i' as string]: i }} />
+                  ))}
+                </span>
+              )}
+            </span>
+          )}
           <p className="fw-num" key={shown}>
             {shown}
           </p>
@@ -153,7 +157,6 @@ export function DailyWelcome({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Ofensiva: tela cheia com raios girando, o Lumbi pulando e a semana marcada. */
 /** Número que sobe contando (0 → n) logo que a tela aparece. */
 export function useCountUp(n: number, ms = 900, delay = 350) {
   const [v, setV] = useState(0);
@@ -174,7 +177,7 @@ export function useCountUp(n: number, ms = 900, delay = 350) {
 const SHORT_DAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
 /**
- * Ofensiva (dias seguidos): fundo com raios girando devagar, o Lumbi comemorando, o número grande subindo,
+ * Ofensiva (dias seguidos): fundo com raios girando devagar, o fogo acende e o Lumbi pula na frente, o número grande sobe,
  * a semana com a trilha preenchida nos dias feitos (o de hoje acende por último) e o recadinho.
  */
 export function StreakScreen({ count, hammer, onClose, onShare }: { count: number; hammer?: boolean; onClose: () => void; onShare: (p: Photo) => void }) {
@@ -205,19 +208,7 @@ export function StreakScreen({ count, hammer, onClose, onShare }: { count: numbe
               <i key={i} style={{ ['--i' as string]: i }} />
             ))}
           </span>
-          {furLikeArt(s.pet.fur) ? (
-            <span className="fw-pet-idle sk-art-wrap">
-              <img className="sk-pet-art" src={ILUSTRA.ofensiva} alt="" draggable={false} />
-              <span className="fw-flame is-lit" aria-hidden="true">
-                <b />
-                {Array.from({ length: 6 }, (_, i) => (
-                  <i key={i} style={{ ['--i' as string]: i }} />
-                ))}
-              </span>
-            </span>
-          ) : (
-            <PetAct t="comemora" size={190} quiet />
-          )}
+          <LumbiNoFogo fur={s.pet.fur} />
         </div>
         <p className="sk-num" aria-hidden="true">
           {shown}

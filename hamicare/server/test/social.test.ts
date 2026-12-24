@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { befriend, call, house, pet, setupDatabase, withProfile } from './helpers';
+import { befriend, call, house, newUser, pet, setupDatabase, withProfile } from './helpers';
 
 setupDatabase();
 
@@ -93,6 +93,33 @@ describe('amigos e feed', () => {
     const caio = await withProfile('Caio');
     await call('PUT', '/social/profile', { name: 'Caio', pet, house, level: 1, acceptsRequests: false }, caio.cookie);
     expect((await call('POST', `/social/friends/${caio.id}/request`, {}, ana.cookie)).body.result).toBe('fechado');
+  });
+
+  it('bloquear tira os posts do feed também na conta de administração', async () => {
+    const adm = await newUser('Adm', '18mais', 'chefe@teste.com');
+    await call('PUT', '/social/profile', { name: 'Adm', pet, house, level: 2, acceptsRequests: true }, adm.cookie);
+    expect((await call('GET', '/admin/stats', undefined, adm.cookie)).status).toBe(200);
+    const bia = await withProfile('Bia');
+    await befriend(adm, bia);
+    await call('POST', '/social/posts', { kind: 'momento', text: 'Oi' }, bia.cookie);
+    const daBia = async () => (await call('GET', '/social/feed', undefined, adm.cookie)).body.posts.filter((p: { authorId: string }) => p.authorId === bia.id);
+    expect(await daBia()).toHaveLength(1);
+    await call('POST', `/social/blocks/${bia.id}`, {}, adm.cookie);
+    expect(await daBia()).toHaveLength(0);
+  });
+
+  it('denunciar some com o post na hora só para quem denunciou', async () => {
+    const ana = await withProfile('Ana');
+    const bia = await withProfile('Bia');
+    const caio = await withProfile('Caio');
+    await befriend(ana, bia);
+    await befriend(caio, bia);
+    const { body } = await call('POST', '/social/posts', { kind: 'momento', text: 'Oi' }, bia.cookie);
+    await call('POST', '/social/posts', { kind: 'momento', text: 'Outro' }, bia.cookie);
+    expect((await call('POST', '/social/reports', { type: 'post', id: body.id, userId: bia.id, reason: 'conteudo' }, ana.cookie)).status).toBe(201);
+    expect((await call('GET', '/social/feed', undefined, ana.cookie)).body.posts.map((p: { text: string }) => p.text)).toEqual(['Outro']);
+    expect((await call('GET', `/social/profiles/${bia.id}`, undefined, ana.cookie)).body.posts).toHaveLength(1);
+    expect((await call('GET', '/social/feed', undefined, caio.cookie)).body.posts).toHaveLength(2);
   });
 
   it('presentes só para amigos e abertos uma vez', async () => {

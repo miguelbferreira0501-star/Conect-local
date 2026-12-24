@@ -22,7 +22,8 @@ describe('equilíbrio da economia (simulação de um ano)', () => {
     expect(r.levelDay[5]).toBeGreaterThanOrEqual(60);
     expect(r.levelDay[12]).toBeNull();
     expect(r.finalArena).toBeLessThanOrEqual(8);
-    expect(r.coinsPerWeek).toBeGreaterThan(60);
+    // Quem vem 3 dias por semana consegue uma roupa (uns 240 lumis) toda semana.
+    expect(r.coinsPerWeek).toBeGreaterThan(250);
   });
 
   it('frequente: nível 5 em cerca de 1 mês e a última arena leva mais de 1 ano', () => {
@@ -30,13 +31,13 @@ describe('equilíbrio da economia (simulação de um ano)', () => {
     expect(r.levelDay[5]).toBeGreaterThanOrEqual(18);
     expect(r.levelDay[5]).toBeLessThanOrEqual(45);
     expect(r.levelDay[12] ?? 999).toBeGreaterThan(300);
-    expect(r.coinsPerWeek).toBeGreaterThan(250);
-    expect(r.coinsPerWeek).toBeLessThan(600);
+    expect(r.coinsPerWeek).toBeGreaterThan(800);
+    expect(r.coinsPerWeek).toBeLessThan(1500);
   });
 
   it('muito ativo: mesmo fazendo tudo todo dia, a última arena leva mais de 5 meses', () => {
     const r = sim('muito-ativo');
     expect(r.levelDay[12]).toBeGreaterThanOrEqual(150);
-    expect(r.coinsPerWeek).toBeLessThan(900);
+    expect(r.coinsPerWeek).toBeLessThan(2300);
   });
 });
