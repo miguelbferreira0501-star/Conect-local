@@ -25,7 +25,7 @@ function base(): State {
 describe('retrospectiva do mês', () => {
   it('conta os dias, tarefas, água, humor, hábito favorito, sequência e viagens do mês', () => {
     const r = recapOf(base(), '2026-10');
-    expect(r).toMatchObject({ monthName: 'outubro', daysInMonth: 31, daysCared: 4, tasks: 5, waterCups: 16, waterL: 4, bestRun: 3, trips: 1, place: 'Jardim Florido', journal: 1 });
+    expect(r).toMatchObject({ monthName: 'outubro', daysInMonth: 31, daysCared: 4, tasks: 5, waterCups: 16, waterL: 4, bestRun: 3, trips: 1, place: 'Parque de Diversões', journal: 1 });
     expect(r.mood).toMatchObject({ label: 'Bem', days: 2 });
     expect(r.emotion).toEqual({ name: 'Grato', days: 1 });
     expect(r.topTask?.times).toBe(3);

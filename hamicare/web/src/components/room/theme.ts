@@ -13,6 +13,15 @@ export interface WallTrim {
 const W = (wainscot: string | null, trim: string, curtain: string, curtain2: string, window: WallTrim['window'] = 'classica'): WallTrim => ({ wainscot, trim, curtain, curtain2, window });
 
 export const WALL_TRIM: Record<string, WallTrim> = {
+  'p-natal': W('#FFFFFF', '#5E9C7C', '#D9485A', '#FFF1E8'),
+  'p-futebol': W('#FFFFFF', '#6C9FD6', '#4A7FC0', '#F2C14E'),
+  'p-arraia': W('#FFF1D6', '#D9985A', '#E4574F', '#F2C14E'),
+  'p-musica': W('#FFFFFF', '#A98FE0', '#8A6FD0', '#FFE3F7'),
+  'p-jogos': W('#FFFFFF', '#A493EA', '#8FB8F0', '#F4A7BE'),
+  'p-biblioteca': W('#6E4429', '#8A5A38', '#E3AC4A', '#FFF1D6'),
+  'p-roca': W('#FFFFFF', '#8FC0B0', '#F0B48A', '#FFF6E4'),
+  'p-festa': W('#FFFFFF', '#F7A9C4', '#8FCDEB', '#FFFFFF'),
+  'p-plantas': W('#FFFFFF', '#D9A066', '#9CC49A', '#FFF6E4'),
   'p-rosinha': W('#FFFFFF', '#F2B8C8', '#F49BB0', '#FFF0F4', 'arco'),
   'p-azulzinho': W(null, '#9CC3DD', '#FFFFFF', '#FFFFFF'),
   'p-menta': W('#FFFFFF', '#8FD0A8', '#FF9FC2', '#FFE3EC', 'arco'),

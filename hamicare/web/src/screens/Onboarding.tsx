@@ -1,8 +1,9 @@
 import { Alive } from '../components/LivePet';
 import { useMemo, useState, type ReactNode } from 'react';
-import { BatteryLow, BedDouble, Briefcase, Check, ChevronLeft, Clock, CloudRain, HeartHandshake, Home as HomeIcon, Lock, type LucideIcon, Moon, MoonStar, Plus as PlusIcon, Shuffle, Sparkles, Sun, Sunrise, Timer, Users, Waves, Wind, Zap } from 'lucide-react';
+import { BatteryLow, BedDouble, Briefcase, Check, ChevronLeft, Clock, CloudRain, HeartHandshake, Home as HomeIcon, type LucideIcon, Moon, MoonStar, Plus as PlusIcon, Shuffle, Sparkles, Sun, Sunrise, Timer, Users, Waves, Wind, Zap } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { FURS } from '../data/fur';
+import { FurScene } from '../components/FurScene';
 import { INCENTIVES, LIKES, MOODS, PET_NAME_IDEAS, TRAITS } from '../data/lines';
 import { libById } from '../data/tasks';
 import { JOURNEY_GRAMS, KCAL_PER_KG, REF_KG, checkJourneyGoal, defaultGoalKg, directionOf, isMinor, taskKcal } from '../logic/evolution';
@@ -23,7 +24,7 @@ import depoisSol from '../assets/onboarding/depois-sol.webp';
 import { isPreview, useAccount } from '../lib/account';
 import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
-type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'challenges' | 'sleep' | 'routine' | 'when' | 'pet' | 'name' | 'you' | 'plan' | 'conta' | 'plus';
+type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'challenges' | 'sleep' | 'routine' | 'when' | 'pet' | 'jeito' | 'name' | 'you' | 'plan' | 'conta' | 'plus';
 
 export function Onboarding() {
   const s = useApp();
@@ -52,7 +53,7 @@ export function Onboarding() {
   const steps: StepId[] = useMemo(() => {
     // Por enquanto só há a área de hábitos saudáveis: sem a pergunta de objetivo nem jornada de peso.
     // Primeiro o Lumbi (menino ou menina, nome, jeitinho), depois você, as áreas e a nossa jornada.
-    const list: StepId[] = ['intro', 'gender', 'name', 'pet', 'you', 'age'];
+    const list: StepId[] = ['intro', 'gender', 'name', 'pet', 'jeito', 'you', 'age'];
     if (weightJourney) list.push('body-data', 'journey');
     list.push('focus', 'minutes', 'feeling', 'challenges', 'sleep', 'routine', 'when', 'j1', 'j2', 'j3', 'plan');
     if (askAccount) list.push('conta');
@@ -76,7 +77,7 @@ export function Onboarding() {
   }
 
   const say = (text: ReactNode) => <h2 className="obx-q">{text}</h2>;
-  const section = ['gender', 'name', 'pet'].includes(step) ? 'Sobre mim' : ['j1', 'j2', 'j3', 'plan'].includes(step) ? 'A nossa jornada' : 'Sobre você';
+  const section = ['gender', 'name', 'pet', 'jeito'].includes(step) ? 'Sobre mim' : ['j1', 'j2', 'j3', 'plan'].includes(step) ? 'A nossa jornada' : 'Sobre você';
   const showPet = !['plus', 'focus', 'j1', 'j2', 'j3', 'pet', 'challenges', 'plan'].includes(step);
 
   // "Já tenho conta" (celular novo): entra e traz o Lumbi da nuvem; se a conta ainda não tem Lumbi salvo,
@@ -504,22 +505,20 @@ export function Onboarding() {
         {step === 'pet' && (
           <>
             {say('Qual é a cor do meu pelinho?')}
-            <div className="flex justify-center">
-              <Hamster fur={a.fur} size={120} growth={1} mood="feliz" outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null }} label="" />
-            </div>
-            <div className="grid grid-cols-4 gap-2">
-              {FURS.filter((f) => !f.price && !f.plus && !f.partner).map((f) => (
-                <button key={f.id} className="color-opt relative !p-1" aria-pressed={a.fur === f.id} aria-label={f.plus ? `${f.label} (Plus)` : f.label} disabled={f.plus} onClick={() => up({ fur: f.id })}>
-                  <Hamster fur={f.id} size={58} idle={false} />
-                  {f.plus && <Lock size={14} className="absolute right-1.5 top-1.5 text-muted" />}
-                </button>
-              ))}
-            </div>
-            <p className="text-center font-display text-[18px] font-semibold">{FURS.find((f) => f.id === a.fur)?.label}</p>
+            <FurScene className="fs-full" value={a.fur} furs={FURS.filter((f) => !f.price && !f.plus && !f.partner)} onPick={(f) => up({ fur: f.id })}>
+              <button className="btn btn-primary" onClick={next}>
+                Continuar
+              </button>
+            </FurScene>
+          </>
+        )}
+
+        {step === 'jeito' && (
+          <>
             {say('E qual é o meu jeitinho?')}
             <div className="grid grid-cols-2 gap-2">
               {(Object.keys(TRAITS) as TraitId[]).map((t) => (
-                <button key={t} className="opt !min-h-[52px] !px-3" aria-pressed={a.trait === t} onClick={() => up({ trait: t })}>
+                <button key={t} className="opt ob-trait !min-h-[52px] !px-3" aria-pressed={a.trait === t} onClick={() => up({ trait: t })}>
                   <Glyph e={TRAITS[t].emoji} size={28} /> {TRAITS[t].label}
                 </button>
               ))}

@@ -3,7 +3,7 @@
 // Os lumis só aparecem aqui, onde se compra.
 import { useState } from 'react';
 import { Lock, Sparkles } from 'lucide-react';
-import { FLOOR_CSS, WALLPAPER_CSS } from '../components/Furniture';
+import { RoomPreview } from '../components/RoomPreview';
 import { play } from '../lib/sound';
 import { STYLES, itemById, stylePrice, type Item, type StyleSet } from '../data/items';
 import { Room } from '../components/Room';
@@ -37,7 +37,7 @@ function ThemeCard({ st }: { st: StyleSet }) {
       <div className="st-theme-info">
         <b>{st.name}</b>
         <small>
-          {st.items.length} móveis + roupinha combinando · 10% off
+          {st.items.length} móveis + roupinha combinando · 25% off
         </small>
         <div className="st-theme-pieces">
           {pieces.map((id) => {
@@ -84,9 +84,7 @@ export function HouseStyles() {
         if (locked && s.profile.ageGroup === 'ate12') return null;
         return (
           <div key={st.id} className="st-style">
-            <div className="st-style-art" style={{ background: WALLPAPER_CSS[st.wallpaper] }}>
-              <div style={{ background: FLOOR_CSS[st.floor] }} />
-            </div>
+            <RoomPreview st={st} />
             <div className="grid gap-2 px-3 pb-3">
               <p className="font-bold leading-tight">
                 {st.name} {st.plus && <Sparkles size={14} className="inline text-accent" />}

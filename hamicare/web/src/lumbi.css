@@ -947,10 +947,7 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .sets-card.is-on { box-shadow: 0 0 0 2.5px #4cc77a, 0 4px 0 2.5px #3aa864; }
 .sets-card b { font-size: 14px; font-weight: 900; line-height: 1.15; }
 .sets-card small { font-size: 12px; font-weight: 700; color: var(--muted); }
-.sets-art { position: relative; display: block; height: 84px; overflow: hidden; border-radius: 14px; }
-.sets-wall { position: absolute; inset: 0 0 38% 0; }
-.sets-floor { position: absolute; inset: 62% 0 0 0; }
-.sets-items { position: absolute; inset: auto 6px 6px 6px; display: flex; justify-content: space-around; align-items: flex-end; }
+.sets-art { position: relative; display: block; overflow: hidden; border-radius: 14px; }
 
 /* ===== Movimento contínuo (como o passarinho do Finch): a cabeça nunca para, balança devagar; os olhos
    passeiam; pisca a cada poucos segundos. Usa `rotate`/`translate` (propriedades separadas) para somar
@@ -1550,6 +1547,14 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 .copa-hero .copa-block { background: #f7f5fb; }
 .copa-hero .copa-step.place-1 .copa-block { background: #fff4cc; }
 .copa-hero .copa-headline { background: #1f1b2d; color: #fff; border-radius: 999px; font-size: 14px; }
+
+/* paredes laterais em perspectiva (um pouco mais escuras: a luz vem da janela do fundo) */
+.room-side { position: absolute; top: 0; height: 104%; z-index: 1; pointer-events: none; }
+.room-side::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(60, 30, 60, 0.13), rgba(60, 30, 60, 0.06)); }
+.room-side.is-l { left: 0; clip-path: polygon(0 0, 100% 0, 100% 58%, 0 100%); }
+.room-side.is-r { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 58%); }
+.room-side.is-r::after { background: linear-gradient(270deg, rgba(60, 30, 60, 0.13), rgba(60, 30, 60, 0.06)); }
+.room-side-trim { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 
 /* Cômodo novo (coleção feita do zero): chão liso com a beirada curva, luminária do teto e o cone de luz. */
 .room-floor-new {

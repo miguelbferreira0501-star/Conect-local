@@ -11,7 +11,7 @@ import { ShareDay } from '../components/ShareDay';
 import { MOON_N } from '../data/arenas';
 import { MoonOutdoors, OUTDOOR_W, Outdoors, outdoorGround, type YardTheme } from '../components/Outdoors';
 import { gameCfg } from '../lib/game';
-import { Room, useKindOf, HOME_ROOM_H } from '../components/Room';
+import { Room, useKindOf, HOME_ROOM_H, HOME_ROOM_W } from '../components/Room';
 import { itemById } from '../data/items';
 import { play } from '../lib/sound';
 import { floorPalette, tonePalette } from '../components/Furniture';
@@ -418,8 +418,8 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
             )}
           </PanRoom>
         ) : (
-          <PanRoom key="casa" width={1.45}>
-            <Room house={s.house} period={period} height={ROOM_H} wide={1.45} onUse={(uid, kind) => (napping && furniture.use?.uid === uid && setAwake(true), furniture.useItem(uid, kind))} usage={furniture.usage} onWardrobe={onBag} onLamp={(uid) => { const on = !!s.house.items.find((i) => i.uid === uid)?.off; toggleLamp(uid); play(on ? 'ligar' : 'desligar'); }} onCeiling={() => { play(s.house.lightOff ? 'ligar' : 'desligar'); toggleCeiling(); }}>
+          <PanRoom key="casa" px={HOME_ROOM_W}>
+            <Room house={s.house} period={period} height={ROOM_H} onUse={(uid, kind) => (napping && furniture.use?.uid === uid && setAwake(true), furniture.useItem(uid, kind))} usage={furniture.usage} onWardrobe={onBag} onLamp={(uid) => { const on = !!s.house.items.find((i) => i.uid === uid)?.off; toggleLamp(uid); play(on ? 'ligar' : 'desligar'); }} onCeiling={() => { play(s.house.lightOff ? 'ligar' : 'desligar'); toggleCeiling(); }}>
               {furniture.use ? null : duo}
             </Room>
           </PanRoom>

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ITEMS } from '../data/items';
 import { NovaThumb, novaOf } from './novo/roupas';
-import { CASA, casaKey } from './casa';
+import { casaKey, temCasa } from './casa';
 import { DogPose } from './DogPose';
 import { Hamster } from './Hamster';
 
@@ -47,11 +47,11 @@ describe('coleção Casa de móveis (feita do zero, em 3/4)', () => {
     for (const it of drawn) {
       const k = casaKey(it.svg);
       expect(k, it.id).toBeTruthy();
-      expect(CASA[k!], it.id).toBeTruthy();
+      expect(temCasa(k!), it.id).toBe(true);
     }
   });
   it('os móveis comuns antigos (cama, sofá, cômoda…) também passam a usar o desenho novo', () => {
-    for (const svg of ['n-cama', 'k-cama', 'k-sofa', 'n-guarda-roupa', 'k-comoda', 'estante']) expect(CASA[casaKey(svg)!], svg).toBeTruthy();
+    for (const svg of ['n-cama', 'k-cama', 'k-sofa', 'n-guarda-roupa', 'k-comoda', 'estante']) expect(temCasa(casaKey(svg)!), svg).toBeTruthy();
   });
 });
 

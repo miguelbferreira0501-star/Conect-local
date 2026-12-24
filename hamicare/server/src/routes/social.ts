@@ -58,7 +58,7 @@ const petSchema = z.object({ name: z.string().max(20), fur: z.string().max(20), 
 const houseSchema = z.object({
   wallpaper: z.string().max(30),
   floor: z.string().max(30),
-  items: z.array(z.object({ uid: z.string().max(30), itemId: z.string().max(40), x: z.number(), y: z.number(), z: z.number() })).max(80),
+  items: z.array(z.object({ uid: z.string().max(30), itemId: z.string().max(40), x: z.number(), y: z.number(), z: z.number(), flip: z.boolean().optional() })).max(80),
 });
 
 function kind(text: string) {

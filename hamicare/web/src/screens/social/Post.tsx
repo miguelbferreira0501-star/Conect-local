@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Flag, Home as HomeIcon, MessageCircle, MoreHorizontal, Send, ShieldBan, Trash2, X } from 'lucide-react';
 import { Hamster } from '../../components/Hamster';
+import { casaNaTela } from '../../data/vaga';
 import { Room } from '../../components/Room';
 import { Sheet, toast } from '../../components/ui';
 import { periodOf } from '../../data/lines';
@@ -41,7 +42,7 @@ export function PostMedia({ post, square }: { post: Post; square?: boolean }) {
   if (post.house)
     return (
       <div className="post-media overflow-hidden">
-        <Room house={post.house} period={periodOf()} height={square ? 120 : 230}>
+        <Room house={casaNaTela(post.house)} period={periodOf()} height={square ? 120 : 230}>
           {post.pet && <Hamster fur={post.pet.fur} phase={post.pet.phase} outfit={post.pet.outfit} mood={post.pet.mood} size={square ? 60 : 110} idle={false} neutral />}
         </Room>
       </div>

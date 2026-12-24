@@ -88,7 +88,7 @@ export function Bar({ value, max = 100, tone = 'leaf', label, thin }: { value: n
 }
 
 /** Lumi: a moeda do Lumbi (o nome Seed ficou do começo do app). */
-export function Seed({ size = 14 }: { size?: number }) {
+export function Seed({ size = 17 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0" style={{ overflow: 'visible' }}>
       <LumiShapes />

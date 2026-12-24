@@ -1,19 +1,19 @@
 import { MOON_N } from '../data/arenas';
 import { useEffect, useState } from 'react';
-import { ArrowUpToLine, ChevronLeft, Frame, LayoutGrid, Lock, PackageOpen, Pencil, RectangleHorizontal, Sofa, Sparkles, Sprout } from 'lucide-react';
+import { ArrowUpToLine, ChevronLeft, FlipHorizontal2, Frame, LayoutGrid, Lock, PackageOpen, Pencil, RectangleHorizontal, Sofa, Sparkles, Sprout } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { ISLAND_AT, MAP_H, MAP_W, TripMapArt } from '../components/TripMap';
-import { Room, placeOf, HOME_ROOM_H, HOME_WIDE } from '../components/Room';
+import { Room, HOME_ROOM_H, HOME_ROOM_W } from '../components/Room';
 import { PanRoom } from '../components/PanRoom';
 import { casaKeyOf } from '../data/casa';
-import { FLOOR_CSS, WALLPAPER_CSS } from '../components/Furniture';
+import { Swatch } from '../components/Swatch';
 import { Seg, Sheet, toast } from '../components/ui';
-import { HOUSE_KINDS, ITEMS, itemById } from '../data/items';
+import { formaDoItem, HOUSE_KINDS, ITEMS, itemById } from '../data/items';
 import { ALL_FINDS, PLACES, placeById } from '../data/world';
 import { periodOf } from '../data/lines';
 import { levelOf } from '../logic/progress';
 import {
-  bringFront, homeArenaOf, finishAdventure, moveItem, owned, placeItem, placeLocked, setFloor, setWallpaper, startAdventure, storeItem, useApp, type AdventureResult,
+  bringFront, homeArenaOf, finishAdventure, owned, placeItem, placeLocked, setFloor, setItemSpot, setWallpaper, startAdventure, storeItem, useApp, type AdventureResult,
 } from '../lib/store';
 import { AdventureModal } from './Home';
 import { Glyph } from '../components/art';
@@ -58,12 +58,14 @@ const DEC_CATS: { id: DecCat; label: string; Icon: typeof Sofa }[] = [
   { id: 'tapetes', label: 'Tapetes', Icon: RectangleHorizontal },
   { id: 'enfeites', label: 'Enfeites e brinquedos', Icon: Sparkles },
 ];
-const PLANT_KEYS = new Set(['planta', 'planta-alta', 'cacto', 'vaso-flores', 'planta-pendurada']);
+const PLANT_KEYS = new Set(['planta', 'planta-alta', 'cacto', 'vaso-flores', 'planta-pendurada', 'estante-plantas', 'vaso-pampas', 'cesta-flores-parede', 'bonsai', 'palmeira']);
+/** Dá para virar? Quadros viram sozinhos quando vão para a parede do lado. */
+const giraNoChao = (id: string) => formaDoItem(id).place === 'chao';
 /** Em que aba da bandeja de decorar o item aparece. */
 function decCatOf(i: { id: string; kind: string; svg?: string }): DecCat {
   const k = casaKeyOf(i.svg);
   if ((k && PLANT_KEYS.has(k)) || /planta|cacto|flor|vaso|girassol|broto|buque|hibisco/.test(i.id)) return 'plantas';
-  const place = placeOf(i.id, i.svg, 80);
+  const place = formaDoItem(i.id).place;
   if (place === 'tapete') return 'tapetes';
   if (place === 'parede') return 'parede';
   return i.kind === 'movel' ? 'moveis' : 'enfeites';
@@ -92,8 +94,8 @@ function HouseTab({ onArenas }: { onArenas: () => void }) {
         </button>
       </div>
       <div className="dec-room">
-      <PanRoom width={HOME_WIDE}>
-      <Room house={s.house} period={periodOf()} height={HOME_ROOM_H} wide={HOME_WIDE} editing={editing} selected={sel} onSelect={setSel} onMove={moveItem} onRemove={(uid) => (storeItem(uid), setSel(null), toast('Guardado nos seus móveis'))} onFront={bringFront}>
+      <PanRoom px={HOME_ROOM_W}>
+      <Room house={s.house} period={periodOf()} height={HOME_ROOM_H} editing={editing} selected={sel} onSelect={setSel} onMove={setItemSpot} onRemove={(uid) => (storeItem(uid), setSel(null), toast('Guardado nos seus móveis'))} onFront={bringFront}>
         {!s.adventure && (
           <div className="relative">
             <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood={s.pet.sleeping ? 'dormindo' : 'feliz'} size={158} label={s.pet.name} />
@@ -109,16 +111,22 @@ function HouseTab({ onArenas }: { onArenas: () => void }) {
       </div>
       {editing && (
         <>
-          <p className="text-[14px] text-muted">Arraste os móveis com o dedo. Toque num móvel para trazer pra frente ou tirar da casa (o Lumbi fica transparente para você alcançar o que está atrás dele).</p>
+          <p className="text-[14px] text-muted">Arraste os móveis com o dedo. Toque num móvel para virar ou tirar da casa (o Lumbi fica transparente para você alcançar o que está atrás dele).</p>
           {selItem && (
             <div className="flex items-center gap-2 rounded-2xl bg-accent-soft p-3">
               <span className="house-sel-icon" aria-label={itemById(selItem.itemId)?.name}>
                 {itemById(selItem.itemId) && <ItemIcon item={itemById(selItem.itemId)!} size={30} />}
               </span>
               <span className="flex-1" />
-              <button className="btn btn-ghost btn-sm" onClick={() => bringFront(selItem.uid)}>
-                <ArrowUpToLine size={16} /> Frente
-              </button>
+              {giraNoChao(selItem.itemId) ? (
+                <button className="btn btn-ghost btn-sm" onClick={() => setItemSpot(selItem.uid, selItem.x, selItem.y, !selItem.flip)}>
+                  <FlipHorizontal2 size={16} /> Virar
+                </button>
+              ) : (
+                <button className="btn btn-ghost btn-sm" onClick={() => bringFront(selItem.uid)}>
+                  <ArrowUpToLine size={16} /> Frente
+                </button>
+              )}
               <button className="btn btn-ghost btn-sm" onClick={() => (storeItem(selItem.uid), setSel(null))}>
                 <PackageOpen size={16} /> Tirar da casa
               </button>
@@ -150,11 +158,11 @@ function HouseTab({ onArenas }: { onArenas: () => void }) {
             <h2 className="font-display text-[19px] font-bold">Parede e piso</h2>
             <div className="flex gap-2 overflow-x-auto pb-1">
               {walls.map((w) => (
-                <button key={w.id} className={`h-14 w-14 shrink-0 rounded-2xl border-[3px] ${s.house.wallpaper === w.id ? 'border-accent' : 'border-line'}`} style={{ background: WALLPAPER_CSS[w.id] }} aria-label={w.name} onClick={() => setWallpaper(w.id)} />
+                <button key={w.id} className={`h-14 w-14 shrink-0 rounded-2xl border-[3px] ${s.house.wallpaper === w.id ? 'border-accent' : 'border-line'}`} aria-label={w.name} onClick={() => setWallpaper(w.id)}><Swatch id={w.id} className="h-full w-full rounded-[13px]" /></button>
               ))}
               <span className="w-2 shrink-0" />
               {floors.map((f) => (
-                <button key={f.id} className={`h-14 w-14 shrink-0 rounded-2xl border-[3px] ${s.house.floor === f.id ? 'border-accent' : 'border-line'}`} style={{ background: FLOOR_CSS[f.id] }} aria-label={f.name} onClick={() => setFloor(f.id)} />
+                <button key={f.id} className={`h-14 w-14 shrink-0 rounded-2xl border-[3px] ${s.house.floor === f.id ? 'border-accent' : 'border-line'}`} aria-label={f.name} onClick={() => setFloor(f.id)}><Swatch id={f.id} className="h-full w-full rounded-[13px]" /></button>
               ))}
             </div>
           </section>

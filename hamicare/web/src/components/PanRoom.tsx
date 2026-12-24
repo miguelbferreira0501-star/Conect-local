@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 /** O cômodo mais largo que a tela (como no Início): começa no meio e dá para arrastar para os lados. */
-export function PanRoom({ children, width = 1.9 }: { children: React.ReactNode; width?: number }) {
+export function PanRoom({ children, width = 1.9, px }: { children: React.ReactNode; width?: number; /** Largura do cômodo em px (a casa tem sempre o mesmo tamanho). */ px?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; left: number } | null>(null);
   useEffect(() => {
@@ -23,7 +23,7 @@ export function PanRoom({ children, width = 1.9 }: { children: React.ReactNode; 
       onPointerUp={() => (drag.current = null)}
       onPointerLeave={() => (drag.current = null)}
     >
-      <div className="hr-inner" style={{ width: `${width * 100}%` }}>{children}</div>
+      <div className="hr-inner" style={{ width: px ? `max(100%, ${px}px)` : `${width * 100}%` }}>{children}</div>
     </div>
   );
 }

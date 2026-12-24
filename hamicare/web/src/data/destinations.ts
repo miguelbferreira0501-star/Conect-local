@@ -13,12 +13,13 @@ export interface Destination {
 
 export const DESTINATIONS: Destination[] = [
   { id: 'casinha', name: 'Bosque da Casinha', line: 'Vou dar uma volta no bosque aqui pertinho. Quem sabe acho uma pinha bonita?', price: 0, souvenir: { name: 'Pinha', emoji: '🌰' } },
-  { id: 'jardim', name: 'Jardim Florido', line: 'Dizem que as flores do jardim cheiram a mel. Vou conferir!', price: 400, souvenir: { name: 'Florzinha', emoji: '🌷' } },
+  { id: 'jardim', name: 'Parque de Diversões', line: 'Roda-gigante, carrossel e pipoca quentinha. Vamos brincar?', price: 400, souvenir: { name: 'Bilhetinho', emoji: '🎟️' } },
   { id: 'vila', name: 'Feirinha da Vila', line: 'Tem feirinha na vila hoje! Vou passear entre as barraquinhas.', price: 600, souvenir: { name: 'Lanterninha', emoji: '🏮' } },
-  { id: 'floresta', name: 'Acampamento na Floresta', line: 'Barraca, fogueira e estrelas. Hoje vou acampar!', price: 1000, souvenir: { name: 'Cogumelo', emoji: '🍄' } },
+  { id: 'floresta', name: 'Velho Oeste', line: 'Vou dar uma volta na cidadezinha do Velho Oeste. Iiiiha!', price: 1000, souvenir: { name: 'Cactozinho', emoji: '🌵' } },
   { id: 'tropical', name: 'Praia Ensolarada', line: 'Sol, areia e água fresquinha. Partiu praia!', price: 1000, souvenir: { name: 'Conchinha', emoji: '🐚' } },
-  { id: 'neve', name: 'Montanha de Neve', line: 'Vou fazer um bonequinho de neve lá no alto da montanha!', price: 1500, souvenir: { name: 'Floco de neve', emoji: '❄️' } },
+  { id: 'neve', name: 'Vila Nevada', line: 'Chocolate quente, patinação no lago e um bonequinho de neve!', price: 1500, souvenir: { name: 'Floco de neve', emoji: '❄️' } },
   { id: 'cidade', name: 'Cidade das Luzes', line: 'A cidade fica tão bonita com as luzes acesas. Vamos?', price: 1500, souvenir: { name: 'Balãozinho', emoji: '🎈' } },
+  { id: 'pracinha', name: 'Pracinha dos Brinquedos', line: 'Escorregador, balanço e sorvete na pracinha. Que delícia!', price: 1200, souvenir: { name: 'Pirulito', emoji: '🍭' } },
   { id: 'centro', name: 'Centro da Cidade', line: 'Vou passear na praça do centro: padaria, cafezinho e a fonte!', price: 1200, souvenir: { name: 'Cafezinho', emoji: '☕' } },
   { id: 'shopping', name: 'Shopping', line: 'Dia de passear no shopping e olhar as vitrines!', price: 1500, souvenir: { name: 'Sacolinha', emoji: '🛍️' } },
   { id: 'predios', name: 'Avenida dos Arranha-céus', line: 'Vou ver os prédios gigantes lá do centro. Que altura!', price: 1800, souvenir: { name: 'Predinho', emoji: '🏙️' } },

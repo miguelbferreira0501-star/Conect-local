@@ -17,13 +17,3 @@ export function paintedFor(item: { id: string; art?: string } | null | undefined
   const key = ALIAS[item.id] ?? item.id;
   return BY_NAME[key] ?? (item.art?.startsWith('art:') ? (BY_NAME[item.art.slice(4)] ?? null) : null);
 }
-
-/** Onde as peças novas ficam quando a pessoa coloca na casa (o resto vai para o chão). */
-export const PAINT_PLACE: Record<string, 'parede' | 'tapete'> = {
-  'prateleira-cafe': 'parede',
-  'prateleira-chocolate': 'parede',
-  'bandeira-rock': 'parede',
-  'relogio-cuco': 'parede',
-  'tapete-neve': 'tapete',
-  'tapete-tropical': 'tapete',
-};

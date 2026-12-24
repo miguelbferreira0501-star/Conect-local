@@ -2,7 +2,8 @@
 import { PieceArt } from './StillPet';
 import { paintedFor } from './art/moveis';
 import { memo, useEffect, useRef } from 'react';
-import { Furniture, FLOOR_CSS, Garland, WALLPAPER_CSS } from './Furniture';
+import { Furniture, Garland } from './Furniture';
+import { Swatch } from './Swatch';
 import { KitLite } from './room/kit';
 import { Glyph } from './art';
 import { WEARABLE_KINDS, type Item } from '../data/items';
@@ -97,8 +98,7 @@ function OtherIcon({ item, size, fur }: { item: Item; size: number; fur: string 
     // móveis e enfeites desenhados (foguete, bandeirinha, luminária de lua…): enquadrados no meio do quadrado
     return item.art && (item.kind === 'movel' || item.kind === 'decor' || item.kind === 'brinquedo') ? <FitGlyph id={item.id}>{g}</FitGlyph> : g;
   }
-  if (item.kind === 'parede') return <span className="block rounded-xl" style={{ width: size * 1.3, height: size * 1.3, background: WALLPAPER_CSS[item.id] }} />;
-  if (item.kind === 'piso') return <span className="block rounded-xl" style={{ width: size * 1.3, height: size * 1.3, background: FLOOR_CSS[item.id] }} />;
+  if (item.kind === 'parede' || item.kind === 'piso') return <Swatch id={item.id} className="rounded-xl" style={{ width: size * 1.3, height: size * 1.3 }} />;
   if (WEARABLE_KINDS.includes(item.kind)) {
     // vira imagem depois do primeiro desenho: grades com muitas roupas ficam leves
     return (

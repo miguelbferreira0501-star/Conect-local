@@ -1,0 +1,105 @@
+/* Ajustes e conta: cartões limpos, títulos fortes, um cartão escuro com o Lumbi em destaque e linhas em
+   pílula com o botão separado ao lado. Cores do Lumbi (ameixa, lavanda e o destaque escolhido). */
+.set { --set-pill: var(--surface-2); --set-dark: #2b2240; display: grid; gap: 22px; padding-top: 4px; }
+:root[data-theme='dark'] .set { --set-dark: #3a3150; }
+.set-hello { display: flex; align-items: center; gap: 12px; }
+.set-hello-av { width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--set-pill); }
+.set-hello-t { font-family: var(--font-display); font-size: 22px; font-weight: 800; line-height: 1.05; color: var(--ink); }
+.set-hello-s { font-size: 13px; font-weight: 700; color: var(--muted); }
+
+/* cartão escuro do Lumbi */
+.set-pet { position: relative; display: flex; align-items: center; gap: 14px; min-height: 132px; padding: 14px 16px 30px 14px; border-radius: 26px; background: var(--set-dark); color: #fff; }
+.set-pet-ph { width: 112px; height: 112px; flex-shrink: 0; display: grid; place-items: center; margin: -26px 0 -6px; border: 4px solid var(--surface); border-radius: 24px; background: linear-gradient(180deg, #fbe9f1, #efe6ff); box-shadow: 0 6px 16px rgba(20, 12, 34, 0.18); overflow: hidden; }
+.set-pet-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.set-pet-name input { width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: #fff; font-family: var(--font-display); font-size: 27px; font-weight: 800; line-height: 1; outline: none; }
+.set-pet-name input:focus-visible { box-shadow: 0 2px 0 var(--accent); }
+.set-pet-sub { margin-top: 4px; font-size: 14px; font-weight: 700; color: rgba(255, 255, 255, 0.68); }
+.set-pet-badge { position: absolute; right: 12px; bottom: -14px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 3px solid var(--surface); border-radius: 99px; background: var(--set-pill); color: var(--ink); font-size: 13.5px; font-weight: 800; transition: transform 160ms var(--ease-out); }
+.set-pet-badge:active { transform: scale(0.96); }
+
+/* grupos */
+.set-group { display: grid; gap: 10px; }
+.set-h { display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 800; color: var(--muted); letter-spacing: 0; text-transform: none; }
+.set-body { display: grid; gap: 8px; }
+.set-body > p.text-muted, .set-body > p.text-\[13px\], .set-body > p.text-\[14px\] { padding: 0 4px; }
+
+/* linha: pílula clara + botão separado */
+.set-tog { display: flex; align-items: stretch; gap: 8px; cursor: pointer; }
+.set-tog-txt { flex: 1; min-width: 0; display: grid; align-content: center; gap: 1px; min-height: 58px; padding: 10px 16px; border-radius: 20px; background: var(--set-pill); }
+.set-tog-txt b { font-size: 15px; font-weight: 800; line-height: 1.2; color: var(--ink); }
+.set-tog-txt small { font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--muted); }
+.set-tog-btn { width: 64px; flex-shrink: 0; display: grid; place-items: center; border-radius: 20px; background: var(--set-pill); }
+.set-tog-btn .switch { margin: 0; }
+
+.set .field { border-color: transparent; background: var(--set-pill); border-radius: 18px; min-height: 54px; }
+.set .field:focus { border-color: var(--accent); background: var(--surface); }
+.set-field { display: grid; gap: 6px; }
+.set-field > span { padding: 0 4px; font-size: 13px; font-weight: 800; color: var(--muted); }
+
+.set .opt { min-height: 58px; padding: 10px 16px; border: 0; border-radius: 20px; background: var(--set-pill); box-shadow: none; font-weight: 800; }
+.set .opt > svg:first-child { box-sizing: content-box; padding: 7px; border-radius: 12px; background: var(--surface); }
+.set .seg { border-radius: 18px; background: var(--set-pill); }
+.set .btn-ghost { border-radius: 18px; background: var(--set-pill); box-shadow: none; }
+
+/* bem-estar: 2 quadradinhos (como os dados do pet na referência) */
+.set-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.set-tile { display: grid; gap: 2px; padding: 14px 16px; border-radius: 22px; background: var(--set-pill); text-align: left; }
+.set-tile b { margin-top: 10px; font-family: var(--font-display); font-size: 22px; font-weight: 800; line-height: 1; color: var(--ink); }
+.set-tile span { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.set-tile svg { color: var(--accent); }
+
+.set-traits { display: flex; flex-wrap: wrap; gap: 6px; }
+.set-traits .chip { border-radius: 99px; }
+.set-traits .chip-accent { background: var(--set-dark); color: #fff; }
+
+/* escolher a cor do Lumbi: quartinho lilás de uma cor só (as medidas seguem --k, calculado pelo tamanho) */
+.fs { --k: 1; --wall: #efe6fb; --floor: #e2d2f5; position: relative; width: 100%; height: 460px; overflow: hidden; isolation: isolate; border-radius: 28px; background: var(--wall); }
+.fs-stage { position: absolute; inset: 0 0 var(--cta, 0px); }
+.fs-floor { position: absolute; inset: 58% 0 calc(-1 * var(--cta, 0px)); z-index: -1; background: linear-gradient(var(--floor), #dccaf2); box-shadow: 0 -5px 0 #e5d7f7; }
+.fs-win { position: absolute; right: -8%; top: 9%; z-index: -1; width: calc(178px * var(--k)); }
+.fs-plant { position: absolute; left: -7%; top: 58%; z-index: -1; width: calc(122px * var(--k)); transform: translateY(-80%); }
+.fs-rug { position: absolute; left: 50%; top: 68%; z-index: -1; width: calc(320px * var(--k)); transform: translate(-50%, -50%); }
+.fs-hero { position: absolute; left: 50%; top: 72%; display: grid; place-items: end center; transform: translate(-50%, -100%); pointer-events: none; }
+.fs-hero > * { animation: fs-pop 380ms var(--ease-out) both; }
+@keyframes fs-pop { from { opacity: 0; transform: translateY(10px) scale(0.94); } }
+.fs-opt { --d: calc(104px * var(--k)); position: absolute; display: grid; place-items: center; width: var(--d); height: var(--d); padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.34); box-shadow: 0 0 0 calc(15px * var(--k)) rgba(255, 255, 255, 0.17); transform: translate(-50%, -50%); animation: fs-in 340ms var(--ease-out) both; transition: transform 160ms var(--ease-out), background-color 200ms ease; }
+.fs-many .fs-opt { --d: calc(84px * var(--k)); box-shadow: 0 0 0 calc(11px * var(--k)) rgba(255, 255, 255, 0.17); }
+.fs-opt::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 3px solid #fff; opacity: 0; transform: scale(0.9); transition: opacity 180ms ease, transform 220ms var(--ease-out); }
+.fs-opt[aria-pressed='true'] { background: rgba(255, 255, 255, 0.5); }
+.fs-opt[aria-pressed='true']::after { opacity: 1; transform: none; }
+.fs-opt:active { transform: translate(-50%, -50%) scale(0.95); }
+.fs-opt:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; }
+@keyframes fs-in { from { opacity: 0; transform: translate(-50%, -42%) scale(0.94); } }
+.fs-lock { position: absolute; right: 4%; top: 4%; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #2b2240; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .fs-opt, .fs-hero > * { animation: none !important; } }
+/* no começo do app o quarto ocupa a tela de ponta a ponta, sobrando só o título e o botão */
+.obx .fs-full { --cta: 96px; width: auto; height: max(420px, calc(100svh - 128px - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))); margin: 0 -16px -40px; border-radius: 0; }
+.fs-cta { position: absolute; left: 16px; right: 16px; bottom: calc(20px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); display: grid; }
+.obx:has(.fs-full) { background: #efe6fb; }
+
+/* criar conta: mesmo estilo */
+.ag { background: var(--bg); }
+.ag-inner { justify-items: stretch; gap: 14px; }
+.ag-hello { display: flex; align-items: center; gap: 12px; padding-left: 52px; min-height: 42px; }
+.ag-inner > .ag-hello:first-child { padding-left: 0; }
+.ag-pet { position: relative; display: flex; align-items: center; gap: 14px; min-height: 124px; margin-top: 14px; padding: 12px 16px 28px 14px; border-radius: 26px; background: #2b2240; color: #fff; }
+.ag-pet .set-pet-ph { width: 104px; height: 104px; }
+.ag-pet-t { font-family: var(--font-display); font-size: 24px; font-weight: 800; line-height: 1.05; text-wrap: balance; }
+.ag-pet-s { margin-top: 4px; font-size: 13.5px; font-weight: 700; line-height: 1.3; color: rgba(255, 255, 255, 0.7); }
+.ag-perks { justify-content: flex-start; gap: 8px; margin: 0; }
+.ag-perks li { gap: 8px; padding: 0; background: none; box-shadow: none; }
+.ag-perk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ag-perk > div { display: grid; gap: 6px; justify-items: start; padding: 12px; border-radius: 20px; background: var(--surface); }
+.ag-perk svg { box-sizing: content-box; padding: 6px; border-radius: 11px; background: var(--surface-2); color: var(--accent); }
+.ag-perk b { font-size: 13px; font-weight: 800; line-height: 1.15; }
+.ag-card { padding: 16px; border-radius: 26px; box-shadow: none; }
+.ag-card .field { border-color: transparent; background: var(--surface-2); border-radius: 18px; min-height: 54px; }
+.ag-card .field:focus { border-color: var(--accent); background: var(--surface); }
+.ag-card .btn-primary { min-height: 56px; border-radius: 99px; background: #2b2240; color: #fff; box-shadow: none; }
+:root[data-theme='dark'] .ag-card .btn-primary { background: var(--accent); color: var(--accent-ink); }
+.ag-card .seg { border-radius: 99px; background: var(--surface-2); }
+.ag-skip { justify-self: center; }
+/* celulares baixos: o quintal encolhe e os jeitinhos ficam mais finos para o botão caber sem rolar */
+@media (max-height: 780px) {
+  .obx .ob-trait { min-height: 44px !important; padding-top: 4px; padding-bottom: 4px; }
+}

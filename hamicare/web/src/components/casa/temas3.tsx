@@ -1,19 +1,10 @@
 // Coleção "Casa", mais quartos temáticos (desenho próprio, estilo chapado 3/4): Ateliê da artista, Cantinho
 // zen e Casinha de praia. Ver temas2.tsx para a Cafeteria e o Chalé no bosque.
-import { Box, CREAM, Flower, INK, Leaf, LEAF, LEAF_DK, LEAF_LT, METAL, R, WHITE, WOOD, WOOD_DK, WOOD_LT, dk, lt, poly, type CasaPiece } from './base';
+import { Box, CREAM, Flower, INK, Leaf, LEAF, LEAF_DK, LEAF_LT, R, WHITE, WOOD, WOOD_DK, WOOD_LT, dk, lt, poly, type CasaPiece } from './base';
 
 const PAINTS = ['#F0646E', '#F2B33D', '#5FAE62', '#5B9BE0', '#B98AE8', '#F7A9C4'];
 const SEA = '#5FC0E2';
 const SAND = '#F2D29A';
-
-/** Pincel em pé num pote: cabo (c) e a pontinha suja de tinta (tip). */
-const Brush = ({ x, y, h, a, c, tip }: { x: number; y: number; h: number; a: number; c: string; tip: string }) => (
-  <g transform={`rotate(${a} ${x} ${y})`}>
-    {R(x - 1.2, y - h, 2.4, h, 1.2, c)}
-    {R(x - 1.6, y - h - 2, 3.2, 4, 1, METAL)}
-    <path d={`M${x - 1.6} ${y - h - 2} Q${x} ${y - h - 9} ${x + 1.6} ${y - h - 2} Z`} fill={tip} />
-  </g>
-);
 
 /** Fronde de palmeira saindo de (x, y), virada para `a` graus, comprimento `l`. */
 const Frond = ({ x, y, a, l, c = LEAF }: { x: number; y: number; a: number; l: number; c?: string }) => (
@@ -55,80 +46,6 @@ export const TEMAS3: Record<string, CasaPiece> = {
         ))}
         <path d="M60 97 L84 92" stroke={INK} strokeWidth={2.4} strokeLinecap="round" />
         <path d="M84 92 L90 90" stroke="#5B9BE0" strokeWidth={3} strokeLinecap="round" />
-      </>
-    ),
-  },
-  'carrinho-tintas': {
-    // carrinho de três andares (c1) com potes de pincéis, tubos de tinta e cadernos
-    vb: [0, -38, 92, 136],
-    art: (c1) => (
-      <>
-        {[8, 66].map((x) => R(x, -8, 5, 96, 2.5, dk(c1, 0.12)))}
-        {[0, 34, 68].map((y) => (
-          <g key={y}>
-            <Box x={6} y={y} w={66} h={8} d={18} c={c1} />
-            {R(6, y - 6, 66, 6, 2, lt(c1, 0.1), 0.6)}
-          </g>
-        ))}
-        {[74].map((x) => R(x, -12, 5, 98, 2.5, c1))}
-        {[[12, 94], [70, 94], [26, 90], [80, 90]].map(([x, y], i) => (
-          <g key={i}>
-            <circle cx={x} cy={y} r={4.4} fill={INK} />
-            <circle cx={x} cy={y} r={1.6} fill={METAL} />
-          </g>
-        ))}
-        {/* em cima: potes com pincéis */}
-        {[[22, '#F7E9D2'], [46, '#DFF3F8']].map(([x, k], j) => (
-          <g key={x as number}>
-            {[-4, 0, 4].map((dx, i) => (
-              <Brush key={i} x={(x as number) + dx} y={-6} h={22 + i * 3} a={dx * 3} c={i % 2 ? WOOD : INK} tip={PAINTS[(i + j * 3) % 6]} />
-            ))}
-            <path d={`M${(x as number) - 8} -12 H${(x as number) + 8} L${(x as number) + 7} 0 H${(x as number) - 7} Z`} fill={k as string} />
-          </g>
-        ))}
-        {[60, 66].map((x, i) => R(x, -10, 5, 10, 1.5, PAINTS[i + 3]))}
-        {/* meio: tubos de tinta deitados */}
-        {PAINTS.map((k, i) => (
-          <g key={k} transform={`rotate(${i % 2 ? -8 : 6} ${16 + i * 9} 30)`}>
-            {R(12 + i * 9, 22, 7, 12, 2, WHITE)}
-            {R(12 + i * 9, 25, 7, 5, 1, k)}
-            {R(13.5 + i * 9, 20, 4, 3, 1, INK)}
-          </g>
-        ))}
-        {/* embaixo: cadernos de desenho */}
-        {['#F7A9C4', '#7EC8E3', '#FFD66B'].map((k, i) => R(14 + i * 2, 62 - i * 5, 48, 5, 1.5, k))}
-      </>
-    ),
-  },
-  'mesa-desenho': {
-    // prancheta de desenho inclinada (c1) com o desenho, luminária articulada (c2) e lápis
-    vb: [0, -60, 162, 168],
-    art: (c1, c2) => (
-      <>
-        {R(30, 30, 6, 74, 3, dk(WOOD, 0.2))}
-        {R(118, 30, 6, 74, 3, dk(WOOD, 0.2))}
-        {R(14, 40, 7, 66, 3.5, WOOD)}
-        {R(134, 40, 7, 66, 3.5, WOOD)}
-        {R(14, 84, 127, 5, 2.5, WOOD_DK)}
-        {poly([[6, 46], [148, 46], [138, 4], [20, 4]], c1)}
-        {poly([[6, 46], [148, 46], [148, 52], [6, 52]], dk(c1, 0.2))}
-        {poly([[30, 40], [120, 40], [114, 12], [38, 12]], WHITE)}
-        <g stroke={INK} strokeWidth={1.4} fill="none" strokeLinecap="round" opacity={0.75}>
-          <circle cx={62} cy={26} r={8} />
-          <path d="M62 34 V40 M54 26 h-6 M70 26 h6 M80 36 Q90 18 100 30" />
-        </g>
-        <path d="M56 22 l3 0 m3 0 l3 0" stroke={INK} strokeWidth={1.4} />
-        {R(20, 42, 30, 3, 1.5, '#F2B33D')}
-        {R(46, 41.5, 4, 4, 1, '#F7A9C4')}
-        {/* luminária articulada */}
-        <path d="M140 6 L150 -30 L120 -50" stroke={INK} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx={150} cy={-30} r={3} fill={INK} />
-        <path d="M104 -40 L118 -58 L132 -44 Z" fill={c2} />
-        <path d="M118 -58 L132 -44 L128 -42 Z" fill={dk(c2, 0.18)} />
-        <ellipse className="lamp-bulb" cx={116} cy={-40} rx={8} ry={3} fill="#FFE9A6" transform="rotate(42 116 -40)" />
-        {/* pote de lápis */}
-        {['#F0646E', '#5FAE62', '#5B9BE0'].map((k, i) => R(16 + i * 4, 0 - i * 3, 3, 14, 1.5, k))}
-        {R(12, 6, 18, 12, 3, c2)}
       </>
     ),
   },
@@ -201,56 +118,6 @@ export const TEMAS3: Record<string, CasaPiece> = {
         ))}
       </>
     ),
-  },
-
-  // ------------------------------------------------------------------ Cantinho zen
-  biombo: {
-    // biombo de três folhas: moldura de madeira (c1) e papel de arroz com um galhinho florido (c2)
-    vb: [0, -10, 152, 166],
-    art: (c1, c2) => {
-      const panels: [number, number, number, number][] = [
-        [6, 50, 12, 0],
-        [50, 100, 0, 12],
-        [100, 144, 12, 0],
-      ];
-      return (
-        <>
-          {panels.map(([x0, x1, t0, t1], i) => {
-            const b0 = 150 - t0 * 0.2;
-            const b1 = 150 - t1 * 0.2;
-            const frame = i === 1 ? dk(c1, 0.12) : c1;
-            const paper = i === 1 ? dk(CREAM, 0.06) : CREAM;
-            const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-            return (
-              <g key={i}>
-                {poly([[x0, t0], [x1, t1], [x1, b1], [x0, b0]], frame)}
-                {poly(
-                  [
-                    [x0 + 4, t0 + 5],
-                    [x1 - 4, lerp(t0, t1, 0.92) + 5],
-                    [x1 - 4, lerp(b0, b1, 0.92) - 14],
-                    [x0 + 4, b0 - 14],
-                  ],
-                  paper,
-                )}
-                {[0.36, 0.64].map((t) => (
-                  <path key={t} d={`M${lerp(x0 + 4, x1 - 4, t)} ${lerp(t0, t1, t) + 5} V${lerp(b0, b1, t) - 14}`} stroke={frame} strokeWidth={2} />
-                ))}
-                {[0.28, 0.56].map((t) => (
-                  <path key={t} d={`M${x0 + 4} ${lerp(t0 + 5, b0 - 14, t)} L${x1 - 4} ${lerp(t1 + 5, b1 - 14, t)}`} stroke={frame} strokeWidth={2} />
-                ))}
-                {R(x0 + 3, b0 - 4, 5, 6, 1.5, dk(c1, 0.25))}
-                {R(x1 - 8, b1 - 4, 5, 6, 1.5, dk(c1, 0.25))}
-              </g>
-            );
-          })}
-          <path d="M12 96 Q34 80 44 56" stroke="#7A4A3A" strokeWidth={2} fill="none" strokeLinecap="round" />
-          {[[22, 86], [32, 74], [40, 62], [28, 90]].map(([x, y]) => (
-            <Flower key={`${x}${y}`} x={x} y={y} r={3.6} c={c2} mid="#FFFFFF" />
-          ))}
-        </>
-      );
-    },
   },
   'almofada-zen': {
     // almofada redonda de meditação (c1) em cima de um colchonete quadrado (c2)
@@ -362,34 +229,6 @@ export const TEMAS3: Record<string, CasaPiece> = {
         ))}
       </>
     ),
-  },
-  tatame: {
-    // dois tatames lado a lado (c1) com a faixa da borda (c2), em perspectiva
-    vb: [0, -4, 220, 76],
-    place: 'tapete',
-    art: (c1, c2) => {
-      const back = 14;
-      const front = 66;
-      const L = (t: number, y: number) => {
-        const k = (y - back) / (front - back);
-        return 30 - 26 * k + t * (160 + 52 * k);
-      };
-      return (
-        <>
-          {poly([[L(0, front), front + 4], [L(1, front), front + 4], [L(1, back), back + 4], [L(0, back), back + 4]], dk(c1, 0.15))}
-          {[0, 0.5].map((t0) => (
-            <g key={t0}>
-              {poly([[L(t0, back), back], [L(t0 + 0.5, back), back], [L(t0 + 0.5, front), front], [L(t0, front), front]], c2)}
-              {poly([[L(t0 + 0.02, back + 3), back + 3], [L(t0 + 0.48, back + 3), back + 3], [L(t0 + 0.48, front - 3), front - 3], [L(t0 + 0.02, front - 3), front - 3]], c1)}
-              {[0.15, 0.3, 0.45, 0.6, 0.75, 0.9].map((s) => {
-                const y = back + 3 + (front - back - 6) * s;
-                return <path key={s} d={`M${L(t0 + 0.02, y)} ${y} L${L(t0 + 0.48, y)} ${y}`} stroke={dk(c1, 0.08)} strokeWidth={1} />;
-              })}
-            </g>
-          ))}
-        </>
-      );
-    },
   },
 
   // ------------------------------------------------------------------ Casinha de praia

@@ -16,8 +16,7 @@ import { Glyph } from '../components/art';
 import { Coins, Seed, toast } from '../components/ui';
 import { SHOP_COLORS, SHOPS, ShopFront, ShopIcon, type ShopId } from '../components/ShopFront';
 import { PLUS_COUNTS } from '../components/PlusCard';
-import { KIT_PLACE } from '../components/room/kit';
-import { PAINT_PLACE } from '../components/art/moveis';
+import { lugarLivre } from '../data/vaga';
 import { STYLES, stylePrice } from '../data/items';
 import { ITEMS, KIND_LABEL, LOOKS, SEASONS, WEARABLE_KINDS, currentSeason, inSeason, itemById, retired, type Item, type ItemKind } from '../data/items';
 import { periodOf } from '../data/lines';
@@ -751,8 +750,7 @@ function roomOfDay(today: string, spin: number, kids: boolean) {
 function previewHouse(house: House, item: Item): House {
   if (item.kind === 'parede') return { ...house, wallpaper: item.id };
   if (item.kind === 'piso') return { ...house, floor: item.id };
-  const place = KIT_PLACE[item.svg ?? ''] ?? PAINT_PLACE[item.id];
-  const spot = place === 'parede' ? { x: 50, y: 30 } : place === 'tapete' ? { x: 50, y: 95 } : { x: 74, y: 82 };
+  const spot = lugarLivre(house, item);
   return { ...house, items: [...house.items, { uid: 'provador', itemId: item.id, ...spot, z: 999 }] };
 }
 
@@ -766,7 +764,7 @@ export function PlusShowcase({ onTry, onAll }: { onTry: (item: Item, list?: Item
     // Só as peças desenhadas mais caprichadas: roupas com desenho no Lumbi e móveis do kit novo.
     const pool = ITEMS.filter((i) => i.plus && !i.souvenir && i.price > 0 && inSeason(i)).sort(() => rnd() - 0.5);
     const wear = pool.filter((i) => WEARABLE_KINDS.includes(i.kind) && i.kind !== 'efeito' && i.base).slice(0, 5);
-    const home = pool.filter((i) => i.svg?.startsWith('k-')).slice(0, 3);
+    const home = pool.filter((i) => i.svg?.startsWith('c-')).slice(0, 3);
     return [wear[0], home[0], wear[1], wear[2], home[1], wear[3], home[2], wear[4]].filter(Boolean);
   }, [today]);
   return (

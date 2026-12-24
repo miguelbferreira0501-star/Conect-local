@@ -3,10 +3,10 @@ import { Kit, S } from './room/kit';
 import { NovoPiece } from './novo/moveis';
 import { CasaArt, casaKey } from './casa';
 
-export function Furniture({ id, c1, c2 }: { id: string; c1?: string; c2?: string }) {
+export function Furniture({ id, c1, c2, turn }: { id: string; c1?: string; c2?: string; turn?: boolean }) {
   // coleção nova (Casa): todo móvel comum usa o desenho novo do seu tipo
   const ck = casaKey(id);
-  if (ck) return <CasaArt k={ck} c1={c1 ?? '#D9A066'} c2={c2 ?? '#FFFFFF'} />;
+  if (ck) return <CasaArt k={ck} c1={c1 ?? '#D9A066'} c2={c2 ?? '#FFFFFF'} turn={turn} />;
   if (id.startsWith('n-')) return <NovoPiece id={id} c1={c1 ?? '#7EC8E3'} c2={c2 ?? '#FFFFFF'} />;
   if (id.startsWith('k-')) return <Kit id={id} c1={c1} c2={c2} />;
   switch (id) {
@@ -115,6 +115,15 @@ export function Garland({ id }: { id: string }) {
  * claro que o chão para o cômodo ter profundidade. Cada tema continua com a sua cor (o nome diz qual é).
  */
 export const WALLPAPER_CSS: Record<string, string> = {
+  'p-natal': '#F3C9B8',
+  'p-futebol': '#AFD6F0',
+  'p-arraia': '#FFE3AE',
+  'p-musica': '#D3C4F5',
+  'p-jogos': '#CBC0F7',
+  'p-biblioteca': '#6F9A87',
+  'p-roca': '#BFE0D2',
+  'p-festa': '#FFDCE7',
+  'p-plantas': '#F4E3CB',
   'p-rosinha': '#F9D6DF',
   'p-assombrado': '#B07AB8',
   'p-amor': '#F7B3BD',
@@ -158,19 +167,78 @@ export const WALLPAPER_CSS: Record<string, string> = {
   'p-atelie': '#F4EEE6',
   'p-zen': '#F4E6C8',
   'p-praia-casa': '#A3DCE0',
+  // estampas próprias do Lumbi (ossinhos, margaridas, estrelinhas e coraçõezinhos), com listras largas e meia-parede
+  'p-ossinhos': '#F7B6CB',
+  'p-margaridas': '#CDBDF6',
+  'p-estrelinhas': '#A8D4F7',
+  'p-coracoes-mini': '#FFC9AE',
 };
 
+
+const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+const BONE = (x: number, y: number, a: number) => `<g transform='translate(${x} ${y}) rotate(${a})' fill='rgba(255,255,255,0.7)'><rect x='-5' y='-1.5' width='10' height='3' rx='1.5'/><circle cx='-5' cy='-1.4' r='1.9'/><circle cx='-5' cy='1.4' r='1.9'/><circle cx='5' cy='-1.4' r='1.9'/><circle cx='5' cy='1.4' r='1.9'/></g>`;
+const DAISY = (x: number, y: number) => `<g transform='translate(${x} ${y})'>${[0, 72, 144, 216, 288].map((d) => `<circle cx='${(Math.cos((d * Math.PI) / 180) * 2.6).toFixed(2)}' cy='${(Math.sin((d * Math.PI) / 180) * 2.6).toFixed(2)}' r='2' fill='rgba(255,255,255,0.8)'/>`).join('')}<circle r='1.5' fill='#FFD66B'/></g>`;
+const STAR = (x: number, y: number, r: number) => `<path transform='translate(${x} ${y})' d='${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5; const rr = i % 2 ? r * 0.45 : r; return `${i ? 'L' : 'M'}${(Math.cos(a) * rr).toFixed(2)} ${(Math.sin(a) * rr).toFixed(2)}`; }).join(' ')}Z' fill='rgba(255,255,255,0.75)'/>`;
+const HEART = (x: number, y: number, c: string) => `<path transform='translate(${x} ${y}) scale(0.62)' d='M0 3.6 C-5 0 -5.6 -4 -2.8 -4.8 C-1.2 -5.2 0 -4 0 -2.8 C0 -4 1.2 -5.2 2.8 -4.8 C5.6 -4 5 0 0 3.6Z' fill='${c}'/>`;
+/** listras largas verticais + motivinho, em ladrilho de 40×40 */
+const tile = (inner: string) => svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='20' height='40' fill='rgba(255,255,255,0.16)'/>${inner}</svg>`);
+/** meia-parede (lambri) clarinha com o friso, na parte de baixo da parede */
+const DADO = (c: string) => `linear-gradient(180deg, transparent 74%, rgba(255,255,255,0.75) 74%, rgba(255,255,255,0.75) 75.6%, ${c} 75.6%)`;
+
+const G = (x: number, y: number, inner: string, a = 0, k = 1) => `<g transform='translate(${x} ${y}) rotate(${a}) scale(${k})'>${inner}</g>`;
+const PINE = "<path d='M0 -6 L3.4 -1.4 H1.8 L4.6 2.6 H-4.6 L-1.8 -1.4 H-3.4Z' fill='rgba(255,255,255,0.72)'/><rect x='-0.8' y='2.6' width='1.6' height='2' fill='rgba(255,255,255,0.72)'/>";
+const NOTE = "<path d='M1.4 -5 V2.4' stroke='rgba(255,255,255,0.75)' stroke-width='1.2'/><ellipse cx='-0.4' cy='2.8' rx='2' ry='1.5' fill='rgba(255,255,255,0.75)'/><path d='M1.4 -5 Q4.6 -4 3.8 -0.8' stroke='rgba(255,255,255,0.75)' stroke-width='1.2' fill='none'/>";
+const flat = (inner: string) => svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'>${inner}</svg>`);
 /** Paredes com textura do tema (tijolinho, toras, papel de arroz…), por cima da cor. Medidas em cqw. */
 export const WALL_PATTERN: Record<string, string> = {
-  'p-cafe': `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='40' height='20'><path d='M0 9.5H40M0 19.5H40M10 0V9.5M30 9.5V19.5' stroke='rgba(255,255,255,0.45)' stroke-width='1.4'/><rect x='12' y='1.5' width='16' height='6' rx='1' fill='rgba(160,70,50,0.10)'/><rect x='32' y='11.5' width='7' height='6' rx='1' fill='rgba(160,70,50,0.10)'/></svg>")}") 0 0 / 9cqw 4.5cqw`,
+  'p-cafe': `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='40' height='20'><path d='M0 9.5H40M0 19.5H40M10 0V9.5M30 9.5V19.5' stroke='rgba(255,255,255,0.45)' stroke-width='1.4'/><rect x='12' y='1.5' width='16' height='6' rx='1' fill='rgba(160,70,50,0.10)'/><rect x='32' y='11.5' width='7' height='6' rx='1' fill='rgba(160,70,50,0.10)'/></svg>")}") 0 0 / 8cqw 4cqw`,
   'p-toras': 'repeating-linear-gradient(180deg, rgba(255,255,255,0.22) 0 0.7cqw, transparent 0.7cqw 4.2cqw, rgba(90,45,15,0.28) 4.2cqw 5cqw)',
   'p-atelie': 'linear-gradient(180deg, transparent 66%, #A9CFC1 66%, #A9CFC1 67.5%, #9BC5B6 67.5%), repeating-linear-gradient(90deg, transparent 0 6.6cqw, rgba(120,150,140,0.16) 6.6cqw 7cqw)',
-  'p-zen': 'linear-gradient(180deg, transparent 80%, #B98257 80%), repeating-linear-gradient(90deg, rgba(160,110,60,0.55) 0 0.45cqw, transparent 0.45cqw 9cqw), repeating-linear-gradient(180deg, rgba(160,110,60,0.55) 0 0.45cqw, transparent 0.45cqw 9cqw)',
-  'p-praia-casa': 'repeating-linear-gradient(180deg, rgba(255,255,255,0.35) 0 0.4cqw, transparent 0.4cqw 3.8cqw, rgba(40,110,120,0.18) 3.8cqw 4.2cqw)',
+  'p-zen': 'linear-gradient(180deg, transparent 80%, #B98257 80%), repeating-linear-gradient(90deg, rgba(160,110,60,0.55) 0 0.45cqw, transparent 0.45cqw 8cqw), repeating-linear-gradient(180deg, rgba(160,110,60,0.55) 0 0.45cqw, transparent 0.45cqw 8cqw)',
+  'p-praia-casa': 'repeating-linear-gradient(180deg, rgba(255,255,255,0.35) 0 0.4cqw, transparent 0.4cqw 3.6cqw, rgba(40,110,120,0.18) 3.6cqw 4cqw)',
+  'p-ossinhos': `${DADO('#EE9DB8')}, ${tile(BONE(10, 10, -20) + BONE(30, 30, 20))} 0 0 / 8cqw 8cqw`,
+  'p-margaridas': `${DADO('#B9A5EE')}, ${tile(DAISY(10, 11) + DAISY(30, 31))} 0 0 / 8cqw 8cqw`,
+  'p-estrelinhas': `${DADO('#8FC3EE')}, ${tile(STAR(10, 10, 3.6) + STAR(30, 30, 2.6))} 0 0 / 8cqw 8cqw`,
+  'p-coracoes-mini': `${DADO('#F7AE8E')}, ${tile(HEART(10, 10, 'rgba(255,255,255,0.78)') + HEART(30, 30, 'rgba(240,100,130,0.35)'))} 0 0 / 8cqw 8cqw`,
+  'p-natal': `${DADO('#6FA98A')}, ${tile(G(10, 11, PINE) + G(30, 31, PINE, 0, 0.8) + STAR(30, 10, 2.2) + STAR(10, 30, 1.8))} 0 0 / 8cqw 8cqw`,
+  'p-futebol': `${DADO('#6C9FD6')}, repeating-linear-gradient(90deg, rgba(255,255,255,0.34) 0 4cqw, transparent 4cqw 8cqw)`,
+  'p-arraia': `${DADO('#D9985A')}, ${flat("<path d='M0 7 H40' stroke='rgba(160,90,40,0.35)' stroke-width='1'/><path d='M3 7 H13 V19 L8 15.5 L3 19Z' fill='rgba(240,110,126,0.42)'/><path d='M16 7 H26 V19 L21 15.5 L16 19Z' fill='rgba(90,176,222,0.4)'/><path d='M29 7 H39 V19 L34 15.5 L29 19Z' fill='rgba(110,196,140,0.42)'/>")} 0 0 / 8cqw 8cqw`,
+  'p-musica': `${DADO('#A98FE0')}, ${tile(G(10, 11, NOTE, -8) + G(30, 31, NOTE, 10))} 0 0 / 8cqw 8cqw`,
+  'p-jogos': `${DADO('#A493EA')}, ${tile("<path d='M10 6.4 V13.6 M6.4 10 H13.6' stroke='rgba(255,255,255,0.75)' stroke-width='2.6' stroke-linecap='round'/><circle cx='28' cy='31' r='2' fill='rgba(255,255,255,0.75)'/><circle cx='33' cy='28' r='2' fill='rgba(255,255,255,0.75)'/>")} 0 0 / 8cqw 8cqw`,
+  'p-biblioteca': 'linear-gradient(180deg, transparent 62%, #C08A5C 62%, #C08A5C 64%, transparent 64%), linear-gradient(180deg, transparent 64%, rgba(140,90,54,0.96) 64%), repeating-linear-gradient(90deg, rgba(255,255,255,0.07) 0 4cqw, transparent 4cqw 8cqw)',
+  'p-roca': `linear-gradient(180deg, transparent 70%, #FFFFFF 70%, #FFFFFF 71.6%, transparent 71.6%), repeating-linear-gradient(90deg, transparent 0 3.7cqw, rgba(70,120,100,0.14) 3.7cqw 4cqw) 0 100% / 100% 29% no-repeat, linear-gradient(180deg, transparent 71%, #F6F1E6 71%), ${tile(DAISY(10, 11) + DAISY(30, 31))} 0 0 / 8cqw 8cqw`,
+  'p-festa': `${DADO('#F7A9C4')}, ${flat("<circle cx='7' cy='9' r='2' fill='rgba(143,205,235,0.75)'/><circle cx='25' cy='5' r='1.6' fill='rgba(242,193,78,0.75)'/><circle cx='34' cy='19' r='2' fill='rgba(179,154,240,0.7)'/><circle cx='16' cy='23' r='1.7' fill='rgba(244,143,176,0.75)'/><circle cx='6' cy='33' r='1.6' fill='rgba(140,210,170,0.75)'/><circle cx='28' cy='34' r='2' fill='rgba(143,205,235,0.75)'/>")} 0 0 / 8cqw 8cqw`,
+  'p-plantas': `${flat("<g fill='none' stroke='rgba(217,138,90,0.26)' stroke-width='1.5'><path d='M4 40 V24 A16 16 0 0 1 36 24 V40 M10 40 V25 A10 10 0 0 1 30 25 V40 M16 40 V26 A4 4 0 0 1 24 26 V40'/></g>")} 0 0 / 8cqw 8cqw`,
+};
+
+/** Pisos com desenho (xadrez em perspectiva ou tábuas), por cima da cor do chão. */
+export const FLOOR_PATTERN: Record<string, { kind: 'xadrez' | 'tabuas'; c: string }> = {
+  'f-xadrez-rosa': { kind: 'xadrez', c: '#FFE1EB' },
+  'f-xadrez-lilas': { kind: 'xadrez', c: '#E6DEFF' },
+  'f-xadrez-menta': { kind: 'xadrez', c: '#E0F6EA' },
+  'f-tabuas-mel': { kind: 'tabuas', c: 'rgba(120,64,24,0.22)' },
+  'f-natal': { kind: 'tabuas', c: 'rgba(80,36,20,0.22)' },
+  'f-quadra': { kind: 'tabuas', c: 'rgba(120,64,24,0.2)' },
+  'f-arraia': { kind: 'tabuas', c: 'rgba(90,44,14,0.22)' },
+  'f-palco': { kind: 'tabuas', c: 'rgba(60,24,50,0.22)' },
+  'f-jogos': { kind: 'xadrez', c: '#BFCBF7' },
+  'f-biblioteca': { kind: 'tabuas', c: 'rgba(40,16,6,0.26)' },
+  'f-roca': { kind: 'xadrez', c: '#E3A07C' },
+  'f-festa': { kind: 'xadrez', c: '#FFF1F5' },
+  'f-plantas': { kind: 'tabuas', c: 'rgba(130,84,40,0.18)' },
 };
 
 /** Cor de cada chão: lisa, viva, uma só (no quarto e na página do Início, que continua o chão). */
 export const FLOOR_TONE: Record<string, string> = {
+  'f-natal': '#A8694A',
+  'f-quadra': '#D9A266',
+  'f-arraia': '#C98A52',
+  'f-palco': '#A9789E',
+  'f-jogos': '#9FB0EE',
+  'f-biblioteca': '#8A5A3C',
+  'f-roca': '#D68C66',
+  'f-festa': '#FBC3D3',
+  'f-plantas': '#DDB88C',
   'f-pervinca': '#8E9BE8',
   'f-creme': '#F3DDB8',
   'f-pistache': '#93D17E',
@@ -202,6 +270,10 @@ export const FLOOR_TONE: Record<string, string> = {
   'f-cafe': '#C4895E',
   'f-cabana': '#A96F45',
   'f-atelie': '#D9C29E',
+  'f-xadrez-rosa': '#F4A2BD',
+  'f-xadrez-lilas': '#B3A2EE',
+  'f-xadrez-menta': '#86D2B0',
+  'f-tabuas-mel': '#E3A56A',
   'f-tatame': '#D6C98C',
   'f-praia': '#F0D7A4',
 };

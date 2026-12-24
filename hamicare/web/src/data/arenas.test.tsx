@@ -1,3 +1,5 @@
+import { formaDoItem } from './items';
+import { pecasDe, problemas } from './planta';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ARENA_HOME, arenaHouse, isWheel, upgradeHouse } from './arenas';
@@ -157,8 +159,7 @@ describe('casa inicial arrumada e sem rodinha', () => {
   it('a casa nova vem sem rodinha e sem móveis um dentro do outro no fundo', () => {
     const h = arenaHouse(1);
     expect(h.items.some((i) => isWheel(i.itemId))).toBe(false);
-    const back = ['c-porta-azul', 'n-criado-rosa', 'n-planta-alta-terracota'].map((id) => h.items.find((i) => i.itemId === id)!.x);
-    expect([...back].sort((a, b) => a - b)).toEqual(back);
+    expect(problemas(pecasDe(h, formaDoItem))).toEqual([]);
   });
   it('quem estava com a casa de fábrica de antes (com a rodinha) ganha a arrumação nova e perde a rodinha', () => {
     const prev = [

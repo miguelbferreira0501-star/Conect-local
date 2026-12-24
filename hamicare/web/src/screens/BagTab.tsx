@@ -5,11 +5,12 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Home, Blocks, BrickWall, Camera, Check, Crown, Eye, EyeOff, Gem, Glasses, Grid2x2, Heart, Lamp, LayoutGrid, Palette, PawPrint, Shirt, Sofa, Sparkles, ToyBrick, X } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
-import { Room } from '../components/Room';
+import { Room, HOME_ROOM_W } from '../components/Room';
 import { PanRoom } from '../components/PanRoom';
 import { ItemIcon } from '../components/ItemIcon';
 import { PlaceFurniture } from '../components/PlaceFurniture';
-import { FLOOR_CSS, WALLPAPER_CSS } from '../components/Furniture';
+import { Swatch } from '../components/Swatch';
+import { RoomPreview } from '../components/RoomPreview';
 import { toast } from '../components/ui';
 import { HOUSE_KINDS, ITEMS, KIND_LABEL, WEARABLE_KINDS, type Item, type ItemKind } from '../data/items';
 import { FURS, type Fur } from '../data/fur';
@@ -57,7 +58,7 @@ const Tile = memo(function Tile({ entry, on, fur, onTap }: { entry: Entry; on: b
     <button className={`bag2-tile ${on ? 'is-on' : ''}`} onClick={() => onTap(entry)} aria-pressed={on} aria-label={it ? it.name : `Pelagem ${entry.kind === 'fur' ? entry.fur.label : ''}`}>
       {it ? (
         flat ? (
-          <span className="bag-swatch" style={{ background: it.kind === 'parede' ? WALLPAPER_CSS[it.id] : FLOOR_CSS[it.id] }} />
+          <Swatch id={it.id} className="bag-swatch" />
         ) : (
           <ItemIcon item={it} size={54} fur={fur} />
         )
@@ -136,7 +137,7 @@ function Sheet({ entry, on, fav, onPrimary, onFav, onClose, fur }: { entry: Entr
           <span className="bag2-sheet-art">
             {it ? (
               flat ? (
-                <span className="bag-swatch" style={{ background: it.kind === 'parede' ? WALLPAPER_CSS[it.id] : FLOOR_CSS[it.id] }} />
+                <Swatch id={it.id} className="bag-swatch" />
               ) : (
                 <ItemIcon item={it} size={58} fur={fur} />
               )
@@ -259,8 +260,8 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
       {/* o quarto com o Lumbi dentro (nas roupas dá para esconder a casa e ver só ele) */}
       <div className={`bag2-stage ${showRoom ? '' : 'is-plain'}`}>
         {showRoom ? (
-          <PanRoom key="casa" width={1.45}>
-            <Room house={s.house} period={periodOf()} height={300} wide={1.45}>
+          <PanRoom key="casa" px={HOME_ROOM_W}>
+            <Room house={s.house} period={periodOf()} height={300}>
               {!s.adventure && <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={140} label={s.pet.name} />}
             </Room>
           </PanRoom>
@@ -379,15 +380,8 @@ function SetsView() {
             }}
             aria-pressed={now === st.id}
           >
-            <span className="sets-art" aria-hidden="true">
-              <span className="sets-wall" style={{ background: WALLPAPER_CSS[st.house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} />
-              <span className="sets-floor" style={{ background: FLOOR_CSS[st.house.floor] ?? FLOOR_CSS['f-madeira'] }} />
-              <span className="sets-items">
-                {st.house.items.slice(0, 4).map((it) => {
-                  const item = ITEMS.find((i) => i.id === it.itemId);
-                  return item ? <ItemIcon key={it.uid} item={item} size={22} /> : null;
-                })}
-              </span>
+            <span className="sets-art">
+              <RoomPreview st={{ id: st.id, ...st.house }} />
             </span>
             <b>{st.name}</b>
             <small>{now === st.id ? 'Montado agora' : st.from === 'arena' ? 'Casa da arena' : 'Coleção'}</small>

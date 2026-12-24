@@ -1,5 +1,5 @@
 // Área de Interações: o cachorrinho no quintal dele (grama, cerca branca, casinha com o nome dele, árvore com
-// balanço, flores e borboletas). Tocar faz ele rolar, acenar ou dar festa, com corações voando para o
+// balanço e flores). Tocar faz ele rolar, acenar ou dar festa, com corações voando para o
 // contador; arrastar um petisco da cesta até ele faz ele comer (olhinhos de coração). Se ele já estiver no meio de
 // uma brincadeira, ele avisa num balãozinho. De vez em quando ele anda pelo quintal ou senta.
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPE } from 'react';
@@ -566,7 +566,7 @@ function HeartIcon({ size = 24 }: { size?: number }) {
   );
 }
 
-/** O quintal: céu, morrinhos, árvore com balanço, cerca branca, casinha com o nome dele, grama, flores e borboletas. */
+/** O quintal: céu, morrinhos, árvore com balanço, cerca branca, casinha com o nome dele, grama e flores. */
 function Backyard({ name }: { name: string }) {
   const tufts = [
     [40, 560],
@@ -705,17 +705,6 @@ function Backyard({ name }: { name: string }) {
         <circle r="15" fill="#FF7A6B" />
         <path d="M-15 0 H15 M0 -15 V15" stroke="#FFFFFF" strokeWidth="3" opacity="0.8" />
       </g>
-      {/* borboletas */}
-      {[
-        [150, 300, 0],
-        [250, 250, 1.4],
-      ].map(([x, y, d], i) => (
-        <g key={i} className="yd-fly" style={{ animationDelay: `${d}s` }} transform={`translate(${x} ${y})`}>
-          <ellipse cx="-5" cy="-2" rx="6" ry="8" fill={i ? '#FFB3C7' : '#B9A3F0'} className="yd-wing" />
-          <ellipse cx="5" cy="-2" rx="6" ry="8" fill={i ? '#FFB3C7' : '#B9A3F0'} className="yd-wing is-r" />
-          <rect x="-1" y="-7" width="2" height="12" rx="1" fill="#5A4A6A" />
-        </g>
-      ))}
     </svg>
   );
 }

@@ -39,7 +39,7 @@ export function poly(pts: Pt[], fill: string, o?: number) {
 }
 
 /** Retângulo de cantos redondos. */
-export const R = (x: number, y: number, w: number, h: number, r: number, fill: string, o?: number) => <rect x={x} y={y} width={w} height={h} rx={r} fill={fill} opacity={o} />;
+export const R = (x: number, y: number, w: number, h: number, r: number, fill: string, o?: number) => <rect key={`${x},${y},${w},${h},${r},${fill}`} x={x} y={y} width={w} height={h} rx={r} fill={fill} opacity={o} />;
 
 /** Caixa em 3/4: frente (x, y, w, h), tampo e lateral direita com profundidade d. */
 export function Box({ x, y, w, h, d, c, top, side, front, r = 2.5 }: { x: number; y: number; w: number; h: number; d: number; c: string; top?: string; side?: string; front?: string; r?: number }) {

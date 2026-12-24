@@ -2,7 +2,7 @@
 // cabeceira de céu noturno, poltrona-ovo, mesinha de meteorito, luminária de planeta, estante-foguete,
 // tapete de cratera, banheira-cápsula, rodinha de órbita, plantinha na redoma, telescópio e quadro da Terra.
 import { Books, Box, CREAM, Leaf, METAL, R, Shine, WHITE, dk, lt, type CasaPiece } from './base';
-import { bed, star } from './temas';
+import { star } from './temas';
 
 const NIGHT = '#2E3270';
 const GLASS = '#9FDDF6';
@@ -22,34 +22,6 @@ const Crater = ({ x, y, rx, c }: { x: number; y: number; rx: number; c: string }
 );
 
 export const LUA: Record<string, CasaPiece> = {
-  'lua-cama': {
-    // cama de casal com cabeceira de céu noturno (lua crescente c2 e estrelinhas) e edredom c1 estrelado
-    vb: [0, -16, 220, 148],
-    art: (c1, c2) =>
-      bed(
-        c1,
-        c2,
-        <>
-          <path d="M44 58 V8 Q44 -12 64 -12 H192 Q212 -12 212 8 V58 Z" fill={dk(NIGHT, 0.2)} />
-          <path d="M40 56 V6 Q40 -14 60 -14 H188 Q208 -14 208 6 V56 Z" fill={NIGHT} />
-          <path d="M84 -4 A20 20 0 1 0 90 34 A24 24 0 0 1 84 -4 Z" fill={c2} />
-          <circle cx={74} cy={10} r={1.7} fill={dk(c2, 0.55)} />
-          <path d="M76 18 q3 2 6 0" stroke={dk(c2, 0.55)} strokeWidth={1.4} fill="none" strokeLinecap="round" />
-          <path d={star(128, 6, 6)} fill={c2} />
-          <path d={star(172, 22, 4.5)} fill={lt(c2, 0.3)} />
-          <path d={star(150, 34, 3)} fill={c2} opacity={0.8} />
-          <circle cx={112} cy={30} r={1.6} fill={WHITE} opacity={0.8} />
-          <circle cx={190} cy={2} r={1.4} fill={WHITE} opacity={0.8} />
-          <circle cx={58} cy={40} r={1.3} fill={WHITE} opacity={0.7} />
-          <Shine x={46} y={-4} h={30} o={0.18} />
-        </>,
-        <>
-          {[[24, 96, 4], [60, 102, 3.2], [98, 94, 4.4], [138, 101, 3.4], [160, 92, 3]].map(([x, y, r]) => (
-            <path key={x} d={star(x, y, r)} fill={c2} />
-          ))}
-        </>,
-      ),
-  },
   'lua-poltrona': {
     // poltrona-ovo de nave: casca c1 num pé de metal, almofada c2 em forma de estrela
     vb: [0, 0, 104, 140],

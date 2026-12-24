@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ChevronRight, Copy, Download, FileText, Lock, RotateCcw, Sparkles } from 'lucide-react';
+import { ChevronRight, Copy, Download, FileText, Lock, Palette, Pencil, RotateCcw, Sparkles } from 'lucide-react';
 import { Sheet, toast } from '../components/ui';
 import { Hamster } from '../components/Hamster';
 import { openLegal } from '../components/Legal';
@@ -23,6 +23,7 @@ import { openGuardian } from '../components/Guardian';
 import { guardiansHere } from '../lib/native';
 import { iapAvailable, manageSubscription, restorePlans } from '../lib/iap';
 import { ILUSTRA } from '../lib/ilustra';
+import { FurScene } from '../components/FurScene';
 
 const NOTIF_LABEL: Record<NotifKind, [string, string]> = {
   agua: ['Beber água', 'Nos horários do plano de água'],
@@ -47,11 +48,60 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
   const [importText, setImportText] = useState('');
   const [confirm, setConfirm] = useState<'reset' | 'peso' | null>(null);
   const [areaOpen, setAreaOpen] = useState(false);
+  const [furOpen, setFurOpen] = useState(false);
   const isMinor = minor(s);
+
+  const furs = FURS.filter((f) => !f.partner);
+  const furLocked = (f: (typeof FURS)[number]) => (f.plus && !isPremium(s)) || (!!f.price && !owned(s, `fur:${f.id}`));
+  const pickFur = (f: (typeof FURS)[number]) => {
+    if (f.plus && !isPremium(s)) return onPlus();
+    if (f.price && !owned(s, `fur:${f.id}`)) return toast(`A pelagem ${f.label} fica no Armário (aba Mundo).`);
+    updatePet({ fur: f.id });
+  };
+  const first = s.profile.name.trim().split(/\s+/)[0];
 
   return (
     <Sheet open={open} onClose={onClose} title="Ajustes">
-      <div className="grid gap-6 pt-1">
+      <div className="set">
+        <div className="set-hello">
+          <span className="set-hello-av" aria-hidden="true">
+            <Hamster fur={s.pet.fur} size={46} idle={false} outfit={s.pet.outfit} label="" />
+          </span>
+          <span className="min-w-0">
+            <span className="set-hello-t block truncate">{first ? `Oi, ${first}!` : 'Oi!'}</span>
+            <span className="set-hello-s block truncate">Deixe o app do seu jeito</span>
+          </span>
+        </div>
+
+        <div className="set-pet">
+          <span className="set-pet-ph" aria-hidden="true">
+            <Hamster fur={s.pet.fur} size={98} growth={1} mood="feliz" outfit={s.pet.outfit} idle={false} label="" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <label className="set-pet-name" htmlFor="set-pet">
+              <span className="sr-only">Nome do Lumbi</span>
+              <input id="set-pet" maxLength={18} value={s.pet.name} onChange={(e) => updatePet({ name: e.target.value })} />
+              <Pencil size={16} className="shrink-0 opacity-60" aria-hidden="true" />
+            </label>
+            <span className="set-pet-sub block">{TRAITS[s.pet.trait]?.label ?? 'Seu companheiro'} · {furs.find((f) => f.id === s.pet.fur)?.label}</span>
+          </span>
+          <button className="set-pet-badge" aria-expanded={furOpen} onClick={() => setFurOpen((v) => !v)}>
+            Cor do pelo <Palette size={15} aria-hidden="true" />
+          </button>
+        </div>
+
+        {furOpen && <FurScene value={s.pet.fur} furs={furs} locked={furLocked} onPick={pickFur} />}
+
+        <Group title="Jeitinho do Lumbi">
+          <div className="set-traits">
+            {(Object.keys(TRAITS) as TraitId[]).map((t) => (
+              <button key={t} className={`chip ${s.pet.trait === t ? 'chip-accent' : 'chip-plain'}`} aria-pressed={s.pet.trait === t} onClick={() => updatePet({ trait: t })}>
+                <Glyph e={TRAITS[t].emoji} size={22} /> {TRAITS[t].label}
+              </button>
+            ))}
+          </div>
+        </Group>
+
         <Group title="Você">
           <Field id="set-name" label="Seu nome">
             <input id="set-name" className="field" maxLength={24} value={s.profile.name} onChange={(e) => updateProfile({ name: e.target.value })} />
@@ -63,31 +113,6 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
               <option value="18mais">18 anos ou mais</option>
             </select>
           </Field>
-        </Group>
-
-        <Group title="Lumbi">
-          <Field id="set-pet" label="Nome">
-            <input id="set-pet" className="field" maxLength={18} value={s.pet.name} onChange={(e) => updatePet({ name: e.target.value })} />
-          </Field>
-          <div className="grid grid-cols-5 gap-1.5">
-            {FURS.filter((f) => !f.partner).map((f) => {
-              const locked = f.plus && !isPremium(s);
-              const toBuy = !!f.price && !owned(s, `fur:${f.id}`);
-              return (
-                <button key={f.id} className="color-opt relative !p-0.5" aria-pressed={s.pet.fur === f.id} aria-label={locked ? `${f.label} (Plus)` : toBuy ? `${f.label} (no Armário)` : f.label} onClick={() => (locked ? onPlus() : toBuy ? toast(`A pelagem ${f.label} fica no Armário (aba Mundo).`) : updatePet({ fur: f.id }))}>
-                  <Hamster fur={f.id} size={50} idle={false} />
-                  {(locked || toBuy) && <Lock size={12} className="absolute right-1 top-1 text-muted" />}
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {(Object.keys(TRAITS) as TraitId[]).map((t) => (
-              <button key={t} className={`chip ${s.pet.trait === t ? 'chip-accent' : 'chip-plain'}`} onClick={() => updatePet({ trait: t })}>
-                <Glyph e={TRAITS[t].emoji} size={22} /> {TRAITS[t].label}
-              </button>
-            ))}
-          </div>
         </Group>
 
         <Group title="Sua área">
@@ -365,17 +390,17 @@ function EmailPrefs({ open }: { open: boolean }) {
 
 export function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-3">
-      <h3 className="eyebrow">{title}</h3>
-      {children}
+    <section className="set-group">
+      <h3 className="set-h">{title}</h3>
+      <div className="set-body">{children}</div>
     </section>
   );
 }
 
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
-    <label className="grid gap-1.5" htmlFor={id}>
-      <span className="text-[14px] font-extrabold">{label}</span>
+    <label className="set-field" htmlFor={id}>
+      <span>{label}</span>
       {children}
     </label>
   );
@@ -383,11 +408,13 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 
 export function Toggle({ id, checked, onChange, label, sub }: { id: string; checked: boolean; onChange: (v: boolean) => void; label: string; sub?: string }) {
   return (
-    <label className="flex items-start gap-3" htmlFor={id}>
-      <input id={id} type="checkbox" role="switch" className="switch mt-0.5" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span className="min-w-0">
-        <span className="block text-[15px] font-bold leading-tight">{label}</span>
-        {sub && <span className="block text-[13px] text-muted">{sub}</span>}
+    <label className="set-tog" htmlFor={id}>
+      <span className="set-tog-txt">
+        <b>{label}</b>
+        {sub && <small>{sub}</small>}
+      </span>
+      <span className="set-tog-btn">
+        <input id={id} type="checkbox" role="switch" className="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       </span>
     </label>
   );

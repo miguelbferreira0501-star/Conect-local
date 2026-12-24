@@ -23,8 +23,7 @@ import { activeQuests, claimKey, levelOf, newAchievements, periodStart, questPro
 import { addUsage, arenaItemsOf, arenaOf, baseGrant, canCraft, capGrant, chestPool, collectionProgress, emptyPity, emptyUsage, FRIEND_LADDER, HAMMER_PRICE, JOGO, SPIN_MAX, spinPrice, PLUS_GAMES, PLUS_WEEKLY, gameCoins, type GameId, SEASON_PLUS, TREK, levelUps, migrateXp, openChest, reflectionCoins, xpAt, type ChestId, type DayUsage, type Pity, type QuickId, type Rarity, type Source } from '../shared/game';
 import { arenaHouse, isWheel, MOON_ITEMS, MOON_N, MOON_PRICE, upgradeHouse } from '../data/arenas';
 import { companionById, eggWarmth, HATCH_DAYS, withEggs } from '../data/companions';
-import { KIT_PLACE } from '../components/room/kit';
-import { PAINT_PLACE } from '../components/art/moveis';
+import { casaNaPlantaNova, lugarLivre } from '../data/vaga';
 import { gameCfg } from './game';
 import type { GameState, ItemOrigin } from '../types';
 import { REMINDER_DEFAULTS } from '../shared/reminders';
@@ -103,7 +102,7 @@ export function fresh(): State {
     welcomed: null,
     bio: '',
     themeV: 1,
-    roomV: 1,
+    roomV: 2,
     missionsV: 1,
     lastGift: null,
     updatedAt: Date.now(),
@@ -148,9 +147,9 @@ function normalize(raw: State): State {
 function upgradeHouses(input: State): State {
   let s = input;
   // Uma vez: a casinha inicial de fábrica (parede azul clarinha e piso creme) ganha o chão turquesa, de cor viva.
-  if (!s.roomV) {
+  const antes = s.roomV ?? 0;
+  if (!antes) {
     if ((s.homeArena ?? 1) === 1 && s.house.wallpaper === 'p-azulzinho' && s.house.floor === 'f-creme') s = { ...s, house: { ...s.house, floor: 'f-azul' } };
-    s = { ...s, roomV: 1 };
   }
   // Só ganha no inventário as peças que a casa não tinha (não duplica o que já estava lá).
   const onlyNew = (before: State['house'], after: State['house']) => ({ ...after, items: after.items.filter((i) => !before.items.some((o) => o.itemId === i.itemId)) });
@@ -171,13 +170,27 @@ function upgradeHouses(input: State): State {
   if (s.house.items.some((i) => gone(i.itemId))) s = { ...s, house: clean(s.house) };
   if (Object.values(s.houses ?? {}).some((h) => h.items.some((i) => gone(i.itemId)))) s = { ...s, houses: Object.fromEntries(Object.entries(s.houses ?? {}).map(([k, h]) => [k, clean(h)])) };
   if (Object.keys(s.inventory).some(gone)) s = { ...s, inventory: Object.fromEntries(Object.entries(s.inventory).filter(([id]) => !gone(id))) };
+  return antes < 2 ? casaDeCanto(s) : s;
+}
+
+/** Uma vez: o cômodo ganhou um canto de verdade (parede do fundo e do lado). As casas vão para a planta nova, e quem já
+ *  tinha um quarto da loja ou a casa de uma arena ganha as peças que entraram nele. */
+function casaDeCanto(input: State): State {
+  let s: State = { ...input, roomV: 2, house: casaNaPlantaNova(input.house) };
+  if (s.houses) s.houses = Object.fromEntries(Object.entries(s.houses).map(([n, h]) => [n, casaNaPlantaNova(h)]));
+  const novas = new Set<string>();
+  const falta = (ids: string[]) => ids.forEach((id) => { if (!s.inventory[id] && !itemById(id)?.arena) novas.add(id); });
+  for (const st of STYLES) {
+    if (st.items.some((it) => isOldFurniture(it.itemId)) || !s.inventory[st.wallpaper] || !s.inventory[st.floor]) continue;
+    const ids = [...new Set(st.items.map((it) => it.itemId))];
+    if (ids.filter((id) => s.inventory[id]).length >= ids.length * 0.5) falta(ids);
+  }
+  for (const n of [s.homeArena ?? 1, ...Object.keys(s.houses ?? {}).map(Number)]) falta(arenaHouse(n).items.map((i) => i.itemId));
+  if (novas.size) s = gainItems(s, [...novas], 'arena');
   return s;
 }
 /** Itens que saíram do jogo. */
 const REMOVED_ITEMS = new Set(['caminha']);
-
-/** Distância mínima da porta até a quina da parede (em % da largura do cômodo). */
-const DOOR_MIN = 16;
 
 function normalizeRest(s: State, raw: State): State {
   // Só a área de hábitos saudáveis por enquanto: quem estava numa área de peso ou calma passa para hábitos (o Lumbi para de mudar de peso).
@@ -227,10 +240,6 @@ function normalizeRest(s: State, raw: State): State {
   if (Object.values(s.pet.outfit).some((v) => gone(v as string))) s.pet = { ...s.pet, outfit: clean(s.pet.outfit) };
   if (s.myLooks?.some((l) => Object.values(l.outfit).some((v) => gone(v as string)))) s.myLooks = s.myLooks.map((l) => ({ ...l, outfit: clean(l.outfit) }));
   if (Object.keys(s.inventory).some(gone)) s.inventory = Object.fromEntries(Object.entries(s.inventory).filter(([k]) => !gone(k)));
-  // Porta colada na quina da parede parecia atravessar a parede: fica um pouco mais para dentro.
-  const doorIn = (h: State['house']) => (h.items.some((i) => i.itemId.startsWith('c-porta') && (i.x < DOOR_MIN || i.x > 100 - DOOR_MIN)) ? { ...h, items: h.items.map((i) => (i.itemId.startsWith('c-porta') ? { ...i, x: Math.min(100 - DOOR_MIN, Math.max(DOOR_MIN, i.x)) } : i)) } : h);
-  if (doorIn(s.house) !== s.house) s = { ...s, house: doorIn(s.house) };
-  if (s.houses && Object.values(s.houses).some((h) => doorIn(h) !== h)) s = { ...s, houses: Object.fromEntries(Object.entries(s.houses).map(([n, h]) => [n, doorIn(h)])) };
   // Móveis de antes da coleção nova saíram do jogo: somem das casas e da Bolsa. Casa que ficou quase vazia ganha os
   // móveis novos da sua arena (uma vez só; depois a pessoa arruma como quiser).
   const stripOld = (h: State['house'], n: number): { h: State['house']; refilled: boolean } => {
@@ -1449,7 +1458,7 @@ export function buyStyle(styleId: string): BuyResult {
   const price = stylePrice(style, (id) => owned(state, id));
   if (state.coins < price) return 'sem-sementes';
   const { inventory, itemMeta } = gainItems(state, styleIds(style), 'loja');
-  const items = style.items.map((it, i) => ({ uid: uid(), itemId: it.itemId, x: it.x, y: it.y, z: i + 1 }));
+  const items = style.items.map((it, i) => ({ uid: uid(), itemId: it.itemId, x: it.x, y: it.y, z: i + 1, flip: it.flip }));
   const next = { ...spend(state, price, `Comprou o estilo ${style.name}`, `estilo:${styleId}:${Date.now()}`), inventory, itemMeta, house: { wallpaper: style.wallpaper, floor: style.floor, items } };
   // coleção temática: ele já veste a roupinha do tema
   if (style.outfit) next.pet = { ...next.pet, outfit: { ...next.pet.outfit, roupa: style.outfit.roupa, ...(style.outfit.chapeu ? { chapeu: style.outfit.chapeu } : {}) } };
@@ -1562,7 +1571,7 @@ export function houseSets(s: State): HouseSet[] {
   for (const a of gameCfg().arenas) if (a.n <= top) out.push({ id: `arena-${a.n}`, name: a.name, house: arenaHouse(a.n), from: 'arena' });
   for (const st of STYLES) {
     if (st.items.some((it) => isOldFurniture(it.itemId)) || !styleIds(st).every((id) => owned(s, id))) continue;
-    out.push({ id: st.id, name: st.name, house: { wallpaper: st.wallpaper, floor: st.floor, items: st.items.map((it, i) => ({ uid: `${st.id}-${i}`, itemId: it.itemId, x: it.x, y: it.y, z: i + 1 })) }, from: 'colecao' });
+    out.push({ id: st.id, name: st.name, house: { wallpaper: st.wallpaper, floor: st.floor, items: st.items.map((it, i) => ({ uid: `${st.id}-${i}`, itemId: it.itemId, x: it.x, y: it.y, z: i + 1, flip: it.flip })) }, from: 'colecao' });
   }
   return out;
 }
@@ -1631,18 +1640,9 @@ export function placeItem(itemId: string): 'ok' | 'movido' | 'ja-esta' | 'sem-it
     res = 'movido';
   }
   const z = Math.max(0, ...state.house.items.map((i) => i.z)) + 1;
-  // Quadro e relógio vão para a parede; tapete, para o meio do chão; o resto, para o chão.
-  const place = KIT_PLACE[itemById(itemId)?.svg ?? ''] ?? PAINT_PLACE[itemId];
-  const y = place === 'parede' ? 40 : place === 'tapete' ? 94 : 78;
-  // Vai para a parte da casa que aparece na tela, ao lado do Lumbi (não atrás dos botões das bordas),
-  // no lugar mais livre entre alguns pontos perto do meio.
-  const spots = [38, 62, 30, 70, 46, 54];
-  const near = state.house.items.filter((i) => Math.abs(i.y - y) < 18);
-  const x = spots.reduce((best, c) => {
-    const free = (v: number) => Math.min(99, ...near.map((i) => Math.abs(i.x - v)));
-    return free(c) > free(best) + 4 ? c : best;
-  }, spots[0]);
-  commit({ ...state, houses, house: { ...state.house, items: [...state.house.items, { uid: uid(), itemId, x, y, z }] } });
+  // Vai para o primeiro lugar livre perto do Lumbi, sem tapar a janela nem encostar em outro móvel.
+  const { x, y, flip } = lugarLivre(state.house, itemById(itemId) ?? { id: itemId });
+  commit({ ...state, houses, house: { ...state.house, items: [...state.house.items, { uid: uid(), itemId, x, y, z, ...(flip ? { flip } : {}) }] } });
   return res;
 }
 
@@ -1653,7 +1653,7 @@ export function placeAt(itemId: string, x: number, y: number, flip = false): Buy
     const r = buy(itemId);
     if (r !== 'ok') return r;
   }
-  const spot = { x: clamp(x, 3, 97), y: clamp(y, 6, 99), ...(flip ? { flip: true } : { flip: undefined }) };
+  const spot = { x: clamp(x, 0, 100), y: clamp(y, 0, 100), ...(flip ? { flip: true } : { flip: undefined }) };
   const here = state.house.items.filter((i) => i.itemId === itemId);
   const n = state.inventory[itemId] ?? 0;
   if (here.length >= n && here.length) {
@@ -1703,10 +1703,6 @@ export function moveHome(n: number): boolean {
   return true;
 }
 
-export function moveItem(itemUid: string, x: number, y: number) {
-  commit({ ...state, house: { ...state.house, items: state.house.items.map((i) => (i.uid === itemUid ? { ...i, x: clamp(x, 4, 96), y: clamp(y, 8, 96) } : i)) } });
-}
-
 /** Põe o móvel na casa (ou traz da outra casa) e devolve qual peça foi colocada, para a pessoa já arrastar para o lugar. */
 export function placeForEdit(itemId: string): { res: ReturnType<typeof placeItem>; uid: string | null } {
   const before = new Set(state.house.items.map((i) => i.uid));
@@ -1717,7 +1713,7 @@ export function placeForEdit(itemId: string): { res: ReturnType<typeof placeItem
 
 /** Lugar escolhido para uma peça que já está na casa (e para que lado ela fica virada). */
 export function setItemSpot(itemUid: string, x: number, y: number, flip = false) {
-  commit({ ...state, house: { ...state.house, items: state.house.items.map((i) => (i.uid === itemUid ? { ...i, x: clamp(x, 3, 97), y: clamp(y, 6, 99), flip: flip || undefined } : i)) } });
+  commit({ ...state, house: { ...state.house, items: state.house.items.map((i) => (i.uid === itemUid ? { ...i, x: clamp(x, 0, 100), y: clamp(y, 0, 100), flip: flip || undefined } : i)) } });
 }
 
 /** Acende ou apaga uma luminária da casa. */

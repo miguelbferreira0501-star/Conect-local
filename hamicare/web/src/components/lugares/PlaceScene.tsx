@@ -3,13 +3,14 @@
 // desenho chapado sem contorno, em 3/4 (a frente na cor da peça, o tampo mais claro e a lateral mais escura),
 // cantos macios e poucos tons. Quadro de 565 × 330 (o mesmo tamanho da casa do Início).
 import { useId, type ReactNode } from 'react';
+import { MUNDOS } from './Mundos';
 import { Box, CREAM, LEAF, LEAF_DK, LEAF_LT, POT, R, WHITE, WOOD, WOOD_DK, WOOD_LT, dk, lt } from '../casa/base';
 
 const W = 565;
 const H = 330;
 const FONT = "'Baloo 2', ui-rounded, system-ui, sans-serif";
 
-export const PLACES = new Set(['centro', 'shopping', 'predios']);
+export const PLACES = new Set(['centro', 'shopping', 'predios', 'jardim', 'floresta', 'neve', 'tropical', 'pracinha']);
 export const isPlace = (id: string | null | undefined) => !!id && PLACES.has(id);
 
 // ---------- peças comuns ----------
@@ -522,7 +523,17 @@ function Predios({ uid }: { uid: string }) {
   );
 }
 
-const ART: Record<string, (p: { uid: string }) => JSX.Element> = { centro: Centro, shopping: Shopping, predios: Predios };
+const ART: Record<string, (p: { uid: string }) => ReactNode> = {
+  centro: Centro,
+  shopping: Shopping,
+  predios: Predios,
+  // mundos temáticos (os antigos jardim e acampamento viraram Parque de Diversões e Velho Oeste)
+  jardim: MUNDOS.parque,
+  floresta: MUNDOS.faroeste,
+  neve: MUNDOS.neve,
+  tropical: MUNDOS.tropical,
+  pracinha: MUNDOS.pracinha,
+};
 
 /** Cenário de um lugar da cidade, com o Lumbi (children) em pé no meio da praça. */
 export function PlaceScene({ place, height = H, children, className = '', stroll = false }: { place: string; height?: number; children?: ReactNode; className?: string; stroll?: boolean }) {

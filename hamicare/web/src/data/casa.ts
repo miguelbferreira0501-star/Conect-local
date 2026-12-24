@@ -46,24 +46,16 @@ export const CASA_EMOJI: Record<string, [string, string, string]> = {
 };
 
 
-/** Largura de cada tipo na casa (% do cômodo), para as peças ficarem na proporção certa entre si. */
+/** Largura das peças de desenho plano na casa (% de 390 px). As em 3/4 têm a medida no próprio desenho (data/formas.ts). */
 export const CASA_SIZE: Record<string, number> = {
-  cama: 42, caminha: 26, 'guarda-roupa': 24, comoda: 30, criado: 14, estante: 22, prateleira: 26, bau: 19, penteadeira: 22,
-  espelho: 12, sofa: 44, poltrona: 26, cadeira: 13, pufe: 13, banquinho: 11, 'mesa-centro': 27, mesa: 20, escrivaninha: 30,
-  'rack-tv': 33, piano: 30, lareira: 33, luminaria: 12, pendente: 9, cabideiro: 10, planta: 16, 'planta-alta': 15, cacto: 9,
-  'vaso-flores': 10, 'planta-pendurada': 13, quadro: 16, 'quadro-coracao': 11, galeria: 30, relogio: 11, 'varal-luzes': 46,
-  porta: 18, tapete: 50, 'tapete-redondo': 44, 'tapete-ret': 58, casinha: 26, torre: 22, tigelas: 16, bola: 6, ursinho: 11,
-  cesto: 12, caixa: 18, banheira: 32, geladeira: 18, fogao: 20, aquario: 22, janela: 22, cuco: 9, pia: 34, arandela: 5,
-  // quartos temáticos do Lumbi+
-  'cama-concha': 44, escotilha: 15, coral: 14, algas: 10, 'bau-tesouro': 18, 'agua-viva': 11, 'tapete-estrela': 50, 'poltrona-concha': 27, 'criado-concha': 14, 'criado-lua': 14,
-  'cama-nuvem': 44, 'abajur-lua': 12, 'mobile-estrelas': 22, telescopio: 15, 'pufe-estrela': 15, 'tapete-nuvem': 52, 'janela-lua': 22,
-  // quartos temáticos para todos
-  'balcao-cafe': 46, 'lousa-cafe': 20, 'vitrine-doces': 30, 'mesa-bistro': 19, 'cadeira-bistro': 13,
-  'cama-tronco': 46, 'lareira-pedra': 36, 'cadeira-balanco': 26, lanterna: 9, lenha: 17, 'tapete-trancado': 56, 'prateleira-potes': 26,
-  cavalete: 22, 'carrinho-tintas': 19, 'mesa-desenho': 34, 'varal-desenhos': 44, 'tapete-tinta': 50,
-  biombo: 30, 'almofada-zen': 18, 'fonte-pedras': 22, bonsai: 21, 'lanterna-papel': 12, velas: 12, tatame: 60,
-  rede: 52, prancha: 12, 'cadeira-praia': 26, palmeira: 25, boia: 15, 'tapete-palha': 48, 'quadro-praia': 19,
-  'cama-flor': 44, cogumelo: 14, toco: 16, 'arco-flores': 26, 'pote-vagalumes': 9, 'tapete-flor': 50, 'poltrona-flor': 27,
+  caminha: 26, pendente: 9, planta: 16, 'planta-alta': 15, cacto: 9, 'vaso-flores': 10, 'planta-pendurada': 13, 'varal-luzes': 46,
+  tigelas: 16, bola: 6, ursinho: 11, cesto: 12, janela: 22, cuco: 9, escotilha: 15, coral: 14,
+  algas: 10, 'bau-tesouro': 18, 'agua-viva': 11, 'tapete-estrela': 50, 'abajur-lua': 12, 'mobile-estrelas': 22, telescopio: 15, 'pufe-estrela': 15,
+  'tapete-nuvem': 52, 'janela-lua': 22, 'lousa-cafe': 20, lanterna: 9, lenha: 17, 'tapete-trancado': 56, 'prateleira-potes': 26, cavalete: 22,
+  'varal-desenhos': 44, 'tapete-tinta': 50, 'almofada-zen': 18, 'fonte-pedras': 22, bonsai: 21, 'lanterna-papel': 12, velas: 12, rede: 52,
+  prancha: 12, 'cadeira-praia': 26, palmeira: 25, boia: 15, 'tapete-palha': 48, 'quadro-praia': 19, cogumelo: 14, toco: 16,
+  'arco-flores': 26, 'pote-vagalumes': 9, 'tapete-flor': 50, 'lua-poltrona': 19, 'lua-mesa': 21, 'lua-luminaria': 11, 'lua-estante': 17, 'lua-tapete': 56,
+  'lua-banheira': 28, 'lua-rodinha': 19, 'lua-planta': 11, 'lua-telescopio': 15, 'lua-quadro': 13,
 };
 
 /** A chave do desenho novo de um item (pelo svg; "c-<chave>" é a coleção nova). */
