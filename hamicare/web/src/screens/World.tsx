@@ -16,6 +16,7 @@ import {
   bringFront, homeArenaOf, finishAdventure, owned, placeItem, placeLocked, setFloor, setItemSpot, setWallpaper, startAdventure, storeItem, useApp, type AdventureResult,
 } from '../lib/store';
 import { AdventureModal } from './Home';
+import { PasseioScene } from '../components/lugares/PasseioScene';
 import { Glyph } from '../components/art';
 import { ArenasTab, arenaByN } from './Arenas';
 import { ItemIcon } from '../components/ItemIcon';
@@ -281,7 +282,7 @@ function MapTab({ onPlus }: { onPlus: () => void }) {
       <Sheet open={!!place} onClose={() => setOpen(null)} title={place ? place.name : ''}>
         {place && (
           <div className="grid gap-3 pt-1">
-            <div className="h-24 rounded-2xl" style={{ background: `linear-gradient(160deg, ${place.colors[0]}, ${place.colors[1]})` }} />
+            <PasseioScene place={place.id} height={156} className="rounded-2xl" />
             <p className="text-[15px]">{place.desc}</p>
             {placeLocked(s, place.id) === 'nivel' && <p className="rounded-2xl bg-surface2 p-3 font-bold">Libera no nível {place.level}. Cada atividade te leva mais perto.</p>}
             {placeLocked(s, place.id) === 'plus' && (
