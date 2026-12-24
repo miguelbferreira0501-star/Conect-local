@@ -5,7 +5,7 @@
 // Usado no começo do app (4 cores, tela cheia) e nos Ajustes (todas as cores, num cartão).
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Lock } from 'lucide-react';
-import { Hamster } from './Hamster';
+import { Hamster, PetView } from './Hamster';
 import type { Fur } from '../data/fur';
 
 const NO_OUTFIT = { chapeu: null, oculos: null, roupa: null, acessorio: null };
@@ -54,6 +54,8 @@ export function FurScene({ value, onPick, furs, locked, label, className = '', c
   }, []);
   const px = (n: number) => Math.round(n * k);
   return (
+    // no mesmo ângulo em que o Lumbi aparece no jogo
+    <PetView.Provider value="3q">
     <div ref={ref} className={`fs ${many ? 'fs-many' : ''} ${className}`} style={{ '--k': k } as React.CSSProperties} role="group" aria-label={label ?? 'Cor do Lumbi'}>
       <div className="fs-stage">
       <div className="fs-floor" />
@@ -88,6 +90,7 @@ export function FurScene({ value, onPick, furs, locked, label, className = '', c
       </div>
       {children && <div className="fs-cta">{children}</div>}
     </div>
+    </PetView.Provider>
   );
 }
 

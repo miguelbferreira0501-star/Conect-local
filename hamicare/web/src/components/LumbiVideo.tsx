@@ -1,35 +1,50 @@
-// Animações do Lumbi vindas dos vídeos (fundo recortado, laço contínuo): pulando de alegria e sentadinho.
-// Só existem na pelagem Creme; nas outras cores entra o Lumbi desenhado, na cor da pessoa.
-import { useId } from 'react';
-import pula from '../assets/video/lumbi-pula.webp';
-import pulaParado from '../assets/video/lumbi-pula-parado.webp';
-import senta from '../assets/video/lumbi-senta.webp';
-import sentaParado from '../assets/video/lumbi-senta-parado.webp';
+// O Lumbi pulando na frente do fogo, na ofensiva. O pulo veio de um vídeo com o fundo recortado e virou uma
+// folha de quadros: a tela escolhe o quadro pelo relógio, então o movimento sai liso em qualquer celular.
+// Só existe na pelagem Creme; nas outras cores entra o Lumbi desenhado, na cor da pessoa.
+import { useEffect, useId, useRef } from 'react';
+import folha from '../assets/video/lumbi-pula.webp';
+import parado from '../assets/video/lumbi-pula-parado.webp';
 import { furLikeArt } from '../lib/ilustra';
-import { Hamster } from './Hamster';
 import { PetAct } from './LivePet';
 
-const CLIPS = { pula: [pula, pulaParado, 440, 604], senta: [senta, sentaParado, 420, 429] } as const;
+/** Folha de quadros: 72 quadros de 360 x 494, 9 por linha, 48 por segundo. */
+const F = { w: 360, h: 494, cols: 9, n: 72, fps: 48 };
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Quem pediu menos movimento no celular vê a figura parada. */
-export function LumbiClip({ clip, className }: { clip: keyof typeof CLIPS; className?: string }) {
-  const [src, still, w, h] = CLIPS[clip];
-  return (
-    <picture>
-      <source srcSet={still} media="(prefers-reduced-motion: reduce)" />
-      <img className={`lv-img ${className ?? ''}`} src={src} alt="" width={w} height={h} draggable={false} />
-    </picture>
-  );
-}
-
-/** O Lumbi sentadinho que acompanha as perguntas do começo. */
-export function LumbiSentado({ fur, label }: { fur: string; label: string }) {
-  if (!furLikeArt(fur)) return <Hamster fur={fur} phase={0} mood="feliz" outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null }} size={104} label={label} />;
-  return (
-    <span role="img" aria-label={label}>
-      <LumbiClip clip="senta" className="lv-senta" />
-    </span>
-  );
+function LumbiPula() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current;
+    const ctx = still() ? null : cv?.getContext('2d');
+    if (!cv || !ctx) return;
+    let raf = 0;
+    let live = true;
+    let last = -1;
+    const img = new Image();
+    img.src = folha;
+    const start = () => {
+      if (!live) return;
+      const t0 = performance.now();
+      const draw = (t: number) => {
+        const k = Math.floor((Math.max(0, t - t0) / 1000) * F.fps) % F.n;
+        if (k !== last) {
+          last = k;
+          ctx.clearRect(0, 0, F.w, F.h);
+          ctx.drawImage(img, (k % F.cols) * F.w, Math.floor(k / F.cols) * F.h, F.w, F.h, 0, 0, F.w, F.h);
+          cv.style.backgroundImage = 'none';
+        }
+        raf = requestAnimationFrame(draw);
+      };
+      raf = requestAnimationFrame(draw);
+    };
+    img.decode().then(start, () => {});
+    return () => {
+      live = false;
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  // enquanto a folha carrega (ou com menos movimento ligado), fica o primeiro quadro
+  return <canvas ref={ref} className="lv-img" width={F.w} height={F.h} style={{ backgroundImage: `url(${parado})` }} />;
 }
 
 // ---------- O fogo da ofensiva ----------
@@ -50,11 +65,10 @@ const LAYERS = [
   { seed: 1.4, s: 0.8, dur: '1.2s' },
   { seed: 2.9, s: 0.58, dur: '1s' },
 ].map((l) => ({ ...l, d: Array.from({ length: STEPS + 1 }, (_, k) => flame(k, l.seed)) }));
-const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function Fogo() {
   const id = useId().replace(/:/g, '');
-  const parado = still();
+  const quieto = still();
   return (
     <svg className="lf-fire" viewBox="0 0 300 340" aria-hidden="true">
       <defs>
@@ -68,7 +82,7 @@ function Fogo() {
       {LAYERS.map((l, i) => (
         <g key={i} transform={`translate(${150 * (1 - l.s)} ${334 * (1 - l.s)}) scale(${l.s})`}>
           <path d={l.d[0]} fill={`url(#${id}${i})`}>
-            {!parado && <animate attributeName="d" dur={l.dur} repeatCount="indefinite" values={l.d.join(';')} />}
+            {!quieto && <animate attributeName="d" dur={l.dur} repeatCount="indefinite" values={l.d.join(';')} />}
           </path>
         </g>
       ))}
@@ -89,7 +103,7 @@ export function LumbiNoFogo({ fur }: { fur: string }) {
           <i key={i} style={{ ['--i' as string]: i }} />
         ))}
       </span>
-      <span className="lf-pet">{furLikeArt(fur) ? <LumbiClip clip="pula" /> : <PetAct t="comemora" size={180} quiet />}</span>
+      <span className="lf-pet">{furLikeArt(fur) ? <LumbiPula /> : <PetAct t="comemora" size={180} quiet />}</span>
     </span>
   );
 }

@@ -2,7 +2,6 @@ import { Alive } from '../components/LivePet';
 import { useMemo, useState, type ReactNode } from 'react';
 import { BatteryLow, BedDouble, Briefcase, Check, ChevronLeft, Clock, CloudRain, HeartHandshake, Home as HomeIcon, type LucideIcon, Moon, MoonStar, Plus as PlusIcon, Shuffle, Sparkles, Sun, Sunrise, Timer, Users, Waves, Wind, Zap } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
-import { LumbiSentado } from '../components/LumbiVideo';
 import { FURS } from '../data/fur';
 import { FurScene } from '../components/FurScene';
 import { INCENTIVES, LIKES, MOODS, PET_NAME_IDEAS, TRAITS } from '../data/lines';
@@ -115,7 +114,7 @@ export function Onboarding() {
       {/* Na tela do Plus o Lumbi aparece lá dentro, de cartola: aqui em cima ficaria repetido. */}
       {showPet && (
         <div className="obx-pet-hop flex justify-center" key={`pet-${step}`}>
-          <LumbiSentado fur={a.fur} label={petName} />
+          <Hamster fur={a.fur} grams={JOURNEY_GRAMS[dir].start} phase={0} mood="feliz" outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null }} size={104} label={petName} />
         </div>
       )}
 
