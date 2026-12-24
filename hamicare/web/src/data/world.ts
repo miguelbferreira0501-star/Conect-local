@@ -33,7 +33,7 @@ const m = (id: string, title: string, minutes: number, story: string): Mission =
   id,
   title,
   minutes,
-  coins: minutes <= 15 ? 12 : minutes <= 45 ? 25 : 45,
+  coins: minutes <= 15 ? 20 : minutes <= 45 ? 40 : 70,
   xp: minutes <= 15 ? 3 : minutes <= 45 ? 6 : 10,
   energy: minutes <= 15 ? 15 : minutes <= 45 ? 25 : 35,
   story,

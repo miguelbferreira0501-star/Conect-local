@@ -309,7 +309,7 @@ function VendinhaBody({ onTry, kids, onPlus }: { onTry: (item: Item, list?: Item
         disabled={!giftReady}
         onClick={() => {
           const g = claimDailyGift();
-          if (g) toast(g.food ? `Presente: ${itemById(g.food)?.name}!` : `Presente: +${g.coins} lumis!`);
+          if (g) toast(`Presente: +${g.coins} lumis${g.food ? ` e ${itemById(g.food)?.name.toLowerCase()}` : ''}!`);
         }}
       >
         <Glyph e="🎁" size={40} />

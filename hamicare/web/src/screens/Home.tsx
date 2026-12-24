@@ -45,6 +45,7 @@ import { moveTask, homeArenaOf, dayGoalOf, setDayGoal, dayOf, finishAdventure, k
 import { prefersReducedMotion } from '../lib/util';
 import type { PetMood, Task } from '../types';
 import { Glyph } from '../components/art';
+import { LumiBag } from '../components/art/lumi';
 import { WaterCard } from '../components/WaterCard';
 import { StreakRepairCard } from '../components/StreakRepair';
 import { requestTool } from './Wellbeing';
@@ -748,6 +749,11 @@ export function AdventureModal({ result, onClose }: { result: AdventureResult | 
             <p className="font-display text-[18px] font-semibold text-muted">Com carinho, {s.pet.name}</p>
             <div className="flex flex-wrap gap-2">
               <span className="chip chip-gem">+{result.coins} lumis</span>
+              {result.bag > 0 && (
+                <span className="chip chip-gold">
+                  <LumiBag size={20} /> Achou um saquinho: +{result.bag} lumis
+                </span>
+              )}
               <span className="chip chip-plain">+{result.xp} XP</span>
               {find && (
                 <span className="chip chip-leaf">

@@ -2,7 +2,7 @@
 // Serve para ajustar a curva de níveis, os ganhos e os preços dos baús.
 import { CHEST_ORDER, rarityRank, type ChestId, type GameConfig, type Rarity } from './config';
 import { arenaOf, levelOf } from './levels';
-import { addUsage, baseGrant, capGrant, emptyUsage, levelUps, type Source } from './rewards';
+import { addUsage, baseGrant, capGrant, emptyUsage, levelUps, START_COINS, type Source } from './rewards';
 import { emptyPity, openChest, seeded, type PoolItem } from './chests';
 
 export interface Persona {
@@ -63,7 +63,7 @@ function pickChest(coins: number, perDay: number, cfg: GameConfig): ChestId | nu
 export function simulate(p: Persona, cfg: GameConfig, pool: PoolItem[], days = 365, seed = 1): SimResult {
   const rng = seeded(seed);
   let xp = 0;
-  let coins = 0;
+  let coins = START_COINS;
   let earned = 0;
   let activeDays = 0;
   let pity = emptyPity();
@@ -113,7 +113,7 @@ export function simulate(p: Persona, cfg: GameConfig, pool: PoolItem[], days = 3
 
   for (let day = 1; day <= days; day++) {
     if (p.stopAfter && day > p.stopAfter) break;
-    const date = `d${day}`;
+    const date = new Date(Date.UTC(2026, 0, day)).toISOString().slice(0, 10);
     if (rng() > p.activeChance) continue;
     activeDays++;
     let u = emptyUsage();
@@ -131,8 +131,10 @@ export function simulate(p: Persona, cfg: GameConfig, pool: PoolItem[], days = 3
     for (let q = 0; q < p.dailyQuests; q++) u = pay({ kind: 'desafio', period: 'dia', id: `q${q}`, key: date }, u, day);
     if (day % 7 === 0) for (let q = 0; q < 2; q++) if (rng() < p.weekly) u = pay({ kind: 'desafio', period: 'semana', id: `w${q}`, key: date }, u, day);
     if (day % 30 === 0 && rng() < p.monthly) u = pay({ kind: 'desafio', period: 'mes', id: 'm', key: date }, u, day);
-    if (rng() < p.adventuresPerWeek / 7) u = pay({ kind: 'aventura', place: 'x', xp: 15, coins: 8, date, n: 1 }, u, day);
-    u = pay({ kind: 'presente', coins: 4, date }, u, day);
+    if (rng() < p.adventuresPerWeek / 7) u = pay({ kind: 'aventura', place: 'x', xp: 6, coins: 40, date, n: 1 }, u, day);
+    // A viagem sai quando a meta do dia fica completa: quem faz poucas missões consegue em alguns dias só.
+    if (rng() < (p.tasks >= 5 ? 0.85 : 0.4)) u = pay({ kind: 'viagem', date }, u, day);
+    u = pay({ kind: 'presente', coins: Math.round((cfg.extra.gift[0] + cfg.extra.gift[1]) / 2), date }, u, day);
     if (activeDays % p.achievementEvery === 0 && achievements < 16) {
       achievements++;
       u = pay({ kind: 'conquista', id: `a${achievements}`, coins: 30 }, u, day);

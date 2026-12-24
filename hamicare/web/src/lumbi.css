@@ -239,7 +239,24 @@
 .unp-gift i { display: grid; place-items: center; height: 44px; }
 .unp-gift b { font-size: 14px; font-weight: 900; }
 .unp-gift small { font-size: 15px; font-weight: 900; color: #e2547a; }
-.unp-volta .unp-btn { margin-top: 6px; max-width: 360px; }
+/* dia de tesouro: uma faixa dourada em cima dos outros presentes */
+.unp-gift.is-tesouro { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 16px; background: #ffe9a8; box-shadow: 0 5px 0 #e3b23c; text-align: left; }
+.unp-gift.is-tesouro > span { display: grid; }
+.unp-gift.is-tesouro b { font-size: 16px; color: #6b3f12; }
+.unp-gift.is-tesouro small { font-size: 18px; color: #a8480f; }
+.unp-volta .unp-btn { position: relative; margin-top: 6px; max-width: 360px; } /* na frente do confete */
+.unp-volta .unp-gift:not(.is-tesouro) { background: #fff; }
+/* telas baixas: ícone do lado do texto, para o desenho e o título não se cruzarem */
+@media (max-height: 760px) {
+  .unp-volta.unp-body { gap: 9px; padding-bottom: calc(18px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+  .unp-volta .unp-gifts { gap: 8px; }
+  .unp-volta .unp-gift:not(.is-tesouro) { grid-template-columns: 38px minmax(0, 1fr); justify-items: start; align-content: center; column-gap: 8px; row-gap: 0; padding: 8px 10px; text-align: left; }
+  .unp-volta .unp-gift:not(.is-tesouro) i { grid-row: 1 / 3; width: 38px; height: 38px; }
+  .unp-volta .unp-gift:not(.is-tesouro) i > * { width: 36px; height: 36px; margin: 0; }
+  .unp-volta .unp-gift:not(.is-tesouro) small { font-size: 13px; line-height: 1.15; }
+  .unp-volta .unp-gift.is-tesouro { padding: 6px 14px; }
+  .unp-volta .unp-gift.is-tesouro svg { width: 42px; height: 42px; }
+}
 @keyframes unp-spin { to { rotate: 360deg; } }
 @keyframes unp-jump { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-4deg); } 70% { transform: rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .unp-rays, .unp-hero, .unp-gift { animation: none !important; } }

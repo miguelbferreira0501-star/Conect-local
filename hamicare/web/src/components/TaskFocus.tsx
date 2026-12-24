@@ -8,6 +8,7 @@ import { Seed } from './ui';
 import { freqLabel } from '../screens/Activities';
 import { prefersReducedMotion } from '../lib/util';
 import { play } from '../lib/sound';
+import { taskCoins } from '../lib/game';
 import type { Task } from '../types';
 
 const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
@@ -89,7 +90,7 @@ export function TaskFocus({
 
         <div ref={card} className="tf-card">
           <span className="tf-reward">
-            <Seed size={12} /> {task.reward}
+            <Seed size={12} /> {taskCoins(task)}
           </span>
           <span className="tf-emoji" data-cat={task.cat} aria-hidden="true">
             <Glyph e={task.emoji} size={46} />

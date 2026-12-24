@@ -28,6 +28,28 @@ export function LumiIcon({ size = 64, className }: { size?: number; className?: 
   );
 }
 
+/** Saquinho cheio de lumis, amarrado com um laço (tesouro da viagem e achado dos passeios). */
+export function LumiBag({ size = 64, className }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className={className} style={{ overflow: 'visible' }}>
+      {/* moedas saindo pela boca do saquinho */}
+      <g transform="translate(24 2) scale(0.46)"><LumiShapes /></g>
+      <g transform="translate(48 0) scale(0.5)"><LumiShapes /></g>
+      {/* boca franzida */}
+      <path d="M24 26 C28 20 33 28 38 22 C43 17 47 27 52 21 C57 17 61 27 66 22 C71 18 75 22 78 27 L68 42 H34 Z" fill="#B4693C" />
+      {/* corpo gordinho: lado na sombra, frente e luz */}
+      <path d="M33 40 H69 C84 50 94 66 91 81 C89 93 78 97 51 97 C24 97 13 93 11 81 C8 66 18 50 33 40 Z" fill="#A85E34" />
+      <path d="M33 40 H65 C78 50 86 65 83 79 C81 90 71 93 47 93 C24 93 13 90 11 79 C9 65 19 50 33 40 Z" fill="#C97B47" />
+      <path d="M31 46 C22 54 17 64 18 75" stroke="#E39C66" strokeWidth="5" strokeLinecap="round" fill="none" />
+      {/* cordinha e laço */}
+      <path d="M31 40 C42 45 58 45 70 40" stroke="#FFD166" strokeWidth="6" strokeLinecap="round" fill="none" />
+      <path d="M62 43 C70 36 80 40 77 47 C74 52 66 50 62 43 C60 52 64 60 71 60" stroke="#FFD166" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      {/* a moeda estampada na frente */}
+      <g transform="translate(29 52) scale(0.6)"><LumiShapes /></g>
+    </svg>
+  );
+}
+
 /** Vários lumis juntinhos (presente do Lumbi+, prêmios grandes). */
 export function LumiPile({ size = 92, className }: { size?: number; className?: string }) {
   return (

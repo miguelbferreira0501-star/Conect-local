@@ -71,6 +71,17 @@ export interface GameConfig {
   small: Record<'cuidado' | 'diario' | 'pote' | 'humor' | 'bemestar', { xp: number; coins: number }>;
   quest: Record<'dia' | 'semana' | 'mes', { xp: number; coins: number }>;
   achievementXp: number;
+  /** Lumis que aparecem no caminho: viagem do dia, tesouros, passeios e o presente do dia. */
+  extra: {
+    /** Viagem do dia: sempre um valor entre os dois. */
+    trek: [number, number];
+    /** Dois dias por semana o Lumbi acha um tesouro na viagem (soma com o de cima). */
+    treasure: [number, number];
+    /** Presente do dia, na Vendinha. */
+    gift: [number, number];
+    /** Saquinho que ele acha de vez em quando num passeio (mais ou menos 1 a cada 4). */
+    bag: number;
+  };
   caps: {
     /** Teto do dia para a rotina (missões, cuidados, diário, humor, bem-estar). */
     day: { xp: number; coins: number };
@@ -104,25 +115,27 @@ export interface GameConfig {
 export const DEFAULT_GAME: GameConfig = {
   version: 1,
   levels: { first: [100, 150, 220, 300, 450, 700, 1000, 1450, 2000, 2700, 3500], growth: 1.1 },
-  levelUp: { base: 10, perLevel: 5 },
+  levelUp: { base: 40, perLevel: 10 },
   // Subir de nível é difícil de propósito (cerca de 4 vezes mais lento que a primeira versão):
   // pouco XP por ação e um teto baixo por dia, para ninguém correr fazendo coisa demais.
+  // Já os lumis são generosos: quem faz 3 missões num dia compra uma roupinha em poucos dias.
   task: {
     xp: [1, 2, 3],
-    coins: [3, 5, 8],
+    coins: [5, 8, 12],
     xpById: { alongar: 2, caminhada: 3, mobilidade: 2, yoga: 2, meditar: 2, aterrar: 2 },
   },
   small: {
-    cuidado: { xp: 1, coins: 1 },
-    diario: { xp: 2, coins: 3 },
-    pote: { xp: 1, coins: 2 },
-    humor: { xp: 1, coins: 1 },
-    bemestar: { xp: 1, coins: 2 },
+    cuidado: { xp: 1, coins: 2 },
+    diario: { xp: 2, coins: 5 },
+    pote: { xp: 1, coins: 4 },
+    humor: { xp: 1, coins: 3 },
+    bemestar: { xp: 1, coins: 4 },
   },
-  quest: { dia: { xp: 5, coins: 5 }, semana: { xp: 12, coins: 30 }, mes: { xp: 25, coins: 100 } },
+  quest: { dia: { xp: 5, coins: 10 }, semana: { xp: 12, coins: 50 }, mes: { xp: 25, coins: 200 } },
   achievementXp: 10,
+  extra: { trek: [25, 45], treasure: [80, 150], gift: [10, 25], bag: 50 },
   caps: {
-    day: { xp: 25, coins: 45 },
+    day: { xp: 25, coins: 90 },
     tasks: 12,
     category: { fitness: 12, autocuidado: 10, habitos: 10, emocional: 10 },
     adventureXp: 15,

@@ -61,7 +61,7 @@ describe('admin dá sementes', () => {
     const r = await call('POST', `/admin/users/${quem.id}/coins`, { coins: 10000 }, chefe.cookie);
     expect(r.status).toBe(200);
     const w = await call('GET', '/game/wallet', undefined, quem.cookie);
-    expect(w.body.wallet.coins).toBe(30 + 10000);
+    expect(w.body.wallet.coins).toBe(700 + 10000);
     expect(JSON.stringify(w.body.ledger)).toContain('Presente da equipe Lumbi');
   });
 });
@@ -129,7 +129,7 @@ describe('administração nova', () => {
     await call('POST', `/admin/users/${lia.id}/coins`, { coins: 500 }, chefe);
     await call('POST', `/admin/users/${lia.id}/premium`, { until: '2031-05-20' }, chefe);
     const u = (await call('GET', `/admin/users/${lia.id}`, undefined, chefe)).body.user;
-    expect(u).toMatchObject({ name: 'Lia Ficha', code: lia.code, premiumUntil: '2031-05-20', banned: false, coins: 530, friends: 0 });
+    expect(u).toMatchObject({ name: 'Lia Ficha', code: lia.code, premiumUntil: '2031-05-20', banned: false, coins: 1200, friends: 0 });
     expect(u.log.map((l: { action: string }) => l.action)).toEqual(['plus:2031-05-20', 'sementes:500']);
     expect(u.log[0].author).toBe('Chefe');
     // Diário, humor, peso e senha nunca saem daqui.

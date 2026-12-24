@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { claimSeasonPlus, finishTrek, fresh, getState, mailClear, mailRead, replaceState, startTrek, todayKey, toggleTask, trekMissing, trekReady, SEASON_PLUS, TREK, TREK_TALES } from './store';
 import { lettersOf, unreadMail } from './mail';
 import { addDays } from './util';
+import { DEFAULT_GAME as G, trekCoins } from '../shared/game';
 import type { Task } from '../types';
 
 const T = (id: string): Task => ({ id, title: id, emoji: '⭐', cat: 'habitos', freq: { kind: 'diaria' }, reward: 3, energy: 1, createdAt: todayKey() });
@@ -32,10 +33,11 @@ describe('viagem do dia', () => {
     expect(finishTrek(2000)).toBeNull();
     const coins = getState().coins;
     const r = finishTrek(getState().trek!.endsAt + 1)!;
-    expect(r.coins).toBe(TREK.coins);
+    const today = trekCoins(todayKey(), G);
+    expect([r.coins, r.treasure]).toEqual([today.base, today.treasure]);
     expect(r.cards).toBe(1);
     expect(getState().trekCards?.[r.place]).toBe(1);
-    expect(getState().coins).toBeGreaterThanOrEqual(coins + TREK.coins);
+    expect(getState().coins).toBeGreaterThanOrEqual(coins + today.base + today.treasure);
     expect(getState().inventory[r.food]).toBeGreaterThanOrEqual(1);
     expect(getState().trek).toBeNull();
     // hoje não sai de novo

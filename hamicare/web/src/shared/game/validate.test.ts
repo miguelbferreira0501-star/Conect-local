@@ -19,6 +19,7 @@ describe('conferência da configuração do jogo', () => {
     c.season.tiers[9].days = 31; // nem todo mês tem 31 dias
     c.rarities.raro.craft = 10; // fabricar mais barato que um repetido rende
     c.pity.softFrom = 20; // depois da garantia
+    c.extra.trek = [90, 40]; // o menor maior que o maior
     const errs = check(c).join('\n');
     expect(errs).toMatch(/Baú de Ouro: as chances somam 112%/);
     expect(errs).toMatch(/Arena 4: precisa abrir num nível maior/);
@@ -26,5 +27,6 @@ describe('conferência da configuração do jogo', () => {
     expect(errs).toMatch(/degrau 10: de 1 a 28 dias/);
     expect(errs).toMatch(/Raridade raro: fabricar precisa custar mais/);
     expect(errs).toMatch(/Proteção: a chance começa a subir antes/);
+    expect(errs).toMatch(/Viagem do dia: .*menor valor primeiro/);
   });
 });

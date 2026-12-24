@@ -7,7 +7,7 @@ import { Room, HOME_ROOM_H, HOME_ROOM_W } from '../components/Room';
 import { PanRoom } from '../components/PanRoom';
 import { casaKeyOf } from '../data/casa';
 import { Swatch } from '../components/Swatch';
-import { Seg, Sheet, toast } from '../components/ui';
+import { Seed, Seg, Sheet, toast } from '../components/ui';
 import { formaDoItem, HOUSE_KINDS, ITEMS, itemById } from '../data/items';
 import { ALL_FINDS, PLACES, placeById } from '../data/world';
 import { periodOf } from '../data/lines';
@@ -295,7 +295,7 @@ function MapTab({ onPlus }: { onPlus: () => void }) {
                   <div className="min-w-0 flex-1">
                     <p className="font-bold leading-tight">{m.title}</p>
                     <p className="text-[12px] font-bold text-muted">
-                      {m.minutes >= 60 ? `${m.minutes / 60} h` : `${m.minutes} min`} · <Glyph e="⚡" size={14} className="gi" /> {m.energy} de energia · <Glyph e="🌻" size={14} className="gi" /> {m.coins}
+                      {m.minutes >= 60 ? `${m.minutes / 60} h` : `${m.minutes} min`} · <Glyph e="⚡" size={14} className="gi" /> {m.energy} de energia · <span className="gi inline-block align-[-2px]"><Seed size={14} /></span> {m.coins}
                     </p>
                   </div>
                   <button
