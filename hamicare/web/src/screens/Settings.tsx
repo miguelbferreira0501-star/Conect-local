@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ChevronRight, Copy, Download, FileText, Lock, Palette, Pencil, RotateCcw, Sparkles } from 'lucide-react';
+import { ChevronRight, Copy, Download, FileText, Lock, Palette, Pencil, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
 import { Sheet, toast } from '../components/ui';
 import { Hamster } from '../components/Hamster';
 import { openLegal } from '../components/Legal';
@@ -24,6 +24,7 @@ import { guardiansHere } from '../lib/native';
 import { iapAvailable, manageSubscription, restorePlans } from '../lib/iap';
 import { ILUSTRA } from '../lib/ilustra';
 import { FurScene } from '../components/FurScene';
+import { Admin } from './Admin';
 
 const NOTIF_LABEL: Record<NotifKind, [string, string]> = {
   agua: ['Beber água', 'Nos horários do plano de água'],
@@ -72,6 +73,8 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
             <span className="set-hello-s block truncate">Deixe o app do seu jeito</span>
           </span>
         </div>
+
+        <AdminEntry open={open} />
 
         <div className="set-pet">
           <span className="set-pet-ph" aria-hidden="true">
@@ -369,6 +372,32 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
         </Group>
       </div>
     </Sheet>
+  );
+}
+
+/** Porta da administração: só aparece para a equipe, com o número de coisas esperando. */
+function AdminEntry({ open }: { open: boolean }) {
+  const { user } = useAccount();
+  const [admin, setAdmin] = useState(false);
+  const [n, setN] = useState(0);
+  const team = user?.role === 'admin';
+  useEffect(() => {
+    if (!open || !team || admin) return;
+    http<{ denuncias: number; ideias: number }>('GET', '/admin/pendencias').then((r) => setN(r.denuncias + r.ideias)).catch(() => {});
+  }, [open, team, admin]);
+  if (!team) return null;
+  return (
+    <>
+      <button className="set-adm" onClick={() => setAdmin(true)}>
+        <ShieldCheck size={24} strokeWidth={2.3} aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <b>Administração</b>
+          <small>{n ? `${n} ${n === 1 ? 'coisa esperando' : 'coisas esperando'} você` : 'Pessoas, assinaturas, denúncias e jogo'}</small>
+        </span>
+        <ChevronRight size={20} aria-hidden="true" />
+      </button>
+      {admin && <Admin onClose={() => setAdmin(false)} />}
+    </>
   );
 }
 

@@ -502,7 +502,8 @@ h3 {
   top: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
   left: 0;
   right: 0;
-  z-index: 70;
+  /* por cima de tudo: o aviso precisa aparecer também sobre as telas cheias e as gavetas */
+  z-index: 500;
   display: flex;
   flex-direction: column;
   align-items: center;

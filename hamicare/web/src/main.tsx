@@ -16,6 +16,7 @@ import './lumbi.css';
 import './move.css';
 import './macio.css';
 import './ajustes.css';
+import './admin.css';
 
 installAppSounds();
 installNativeReminders();

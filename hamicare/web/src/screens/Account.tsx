@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Cloud, Eye, EyeOff, LogOut, MailCheck, Shield } from 'lucide-react';
+import { Cloud, Eye, EyeOff, LogOut, MailCheck } from 'lucide-react';
 import { Modal, Seg, toast } from '../components/ui';
 import { Hamster } from '../components/Hamster';
 import { LegalLinks } from '../components/Legal';
@@ -8,13 +8,11 @@ import { ApiError } from '../lib/social/api';
 import { useApp } from '../lib/store';
 import { formatDay } from '../lib/util';
 import { Group } from './Settings';
-import { Admin } from './Admin';
 import { Glyph } from '../components/art';
 
 /** Conta e backup na nuvem. Fora do app instalado (página de teste), explica o que muda com a conta. */
 export function AccountSection() {
   const { user, ready, online, retry } = useAccount();
-  const [admin, setAdmin] = useState(false);
   return (
     <Group title="Conta e nuvem">
       <span id="conta" />
@@ -34,11 +32,10 @@ export function AccountSection() {
           </div>
         )
       ) : user ? (
-        <LoggedIn user={user} onAdmin={() => setAdmin(true)} />
+        <LoggedIn user={user} />
       ) : (
         <AuthForm />
       )}
-      {admin && <Admin onClose={() => setAdmin(false)} />}
     </Group>
   );
 }
@@ -74,7 +71,7 @@ function ConfirmEmail() {
   );
 }
 
-function LoggedIn({ user, onAdmin }: { user: User; onAdmin: () => void }) {
+function LoggedIn({ user }: { user: User }) {
   const [confirm, setConfirm] = useState(false);
   const [password, setPassword] = useState('');
   return (
@@ -87,11 +84,6 @@ function LoggedIn({ user, onAdmin }: { user: User; onAdmin: () => void }) {
         </div>
       </div>
       {user.emailVerified === false && <ConfirmEmail />}
-      {user.role === 'admin' && (
-        <button className="btn btn-soft" onClick={onAdmin}>
-          <Shield size={18} /> Painel de administração
-        </button>
-      )}
       <button className="btn btn-ghost" onClick={async () => (await logout(), toast('Você saiu da conta. O progresso continua neste aparelho.'))}>
         <LogOut size={18} /> Sair da conta
       </button>

@@ -2350,27 +2350,6 @@
 .rank-place.place-2 { background: #dfe6ef; color: #2b2240; }
 .rank-place.place-3 { background: #f1b98a; color: #4a2a00; }
 
-/* Administração › Jogo */
-.admin-part summary {
-  list-style: none;
-}
-.admin-part summary::-webkit-details-marker {
-  display: none;
-}
-.admin-part[open] summary {
-  padding-bottom: 8px;
-}
-.admin-sim th,
-.admin-sim td {
-  padding: 6px 4px;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-  white-space: nowrap;
-}
-.admin-screen {
-  z-index: 95;
-}
-
 /* ---------- Lumbi+ à vista ---------- */
 .plus-card {
   position: relative;

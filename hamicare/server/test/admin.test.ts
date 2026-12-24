@@ -117,3 +117,61 @@ describe('painel do negócio', () => {
     expect(d.recentes[0].nome).toBe('Comum Painel');
   });
 });
+
+describe('administração nova', () => {
+  const entrar = async () => (await call('POST', '/auth/login', { email: 'chefe@teste.com', password: 'Cachorro#Azul7' })).cookie as string;
+
+  it('ficha da pessoa: só admin, com uso e histórico, sem nada íntimo', async () => {
+    const lia = await withProfile('Lia Ficha');
+    const chefe = await entrar();
+    expect((await call('GET', `/admin/users/${lia.id}`, undefined, lia.cookie)).status).toBe(403);
+    expect((await call('GET', '/admin/users/nao-existe', undefined, chefe)).status).toBe(404);
+    await call('POST', `/admin/users/${lia.id}/coins`, { coins: 500 }, chefe);
+    await call('POST', `/admin/users/${lia.id}/premium`, { until: '2031-05-20' }, chefe);
+    const u = (await call('GET', `/admin/users/${lia.id}`, undefined, chefe)).body.user;
+    expect(u).toMatchObject({ name: 'Lia Ficha', code: lia.code, premiumUntil: '2031-05-20', banned: false, coins: 530, friends: 0 });
+    expect(u.log.map((l: { action: string }) => l.action)).toEqual(['plus:2031-05-20', 'sementes:500']);
+    expect(u.log[0].author).toBe('Chefe');
+    // Diário, humor, peso e senha nunca saem daqui.
+    expect(Object.keys(u).join(' ')).not.toMatch(/password|hash|weight|peso|mood|humor|diar|state/i);
+  });
+
+  it('filtros e páginas da lista de pessoas', async () => {
+    const chefe = await entrar();
+    const get = async (qs: string) => (await call('GET', `/admin/users?${qs}`, undefined, chefe)).body;
+    const todas = await get('filtro=todas');
+    expect(todas.total).toBeGreaterThanOrEqual(todas.users.length);
+    expect((await get('filtro=plus')).users.every((u: { premiumUntil: string | null }) => !!u.premiumUntil)).toBe(true);
+    const presas = await get('filtro=suspensas');
+    expect(presas.users.length).toBeGreaterThan(0);
+    expect(presas.users.every((u: { banned: boolean }) => u.banned)).toBe(true);
+    // Filtro que não existe (ou da própria linguagem) cai em "todas", e página além do fim vem vazia.
+    expect((await get("filtro=constructor' OR 1=1")).total).toBe(todas.total);
+    expect((await get('filtro=constructor')).total).toBe(todas.total);
+    expect((await get('pagina=900')).users).toHaveLength(0);
+  });
+
+  it('pendências e histórico de ações: só admin', async () => {
+    const comum = await newUser('Curiosa');
+    const chefe = await entrar();
+    for (const rota of ['/admin/pendencias', '/admin/historico']) expect((await call('GET', rota, undefined, comum.cookie)).status).toBe(403);
+    const today = new Date().toISOString().slice(0, 10);
+    const antes = (await call('GET', '/admin/pendencias', undefined, chefe)).body;
+    const ev = await call('POST', '/admin/events', { title: 'Semana do sono', description: '', startsOn: today, endsOn: today, rewardCoins: 10 }, chefe);
+    const depois = (await call('GET', '/admin/pendencias', undefined, chefe)).body;
+    // O painel conta o resgate de outra pessoa (antes saía sempre zero).
+    expect((await call('POST', `/events/${ev.body.id}/claim`, {}, comum.cookie)).status).toBe(200);
+    const { events } = (await call('GET', '/admin/events', undefined, chefe)).body;
+    expect(events.find((e: { id: string }) => e.id === ev.body.id).claims).toBe(1);
+    expect(depois.eventos).toBe(antes.eventos + 1);
+    expect(depois).toMatchObject({ denuncias: 0, espera: expect.any(Number), ideias: expect.any(Number) });
+    expect((await call('DELETE', `/admin/events/${ev.body.id}`, undefined, chefe)).status).toBe(200);
+    const { log } = (await call('GET', '/admin/historico', undefined, chefe)).body;
+    expect(log[0]).toMatchObject({ action: 'evento:apagar', target: 'Semana do sono', author: 'Chefe' });
+    expect(log[1].action).toBe('evento:criar');
+    const velho = (await call('GET', `/admin/historico?antes=${log[1].id}`, undefined, chefe)).body.log;
+    expect(velho.every((l: { id: number }) => l.id < log[1].id)).toBe(true);
+    // Quem recebeu a ação aparece pelo nome.
+    expect(velho.some((l: { person: string | null }) => l.person === 'Lia Ficha')).toBe(true);
+  });
+});
