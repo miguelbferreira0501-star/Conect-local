@@ -975,7 +975,7 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 
 /* Fora da tela principal e do Bem-estar o Lumbi fica parado (nada se mexe dentro dele nem em volta) */
 .pet-frozen, .pet-frozen * { animation: none !important; transition: none !important; }
-.fit-float, .shop-door-art > *, .ft-gift, .sf-hop { animation: none !important; }
+.fit-float, .shop-door-art > *, .ft-gift { animation: none !important; }
 
 /* Sentado: o rostinho não desliza mais (deixava aparecer linhas do desenho de baixo); ele olha inclinando o corpo */
 .sit-pet .dogp-face { animation: none !important; transform: none !important; }

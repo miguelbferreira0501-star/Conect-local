@@ -122,10 +122,10 @@ function ShopMode({ shop, onShop, onClose, onPlus, onGift }: { shop: ShopId; onS
     };
   }, []);
   return createPortal(
-    <div className={`shop-mode sm-${shop}`} style={{ ['--tile' as string]: c.tile, ['--tile-edge' as string]: c.edge, ['--awning' as string]: SHOPS[shop].awning[0] }} role="dialog" aria-modal="true" aria-label={c.title}>
+    <div className={`shop-mode sm-${shop}`} style={{ ['--tile' as string]: c.tile, ['--tile-edge' as string]: c.edge, ['--awning' as string]: SHOPS[shop].awning }} role="dialog" aria-modal="true" aria-label={c.title}>
       <div className="sm-scroll" ref={scroller}>
         <div className="sm-top">
-          <ShopFront key={shop} shop={shop} immersive />
+          <ShopFront key={shop} shop={shop} />
           <button className="sm-back" onClick={onClose} aria-label="Sair da loja">
             <ChevronLeft size={24} />
           </button>
