@@ -70,7 +70,7 @@ export function baixarHtml(): string {
   ${playButton('Baixar grátis na', PLAY_FROM_AD)}
   <p class="free">Sem anúncios. Feito no Brasil.</p>
   <p class="iphone">Usa iPhone? <a href="/site#iphone">Avisamos quando chegar</a></p>
-  <div class="ground" aria-hidden="true">${hills}<img class="dog" src="/site/dog-wave.webp" alt=""></div>
+  <div class="ground" aria-hidden="true">${hills}<img class="dog" src="/site/dog-hoodie.webp" alt=""></div>
 </main>
 <footer><a href="/site">Conheça o Lumbi</a> <a href="/privacidade">Privacidade</a> <a href="/termos">Termos</a></footer>
 <section class="ask" id="ask" aria-label="Cookies do TikTok">
