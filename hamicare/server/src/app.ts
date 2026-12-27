@@ -13,6 +13,7 @@ import { push } from './routes/push';
 import { game } from './routes/game';
 import { legal } from './routes/legal';
 import { site } from './routes/site';
+import { baixar } from './routes/baixar';
 import { stores } from './routes/stores';
 import { guardian, guardianWebhook } from './routes/guardian';
 import { appleWebhook, billing } from './routes/billing';
@@ -98,6 +99,8 @@ export function createApp() {
   app.route('/', legal);
   // Site de apresentação do Lumbi (com os Guardiões).
   app.route('/', site);
+  // Página de download dos anúncios (a única com o pixel do TikTok, isolada do app).
+  app.route('/', baixar);
   // Vínculo do app Android com o site e a página para excluir a conta (pedidos das lojas).
   app.route('/', stores);
   // Link "Parar de receber" dos e-mails de acompanhamento.

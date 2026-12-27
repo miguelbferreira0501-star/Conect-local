@@ -16,7 +16,7 @@ export const LEGAL_INFO = {
   /** E-mail para dúvidas e pedidos de privacidade. */
   email: 'jessikan.borges01@gmail.com',
   /** Data desta versão (AAAA-MM-DD). */
-  atualizado: '2026-12-23',
+  atualizado: '2026-12-27',
 };
 
 export type LegalId = 'privacidade' | 'termos' | 'reembolso';
@@ -42,7 +42,7 @@ export const PRIVACY: LegalDoc = {
   summary: [
     'Sem conta, tudo o que você faz no Lumbi fica só no seu aparelho. Nós não recebemos nada.',
     'Com conta, guardamos um backup privado do seu progresso. Peso, calorias, humor e diário só você vê.',
-    'Não vendemos seus dados, não mostramos anúncios e não usamos rastreadores de publicidade.',
+    'Não vendemos seus dados, não mostramos anúncios e não usamos rastreadores de publicidade no app.',
     'Você pode baixar, corrigir ou apagar seus dados quando quiser, direto no app.',
   ],
   sections: [
@@ -73,7 +73,7 @@ export const PRIVACY: LegalDoc = {
         ],
         'Não coletamos localização, contatos, identificador de publicidade nem o rolo da câmera. Uma foto só sai do aparelho quando você mesmo escolhe postá-la.',
         'Contador de movimentos (Lumbi+): a câmera é usada só enquanto você conta os movimentos, e tudo acontece no próprio aparelho. A imagem não é gravada, não é guardada e não é enviada para nós nem para ninguém; o app só guarda quantos movimentos você fez.',
-        'Não usamos ferramentas de rastreamento de outras empresas, não gravamos a sua tela, seus toques ou o que você digita, e não carregamos fontes nem scripts de terceiros: até as letras do app vêm do nosso próprio servidor.',
+        'Não usamos ferramentas de rastreamento de outras empresas, não gravamos a sua tela, seus toques ou o que você digita, e não carregamos fontes nem scripts de terceiros: até as letras do app vêm do nosso próprio servidor. A única exceção fica fora do app: a página de download dos nossos anúncios (/baixar), explicada no item 10.',
       ],
     },
     {
@@ -103,6 +103,7 @@ export const PRIVACY: LegalDoc = {
           'Envio de e-mails (por exemplo, Resend ou Brevo): o de troca de senha, os de acompanhamento descritos acima e o aviso da lista de espera. Nunca mandamos propaganda de outras empresas.',
           'Serviço de notificações do seu navegador ou aparelho (Google, Apple ou Mozilla), que recebe só o endereço de notificação e o texto do lembrete.',
           'Lojas de aplicativos e meios de pagamento, se você assinar o Lumbi+. Eles cuidam do pagamento; nós não recebemos os dados do seu cartão.',
+          'TikTok, só se você aceitar o aviso da página de download (/baixar): recebe que você visitou essa página e se tocou no botão de baixar, além de dados técnicos do navegador, como o endereço IP. Nada do app, da sua conta, do diário ou do humor é enviado.',
           'Mercado Pago, se você for Guardião do Lumbi: ele processa o Pix ou o cartão e nos avisa só se o pagamento foi aprovado e o valor. Não recebemos os dados do cartão nem da sua conta bancária.',
         ],
         'Também podemos fornecer dados quando a lei exigir ou por ordem de autoridade competente.',
@@ -174,9 +175,10 @@ export const PRIVACY: LegalDoc = {
     {
       h: '10. Cookies e armazenamento no aparelho',
       body: [
-        'Usamos apenas o que é essencial: um cookie de sessão (hc_session) para manter você conectado e o armazenamento local do aparelho para guardar seu progresso. Não usamos cookies de publicidade nem de análise de terceiros.',
-        'Por serem estritamente necessários para o app funcionar, esses itens não dependem de consentimento e por isso não mostramos um aviso de cookies. Se um dia passarmos a usar cookies de análise ou de publicidade, eles só serão ligados depois que você aceitar, e você poderá recusar.',
-        'O app e o site não carregam fontes, vídeos, anúncios nem botões de redes sociais de outras empresas: tudo vem do nosso próprio servidor.',
+        'Usamos apenas o que é essencial: um cookie de sessão (hc_session) para manter você conectado e o armazenamento local do aparelho para guardar seu progresso. No app, não usamos cookies de publicidade nem de análise de terceiros.',
+        'Por serem estritamente necessários para o app funcionar, esses itens não dependem de consentimento e por isso não mostramos um aviso de cookies no app.',
+        'Página de download (/baixar): é para onde vão os nossos anúncios no TikTok. Ela pergunta se pode usar o pixel do TikTok, uma ferramenta que conta visitas e toques no botão de baixar para sabermos se o anúncio funciona. Ele só é ligado depois que você aceita (consentimento, art. 7º, I, da LGPD), e recusar não muda nada. A página é isolada do app: o pixel não alcança a sua conta nem o que está guardado no aparelho. Para voltar atrás, é só fechar a página: a escolha não fica guardada.',
+        'Fora esse pixel, o app e o site não carregam fontes, vídeos, anúncios nem botões de redes sociais de outras empresas: tudo vem do nosso próprio servidor.',
       ],
     },
     {

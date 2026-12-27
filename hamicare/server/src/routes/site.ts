@@ -9,7 +9,7 @@ import { esc } from './legal';
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.hamicare.app';
 
 /** Morrinhos com sol e flores (SVG próprio, sem imagens externas). */
-const hills = `<svg class="hills" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+export const hills = `<svg class="hills" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs><radialGradient id="sun"><stop offset="0" stop-color="#FFE7A0"/><stop offset=".55" stop-color="#FFD27A" stop-opacity=".7"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient></defs>
   <circle cx="600" cy="210" r="210" fill="url(#sun)"/>
   <circle cx="600" cy="220" r="110" fill="#F7C46A"/>
@@ -26,9 +26,9 @@ const hills = `<svg class="hills" viewBox="0 0 1200 360" preserveAspectRatio="xM
     .join('')}
 </svg>`;
 
-const playButton = (label = 'Baixar na Google Play') => `<a class="play" href="${PLAY_URL}" rel="noopener">
+export const playButton = (small = 'Disponível na', href = PLAY_URL) => `<a class="play" href="${href}" rel="noopener">
   <svg viewBox="0 0 40 44" width="30" height="33" aria-hidden="true"><path d="M3 2 L24 22 L3 42 Q1 41 1 38 V6 Q1 3 3 2Z" fill="#34D399"/><path d="M3 2 L30 17 L24 22Z" fill="#60A5FA"/><path d="M3 42 L30 27 L24 22Z" fill="#F87171"/><path d="M30 17 L38 21.5 Q40 22.6 38 23.8 L30 27 L24 22Z" fill="#FBBF24"/></svg>
-  <span><small>Disponível na</small>Google Play</span>
+  <span><small>${small}</small>Google Play</span>
 </a>`;
 
 function tierCard(id: 'aliado' | 'protetor' | 'heroi', color: string, ring: string, img: string) {
