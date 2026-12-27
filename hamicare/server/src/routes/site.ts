@@ -93,6 +93,14 @@ export function siteHtml(): string {
   .pets img:nth-child(1) { transform: rotate(-6deg) translateY(10px); }
   .pets img:nth-child(2) { width: min(38vw, 300px); z-index: 1; animation: bob 2.6s ease-in-out infinite; }
   .pets img:nth-child(3) { transform: rotate(6deg) translateY(14px); }
+  /* o espaço dos cachorrinhos é reservado embaixo: eles nunca cobrem o botão nem os textos */
+  .hero { padding-bottom: calc(4vh + 46vw + 14px); }
+  @media (min-width: 700px) {
+    .hero { padding-top: 84px; padding-bottom: calc(4vh + 32vh + 14px); }
+    .hero h1 { margin-top: 0; }
+    .pets img:nth-child(n) { width: auto; height: min(26vh, 31vw); }
+    .pets img:nth-child(2) { height: min(32vh, 38vw); }
+  }
   @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
   section { padding: 64px 20px; }
   .how { background: #F6E7C6; }
@@ -154,7 +162,7 @@ export function siteHtml(): string {
     ${playButton()}
     <div class="chips"><span>Grátis para começar</span><span>Sem anúncios</span><span>Feito no Brasil</span></div>
     ${hills}
-    <div class="pets" aria-hidden="true"><img src="/site/dog-calm.webp" alt=""><img src="/site/dog-wave.webp" alt=""><img src="/site/dog-love.webp" alt=""></div>
+    <div class="pets" aria-hidden="true"><img src="/site/dog-calm.webp" alt=""><img src="/site/dog-hoodie.webp" alt=""><img src="/site/dog-love.webp" alt=""></div>
   </div>
 
   <section class="how">
