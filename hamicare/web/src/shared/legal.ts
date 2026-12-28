@@ -16,7 +16,7 @@ export const LEGAL_INFO = {
   /** E-mail para dúvidas e pedidos de privacidade. */
   email: 'jessikan.borges01@gmail.com',
   /** Data desta versão (AAAA-MM-DD). */
-  atualizado: '2026-12-27',
+  atualizado: '2026-12-28',
 };
 
 export type LegalId = 'privacidade' | 'termos' | 'reembolso';
@@ -40,7 +40,7 @@ export const PRIVACY: LegalDoc = {
   id: 'privacidade',
   title: 'Política de Privacidade',
   summary: [
-    'Sem conta, tudo o que você faz no Lumbi fica só no seu aparelho. Nós não recebemos nada.',
+    'Sem conta, o que você faz no Lumbi fica só no seu aparelho. A única exceção é o bilhete do "Pede por mim", se você mandar um.',
     'Com conta, guardamos um backup privado do seu progresso. Peso, calorias, humor e diário só você vê.',
     'Não vendemos seus dados, não mostramos anúncios e não usamos rastreadores de publicidade no app.',
     'Você pode baixar, corrigir ou apagar seus dados quando quiser, direto no app.',
@@ -56,7 +56,7 @@ export const PRIVACY: LegalDoc = {
     {
       h: '2. Quais dados usamos',
       body: [
-        'Sem conta: o app funciona inteiro no seu aparelho. Seu Lumbi, missões, cardápio, peso, diário e humor ficam guardados apenas no armazenamento local do navegador ou do aparelho. Nós não temos acesso.',
+        'Sem conta: o app funciona inteiro no seu aparelho. Seu Lumbi, missões, cardápio, peso, diário e humor ficam guardados apenas no armazenamento local do navegador ou do aparelho. Nós não temos acesso. (Se você mandar um bilhete pelo "Pede por mim", ele passa pelo nosso servidor, como explicado abaixo.)',
         'Com conta, tratamos:',
         [
           'Dados da conta: nome, e-mail, faixa de idade e senha. A senha é guardada de forma embaralhada (hash), e nem nós conseguimos lê-la.',
@@ -69,6 +69,7 @@ export const PRIVACY: LegalDoc = {
           'Mural de ideias, se você usar: as ideias que você manda (só a equipe lê; se uma entrar no mural, aparece sem o seu nome, às vezes com o texto ajustado) e em quais ideias você votou. Quem tem até 12 anos só vota.',
           'E-mails do Lumbi, para maiores de 18: quais e-mails de acompanhamento já mandamos (boas-vindas, dicas e o aviso de quando você some) e se você pediu para parar de recebê-los.',
           'Lista de espera do site, se você entrar: o e-mail que você deixou e para qual aparelho, só para avisar quando o Lumbi chegar nele.',
+          'Bilhetes do Lumbi ("Pede por mim"), se você mandar: o seu nome, o nome de quem vai receber, o nome do seu Lumbi, o tipo de ajuda e a resposta. Quem tiver o link consegue ler o bilhete. Ele não fica ligado à sua conta e não registramos se foi aberto.',
           'Contagem de uso: os dias em que você abriu o app com a conta e, se você chegou por um convite ou divulgação, o código dessa origem. Olhamos isso só em números somados (por exemplo, quantas pessoas voltaram na semana), para saber se o app está ajudando.',
         ],
         'Não coletamos localização, contatos, identificador de publicidade nem o rolo da câmera. Uma foto só sai do aparelho quando você mesmo escolhe postá-la.',
@@ -86,6 +87,7 @@ export const PRIVACY: LegalDoc = {
           'Moderação, segurança e proteção de crianças e adolescentes: legítimo interesse (art. 7º, IX) e proteção da sua segurança e da dos outros usuários.',
           'Lembretes: seu consentimento, dado ao ligar as notificações no app e no aparelho.',
           'E-mails de acompanhamento (boas-vindas, algumas dicas nos primeiros 14 dias e um aviso se você ficar uma semana sem abrir o app): legítimo interesse, para ajudar você a aproveitar o app. Só para maiores de 18, no máximo um por dia, e você para quando quiser em Ajustes ou pelo link do próprio e-mail.',
+          'Bilhetes do Lumbi: execução do contrato, para entregar o bilhete que você pediu e trazer a resposta.',
           'Mural de ideias: execução do contrato, para melhorar o app com o que vocês pedem. Lista de espera: seu consentimento, dado ao deixar o e-mail no site (para sair, é só pedir pelo nosso e-mail).',
           'Cumprir obrigações legais e responder a autoridades: art. 7º, II e VI.',
         ],
@@ -121,6 +123,7 @@ export const PRIVACY: LegalDoc = {
         [
           'Enquanto sua conta existir, guardamos o backup e a parte social.',
           'Ao excluir a conta (Ajustes → Conta e nuvem → Excluir minha conta), apagamos na hora o backup, o perfil, amizades, grupos que você criou, posts, comentários, reações, presentes e lembretes. Cópias de segurança do banco de dados somem automaticamente em até 30 dias.',
+          'Os bilhetes do Lumbi são apagados do servidor 7 dias depois de criados.',
           'O link de troca de senha vence em 1 hora e vale uma vez só. O link de confirmação de e-mail vence em 48 horas.',
           'Registros de acesso ao servidor (data, hora e IP) podem ser guardados pelo prazo exigido em lei, de 6 meses (Marco Civil da Internet, Lei nº 12.965/2014, art. 15).',
           'Denúncias e registros de moderação ficam pelo tempo necessário para proteger a comunidade e cumprir a lei.',

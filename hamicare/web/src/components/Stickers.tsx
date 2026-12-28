@@ -183,3 +183,14 @@ export function StickerMap({ size = 44 }: P) {
     </svg>
   );
 }
+
+/** Cartinha com coração: o Lumbi pede ajuda por você ("Pede por mim"). */
+export function StickerLetter({ size = 44 }: P) {
+  return (
+    <svg {...box(size)}>
+      <rect x="6" y="15" width="52" height="37" rx="7" fill="#fff3dc" stroke="#e8b98a" strokeWidth="2.5" />
+      <path d="M8 19 29 35.500c2 1.500 4 1.500 6 0L56 19" fill="none" stroke="#e8b98a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M32 48C20 40 21 29 27 29c3.500 0 5 3.500 5 3.500S33.500 29 37 29c6 0 7 11-5 19Z" fill="#f0557f" />
+    </svg>
+  );
+}

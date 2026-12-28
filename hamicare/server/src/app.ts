@@ -14,6 +14,7 @@ import { game } from './routes/game';
 import { legal } from './routes/legal';
 import { site } from './routes/site';
 import { baixar } from './routes/baixar';
+import { bilheteApi, bilhetePage } from './routes/bilhete';
 import { stores } from './routes/stores';
 import { guardian, guardianWebhook } from './routes/guardian';
 import { appleWebhook, billing } from './routes/billing';
@@ -81,6 +82,7 @@ export function createApp() {
   api.route('/ideias', ideas);
   api.route('/emails', emailsApi);
   api.route('/lista-espera', waitlistApi);
+  api.route('/bilhetes', bilheteApi);
   api.notFound((c) => c.json({ error: 'nao_encontrado', message: 'Rota não encontrada.' }, 404));
   // Aviso do Mercado Pago (Guardiões): sem cookie e sem CSRF, conferido direto na API do Mercado Pago.
   app.route('/api/guardiao-webhook', guardianWebhook);
@@ -101,6 +103,8 @@ export function createApp() {
   app.route('/', site);
   // Página de download dos anúncios (a única com o pixel do TikTok, isolada do app).
   app.route('/', baixar);
+  // Bilhete do Lumbi ("Pede por mim"): quem recebe lê e responde sem instalar nada.
+  app.route('/', bilhetePage);
   // Vínculo do app Android com o site e a página para excluir a conta (pedidos das lojas).
   app.route('/', stores);
   // Link "Parar de receber" dos e-mails de acompanhamento.

@@ -6,6 +6,7 @@ import { sendDueReminders } from './push';
 import { warnLegalPlaceholders } from './routes/legal';
 import { mailVia } from './lib/mail';
 import { sendLifecycleMail } from './lib/lifecycle';
+import { purgeBilhetes } from './routes/bilhete';
 
 warnLegalPlaceholders();
 if (env.NODE_ENV === 'production' && mailVia() === 'nenhum') console.warn('⚠️  E-mail não configurado (Resend, Brevo ou SMTP): o "Esqueci minha senha" não vai mandar o link.');
@@ -19,4 +20,5 @@ setInterval(() => {
   sendDueReminders().catch((e) => console.error('Lembretes:', e.message));
   // E-mails de acompanhamento (boas-vindas, dicas, saudade) na mesma rodada, para não acordar o banco à toa.
   sendLifecycleMail().catch((e) => console.error('E-mails:', e.message));
+  purgeBilhetes().catch((e) => console.error('Bilhetes:', e.message));
 }, 30 * 60_000);

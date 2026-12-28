@@ -3,7 +3,8 @@ import { MoonTeaser } from '../components/MoonTeaser';
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
 import { PetView } from '../components/Hamster';
 import { ChevronDown, ChevronRight, Flame, Mail, Plus } from 'lucide-react';
-import { StickerChat, StickerGlobe, StickerHouse, StickerLines, StickerMap, StickerPlanet, StickerTree } from '../components/Stickers';
+import { openPede } from '../components/PedePorMim';
+import { StickerChat, StickerGlobe, StickerHouse, StickerLetter, StickerLines, StickerMap, StickerPlanet, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
 import { FriendsBanner } from '../components/FriendsBanner';
 import { WidgetTip } from '../components/WidgetTip';
@@ -446,6 +447,14 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
               <button className="stk-btn hr-explore" onClick={() => onWorld('mapa')} aria-label="Passeios: lugares para viajar">
                 <span className="stk">
                   <StickerMap size={30} />
+                </span>
+              </button>
+            )}
+            {/* menores de 13 não mandam bilhetes para fora do app */}
+            {s.profile.ageGroup !== 'ate12' && (
+              <button className="stk-btn hr-explore" onClick={openPede} aria-label={`Pede por mim: o ${s.pet.name} escreve um pedido de ajuda para alguém`}>
+                <span className="stk">
+                  <StickerLetter size={30} />
                 </span>
               </button>
             )}
