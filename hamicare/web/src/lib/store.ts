@@ -377,6 +377,9 @@ export function replaceState(next: State, opts: { silent?: boolean } = {}) {
 export function resetAll() {
   try {
     localStorage.removeItem(OLD_KEY);
+    // bilhetes do "Pede por mim" (lib/bilhete)
+    localStorage.removeItem('hamicare:bilhetes');
+    localStorage.removeItem('hamicare:bilhete-para');
   } catch {
     /* sem armazenamento */
   }

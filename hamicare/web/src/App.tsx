@@ -23,6 +23,7 @@ import { Friends, type ShareDraft } from './screens/Friends';
 import { Onboarding } from './screens/Onboarding';
 import { SettingsSheet } from './screens/Settings';
 import { Evolution } from './screens/Evolution';
+import { PedeHost } from './components/PedePorMim';
 import { GuardianHost } from './components/Guardian';
 import { Paywall } from './screens/Paywall';
 import { AccountSection, SyncChoiceModal } from './screens/Account';
@@ -318,6 +319,7 @@ export default function App() {
       <LegalHost />
       {!showWelcome && !needAccount && <MoodCheckinHost />}
       <GuardianHost />
+      <PedeHost quiet={showWelcome || needAccount || !!current} />
       <DuoSync />
       <BackButton atHome={tab === 'inicio'} goHome={() => go(tab === 'atividades' && missionsFrom ? missionsFrom : 'inicio')} />
       {recap && <RecapScreen month={recap} onClose={() => setRecap(null)} />}
