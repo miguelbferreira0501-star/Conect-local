@@ -69,6 +69,7 @@ export const PRIVACY: LegalDoc = {
           'Mural de ideias, se você usar: as ideias que você manda (só a equipe lê; se uma entrar no mural, aparece sem o seu nome, às vezes com o texto ajustado) e em quais ideias você votou. Quem tem até 12 anos só vota.',
           'E-mails do Lumbi, para maiores de 18: quais e-mails de acompanhamento já mandamos (boas-vindas, dicas e o aviso de quando você some) e se você pediu para parar de recebê-los.',
           'Lista de espera do site, se você entrar: o e-mail que você deixou e para qual aparelho, só para avisar quando o Lumbi chegar nele.',
+          '"Meu ciclo", se você usar: as datas da menstruação e os sinais que você marcar ficam só no seu aparelho. Eles não vão para a sua conta, para o nosso servidor, para amigos nem para anúncios. O backup do próprio celular (Google ou Apple), se estiver ligado, pode incluir os dados dos aplicativos. Você apaga tudo em Meu ciclo, nos ajustes.',
           'Bilhetes do Lumbi ("Pede por mim"), se você mandar: o seu nome, o nome de quem vai receber, o nome do seu Lumbi, o tipo de ajuda e a resposta. Quem tiver o link consegue ler o bilhete. Ele não fica ligado à sua conta e não registramos se foi aberto.',
           'Contagem de uso: os dias em que você abriu o app com a conta e, se você chegou por um convite ou divulgação, o código dessa origem. Olhamos isso só em números somados (por exemplo, quantas pessoas voltaram na semana), para saber se o app está ajudando.',
         ],
@@ -230,6 +231,7 @@ export const TERMS: LegalDoc = {
         [
           'As calorias das missões e do cardápio são estimativas aproximadas, baseadas em tabelas e médias. O valor real muda de pessoa para pessoa.',
           'O app limita o ritmo de perda ou ganho de peso para manter metas seguras, mas quem decide e acompanha sua saúde é você, com um profissional.',
+          'O "Meu ciclo" mostra estimativas pela média das datas que você marca. Ele não calcula período fértil e não serve para evitar nem planejar gravidez.',
           'Se você tem alguma condição de saúde, está grávida, tem ou já teve transtorno alimentar, procure um profissional antes de mudar sua alimentação ou rotina de exercícios.',
           'Se estiver passando por um momento difícil, procure ajuda: o CVV atende de graça pelo telefone 188 e pelo site cvv.org.br, 24 horas. Em emergência, ligue 192 (SAMU).',
         ],

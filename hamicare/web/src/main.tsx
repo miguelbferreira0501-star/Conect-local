@@ -18,6 +18,7 @@ import './macio.css';
 import './ajustes.css';
 import './admin.css';
 import './pede.css';
+import './ciclo.css';
 
 installAppSounds();
 installNativeReminders();

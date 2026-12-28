@@ -1,4 +1,5 @@
 // Estado do Lumbi: salvo no aparelho (localStorage) e, com conta, no backup privado do servidor.
+import { setCiclo } from './ciclo';
 import type { CopaPrize } from '../shared/copa';
 import { careDays, growthOf } from '../logic/growth';
 import { useSyncExternalStore } from 'react';
@@ -383,6 +384,7 @@ export function resetAll() {
   } catch {
     /* sem armazenamento */
   }
+  setCiclo(null); // "Meu ciclo" fica só no aparelho (lib/ciclo)
   set(fresh());
 }
 
@@ -944,6 +946,18 @@ export function skipTask(id: string) {
   const d = dayOf(state, key);
   if (id in d.done || d.skipped?.includes(id)) return;
   commit(withDay(state, key, { ...d, skipped: [...(d.skipped ?? []), id] }));
+}
+
+/** Dia leve: guarda por hoje as missões que não são leves (sem prêmio e sem quebrar nada). Devolve quais guardou. */
+export function lightDay(): string[] {
+  const ids = todayTasks(state).filter((t) => t.energy > 1 && !(t.id in dayOf(state).done)).map((t) => t.id);
+  ids.forEach(skipTask);
+  return ids;
+}
+export function undoLightDay(ids: string[]) {
+  const key = todayKey();
+  const d = dayOf(state, key);
+  commit(withDay(state, key, { ...d, skipped: (d.skipped ?? []).filter((id) => !ids.includes(id)) }));
 }
 
 /** Adiar a missão: some da lista e volta depois de `ms` (no mesmo dia). */
