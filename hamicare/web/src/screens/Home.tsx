@@ -51,6 +51,7 @@ import { PasseioScene } from '../components/lugares/PasseioScene';
 import { WaterCard } from '../components/WaterCard';
 import { StreakRepairCard } from '../components/StreakRepair';
 import { requestTool } from './Wellbeing';
+import { ColoCard } from '../components/Ciclo';
 import { LivePet, PetAct } from '../components/LivePet';
 import { AddTaskSheet } from '../components/AddTask';
 import { useFurniturePlay } from '../components/FurniturePlay';
@@ -609,6 +610,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
       )}
       <TaskSheet task={editTask} onClose={() => setEditTask(null)} />
 
+      <ColoCard />
       <section className="grid gap-3 hc-tasks" aria-label="Suas tarefas de hoje">
         <div className="hc-head">
           <button className="hc-head-btn hc-head-cal" onClick={() => setCal(true)} aria-label="Abrir o calendário de tarefas">

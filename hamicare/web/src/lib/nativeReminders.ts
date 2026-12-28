@@ -4,6 +4,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { planDay } from '../shared/reminders';
 import { isNativeApp } from './native';
 import { dayOf, getState, isDue, todayKey, todayTasks, updateSettings, watchState } from './store';
+import { cicloReminder, getCiclo, watchCiclo } from './ciclo';
 import type { State } from '../types';
 
 /** Quantos dias para frente ficam agendados (o app reagenda sempre que abre). */
@@ -35,7 +36,16 @@ async function refreshPermission() {
 export function plannedNotifications(s: State, now = new Date()) {
   const n = s.settings.notif;
   if (!s.onboarded) return [];
-  return [...(n.enabled ? generalNotifications(s, now) : []), ...taskNotifications(s, now)];
+  return [...(n.enabled ? generalNotifications(s, now) : []), ...taskNotifications(s, now), ...cicloNotification(now)];
+}
+
+/** "Meu ciclo": um aviso discreto 2 dias antes (só se ela ligou; os dados não saem do aparelho). */
+function cicloNotification(now: Date) {
+  const r = cicloReminder(getCiclo(), todayKey());
+  if (!r) return [];
+  const [y, m, d] = r.date.split('-').map(Number);
+  const at = new Date(y, m - 1, d, 10, 0);
+  return at.getTime() > now.getTime() + 30_000 ? [{ id: 9_001, title: 'Lumbi', body: r.body, schedule: { at, allowWhileIdle: true } }] : [];
 }
 
 /** Lembrete no horário de cada tarefa do calendário (só nos dias em que ela aparece e se ainda não foi feita). */
@@ -97,10 +107,12 @@ export function installNativeReminders() {
   void scheduleNativeReminders();
   void askOnce();
   let t: ReturnType<typeof setTimeout> | undefined;
-  watchState(() => {
+  const later = () => {
     clearTimeout(t);
     t = setTimeout(() => void scheduleNativeReminders(), 1500);
-  });
+  };
+  watchState(later);
+  watchCiclo(later);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) void scheduleNativeReminders();
   });

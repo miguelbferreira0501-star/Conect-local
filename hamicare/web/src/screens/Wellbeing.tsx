@@ -11,6 +11,7 @@ import focoDeitadoPoster from '../assets/foco/foco-deitado.webp';
 import { LineChart, toast } from '../components/ui';
 import { AFFIRMATIONS, EMOTIONS, MOODS, REFLECTIONS } from '../data/lines';
 import { BODY_SCAN, BREATHS, MEDITATION_CUES, SLEEP_ROUTINE } from '../data/wellbeing';
+import { Ciclo } from '../components/Ciclo';
 import { Quizzes } from '../components/Quizzes';
 import { addJar, addJournal, dayOf, deleteJar, deleteJournal, getState, isPremium, logEvent, setEmotions, setMood, todayKey, todayTasks, toggleTask, useApp } from '../lib/store';
 import { addDays, copyText, formatDay, hashStr, prefersReducedMotion } from '../lib/util';
@@ -18,7 +19,7 @@ import type { PetMood } from '../types';
 import { Glyph } from '../components/art';
 import { ILUSTRA } from '../lib/ilustra';
 
-type Tool = 'sos' | 'respirar' | 'meditar' | 'foco' | 'relaxar' | 'sono' | 'afirmacoes' | 'aterrar' | 'pote' | 'quiz' | 'humor' | 'diario' | 'ajuda' | null;
+type Tool = 'sos' | 'respirar' | 'meditar' | 'foco' | 'relaxar' | 'sono' | 'afirmacoes' | 'aterrar' | 'pote' | 'quiz' | 'humor' | 'diario' | 'ajuda' | 'ciclo' | null;
 
 /** Abrir uma ferramenta vindo de outra aba (ex.: o SOS do cantinho da calma, no Início). */
 let requested: Tool = null;
@@ -30,6 +31,7 @@ export function requestTool(t: Exclude<Tool, null>) {
 const TILES: { id: Exclude<Tool, null>; emoji: string; title: string; desc?: string; color: string }[] = [
   { id: 'humor', emoji: '😌', title: 'Como você está?', desc: 'Registre seu humor e veja como ele muda com o tempo.', color: '#6567D2' },
   { id: 'diario', emoji: '📝', title: 'Diário', color: '#EE6A93' },
+  { id: 'ciclo', emoji: '🌸', title: 'Meu ciclo', color: '#C2386A' },
   { id: 'sos', emoji: '🫶', title: 'SOS ansiedade', color: '#5BB7C2' },
   { id: 'respirar', emoji: '🌬️', title: 'Respirar', color: '#3E95EE' },
   { id: 'foco', emoji: '🍅', title: 'Foco', color: '#F2903A' },
@@ -67,7 +69,7 @@ export function Wellbeing({ onPlus }: { onPlus: () => void }) {
       </header>
 
       <div className="wb-grid">
-        {TILES.map((t, i) => (
+        {TILES.filter((t) => t.id !== 'ciclo' || s.profile.ageGroup !== 'ate12').map((t, i) => (
           <button key={t.id} className={`wb-tile ${i === 0 ? 'is-big' : ''}`} style={{ background: t.color }} onClick={() => setTool(t.id)}>
             <span className="wb-tile-text">
               <b>{t.title}</b>
@@ -108,6 +110,11 @@ export function Wellbeing({ onPlus }: { onPlus: () => void }) {
       {tool === 'diario' && (
         <ToolScreen title="Diário" sub="Só você vê o que escreve aqui" theme="rosa" onClose={() => setTool(null)}>
           <Journal />
+        </ToolScreen>
+      )}
+      {tool === 'ciclo' && (
+        <ToolScreen title="Meu ciclo" theme="rosa" plain onClose={() => setTool(null)}>
+          <Ciclo onRespirar={() => setTool('respirar')} />
         </ToolScreen>
       )}
       {tool === 'ajuda' && (
@@ -289,10 +296,10 @@ function Ambient({ theme }: { theme: Theme }) {
   );
 }
 
-function ToolScreen({ title, sub, theme, onClose, children }: { title: string; sub?: string; theme: Theme; onClose: () => void; children: React.ReactNode }) {
+function ToolScreen({ title, sub, theme, plain, onClose, children }: { title: string; sub?: string; theme: Theme; plain?: boolean; onClose: () => void; children: React.ReactNode }) {
   return (
     <div className={`fullscreen tool-screen tool-${theme}`} role="dialog" aria-modal="true" aria-label={title}>
-      <Ambient theme={theme} />
+      {!plain && <Ambient theme={theme} />}
       <div className="relative z-[1] mx-auto grid max-w-[440px] gap-4">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
