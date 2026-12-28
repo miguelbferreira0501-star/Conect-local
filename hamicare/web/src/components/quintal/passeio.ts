@@ -16,8 +16,9 @@ export const passeio = {
   passo: 420,
 };
 
+// `alto`: quanto conta a distância para cima e para baixo (menos de 1 = a plaquinha de um não cobre o de trás).
 /** Quantos amigos cabem e a distância mínima entre dois Lumbis: em tela baixa, menos gente e mais juntinha (senão ninguém anda). */
-export const lotacao = (fundo: number) => (fundo < 620 ? { amigos: 3, espaco: 80 } : fundo < 680 ? { amigos: 4, espaco: 84 } : { amigos: 4, espaco: 98 });
+export const lotacao = (fundo: number) => (fundo < 620 ? { amigos: 3, espaco: 80, alto: 1.15 } : fundo < 680 ? { amigos: 4, espaco: 84, alto: 1.1 } : { amigos: 4, espaco: 96, alto: 0.8 });
 
 /** De que x até que x dá para pisar na altura y. */
 export function largura(y: number, lado = 0): [number, number] {
@@ -41,14 +42,14 @@ export function vagas(fundo: number): { x: number; y: number }[] {
 export function novoPonto(quem: string, todos: Record<string, Ponto>, o: { fundo: number; lado?: number }, sorte: () => number = Math.random): Ponto {
   const eu = todos[quem];
   const f = Math.max(588, o.fundo);
-  const { espaco } = lotacao(f);
+  const { espaco, alto } = lotacao(f);
   for (let i = 0; i < 14; i++) {
     const y = Math.round(500 + sorte() * (f - 500));
     const [a, b] = largura(y, o.lado);
     const x = Math.round(a + sorte() * (b - a));
     const d = Math.hypot(x - eu.x, y - eu.y);
     if (d < 40 || d > 190) continue;
-    const livre = Object.entries(todos).every(([id, p]) => id === quem || Math.hypot(p.x - x, (p.y - y) * 1.15) > espaco);
+    const livre = Object.entries(todos).every(([id, p]) => id === quem || Math.hypot(p.x - x, (p.y - y) * alto) > espaco);
     // sem atravessar o lago: o meio do caminho também precisa ser chão
     const [ma, mb] = largura((y + eu.y) / 2, o.lado);
     const mx = (x + eu.x) / 2;

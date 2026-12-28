@@ -16,7 +16,7 @@ describe('lá fora', () => {
 
   it('os Lumbis nunca pisam no lago, nem um em cima do outro, nem embaixo do cartão', () => {
     for (const fundo of [588, 640, 720]) {
-      const { amigos, espaco } = lotacao(fundo);
+      const { amigos, espaco, alto } = lotacao(fundo);
       const n = amigos + 1;
       const sorte = rng(fundo);
       let pos: Record<string, Ponto> = Object.fromEntries(vagas(fundo).slice(0, n).map((v, i) => [`l${i}`, { ...v, vira: 1, t: 0 } as Ponto]));
@@ -30,7 +30,7 @@ describe('lá fora', () => {
           expect(novo.x).toBeGreaterThanOrEqual(Math.floor(a));
           expect(novo.x).toBeLessThanOrEqual(Math.ceil(b));
           expect(novo.y).toBeLessThanOrEqual(fundo);
-          for (const [id, p] of Object.entries(pos)) if (id !== quem) expect(Math.hypot(p.x - novo.x, (p.y - novo.y) * 1.15)).toBeGreaterThan(espaco);
+          for (const [id, p] of Object.entries(pos)) if (id !== quem) expect(Math.hypot(p.x - novo.x, (p.y - novo.y) * alto)).toBeGreaterThan(espaco);
         }
         pos = { ...pos, [quem]: novo };
       }
