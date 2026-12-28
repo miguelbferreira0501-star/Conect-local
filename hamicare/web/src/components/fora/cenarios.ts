@@ -32,7 +32,7 @@ export interface Cenario {
 }
 
 export const CENARIOS: Record<string, Cenario> = {
-  casinha: { img: casinha, chao: '#75A74C', ceu: ['#69B7EC', '#E3F2F6'], nuvens: true },
+  casinha: { img: casinha, chao: '#87C55C', ceu: ['#7CC4EC', '#FFF1CC'] },
   jardim: { img: jardim, chao: '#79AB4E', ceu: ['#69B4EC', '#F2EFF4'], nuvens: true },
   vila: { img: vila, chao: '#E3E0C6', ceu: ['#62B2EC', '#F3F0E8'], nuvens: true, luzes: [[15, 25, 34]] },
   floresta: { img: floresta, chao: '#7DAB36', ceu: ['#8CCB9C', '#E6F6D6'] },
@@ -61,7 +61,7 @@ export function ceuDe(l: Pick<Cenario, 'ceu' | 'fixo'>, time: SkyTime): [string,
 /** A luz do horário, multiplicada sobre a foto (azul de noite, dourada no fim da tarde). */
 export function luzDe(l: Pick<Cenario, 'fixo'>, time: SkyTime): string | null {
   if (l.fixo || time === 'dia') return null;
-  return time === 'noite' ? '#4A5AA6' : time === 'amanhecer' ? '#FFE9DC' : '#FFD3B0';
+  return time === 'noite' ? '#4A5AA6' : time === 'amanhecer' ? '#FFE9DC' : '#FFE0CC';
 }
 
 const vezes = (a: string, b: string) => `#${[1, 3, 5].map((i) => Math.round((parseInt(a.slice(i, i + 2), 16) * parseInt(b.slice(i, i + 2), 16)) / 255).toString(16).padStart(2, '0')).join('')}`;
