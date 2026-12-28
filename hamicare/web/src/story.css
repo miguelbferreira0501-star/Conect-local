@@ -295,8 +295,6 @@ span.tcal-ico { background: transparent; }
 .foto-ceu i { position: absolute; border-radius: 50%; background: #fff; }
 .foto-lua { position: absolute; left: 60%; top: 27%; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #fffdf2, #f3ecd0 70%, #e2dabb); box-shadow: 0 0 34px 12px rgba(214, 224, 255, 0.28); }
 .is-alto .foto-lua { left: 33%; top: 5%; }
-.foto-nuvem { position: absolute; left: 44%; top: 23%; width: 27%; max-width: none; height: auto; opacity: 0.92; }
-.foto-nuvem.is-b { left: 70%; top: 17%; width: 17%; transform: scaleX(-1); opacity: 0.8; }
 .foto > .foto-quadro { inset: auto 0 0; height: auto; aspect-ratio: 1200 / 1075; }
 .foto.is-alto > .foto-quadro { inset: 0 0 auto; aspect-ratio: 400 / 866; }
 .foto-quadro b { position: absolute; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 226, 150, 0.85), rgba(255, 200, 110, 0.28) 38%, transparent); mix-blend-mode: screen; }

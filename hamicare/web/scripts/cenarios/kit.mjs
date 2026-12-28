@@ -27,6 +27,16 @@ export const pedestal = (x, y, w, h, [topo, frente, sombra, degrau]) => {
     p(`M${x - w * 0.3} ${y - h + 2}H${x - w * 0.02}L${x - w * 0.02} ${y + 7}H${x - w * 0.36}Z`, degrau) + [0.25, 0.55, 0.85].map((t) => l(`M${x - w * (0.31 + 0.05 * t)} ${y - h + (h + 5) * t}H${x - w * 0.02}`, frente, 1.8)).join('');
 };
 
+/** Cabeça do nosso cachorro (centro em -20,-65). */
+const testa = ([b, sh, hi, o, oe, t], olhos = 'feliz') => [
+  // cabeça larga e baixinha
+  em('M-60 -60C-62 -88 -44 -101 -20 -101C5 -101 22 -88 20 -60C19 -38 2 -30 -20 -30C-42 -30 -59 -38 -60 -60Z', b, p('M-4 -106C14 -84 12 -50 -10 -26H30V-106Z', sh)),
+  p('M-44 -96C-64 -100 -79 -84 -81 -62C-83 -44 -72 -36 -63 -44C-53 -54 -54 -76 -36 -91Z', o), p('M-79 -72C-84 -48 -73 -36 -63 -44C-70 -46 -76 -56 -79 -72Z', oe),
+  p('M4 -96C24 -100 39 -84 41 -62C43 -44 32 -36 23 -44C13 -54 14 -76 -4 -91Z', o), p('M41 -62C43 -44 32 -36 23 -44C33 -48 35 -66 29 -86C36 -80 40 -72 41 -62Z', oe),
+  el(-20, -51, 17, 12, hi), p('M-26 -59C-26 -63 -14 -63 -14 -59C-14 -55 -18 -53 -20 -53C-22 -53 -26 -55 -26 -59Z', t), l('M-20 -53V-50M-27 -49C-26 -45 -21 -45 -20 -49C-19 -45 -14 -45 -13 -49', t, 2),
+  olhos === 'feliz' ? l('M-46 -62C-44 -67 -37 -67 -35 -62M-5 -62C-3 -67 4 -67 6 -62', t, 2.6) : c(-40, -64, 4.2, t) + c(0, -64, 4.2, t),
+].join('');
+export const cabeca = (x, y, s, cores, olhos) => g(x, y, s, g(20, 65, 1, testa(cores, olhos)));
 /** Cachorro deitado (estátua, arbusto podado, neve…): sempre o nosso, de orelha caída. cores: corpo, sombra, luz, orelha, orelha escura, traço. */
 export const cao = (x, y, s, [b, sh, hi, o, oe, t], { olhos = 'feliz', extra = '', atras = '', rosto = '' } = {}) => g(x, y, s,
   atras,
@@ -38,12 +48,7 @@ export const cao = (x, y, s, [b, sh, hi, o, oe, t], { olhos = 'feliz', extra = '
   p('M-40 -30C-32 -14 -10 -12 4 -30L2 -4H-36Z', hi),
   p('M-58 0C-60 -13 -50 -18 -38 -17C-27 -16 -23 -10 -24 0Z', b), l('M-49 -6V0M-39 -6V0', sh, 2.4),
   p('M-20 0C-22 -13 -12 -18 0 -17C11 -16 15 -10 14 0Z', b), p('M4 -16.5C12 -15 15 -10 14 0H5C7 -6 7 -12 4 -16.5Z', sh), l('M-11 -6V0M-1 -6V0', sh, 2.4),
-  // cabeça larga e baixinha
-  em('M-60 -60C-62 -88 -44 -101 -20 -101C5 -101 22 -88 20 -60C19 -38 2 -30 -20 -30C-42 -30 -59 -38 -60 -60Z', b, p('M-4 -106C14 -84 12 -50 -10 -26H30V-106Z', sh)),
-  p('M-44 -96C-64 -100 -79 -84 -81 -62C-83 -44 -72 -36 -63 -44C-53 -54 -54 -76 -36 -91Z', o), p('M-79 -72C-84 -48 -73 -36 -63 -44C-70 -46 -76 -56 -79 -72Z', oe),
-  p('M4 -96C24 -100 39 -84 41 -62C43 -44 32 -36 23 -44C13 -54 14 -76 -4 -91Z', o), p('M41 -62C43 -44 32 -36 23 -44C33 -48 35 -66 29 -86C36 -80 40 -72 41 -62Z', oe),
-  el(-20, -51, 17, 12, hi), p('M-26 -59C-26 -63 -14 -63 -14 -59C-14 -55 -18 -53 -20 -53C-22 -53 -26 -55 -26 -59Z', t), l('M-20 -53V-50M-27 -49C-26 -45 -21 -45 -20 -49C-19 -45 -14 -45 -13 -49', t, 2),
-  olhos === 'feliz' ? l('M-46 -62C-44 -67 -37 -67 -35 -62M-5 -62C-3 -67 4 -67 6 -62', t, 2.6) : c(-40, -64, 4.2, t) + c(0, -64, 4.2, t),
+  testa([b, sh, hi, o, oe, t], olhos),
   rosto, extra);
 
 /** Coqueiro de folhas chapadas. */
@@ -71,4 +76,18 @@ export const nuvem = (x, y, s, f = '#FFFFFF', fs = '#E3F3FD') => g(x, y, s, em('
 export const pedra = (x, y, s, [a, b, d]) => g(x, y, s, em('M-24 0C-28 -14 -14 -24 0 -22C16 -22 28 -12 24 0Z', b, p('M-22 -26H12C10 -14 -8 -12 -28 -8Z', a), p('M10 -26C16 -14 10 -6 6 4H34V-26Z', d)));
 /** Manchinhas do chão da frente. */
 export const manchas = (L, f) => L.map(([x, y, w]) => p(`M${x - w} ${y}C${x - w} ${y - 5} ${x - w * 0.4} ${y - 4} ${x - w * 0.2} ${y - 4.5}C${x + w * 0.1} ${y - 7} ${x + w * 0.5} ${y - 4} ${x + w * 0.7} ${y - 4}C${x + w * 1.1} ${y - 3} ${x + w} ${y + 2} ${x + w * 0.6} ${y + 2}C${x + w * 0.3} ${y + 5} ${x - w * 0.4} ${y + 5} ${x - w * 0.6} ${y + 3}C${x - w * 0.9} ${y + 3} ${x - w} ${y + 2} ${x - w} ${y}Z`, f)).join('');
-export const svg = (...k) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 2.5}" height="${H * 2.5}">${k.join('')}</svg>`;
+/** Chão do meio (com a faixa de sombra e a de luz). */
+export const terreno = ([a, b, d]) => p('M-10 242C100 234 380 234 490 242V430H-10Z', a) + p('M-10 264C60 260 84 290 156 304C240 320 380 308 490 288V430H-10Z', b) + p('M250 304C330 288 420 292 490 278V318C400 316 320 322 250 304Z', d);
+/** Chão da frente, liso: é onde o Lumbi fica e a página continua nele. */
+export const frente = (f) => p('M-10 344C60 336 100 344 160 340C240 332 330 336 390 344C430 348 460 340 490 342V430H-10Z', f);
+/** Porta em arco com duas folhas. */
+export const porta = (x, y, w, h, [moldura, a, b, t]) => p(`M${x - w / 2 - 6} ${y}V${y - h + w / 2}A${w / 2 + 6} ${w / 2 + 6} 0 0 1 ${x + w / 2 + 6} ${y - h + w / 2}V${y}Z`, moldura) + em(`M${x - w / 2} ${y}V${y - h + w / 2}A${w / 2} ${w / 2} 0 0 1 ${x + w / 2} ${y - h + w / 2}V${y}Z`, a, p(`M${x} ${y - h - 5}H${x + w}V${y + 5}H${x}Z`, b), l(`M${x} ${y - h}V${y}`, t, 2.2)) + c(x - 5, y - h * 0.4, 2.2, '#FFD678') + c(x + 5, y - h * 0.4, 2.2, '#FFD678');
+export const janela = (x, y, q, m, a = '#FFE9A3', b = '#FFD678') => c(x, y, q + 3.5, m) + c(x, y, q, a) + p(`M${x - q} ${y}A${q} ${q} 0 0 0 ${x + q} ${y}Z`, b) + l(`M${x} ${y - q}V${y + q}M${x - q} ${y}H${x + q}`, m, 2.3);
+/** Toldo listrado de bico redondo. */
+export const toldo = (x, y, w, h, n, a, b, s) => Array.from({ length: n }, (_, i) => { const u = w / n, X = x + i * u; return p(`M${X} ${y}H${X + u}V${y + h}A${u / 2} ${u / 2} 0 0 1 ${X} ${y + h}Z`, i % 2 ? b : a); }).join('') + r(x, y, w, 3.5, 0, s, 'opacity=".5"');
+export const bandeirinha = (x, y, f, h = 24, m = '#9A6A40') => l(`M${x} ${y}V${y - h}`, m, 2.4) + p(`M${x + 1} ${y - h}C${x + 8} ${y - h - 4} ${x + 13} ${y - h + 4} ${x + 21} ${y - h}V${y - h + 12}C${x + 13} ${y - h + 16} ${x + 8} ${y - h + 8} ${x + 1} ${y - h + 12}Z`, f);
+export const estrela = (x, y, q, f) => p(Array.from({ length: 10 }, (_, i) => { const a = i * 0.6283 - 1.5708, z = i % 2 ? q * 0.5 : q; return `${i ? 'L' : 'M'}${(x + Math.cos(a) * z).toFixed(1)} ${(y + Math.sin(a) * z).toFixed(1)}`; }).join('') + 'Z', f, `stroke="${f}" stroke-width="${q * 0.3}" stroke-linejoin="round"`);
+export const cratera = (x, y, a, f, b) => el(x, y, a, a * 0.26, b) + el(x, y + a * 0.06, a * 0.86, a * 0.19, f);
+export const cogumelo = (x, y, s, a = '#E8695B', b = '#C94E48') => g(x, y, s, em('M-5 -16C-4 -8 -8 -4 -7 0H7C8 -4 4 -8 5 -16Z', '#FFF3DC', p('M1 -18H10V2H2Z', '#E6D3B4')), em('M-18 -14C-18 -34 18 -34 18 -14C10 -10 -10 -10 -18 -14Z', a, p('M5 -34C10 -24 8 -16 2 -8H22V-34Z', b), c(-8, -21, 3, '#FFF3DC'), c(3, -26, 2.6, '#FFF3DC'), c(10, -18, 2.4, '#FFF3DC')));
+export const svgDe = (W, H, ...k) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 2.5}" height="${H * 2.5}">${k.join('')}</svg>`;
+export const svg = (...k) => svgDe(W, H, ...k);

@@ -46,10 +46,10 @@ describe('lembretes ao longo do dia', () => {
     expect((await pool.query('SELECT count(*)::int AS n FROM app.subscriptions_of($1)', [u.id])).rows[0].n).toBe(0);
   });
 
-  it('o Hami com fome chama depois do meio-dia, uma vez no dia', async () => {
+  it('o Lumbi com saudade chama depois do meio-dia, uma vez no dia', async () => {
     const u = await newUser('Bia');
     await subscribe(u.cookie, 'https://push.exemplo.com/bia', { kinds: { agua: false, tarefas: false } });
-    await call('PUT', '/state', { state: { v: 2, pet: { name: 'Paçoca', stats: { saciedade: 20, felicidade: 80 }, statsAt: Date.UTC(2026, 10, 4, 12) } }, clientUpdatedAt: 1 }, u.cookie);
+    await call('PUT', '/state', { state: { v: 2, pet: { name: 'Paçoca', stats: { saciedade: 80, felicidade: 20 }, statsAt: Date.UTC(2026, 10, 4, 12) } }, clientUpdatedAt: 1 }, u.cookie);
     const box: Sent[] = [];
     expect(await sendDueReminders(new Date('2026-11-04T15:10:00Z'), fakeSender(box))).toBe(1); // 12h10
     expect(box[0].payload).toMatchObject({ url: '/#cuidar', tag: 'hamicare-hami' });

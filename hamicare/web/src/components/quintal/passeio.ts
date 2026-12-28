@@ -17,7 +17,7 @@ export const passeio = {
 };
 
 /** Quantos amigos cabem e a distância mínima entre dois Lumbis: em tela baixa, menos gente e mais juntinha (senão ninguém anda). */
-export const lotacao = (fundo: number) => (fundo < 620 ? { amigos: 3, espaco: 70 } : fundo < 680 ? { amigos: 4, espaco: 78 } : { amigos: 4, espaco: 84 });
+export const lotacao = (fundo: number) => (fundo < 620 ? { amigos: 3, espaco: 80 } : fundo < 680 ? { amigos: 4, espaco: 84 } : { amigos: 4, espaco: 98 });
 
 /** De que x até que x dá para pisar na altura y. */
 export function largura(y: number, lado = 0): [number, number] {
