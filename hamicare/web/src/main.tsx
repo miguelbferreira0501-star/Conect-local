@@ -19,6 +19,7 @@ import './ajustes.css';
 import './admin.css';
 import './pede.css';
 import './ciclo.css';
+import './quintal.css';
 
 installAppSounds();
 installNativeReminders();

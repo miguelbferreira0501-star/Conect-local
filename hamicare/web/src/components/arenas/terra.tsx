@@ -210,7 +210,7 @@ const toldo = (x: number, y: number, w: number, c: string, n = 7) => (
     {ret(x - 1, y - 2, w + 2, 3, dk(c, 0.15), 1)}
   </g>
 );
-const casaDeRua = (t: Cena, x: number, w: number, h: number, c: string, telha: string, k: number) => (
+export const casaDeRua = (t: Cena, x: number, w: number, h: number, c: string, telha: string, k: number) => (
   <g>
     {bloco(x, B, w, h, 9, c)}
     {pol([[x - 4, B - h], [x + w + 4, B - h], [x + w / 2, B - h - w * 0.55]], telha)}

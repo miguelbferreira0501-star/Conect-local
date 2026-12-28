@@ -3,7 +3,7 @@
 // linhas cinza com o quadradinho de feito ao lado, os números do bem-estar em blocos e os atalhos.
 // Cores próprias: fundo cinza-lavanda, cartão ameixa e detalhes rosa.
 import { useEffect, useState } from 'react';
-import { type LucideIcon, CalendarHeart, Check, ChevronRight, Clapperboard, Coins, Copy, Crown, FileText, Flame, Lightbulb, Lock, Mail, Map, Orbit, PawPrint, Pencil, Plus, Rainbow, Settings, ShieldCheck, Smartphone, Target, TrendingUp, UserPlus, Wind, X } from 'lucide-react';
+import { type LucideIcon, CalendarHeart, Check, ChevronRight, Clapperboard, Coins, Copy, Crown, FileText, Flame, Lightbulb, Lock, Mail, Map, Orbit, Pencil, Plus, Rainbow, Settings, ShieldCheck, Smartphone, Target, TrendingUp, UserPlus, Wind, X } from 'lucide-react';
 import { Hamster } from './Hamster';
 import { WidgetGallery } from './WidgetGallery';
 import { openGuardian } from './Guardian';
@@ -12,9 +12,11 @@ import { openLegal } from './Legal';
 import { showPlusOffers } from './PlusCard';
 import { toast } from './ui';
 import { openUi } from '../lib/bus';
+import { abrirClareira } from './quintal/abrir';
 import { unreadMail } from '../lib/mail';
 import { getSocial } from '../lib/social';
 import { dayOf, isPremium, todayKey, todayTasks, useApp } from '../lib/store';
+import { useTrialDays } from '../lib/iap';
 import { streakOf } from '../logic/streak';
 import { copyText, dayDiff } from '../lib/util';
 import { play } from '../lib/sound';
@@ -23,6 +25,7 @@ type Ico = LucideIcon;
 
 export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => void }) {
   const s = useApp();
+  const trial = useTrialDays();
   const [code, setCode] = useState<string | null>(null);
   const [gallery, setGallery] = useState(false);
   const [hop, setHop] = useState(0);
@@ -53,7 +56,6 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
   const care: { icon: Ico; title: string; sub: string; ok: boolean; on: () => void; badge?: number; snd: string }[] = [
     { icon: Target, title: 'Missões de hoje', sub: list.length ? `${done} de ${list.length} feitas` : 'Nenhuma para hoje', ok: !!list.length && done >= list.length, on: () => go('missoes'), snd: 'aba' },
     { icon: Mail, title: 'Cartinhas', sub: mail ? `${mail} ${mail === 1 ? 'nova' : 'novas'} esperando você` : 'Tudo lido', ok: !mail, on: () => go('correio'), badge: mail, snd: 'abrir' },
-    { icon: PawPrint, title: `Brincar com o ${pet}`, sub: 'Carinho, petisco e brincadeiras', ok: false, on: () => go('interacoes'), snd: 'feliz' },
   ];
   const more: { icon: Ico; label: string; on: () => void }[] = [
     { icon: Orbit, label: 'Planetas', on: () => go('planetas') },
@@ -156,7 +158,7 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
             <b>Lumbi Plus</b>
             <small>{isPremium(s) ? 'Sua mesada, fantasias e turma maior' : `Lumis toda semana e mimos pro ${pet}`}</small>
           </span>
-          <span className="mn-plus-pill">{isPremium(s) ? 'Ver' : 'Testar grátis'}</span>
+          <span className="mn-plus-pill">{isPremium(s) ? 'Ver' : trial ? 'Testar grátis' : 'Ver planos'}</span>
         </button>
       )}
 
@@ -176,7 +178,7 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
         <h3>Comunidade</h3>
       </div>
       <div className="mn-list">
-        <button onClick={() => go('amigos')}>
+        <button onClick={() => (onClose(), abrirClareira())}>
           <UserPlus size={20} strokeWidth={2.3} /> <span>Convidar amigos</span> <ChevronRight size={18} />
         </button>
         <button onClick={() => go('ideias')}>

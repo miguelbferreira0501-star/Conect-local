@@ -5,15 +5,15 @@ import { acaso, arvore, B, bola, buxo, cada, curva, dk, florzinha, halo, hera, j
 import { chao, osso } from './terra';
 
 // ---------- 8. Fundo do mar: submarino que virou casa, ruínas e corais ----------
-const peixe = (x: number, y: number, s: number, c: string, d = 0) => (
+export const peixe = (x: number, y: number, s: number, c: string, d = 0) => (
   <g className="fish-swim" style={{ animationDelay: `${d}s` }}>
     <g transform={`translate(${x} ${y}) scale(${s})`} data-tap="bicho">
       <path d="M-13 0 C-8 -10 8 -10 14 0 C8 10 -8 10 -13 0Z" fill={c} /><path d="M12 0 L23 -8 Q20 0 23 8Z" fill={dk(c, 0.12)} /><path d="M-3 -7.4 Q3 -14 9 -5Z" fill={dk(c, 0.12)} /><path d="M1 -7.6 Q4 0 1 7.6 L6 6 Q9 0 6 -6Z" fill="#FFFFFF" opacity="0.7" /><circle cx="-7" cy="-1.6" r="1.8" fill="#2F2A44" />
     </g>
   </g>
 );
-const alga = (x: number, y: number, h: number, c: string) => <path d={curva([[x - 4, y], [x - 9, y - h * 0.3], [x - 1, y - h * 0.55], [x - 7, y - h * 0.8], [x, y - h], [x + 4, y - h * 0.78], [x + 7, y - h * 0.5], [x, y - h * 0.28], [x + 5, y]])} fill={c} />;
-const coral = (x: number, y: number, s: number, c: string) => (
+export const alga = (x: number, y: number, h: number, c: string) => <path d={curva([[x - 4, y], [x - 9, y - h * 0.3], [x - 1, y - h * 0.55], [x - 7, y - h * 0.8], [x, y - h], [x + 4, y - h * 0.78], [x + 7, y - h * 0.5], [x, y - h * 0.28], [x + 5, y]])} fill={c} />;
+export const coral = (x: number, y: number, s: number, c: string) => (
   <g transform={`translate(${x} ${y}) scale(${s})`} data-tap="flor">
     <path d="M0 0 V-22 M0 -12 C-12 -14 -14 -22 -13 -32 M-10 -20 C-20 -20 -22 -26 -22 -32 M0 -18 C10 -20 12 -28 11 -40 M9 -24 C18 -24 21 -30 21 -36 M0 -22 C0 -30 -3 -36 -2 -46" stroke={c} strokeWidth="6.4" fill="none" strokeLinecap="round" />
     <path d="M2 0 V-20 M13 -28 V-40 M23 -30 V-36" stroke={dk(c, 0.14)} strokeWidth="2.4" fill="none" strokeLinecap="round" />
@@ -92,7 +92,7 @@ const cachorrinho = (x: number, y: number, c: string, k: number) => (
     {ret(-6, -11, 12, 6, k % 2 ? '#F0768E' : '#7FB8E8', 2)}
   </g>
 );
-const balao = (x: number, y: number, s: number, c: string, c2: string) => (
+export const balao = (x: number, y: number, s: number, c: string, c2: string) => (
   <g className="float-bob" style={{ animationDelay: `${(x % 7) * 0.4}s` }}><g transform={`translate(${x} ${y}) scale(${s})`} data-tap="bola">
     <path d="M-34 -6 C-34 -50 34 -50 34 -6 C34 14 12 26 8 36 H-8 C-12 26 -34 14 -34 -6Z" fill={c} /><path d="M-15 -36 C-22 -14 -14 14 -4 36 H4 C14 14 22 -14 15 -36 Q0 -42 -15 -36Z" fill={c2} /><path d="M15 -36 C28 -30 34 -20 34 -6 C34 14 12 26 8 36 H4 C14 14 22 -14 15 -36Z" fill={dk(c, 0.12)} />
     <path d="M-7 37 L-6 48 M7 37 L6 48" stroke="#8A6B5C" strokeWidth="1.6" />{ret(-8.6, 47, 17.2, 13, '#C9925F', 2.4)}{ret(3, 47, 5.6, 13, '#A8744C', 2.4)}{ret(-9.6, 46, 19.2, 3.4, '#E0AE78', 1.4)}
@@ -140,7 +140,7 @@ const sonhos: ArenaLook = {
 };
 
 // ---------- 10. Castelo: portão com ponte levadiça, torres e tenda do torneio ----------
-const estandarte = (x: number, y: number, h: number, c: string) => <g>{ret(x - 1.5, y - h, 3, h, '#8A6B5C', 1)}{bola(x, y - h, 2.8, '#F6CE5E')}<path className="flag-wave" d={`M${x + 1.5} ${y - h + 4} H${x + 20} V${y - h + 28} L${x + 10.8} ${y - h + 22} L${x + 1.5} ${y - h + 28}Z`} fill={c} />{osso(x + 10.6, y - h + 13, 0.52, '#FFFFFF')}</g>;
+export const estandarte = (x: number, y: number, h: number, c: string) => <g>{ret(x - 1.5, y - h, 3, h, '#8A6B5C', 1)}{bola(x, y - h, 2.8, '#F6CE5E')}<path className="flag-wave" d={`M${x + 1.5} ${y - h + 4} H${x + 20} V${y - h + 28} L${x + 10.8} ${y - h + 22} L${x + 1.5} ${y - h + 28}Z`} fill={c} />{osso(x + 10.6, y - h + 13, 0.52, '#FFFFFF')}</g>;
 const castelo: ArenaLook = {
   ceu: ['#76CDF9', '#D9E9FB'],
   sol: [334, 44],
@@ -196,10 +196,10 @@ const castelo: ArenaLook = {
 };
 
 // ---------- 11. Estação espacial: módulos, estufa de vidro e foguete na torre ----------
-const cratera = (x: number, y: number, w: number, c: string) => <g>{bola(x, y, w, dk(c, 0.12), w * 0.27)}{bola(x + 1, y + w * 0.06, w * 0.8, dk(c, 0.22), w * 0.18)}</g>;
-const cristal = (x: number, y: number, s: number, c: string) => <g transform={`translate(${x} ${y}) scale(${s})`} data-tap="brilho"><path d="M-10 0 L-14 -16 L-8 -26 L-2 -14 L-2 0Z" fill={dk(c, 0.1)} /><path d="M-5 0 L-6 -26 L1 -40 L8 -26 L7 0Z" fill={c} /><path d="M1 -40 L8 -26 L7 0 H2Z" fill={dk(c, 0.16)} /><path d="M7 0 L9 -14 L15 -20 L18 -10 L14 0Z" fill={lt(c, 0.25)} /></g>;
-const painel = (x: number, y: number, s = 1) => <g transform={`translate(${x} ${y}) scale(${s})`}>{ret(-2, -26, 4, 26, '#A9A6C4')}{ret(-10, -3, 20, 4, '#8A86AC', 1.4)}{pol([[-26, -28], [18, -28], [28, -58], [-16, -58]], '#E9E6F4')}{pol([[-22.4, -30], [16.4, -30], [24.6, -56], [-14, -56]], '#4B6FC0')}<path d="M-9.4 -30 L-1.2 -56 M3.6 -30 L11.8 -56 M-19.6 -39 H19.4 M-16.8 -48 H22" stroke="#9FC0F2" strokeWidth="1.6" /></g>;
-const foguete = (x: number, y: number, s: number, c: string): ReactNode => (
+export const cratera = (x: number, y: number, w: number, c: string) => <g>{bola(x, y, w, dk(c, 0.12), w * 0.27)}{bola(x + 1, y + w * 0.06, w * 0.8, dk(c, 0.22), w * 0.18)}</g>;
+export const cristal = (x: number, y: number, s: number, c: string) => <g transform={`translate(${x} ${y}) scale(${s})`} data-tap="brilho"><path d="M-10 0 L-14 -16 L-8 -26 L-2 -14 L-2 0Z" fill={dk(c, 0.1)} /><path d="M-5 0 L-6 -26 L1 -40 L8 -26 L7 0Z" fill={c} /><path d="M1 -40 L8 -26 L7 0 H2Z" fill={dk(c, 0.16)} /><path d="M7 0 L9 -14 L15 -20 L18 -10 L14 0Z" fill={lt(c, 0.25)} /></g>;
+export const painel = (x: number, y: number, s = 1) => <g transform={`translate(${x} ${y}) scale(${s})`}>{ret(-2, -26, 4, 26, '#A9A6C4')}{ret(-10, -3, 20, 4, '#8A86AC', 1.4)}{pol([[-26, -28], [18, -28], [28, -58], [-16, -58]], '#E9E6F4')}{pol([[-22.4, -30], [16.4, -30], [24.6, -56], [-14, -56]], '#4B6FC0')}<path d="M-9.4 -30 L-1.2 -56 M3.6 -30 L11.8 -56 M-19.6 -39 H19.4 M-16.8 -48 H22" stroke="#9FC0F2" strokeWidth="1.6" /></g>;
+export const foguete = (x: number, y: number, s: number, c: string): ReactNode => (
   <g transform={`translate(${x} ${y}) scale(${s})`} data-tap="foguete">
     <path d="M-16 -30 L-30 -4 V6 L-14 -4Z" fill={c} /><path d="M16 -30 L30 -4 V6 L14 -4Z" fill={dk(c, 0.16)} />
     <path d="M-16 -4 C-22 -50 -16 -86 0 -112 C16 -86 22 -50 16 -4Z" fill="#FFFFFF" /><path d="M6 -4 C10 -50 8 -86 0 -112 C16 -86 22 -50 16 -4Z" fill="#D3D0E4" />
@@ -207,7 +207,7 @@ const foguete = (x: number, y: number, s: number, c: string): ReactNode => (
     <circle cy="-62" r="9" fill={c} /><circle cy="-62" r="6.2" fill="#8FD6F0" /><path d="M-3.6 -62 a4 4 0 0 1 3 -4" stroke="#FFFFFF" strokeWidth="1.8" fill="none" strokeLinecap="round" />{ret(-17.4, -26, 34.8, 5, c)}{ret(-11, -4, 22, 6, '#6E6A92', 1.4)}
   </g>
 );
-const rover = (x: number, y: number, s: number, c: string) => <g transform={`translate(${x} ${y}) scale(${s})`} data-tap="bola">{ret(-26, -20, 54, 9, '#E9E6F4', 3)}{ret(16, -20, 12, 9, '#C4BFDA', 3)}<path d="M-22 -20 V-34 Q-22 -38 -18 -38 H2 L12 -20Z" fill={c} /><path d="M-8 -23 V-34 H0 L6 -23Z" fill="#BFE6F2" />{risco('M20 -20 V-40', '#A9A6C4', 2.4)}<path d="M12 -46 Q20 -34 28 -46Z" fill="#E9E6F4" />{bola(20, -47, 2, '#F0768E')}{[-17, 1, 19].map((a) => <g key={a}>{bola(a, -7, 7.6, '#4C466E')}{bola(a, -7, 3.2, '#B9B4D2')}</g>)}</g>;
+export const rover = (x: number, y: number, s: number, c: string) => <g transform={`translate(${x} ${y}) scale(${s})`} data-tap="bola">{ret(-26, -20, 54, 9, '#E9E6F4', 3)}{ret(16, -20, 12, 9, '#C4BFDA', 3)}<path d="M-22 -20 V-34 Q-22 -38 -18 -38 H2 L12 -20Z" fill={c} /><path d="M-8 -23 V-34 H0 L6 -23Z" fill="#BFE6F2" />{risco('M20 -20 V-40', '#A9A6C4', 2.4)}<path d="M12 -46 Q20 -34 28 -46Z" fill="#E9E6F4" />{bola(20, -47, 2, '#F0768E')}{[-17, 1, 19].map((a) => <g key={a}>{bola(a, -7, 7.6, '#4C466E')}{bola(a, -7, 3.2, '#B9B4D2')}</g>)}</g>;
 const espaco: ArenaLook = {
   ceu: ['#2E2C6B', '#8A6AC4'],
   fixo: true,
@@ -255,7 +255,7 @@ const espaco: ArenaLook = {
 };
 
 // ---------- 12. Ilha celestial: templo dourado, ilhas flutuantes e cachoeiras ----------
-const ilha = (x: number, y: number, s: number, casaTopo?: ReactNode) => (
+export const ilha = (x: number, y: number, s: number, casaTopo?: ReactNode) => (
   <g className="float-bob" style={{ animationDelay: `${(Math.abs(x) % 5) * 0.6}s` }}><g transform={`translate(${x} ${y}) scale(${s})`}>
     <path d="M-44 0 C-36 18 -22 24 -16 38 C-10 46 -4 58 0 60 C6 56 10 44 16 36 C24 24 38 16 44 0Z" fill="#B98A66" /><path d="M8 0 C10 18 8 40 0 60 C6 56 10 44 16 36 C24 24 38 16 44 0Z" fill="#9A6E50" />
     {casaTopo}
@@ -305,7 +305,7 @@ const celeste: ArenaLook = {
 };
 
 // ---------- Casa na Lua: domos ligados por túnel, foguete e a Terra no céu ----------
-const domo = (x: number, y: number, r: number, c: string) => <g><path d={`M${x - r} ${y} V${y - r * 0.34} A${r} ${r * 0.94} 0 0 1 ${x + r} ${y - r * 0.34} V${y}Z`} fill={c} /><path d={`M${x + r * 0.36} ${y} C${x + r * 0.5} ${y - r * 0.6} ${x + r * 0.4} ${y - r} ${x + r * 0.16} ${y - r * 1.27} A${r} ${r * 0.94} 0 0 1 ${x + r} ${y - r * 0.34} V${y}Z`} fill={dk(c, 0.12)} /><path d={`M${x - r * 0.4} ${y} C${x - r * 0.5} ${y - r * 0.6} ${x - r * 0.36} ${y - r} ${x} ${y - r * 1.28} M${x + r * 0.4} ${y} C${x + r * 0.5} ${y - r * 0.6} ${x + r * 0.36} ${y - r} ${x} ${y - r * 1.28} M${x - r} ${y - r * 0.34} Q${x} ${y - r * 0.2} ${x + r} ${y - r * 0.34}`} stroke={dk(c, 0.18)} strokeWidth="1.8" fill="none" /></g>;
+export const domo = (x: number, y: number, r: number, c: string) => <g><path d={`M${x - r} ${y} V${y - r * 0.34} A${r} ${r * 0.94} 0 0 1 ${x + r} ${y - r * 0.34} V${y}Z`} fill={c} /><path d={`M${x + r * 0.36} ${y} C${x + r * 0.5} ${y - r * 0.6} ${x + r * 0.4} ${y - r} ${x + r * 0.16} ${y - r * 1.27} A${r} ${r * 0.94} 0 0 1 ${x + r} ${y - r * 0.34} V${y}Z`} fill={dk(c, 0.12)} /><path d={`M${x - r * 0.4} ${y} C${x - r * 0.5} ${y - r * 0.6} ${x - r * 0.36} ${y - r} ${x} ${y - r * 1.28} M${x + r * 0.4} ${y} C${x + r * 0.5} ${y - r * 0.6} ${x + r * 0.36} ${y - r} ${x} ${y - r * 1.28} M${x - r} ${y - r * 0.34} Q${x} ${y - r * 0.2} ${x + r} ${y - r * 0.34}`} stroke={dk(c, 0.18)} strokeWidth="1.8" fill="none" /></g>;
 const lua: ArenaLook = {
   ceu: ['#20234C', '#5B5F9C'],
   fixo: true,

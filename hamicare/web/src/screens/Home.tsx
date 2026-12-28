@@ -10,7 +10,9 @@ import { FriendsBanner } from '../components/FriendsBanner';
 import { WidgetTip } from '../components/WidgetTip';
 import { ShareDay } from '../components/ShareDay';
 import { MOON_N } from '../data/arenas';
-import { MoonOutdoors, OUTDOOR_W, Outdoors, outdoorGround, type YardTheme } from '../components/Outdoors';
+import { Fora, OUTDOOR_W } from '../components/fora/Fora';
+import { chaoDeFora } from '../components/fora/cenarios';
+import { skyOf } from '../components/Scene';
 import { gameCfg } from '../lib/game';
 import { Room, useKindOf, HOME_ROOM_H, HOME_ROOM_W } from '../components/Room';
 import { itemById } from '../data/items';
@@ -124,9 +126,10 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
   const today = todayKey();
   // O Início continua o chão da casa: o degradê, a página e os cartões seguem a cor do piso.
   const floor = s.house.floor;
-  // Casa na Lua: lá fora é a paisagem lunar.
   const onMoon = homeArenaOf(s) === MOON_N;
-  const yard = yardThemeOf(s.house, gameCfg().arenas.find((a) => a.n === homeArenaOf(s))?.id ?? 'casinha');
+  // Lá fora é a paisagem da arena onde ele mora (praia, neve, espaço…); na Lua, a paisagem lunar.
+  const paisagem = onMoon ? 'lua' : gameCfg().arenas.find((a) => a.n === homeArenaOf(s))?.id ?? 'casinha';
+  const sky = skyOf(new Date(now));
   // Enquanto ele anda, o Início mostra o caminho; quando volta, ele aparece em casa com a mala.
   const trekBack = !!s.trek && now >= s.trek.endsAt;
   const trekTheme = s.trek && !trekBack ? trekThemeOf(s) : null;
@@ -143,12 +146,10 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
     const t = setTimeout(() => setTrekGo(true), 1000);
     return () => clearTimeout(t);
   }, [goalDone]);
-  // Lá fora, a página tem a cor do gramado de agora (de dia, à tarde e à noite, quando escurece).
-  const groundPeriod = periodOf(new Date(now));
   useEffect(() => {
     // Na viagem, a página continua o chão do caminho.
     // Lá fora, a página continua o gramado.
-    const p = trekTheme ? tonePalette((TREK_THEMES[trekTheme] ?? TREK_THEMES.casinha).ground) : outside ? tonePalette(outdoorGround(groundPeriod, onMoon, yard)) : floorPalette(floor);
+    const p = trekTheme ? tonePalette((TREK_THEMES[trekTheme] ?? TREK_THEMES.casinha).ground) : outside ? tonePalette(chaoDeFora(paisagem, sky)) : floorPalette(floor);
     const root = document.documentElement.style;
     root.setProperty('--home-floor', p.tone);
     root.setProperty('--home-page', p.page);
@@ -159,7 +160,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
     root.setProperty('--home-soft', p.soft);
     root.setProperty('--home-soft2', p.soft2);
     return () => ['--home-floor', '--home-page', '--home-card', '--home-deep', '--home-page-dark', '--home-ink', '--home-soft', '--home-soft2'].forEach((k) => root.removeProperty(k));
-  }, [floor, trekTheme, outside, onMoon, yard, groundPeriod]);
+  }, [floor, trekTheme, outside, paisagem, sky]);
   const day = dayOf(s, today);
   const tasks = todayTasks(s, today);
   const done = tasks.filter((t) => t.id in day.done).length;
@@ -412,14 +413,10 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
             <WalkLumbi fur={s.pet.fur} width={84} />
           </TripScene>
         ) : outside ? (
-          <PanRoom key={onMoon ? 'lua' : 'fora'} width={onMoon ? 1.9 : OUTDOOR_W / 390}>
-            {onMoon ? (
-              <MoonOutdoors height={ROOM_H}>{duo}</MoonOutdoors>
-            ) : (
-              <Outdoors period={period} height={ROOM_H} theme={yard}>
-                {duo}
-              </Outdoors>
-            )}
+          <PanRoom key="fora" width={OUTDOOR_W / 390}>
+            <Fora arena={paisagem} time={sky} height={ROOM_H}>
+              {duo}
+            </Fora>
           </PanRoom>
         ) : (
           <PanRoom key="casa" px={HOME_ROOM_W}>
@@ -560,7 +557,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
             </button>
           </div>
         )}
-        {!trekTheme && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver o quintal ›' : '‹ arraste para ver a casa ›'}</span>}
+        {!trekTheme && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver lá fora ›' : '‹ arraste para ver a casa ›'}</span>}
       </section>
       </PetView.Provider>
 
@@ -702,22 +699,6 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
 }
 
 /** A casa é mais larga que a tela: arrasta para os lados (com o dedo ou o mouse). Começa no meio. */
-/**
- * Lá fora combina com a casa: com móveis de inverno o quintal fica nevado, com os de praia vira praia, com os de
- * jardim fica florido. Sem coleção, segue a arena onde ele mora (montanhas nevadas, paraíso tropical, jardim).
- */
-function yardThemeOf(house: { items: { itemId: string }[]; wallpaper: string; floor: string }, arena: string): YardTheme {
-  const n = { inverno: 0, praia: 0, jardim: 0 };
-  for (const it of house.items) {
-    const th = itemById(it.itemId)?.theme;
-    if (th && th in n) n[th as keyof typeof n]++;
-  }
-  const best = (Object.keys(n) as (keyof typeof n)[]).sort((a, b) => n[b] - n[a])[0];
-  if (n[best] >= 2) return best === 'inverno' ? 'neve' : best;
-  return arena === 'neve' ? 'neve' : arena === 'tropical' ? 'praia' : arena === 'jardim' ? 'jardim' : 'prado';
-}
-
-
 /** A pessoa escolhe quantas missões quer fazer por dia. */
 function DayGoalSheet({ open, onClose, total }: { open: boolean; onClose: () => void; total: number }) {
   const s = useApp();

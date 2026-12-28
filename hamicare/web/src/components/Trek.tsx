@@ -5,7 +5,6 @@ import { WalkLumbi } from './WalkLumbi';
 import { useEffect, useState, type ReactNode } from 'react';
 import { RotateCw, Zap } from 'lucide-react';
 import { furById } from '../data/fur';
-import { itemById } from '../data/items';
 import { gameCfg } from '../lib/game';
 import { finishTrek, startTrek, trekMissing, trekPlaceOf, trekReady, useApp, TREK, TREK_TALES, type TrekResult } from '../lib/store';
 import { shade } from './Furniture';
@@ -611,7 +610,6 @@ export function TrekUnpack({ result, onClose }: { result: TrekResult | null; onC
   }, [result]);
   if (!result) return null;
   const tale = TREK_TALES[Math.abs(result.tale) % TREK_TALES.length] ?? TREK_TALES[0];
-  const food = itemById(result.food);
   const dark = step === 'frente' || step === 'fim';
   const home = step === 'volta';
   // Na volta pra casa entra a ilustração pintada quando a pelagem é a mesma do desenho.
@@ -712,11 +710,6 @@ export function TrekUnpack({ result, onClose }: { result: TrekResult | null; onC
               </span>
             )}
             <span className="unp-gift" style={{ animationDelay: '0.15s' }}>
-              <i>{food && food.id !== 'maca' ? <Glyph e={food.art ?? food.emoji} size={40} /> : <img className="unp-gift-img" src={ILUSTRA.iconeMaca} alt="" draggable={false} />}</i>
-              <b>{food?.name ?? 'Comidinha'}</b>
-              <small>+1</small>
-            </span>
-            <span className="unp-gift" style={{ animationDelay: '0.35s' }}>
               <i>
                 <LumiIcon className="unp-gift-img" size={50} />
               </i>

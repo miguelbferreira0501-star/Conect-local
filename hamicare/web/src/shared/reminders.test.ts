@@ -46,10 +46,10 @@ describe('lembretes ao longo do dia', () => {
     expect(run('10:05', { _day: '2026-11-03', _count: DAILY_MAX }).reminder?.kind).toBe('agua');
   });
 
-  it('o Lumbi com fome chama depois do meio-dia, uma vez por dia', () => {
-    const hungry = { ...happy, pet: { ...happy.pet, stats: { saciedade: 40, felicidade: 80 }, statsAt: at('06:00').ms } };
-    expect(run('11:00', {}, prefs({ kinds: { agua: false } }), hungry).reminder).toBeNull();
-    const r = run('12:10', {}, prefs({ kinds: { agua: false } }), hungry);
+  it('o Lumbi com saudade chama depois do meio-dia, uma vez por dia', () => {
+    const saudade = { ...happy, pet: { ...happy.pet, stats: { saciedade: 80, felicidade: 35 }, statsAt: at('06:00').ms } };
+    expect(run('11:00', {}, prefs({ kinds: { agua: false } }), saudade).reminder).toBeNull();
+    const r = run('12:10', {}, prefs({ kinds: { agua: false } }), saudade);
     expect(r.reminder?.kind).toBe('hami');
     expect(r.reminder?.url).toBe('/#cuidar');
   });

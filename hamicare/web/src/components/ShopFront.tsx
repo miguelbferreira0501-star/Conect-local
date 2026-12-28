@@ -8,12 +8,11 @@ import type { Outfit } from '../types';
 import vendinha from '../assets/lojas/vendinha.webp';
 import roupas from '../assets/lojas/roupas.webp';
 import casa from '../assets/lojas/casa.webp';
-import comida from '../assets/lojas/comida.webp';
 import baus from '../assets/lojas/baus.webp';
 
-export type ShopId = 'vendinha' | 'roupas' | 'casa' | 'comida' | 'baus';
+export type ShopId = 'vendinha' | 'roupas' | 'casa' | 'baus';
 
-const ART: Record<ShopId, string> = { vendinha, roupas, casa, comida, baus };
+const ART: Record<ShopId, string> = { vendinha, roupas, casa, baus };
 
 const O = (chapeu: string | null, roupa: string, acessorio: string | null = null): Outfit => ({ chapeu, oculos: null, roupa, acessorio, efeito: null });
 
@@ -63,18 +62,6 @@ export const SHOPS: Record<ShopId, ShopLook> = {
       'Cada móvel sai da oficina lixadinho e cheiroso.',
     ],
   },
-  comida: {
-    name: 'Cozinha do {pet}',
-    outfit: O('chef', 'dolma'),
-    awning: '#FB696D',
-    sound: 'cozinhar',
-    lines: [
-      'Comidinha fresquinha saindo agora!',
-      'Hoje o cardápio tá caprichado.',
-      'Lavou as patinhas? Então pode escolher!',
-      'Uma comidinha deixa a barriguinha feliz.',
-    ],
-  },
   baus: {
     name: 'Porto dos Baús',
     outfit: O('pirata', 'casaco-capitao'),
@@ -94,7 +81,6 @@ export const SHOP_COLORS: Record<ShopId, { tile: string; edge: string; label: st
   vendinha: { tile: '#FF8A65', edge: '#DE6340', label: 'Vendinha', title: 'Vendinha' },
   roupas: { tile: '#F2679B', edge: '#CC497C', label: 'Roupas', title: 'Ateliê' },
   casa: { tile: '#17A8BF', edge: '#0E8497', label: 'Casa', title: 'Marcenaria' },
-  comida: { tile: '#F68B3D', edge: '#D56A1E', label: 'Comida', title: 'Cozinha' },
   baus: { tile: '#8D6BEF', edge: '#6A4BCF', label: 'Baús', title: 'Porto dos Baús' },
 };
 
@@ -124,15 +110,6 @@ export function ShopIconShape({ id, c = '#7A4A2E' }: { id: ShopId; c?: string })
           <path d="M5 21 L20 8 L35 21" stroke={c} strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M9 19 V35 H31 V19 L20 10 Z" fill={c} />
           <path d="M17 35 V27 Q20 24 23 27 V35 Z" fill="#FFFFFF" opacity="0.9" />
-        </g>
-      );
-    case 'comida':
-      return (
-        <g>
-          <circle cx="20" cy="9" r="2.8" fill={c} />
-          <path d="M6 29 A14 14 0 0 1 34 29 Z" fill={c} />
-          <rect x="3" y="29" width="34" height="4" rx="2" fill={c} />
-          <path d="M12 23 Q14 17 19 15" stroke="#FFFFFF" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.8" />
         </g>
       );
     case 'baus':

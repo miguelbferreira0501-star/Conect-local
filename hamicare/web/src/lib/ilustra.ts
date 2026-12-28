@@ -8,6 +8,7 @@ import boasVindas1 from '../assets/ilustra/boas-vindas-1.webp';
 import boasVindas2 from '../assets/ilustra/boas-vindas-2.webp';
 import tarefasFeitas from '../assets/ilustra/tarefas-feitas.webp';
 import ofensivaApagada from '../assets/ilustra/ofensiva-apagada.webp';
+import colo from '../assets/ilustra/colo.webp';
 import humor from '../assets/ilustra/humor.webp';
 import respiracao from '../assets/ilustra/respiracao.webp';
 import notificacoes from '../assets/ilustra/notificacoes.webp';
@@ -22,7 +23,6 @@ import recapAgua from '../assets/ilustra/recap-agua.webp';
 import espaco from '../assets/ilustra/espaco.webp';
 import foguete from '../assets/ilustra/foguete.webp';
 import luaSala from '../assets/ilustra/lua-sala.webp';
-import iconeMaca from '../assets/ilustra/icone-maca.webp';
 import iconeBau from '../assets/ilustra/icone-bau.webp';
 import iconeCartao from '../assets/ilustra/icone-cartao.webp';
 import cartaoVerso from '../assets/ilustra/cartao-verso.webp';
@@ -43,6 +43,7 @@ export const ILUSTRA = {
   boasVindas2,
   tarefasFeitas,
   ofensivaApagada,
+  colo,
   humor,
   respiracao,
   notificacoes,
@@ -57,7 +58,6 @@ export const ILUSTRA = {
   espaco,
   foguete,
   luaSala,
-  iconeMaca,
   iconeBau,
   iconeCartao,
   cartaoVerso,

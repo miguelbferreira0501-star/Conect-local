@@ -23,7 +23,7 @@ describe('viagem do dia', () => {
     expect(getState().trek?.endsAt).toBe(1000 + TREK.hours * 3600_000);
     expect(startTrek()).toBe(false);
   });
-  it('cada missão traz ele mais cedo; na volta dá sementes e uma comidinha', () => {
+  it('cada missão traz ele mais cedo; na volta dá lumis', () => {
     start();
     for (const id of ['a', 'b', 'c']) toggleTask(id);
     startTrek(1000);
@@ -38,7 +38,6 @@ describe('viagem do dia', () => {
     expect(r.cards).toBe(1);
     expect(getState().trekCards?.[r.place]).toBe(1);
     expect(getState().coins).toBeGreaterThanOrEqual(coins + today.base + today.treasure);
-    expect(getState().inventory[r.food]).toBeGreaterThanOrEqual(1);
     expect(getState().trek).toBeNull();
     // hoje não sai de novo
     expect(trekReady(getState())).toBe(false);
@@ -46,7 +45,7 @@ describe('viagem do dia', () => {
 });
 
 describe('a mala da volta', () => {
-  it('toda viagem traz uma historinha válida, uma comidinha que existe e um cartão', () => {
+  it('toda viagem traz uma historinha válida e um cartão', () => {
     for (let i = 0; i < 60; i++) {
       start({ seed: i * 7919 + 1 });
       for (const id of ['a', 'b', 'c']) toggleTask(id);
@@ -54,7 +53,6 @@ describe('a mala da volta', () => {
       const r = finishTrek(getState().trek!.endsAt + 1)!;
       expect(TREK_TALES[r.tale]).toBeTruthy();
       expect(r.story).toBeTruthy();
-      expect(r.food).toBeTruthy();
       expect(r.cards).toBe(1);
     }
   });

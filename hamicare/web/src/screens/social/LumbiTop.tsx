@@ -1,5 +1,4 @@
 // Topo da aba do Lumbi (perfil): saudação e o cartão do Lumbi com nome, nível e humor, com as cores do Lumbi.
-import type { ReactNode } from 'react';
 import { Bell, Pencil } from 'lucide-react';
 import { Hamster } from '../../components/Hamster';
 import { Alive } from '../../components/LivePet';
@@ -21,7 +20,7 @@ const BONE = (
 );
 
 /** Saudação (com o sininho do correio) e o cartão do Lumbi com nome, nível e humor. */
-export function LumbiTop({ level, play }: { level?: number; play?: ReactNode }) {
+export function LumbiTop({ level }: { level?: number }) {
   const s = useApp();
   const mail = unreadMail(s);
   const lvl = level ?? levelOf(s.xp);
@@ -30,7 +29,6 @@ export function LumbiTop({ level, play }: { level?: number; play?: ReactNode }) 
   return (
     <>
       <div className="lt-top">
-        {play}
         <button className="lt-bell" onClick={() => openUi('correio')} aria-label={mail ? `Correio: ${mail} cartas novas` : 'Correio'}>
           <Bell size={20} strokeWidth={2.4} />
           {mail > 0 && <i>{mail}</i>}

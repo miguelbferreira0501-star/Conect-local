@@ -1,6 +1,6 @@
 // A Loja: a rua das lojinhas (portas grandes coloridas) e a loja em tela cheia, como um cantinho próprio:
 // o Lumbi vendedor no alto, fundo marrom, quadradinhos só com o desenho e o preço (o nome aparece ao tocar)
-// e abas da loja embaixo (Vendinha, Roupas, Casa, Comida e Baús).
+// e abas da loja embaixo (Vendinha, Roupas, Casa e Baús).
 import { Alive } from '../components/LivePet';
 import { PieceArt, StillPet } from '../components/StillPet';
 import type { Outfit } from '../types';
@@ -29,11 +29,10 @@ import { play } from '../lib/sound';
 import { ChestShopView } from './Chests';
 import type { House, WearSlot } from '../types';
 
-const ORDER: ShopId[] = ['vendinha', 'roupas', 'casa', 'comida', 'baus'];
-const AISLES: Record<'roupas' | 'casa' | 'comida', ItemKind[]> = {
+const ORDER: ShopId[] = ['vendinha', 'roupas', 'casa', 'baus'];
+const AISLES: Record<'roupas' | 'casa', ItemKind[]> = {
   roupas: ['chapeu', 'oculos', 'roupa', 'acessorio', 'efeito'],
   casa: ['movel', 'decor', 'brinquedo', 'parede', 'piso'],
-  comida: ['comida'],
 };
 const forSale = () => ITEMS.filter((i) => !i.souvenir && !i.chestOnly && inSeason(i) && i.price > 0);
 /** As cores do mesmo modelo de roupa (mesmo desenho, cores diferentes), na ordem da loja. */
@@ -65,7 +64,6 @@ const DOOR_TEXT: Record<ShopId, string> = {
   vendinha: 'Coleção do dia e presente',
   roupas: 'Roupas, fantasias e looks',
   casa: 'Móveis, paredes e pisos',
-  comida: 'Comidinhas para o Lumbi',
   baus: 'Baús com surpresas',
 };
 
@@ -137,7 +135,7 @@ function ShopMode({ shop, onShop, onClose, onPlus, onGift }: { shop: ShopId; onS
           {!kids && !isPremium(s) && <PlusBanner onPlus={onPlus} />}
           {shop === 'vendinha' && <VendinhaBody onTry={openTry} kids={kids} onPlus={onPlus} />}
           {/* as coleções temáticas e as casas prontas eram da coleção antiga de móveis: saíram junto com ela */}
-          {(shop === 'roupas' || shop === 'casa' || shop === 'comida') && <AisleBody key={shop} kinds={AISLES[shop]} looks={shop === 'roupas'} onTry={openTry} onPlus={onPlus} />}
+          {(shop === 'roupas' || shop === 'casa') && <AisleBody key={shop} kinds={AISLES[shop]} looks={shop === 'roupas'} onTry={openTry} onPlus={onPlus} />}
           {shop === 'baus' && (
             <div className="sm-chests">
               <ChestShopView />
@@ -195,7 +193,6 @@ function ShopTile({ item, onTry, colors }: { item: Item; onTry: (item: Item, lis
   const res = canBuy(s, item.id);
   const wished = s.wishlist.includes(item.id);
   const wear = WEARABLE_KINDS.includes(item.kind);
-  const count = item.kind === 'comida' ? s.inventory[item.id] ?? 0 : 0;
   const label = res === 'ja-tem' ? 'já é seu' : res === 'plus' ? 'só no Plus' : res === 'nivel' ? `libera no nível ${item.level}` : `${item.price} lumis`;
   return (
     <li>
@@ -210,7 +207,6 @@ function ShopTile({ item, onTry, colors }: { item: Item; onTry: (item: Item, lis
             <Heart size={11} />
           </span>
         )}
-        {count > 0 && <span className="sm-badge sm-badge-count" aria-hidden="true">x{count}</span>}
         {colors && colors.length > 1 && (
           <span className="sm-dots" aria-hidden="true">
             {colors.slice(0, 6).map((c) => (
@@ -309,7 +305,7 @@ function VendinhaBody({ onTry, kids, onPlus }: { onTry: (item: Item, list?: Item
         disabled={!giftReady}
         onClick={() => {
           const g = claimDailyGift();
-          if (g) toast(`Presente: +${g.coins} lumis${g.food ? ` e ${itemById(g.food)?.name.toLowerCase()}` : ''}!`);
+          if (g) toast(`Presente: +${g.coins} lumis!`);
         }}
       >
         <Glyph e="🎁" size={40} />

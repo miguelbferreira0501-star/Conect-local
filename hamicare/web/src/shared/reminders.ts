@@ -34,12 +34,12 @@ export const MIN_GAP_MS = 60 * 60_000;
 const WINDOW_MIN = 120;
 export const QUIET = { adulto: { from: '22:30', to: '08:00' }, menor: { from: '21:30', to: '08:00' } };
 
-/** Quanto a fome e a alegria do Lumbi caem por hora (o mesmo do app). */
-export const DECAY_PER_HOUR = { felicidade: 1.5, saciedade: 2.5, limpeza: 1, energia: 1.2 };
+/** Quanto a alegria do Lumbi cai por hora (o mesmo do app). */
+export const DECAY_PER_HOUR = { felicidade: 1.5, limpeza: 1, energia: 1.2 };
 
 const MSG: Record<Exclude<ReminderKind, 'amigos'>, string[]> = {
   agua: ['💧 Hora de um copo d’água! O {pet} já pegou o copinho dele.', 'Um gole de água agora? O {pet} brinda com você 💧', 'Pausa pra hidratar: o {pet} lembrou de você 💧', 'Água fresquinha faz bem. Bora, junto com o {pet}?'],
-  hami: ['O {pet} está com saudade. Que tal um carinho? 🐶', 'O {pet} está com fome! Passa lá pra dar um lanchinho 🥕', 'O {pet} quer brincar um pouquinho com você.'],
+  hami: ['O {pet} está com saudade. Que tal um carinho? 🐶', 'O {pet} quer brincar um pouquinho com você.'],
   tarefas: ['Ainda dá tempo de uma missão leve hoje. O {pet} torce por você!', 'Uma coisinha só e pronto: o {pet} te espera nas missões.', 'Que tal um cuidado pequeno agora? Já conta para o dia.'],
   pausa: ['Pausa de 1 minuto? Respira junto com o {pet} 🧘', 'Solta os ombros e respira fundo. O {pet} faz junto.', 'Um alongamento rapidinho? O {pet} já começou 🙆'],
   dormir: ['Hora de desacelerar. O {pet} já está bocejando 🌙', 'Que tal deixar a tela de lado? O {pet} vai dormir também 🌙', 'Uma respiração calma antes de dormir? O {pet} te acompanha.'],
@@ -87,12 +87,12 @@ export function reminderText(kind: Exclude<ReminderKind, 'amigos'>, pet: string,
   return list[Math.abs(seed) % list.length].replace(/\{pet\}/g, pet || 'Lumbi');
 }
 
-/** Fome e alegria de agora, pelo estado salvo e o tempo que passou. */
-export function petNeeds(state: any, now: number): { saciedade: number; felicidade: number } | null {
+/** A alegria de agora, pelo estado salvo e o tempo que passou. */
+export function petNeeds(state: any, now: number): { felicidade: number } | null {
   const st = state?.pet?.stats;
   if (!st) return null;
   const hours = Math.max(0, (now - (state.pet.statsAt ?? now)) / 3_600_000);
-  return { saciedade: st.saciedade - DECAY_PER_HOUR.saciedade * hours, felicidade: st.felicidade - DECAY_PER_HOUR.felicidade * hours };
+  return { felicidade: st.felicidade - DECAY_PER_HOUR.felicidade * hours };
 }
 
 export interface LocalNow {
@@ -150,7 +150,7 @@ export function dueReminder(args: { prefs: ReminderPrefs; state: any; sent: Sent
 
   // 2. O Lumbi precisa de você (uma vez por dia, depois do meio-dia).
   const needs = petNeeds(state, now.ms);
-  if (on('hami') && needs && (needs.saciedade < 30 || needs.felicidade < 30) && toMin(now.hm) >= toMin(HAMI_FROM) && !done('hami')) return pick('hami', 'hami');
+  if (on('hami') && needs && needs.felicidade < 30 && toMin(now.hm) >= toMin(HAMI_FROM) && !done('hami')) return pick('hami', 'hami');
 
   // 3. Missões do dia, no horário escolhido, se ainda faltar alguma.
   const today = state?.days?.[now.date];

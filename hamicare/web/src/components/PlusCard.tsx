@@ -4,7 +4,7 @@ import { Alive } from './LivePet';
 import { Crown, ChevronRight } from 'lucide-react';
 import { Hamster } from './Hamster';
 import { isPremium, useApp } from '../lib/store';
-import { iapAvailable } from '../lib/iap';
+import { useTrialDays } from '../lib/iap';
 import { ITEMS, STYLES } from '../data/items';
 import { FURS } from '../data/fur';
 import type { State } from '../types';
@@ -24,9 +24,9 @@ export const showPlusOffers = (s: State) => !isPremium(s) && s.profile.ageGroup 
 
 export function PlusCard({ onOpen, title, text, className = '' }: { onOpen: () => void; title: string; text: string; className?: string }) {
   const s = useApp();
+  // O teste grátis é só pela loja do app, e só para quem a loja oferece.
+  const trial = useTrialDays();
   if (!showPlusOffers(s)) return null;
-  // O teste grátis é só pela loja do app (com a forma de pagamento da pessoa).
-  const trial = !s.premium.trialStart && iapAvailable();
   return (
     <button className={`plus-card ${className}`} onClick={onOpen} aria-label={`Lumbi+: ${title}. Ver planos`}>
       <span className="plus-card-pet" aria-hidden="true">
@@ -39,7 +39,7 @@ export function PlusCard({ onOpen, title, text, className = '' }: { onOpen: () =
         <span className="block font-display text-[17px] font-bold leading-tight">{title}</span>
         <span className="mt-0.5 block text-[13px] font-semibold leading-snug opacity-85">{text}</span>
         <span className="plus-card-cta">
-          {trial ? '7 dias grátis' : `A partir de ${PLUS_PRICE.yearMonthly}/mês`} · Ver planos <ChevronRight size={14} />
+          {trial ? `${trial} dias grátis` : `A partir de ${PLUS_PRICE.yearMonthly}/mês`} · Ver planos <ChevronRight size={14} />
         </span>
       </span>
     </button>

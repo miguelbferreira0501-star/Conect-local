@@ -102,7 +102,6 @@ const LINES = {
   },
   progress: ['Que orgulho de você! Já são {d}.', 'Cada cuidadinho conta. Um de cada vez.', 'A gente tá evoluindo junto, viu?', 'Você tá indo muito bem!'],
   done: ['Você cuidou de você hoje. Isso é enorme.', 'Missão cumprida! Agora descansa, tá?', 'Tudo feito. Vou contar pra todo mundo do meu cantinho.'],
-  hungry: ['Minha barriguinha tá roncando… 🥕', 'Será que tem um lanchinho por aí?'],
   dirty: ['Acho que tô precisando de um banho 🫧', 'Rolei na terra do jardim, hehe.'],
   sleepy: ['Tô com soninho…', 'Uma soneca cairia bem agora.'],
   sad: ['Brinca comigo um pouquinho?', 'Um carinho agora seria bom…'],
@@ -123,8 +122,7 @@ export function petLine(o: {
 }): string {
   if (o.sleeping) return LINES.sleeping[0];
   let line: string;
-  if (o.stats.saciedade < 25) line = pick(LINES.hungry, o.seed);
-  else if (o.stats.limpeza < 25) line = pick(LINES.dirty, o.seed);
+  if (o.stats.limpeza < 25) line = pick(LINES.dirty, o.seed);
   else if (o.stats.energia < 20) line = pick(LINES.sleepy, o.seed);
   else if (o.stats.felicidade < 25) line = pick(LINES.sad, o.seed);
   else if (o.total > 0 && o.done >= o.total) line = pick(LINES.done, o.seed);

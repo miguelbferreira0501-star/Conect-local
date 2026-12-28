@@ -9,7 +9,6 @@ import { formatDay } from '../lib/util';
 import { socialBlocked, syncProfile, useSocial } from '../lib/social';
 import { clearInvite, pendingInvite, shareInvite } from '../lib/social/invite';
 import { isNativeApp } from '../lib/native';
-import { openUi } from '../lib/bus';
 import { codeKey, isServerKey } from '../shared/friendCode';
 import { VisitsCard } from './social/Ranking';
 import { LigaTab } from './social/Liga';
@@ -155,7 +154,7 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
       </div>
       {tab === 'feed' && <FeedTab api={api} share={share} onShareDone={onShareDone} friends={fs} myId={myId} onOpenProfile={setProfile} onAdd={() => setMenu(true)} />}
       {tab === 'grupos' && <GroupsTab api={api} friends={fs?.friends ?? []} myId={myId} onOpenProfile={setProfile} />}
-      {tab === 'amigos' && <FriendsTab api={api} fs={fs} me={me} refresh={refreshFriends} onOpenProfile={setProfile} onAdd={() => setMenu(true)} />}
+      {tab === 'amigos' && <FriendsTab api={api} fs={fs} refresh={refreshFriends} onOpenProfile={setProfile} onAdd={() => setMenu(true)} />}
       {tab === 'desafios' && <ChallengesTab api={api} profiles={fs ? Object.fromEntries([...fs.friends, ...(me ? [me] : [])].map((p) => [p.id, p])) : {}} myId={myId} />}
       {tab === 'presentes' && <GiftsTab api={api} />}
       {(tab === 'liga' || tab === 'copa' || tab === 'ranking' || tab === 'turma') && <LigaTab api={api} onOpenProfile={setProfile} />}
@@ -181,38 +180,15 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid gap-4">
-      <LumbiTop play={<PlayCard />} />
+      <LumbiTop />
       {children}
     </div>
   );
 }
 
-/** Brincar com o seu cachorrinho (área de Interações): um botão simples, sem desenho. */
-function PlayCard() {
-  const s = useApp();
-  return (
-    <button className="pc5" onClick={() => openUi('interacoes')}>
-      <PawIcon />
-      Brincar com o {s.pet.name}
-    </button>
-  );
-}
-
-function PawIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <ellipse cx="12" cy="16" rx="5.4" ry="4.6" fill="#fff" />
-      <circle cx="5.6" cy="10.4" r="2.4" fill="#fff" />
-      <circle cx="9.6" cy="6.4" r="2.4" fill="#fff" />
-      <circle cx="14.4" cy="6.4" r="2.4" fill="#fff" />
-      <circle cx="18.4" cy="10.4" r="2.4" fill="#fff" />
-    </svg>
-  );
-}
-
 type Search = Profile | 'nada' | 'proprio' | 'outro_app' | 'tamanho' | null;
 
-function AddFriend({ open, api, me, initialCode, onClose, onAdded, onOpenProfile }: { open: boolean; api: SocialApi; me: Profile | null; initialCode: string | null; onClose: () => void; onAdded: () => void; onOpenProfile: (id: string) => void }) {
+export function AddFriend({ open, api, me, initialCode, onClose, onAdded, onOpenProfile, top }: { top?: boolean; open: boolean; api: SocialApi; me: Profile | null; initialCode: string | null; onClose: () => void; onAdded: () => void; onOpenProfile: (id: string) => void }) {
   const [code, setCode] = useState('');
   const [found, setFound] = useState<Search>(null);
   const [busy, setBusy] = useState(false);
@@ -241,7 +217,7 @@ function AddFriend({ open, api, me, initialCode, onClose, onAdded, onOpenProfile
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Sheet open={open} onClose={onClose} title="Adicionar amigo">
+    <Sheet open={open} onClose={onClose} title="Adicionar amigo" top={top}>
       <div className="grid gap-3 pt-1">
         {me && (
           <div className="flex items-center gap-3 rounded-2xl bg-surface2 p-3">
@@ -397,7 +373,7 @@ function FeedTab({ api, share, onShareDone, friends, myId, onOpenProfile, onAdd 
 
 // ---------- Amigos ----------
 
-function FriendsTab({ api, fs, me, refresh, onOpenProfile, onAdd }: { api: SocialApi; fs: FriendState | null; me: Profile | null; refresh: () => void; onOpenProfile: (id: string) => void; onAdd: () => void }) {
+function FriendsTab({ api, fs, refresh, onOpenProfile, onAdd }: { api: SocialApi; fs: FriendState | null; refresh: () => void; onOpenProfile: (id: string) => void; onAdd: () => void }) {
   if (!fs) return <p className="text-center text-muted">Carregando…</p>;
   const act = async (fn: () => Promise<unknown>, msg: string) => {
     await fn();
@@ -406,7 +382,7 @@ function FriendsTab({ api, fs, me, refresh, onOpenProfile, onAdd }: { api: Socia
   };
   return (
     <div className="grid gap-4">
-      <FriendTree me={me} friends={fs.friends} onAdd={onAdd} onOpenProfile={onOpenProfile} />
+      <FriendTree friends={fs.friends} onAdd={onAdd} />
       <VisitsCard api={api} onOpenProfile={onOpenProfile} />
       {fs.incoming.length > 0 && (
         <section className="grid gap-2">

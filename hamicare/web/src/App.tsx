@@ -24,6 +24,8 @@ import { Onboarding } from './screens/Onboarding';
 import { SettingsSheet } from './screens/Settings';
 import { Evolution } from './screens/Evolution';
 import { PedeHost } from './components/PedePorMim';
+import { ClareiraHost } from './components/quintal/AreaAmigos';
+import { abrirClareira } from './components/quintal/abrir';
 import { GuardianHost } from './components/Guardian';
 import { Paywall } from './screens/Paywall';
 import { AccountSection, SyncChoiceModal } from './screens/Account';
@@ -38,7 +40,6 @@ import { syncProfile } from './lib/social';
 import { captureInvite } from './lib/social/invite';
 import { onUi } from './lib/bus';
 import { PetProfile } from './components/PetProfile';
-import { Interactions } from './components/Interactions';
 import { AreasPage } from './components/Areas';
 import { MenuScreen } from './components/Menu';
 import { IdeasSheet } from './components/Ideas';
@@ -96,7 +97,6 @@ export default function App() {
   const [mail, setMail] = useState(false);
   const [petProfile, setPetProfile] = useState(false);
   const [areasOpen, setAreasOpen] = useState(false);
-  const [inter, setInter] = useState(false);
   const [season, setSeason] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
   const [plus, setPlus] = useState(false);
@@ -183,7 +183,6 @@ export default function App() {
         else if (t === 'hami') setPetProfile(true);
         else if (t === 'areas') setAreasOpen(true);
         else if (t === 'loja') setTab('loja');
-        else if (t === 'interacoes') setInter(true);
         else if (t === 'retrospectiva') setRecap(recapPick(getState(), todayKey()));
         else if (t === 'ideias') setIdeas(true);
       }),
@@ -265,7 +264,7 @@ export default function App() {
   return (
     <GrowthContext.Provider value={growth.scale}>
       <main className="shell">
-        {tab === 'inicio' && <PetMotion.Provider value={true}><Home onGo={go} onSettings={() => setMenu(true)} onEvolution={() => setEvolution(true)} onArenas={() => go('mundo', 'arenas')} onPlus={() => setPlus(true)} onTeam={() => go('amigos', undefined, 'liga')} onCopa={() => go('amigos', undefined, 'liga')} onWorld={(sub) => go('mundo', sub ?? 'casa')} onBag={() => go('bolsa')} onInvite={() => go('amigos', undefined, 'amigos')} /></PetMotion.Provider>}
+        {tab === 'inicio' && <PetMotion.Provider value={true}><Home onGo={go} onSettings={() => setMenu(true)} onEvolution={() => setEvolution(true)} onArenas={() => go('mundo', 'arenas')} onPlus={() => setPlus(true)} onTeam={() => go('amigos', undefined, 'liga')} onCopa={() => go('amigos', undefined, 'liga')} onWorld={(sub) => go('mundo', sub ?? 'casa')} onBag={() => go('bolsa')} onInvite={abrirClareira} /></PetMotion.Provider>}
         {tab === 'atividades' && <Activities onShareTask={(task) => shareTo({ kind: 'atividade', task })} onPlus={() => setPlus(true)} onHome={() => go('inicio')} onBack={missionsFrom ? () => go(missionsFrom) : undefined} />}
         {tab === 'crescer' && <Grow onGo={(t) => go(t)} onPlus={() => setPlus(true)} />}
         {tab === 'loja' && <StoreTab onPlus={() => setPlus(true)} onGift={(id) => (setGift(id), go('amigos'))} />}
@@ -300,7 +299,6 @@ export default function App() {
       <MailScreen open={mail} onClose={() => setMail(false)} />
       <PetProfile open={petProfile} onClose={() => setPetProfile(false)} />
       <AreasPage open={areasOpen ? 'todas' : null} onClose={() => setAreasOpen(false)} />
-      <Interactions open={inter} onClose={() => setInter(false)} onStore={() => go('loja')} />
       <SeasonPass open={season} onClose={() => setSeason(false)} />
       <WalletSheet open={walletOpen} onClose={() => setWalletOpen(false)} />
       <SettingsSheet open={settings} onClose={() => setSettings(false)} onPlus={() => (setSettings(false), setPlus(true))} account={account} />
@@ -319,6 +317,7 @@ export default function App() {
       <LegalHost />
       {!showWelcome && !needAccount && <MoodCheckinHost />}
       <GuardianHost />
+      <ClareiraHost onAmigos={() => go('amigos', undefined, 'amigos')} />
       <PedeHost quiet={showWelcome || needAccount || !!current} />
       <DuoSync />
       <BackButton atHome={tab === 'inicio'} goHome={() => go(tab === 'atividades' && missionsFrom ? missionsFrom : 'inicio')} />

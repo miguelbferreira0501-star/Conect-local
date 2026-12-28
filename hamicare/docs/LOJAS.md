@@ -124,8 +124,8 @@ A compra é confirmada pelo servidor do Lumbi, que libera o Plus.
    - ID `com.hamicare.app.plus.anual`, nome "Lumbi+ Anual" → plano básico `anual`, renovação automática,
      período 1 ano, preço R$ 65,90 → Ativar.
    - Os IDs têm que ser exatamente esses (o app e o servidor procuram por eles).
-   - **Teste grátis (oferta da Play):** em cada plano básico → Adicionar oferta → "Teste sem custo financeiro",
-     qualificação "Nova aquisição de cliente": **7 dias** no `anual` e **3 dias** no `mensal` → Ativar.
+   - **Teste grátis (oferta da Play):** em cada plano básico → Adicionar oferta → fase "Teste gratuito",
+     qualificação "Aquisição de novos clientes": **7 dias** no `anual` e **3 dias** no `mensal` → Ativar.
      O teste sem cartão do próprio app acabou (6/12/2026): agora o teste é só pela loja, com forma de pagamento.
 3. **Conta de serviço (para o servidor conferir as compras):**
    - Play Console → Configuração → Acesso à API → vincular um projeto do Google Cloud (criar novo).

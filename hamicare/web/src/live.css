@@ -108,15 +108,9 @@
 .tree-sway {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: sway 5s ease-in-out infinite;
 }
-.flower {
-  animation: sway 3.2s ease-in-out infinite;
-}
-@keyframes sway {
-  0%, 100% { rotate: -2.5deg; }
-  50% { rotate: 2.5deg; }
-}
+/* cenários das arenas parados: árvores, bandeiras, nuvens e folhas não ficam se mexendo */
+.arena-scene :is(.float-bob, .flag-wave, .smoke-rise, .fall-slow, .bird-fly, .cloud-drift, .water-fall) { animation: none; }
 .firefly {
   animation: firefly 4s ease-in-out infinite;
 }
@@ -582,45 +576,6 @@
 }
 
 /* Comida */
-.food-tray {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-.food-tile {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding: 10px 4px 8px;
-  border-radius: 18px;
-  background: var(--surface);
-  border: 2px solid var(--line);
-  box-shadow: 0 3px 0 var(--line);
-  cursor: grab;
-}
-.food-count {
-  position: absolute;
-  top: -6px;
-  right: -4px;
-  min-width: 22px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 12px;
-  font-weight: 900;
-}
-.food-ghost {
-  position: fixed;
-  z-index: 70;
-  translate: -50% -50%;
-  font-size: 54px;
-  line-height: 1;
-  pointer-events: none;
-  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.2));
-}
-
 /* Banho */
 .bath-steps {
   display: grid;
@@ -2857,17 +2812,20 @@
   outline: 4px solid #fff;
   outline-offset: 2px;
 }
+/* Voltar e título na mesma linha: o botão de assinar aparece sem rolar também em celular pequeno. */
+.pw-cabeca { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 6px; }
+.pw-cabeca .pw-title { font-size: 23px; }
+/* A etiqueta tem a própria linha (nunca cobre o nome do plano, mesmo com letra grande). */
 .pw-badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  padding: 4px 10px;
+  justify-self: start;
+  margin-bottom: 5px;
+  padding: 4px 8px;
   border-radius: 10px;
   background: #fff;
   color: #2b2240;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 900;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
 }
 .pw-link {
   justify-self: center;
@@ -4960,19 +4918,10 @@
 .lt-mood-ico svg { width: 22px; height: 22px; }
 
 
-/* Parcão: a cena mantém a proporção do desenho, então casinhas, amigos e o Lumbi ficam sempre no lugar certo */
-.ft.ft-park { height: auto; aspect-ratio: 390 / 420; }
-.ft-park .ft-slot { transform: translate(-50%, -32%); }
-.ft-park .ft-slot.is-back .ft-friend b { font-size: 12px; }
-.ft-park .ft-friend b { font-size: 13px; padding: 1px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.92); text-shadow: none; }
 .ft-door { display: grid; place-items: center; aspect-ratio: 1; min-width: 26px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); color: #b07a52; box-shadow: 0 2px 0 rgba(90, 56, 38, 0.35); transition: transform 160ms ease-out; }
-.ft-park .ft-slot:has(.ft-door) { transform: translate(-50%, -38%); }
 .ft-door svg { width: 55%; height: 55%; }
 .ft-door:active { transform: scale(0.92); }
-.ft-house.ft-park .ft-me { position: absolute; top: auto; display: grid; justify-items: center; transform: translate(-50%, -84px); }
 .ft-me-pet { display: block; height: 84px; }
-.ft-park .ft-me b { margin-top: 2px; padding: 1px 10px; border-radius: 99px; background: #fff; font-size: 15px; text-shadow: none; }
-.ft-park .ft-me small { margin-top: 2px; font-size: 12px; }
 .ft-add.ft-add-out { position: static; transform: none; justify-self: center; width: 100%; justify-content: center; font-size: 17px; }
 .ft-add.ft-add-out:active { transform: translateY(3px); }
 /* imagens pintadas do carrossel do Plus: enchem o cartão inteiro */
@@ -5022,8 +4971,7 @@
 .lt-bond-bar i { width: 9px; height: 22px; border-radius: 4px; background: #ECE6F5; }
 
 /* Topo da aba do Lumbi: Brincar em cima, com o sininho do correio ao lado */
-.lt-top { display: flex; align-items: center; gap: 10px; }
-.lt-top > .pc5 { flex: 1; min-width: 0; }
+.lt-top { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .lt-top > .lt-bell { flex: none; }
 div.lt-mood { cursor: default; }
 div.lt-mood:active { transform: none; }
