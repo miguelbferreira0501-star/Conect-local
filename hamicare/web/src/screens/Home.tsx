@@ -4,13 +4,16 @@ import { useEffect, useRef, useState, type ReactNode, type PointerEvent as React
 import { PetView } from '../components/Hamster';
 import { ChevronDown, ChevronRight, Flame, Mail, Plus } from 'lucide-react';
 import { openPede } from '../components/PedePorMim';
-import { StickerChat, StickerGlobe, StickerLetter, StickerLines, StickerMap, StickerPlanet, StickerTree } from '../components/Stickers';
+import { StickerChat, StickerGlobe, StickerHouse, StickerLetter, StickerLines, StickerMap, StickerPlanet, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
 import { FriendsBanner } from '../components/FriendsBanner';
 import { WidgetTip } from '../components/WidgetTip';
 import { ShareDay } from '../components/ShareDay';
 import { MOON_N } from '../data/arenas';
-import { openQuintal } from '../components/quintal/Quintal';
+import { MoonOutdoors, OUTDOOR_W } from '../components/Outdoors';
+import { chaoDeFora, Fora } from '../components/fora/Fora';
+import { skyOf } from '../components/Scene';
+import { gameCfg } from '../lib/game';
 import { Room, useKindOf, HOME_ROOM_H, HOME_ROOM_W } from '../components/Room';
 import { itemById } from '../data/items';
 import { play } from '../lib/sound';
@@ -101,6 +104,22 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
   const [wallet, setWallet] = useState(false);
   const [cal, setCal] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  // Dentro de casa ou lá fora, no quintal (fica lembrado neste aparelho).
+  const [outside, setOutsideRaw] = useState(() => {
+    try {
+      return localStorage.getItem('hamicare:fora') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const setOutside = (v: boolean) => {
+    setOutsideRaw(v);
+    try {
+      localStorage.setItem('hamicare:fora', v ? '1' : '0');
+    } catch {
+      /* sem armazenamento: só nesta visita */
+    }
+  };
   const s = useApp();
   const now = useNow(20_000);
   const furniture = useFurniturePlay(!!(s.adventure || s.trek));
@@ -108,6 +127,9 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
   // O Início continua o chão da casa: o degradê, a página e os cartões seguem a cor do piso.
   const floor = s.house.floor;
   const onMoon = homeArenaOf(s) === MOON_N;
+  // Lá fora é a paisagem da arena onde ele mora (praia, neve, espaço…); na Lua, a paisagem lunar.
+  const paisagem = onMoon ? 'lua' : gameCfg().arenas.find((a) => a.n === homeArenaOf(s))?.id ?? 'casinha';
+  const sky = skyOf(new Date(now));
   // Enquanto ele anda, o Início mostra o caminho; quando volta, ele aparece em casa com a mala.
   const trekBack = !!s.trek && now >= s.trek.endsAt;
   const trekTheme = s.trek && !trekBack ? trekThemeOf(s) : null;
@@ -124,9 +146,12 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
     const t = setTimeout(() => setTrekGo(true), 1000);
     return () => clearTimeout(t);
   }, [goalDone]);
+  // Lá fora, a página tem a cor do gramado de agora (de dia, à tarde e à noite, quando escurece).
+  const groundPeriod = periodOf(new Date(now));
   useEffect(() => {
     // Na viagem, a página continua o chão do caminho.
-    const p = trekTheme ? tonePalette((TREK_THEMES[trekTheme] ?? TREK_THEMES.casinha).ground) : floorPalette(floor);
+    // Lá fora, a página continua o gramado.
+    const p = trekTheme ? tonePalette((TREK_THEMES[trekTheme] ?? TREK_THEMES.casinha).ground) : outside ? tonePalette(chaoDeFora(paisagem, sky, groundPeriod)) : floorPalette(floor);
     const root = document.documentElement.style;
     root.setProperty('--home-floor', p.tone);
     root.setProperty('--home-page', p.page);
@@ -137,7 +162,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
     root.setProperty('--home-soft', p.soft);
     root.setProperty('--home-soft2', p.soft2);
     return () => ['--home-floor', '--home-page', '--home-card', '--home-deep', '--home-page-dark', '--home-ink', '--home-soft', '--home-soft2'].forEach((k) => root.removeProperty(k));
-  }, [floor, trekTheme]);
+  }, [floor, trekTheme, outside, paisagem, sky, groundPeriod]);
   const day = dayOf(s, today);
   const tasks = todayTasks(s, today);
   const done = tasks.filter((t) => t.id in day.done).length;
@@ -284,7 +309,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
   const setAwake = (v: boolean) => (v && markVisitAwake(), setAwakeRaw(v));
   const napping = !awake && !busy && !hardDay && !adv && !s.trek && (activity === 'soneca' || activity === 'cama');
   const bed = s.house.items.find((h) => useKindOf(h.itemId, itemById(h.itemId)?.svg) === 'deitar');
-  const inBed = napping && activity === 'cama' && !!bed;
+  const inBed = napping && activity === 'cama' && !!bed && !outside;
   // Sentadinho (um toque e ele levanta). Na Lua ele não senta: fica pulando devagarinho, com a gravidade baixa.
   const sittingNow = !awake && !busy && !hardDay && !adv && !s.trek && activity === 'sentado' && !onMoon;
   const moonHop = onMoon && !busy && !hardDay && !mood && !s.trek;
@@ -384,11 +409,21 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
       {donePop.layer}
       {/* só aqui, na tela principal, o Lumbi fica de três-quartos; no resto do app ele aparece de frente */}
       <PetView.Provider value="3q">
-      <section className={`home-room ${s.trek && trekTheme ? 'is-trek' : 'is-in'}`} style={{ ['--hr-top' as string]: WALLPAPER_CSS[s.house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} aria-label={`Casa do ${s.pet.name}`}>
+      <section className={`home-room ${s.trek && trekTheme ? 'is-trek' : outside ? 'is-out' : 'is-in'}`} style={{ ['--hr-top' as string]: WALLPAPER_CSS[s.house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} aria-label={`Casa do ${s.pet.name}`}>
         {s.trek && trekTheme ? (
           <TripScene theme={trekTheme} height={ROOM_H}>
             <WalkLumbi fur={s.pet.fur} width={84} />
           </TripScene>
+        ) : outside ? (
+          <PanRoom key={onMoon ? 'lua' : 'fora'} width={onMoon ? 1.9 : OUTDOOR_W / 390}>
+            {onMoon ? (
+              <MoonOutdoors height={ROOM_H}>{duo}</MoonOutdoors>
+            ) : (
+              <Fora arena={paisagem} time={sky} period={period} height={ROOM_H}>
+                {duo}
+              </Fora>
+            )}
+          </PanRoom>
         ) : (
           <PanRoom key="casa" px={HOME_ROOM_W}>
             <Room house={s.house} period={period} height={ROOM_H} onUse={(uid, kind) => (napping && furniture.use?.uid === uid && setAwake(true), furniture.useItem(uid, kind))} usage={furniture.usage} onWardrobe={onBag} onLamp={(uid) => { const on = !!s.house.items.find((i) => i.uid === uid)?.off; toggleLamp(uid); play(on ? 'ligar' : 'desligar'); }} onCeiling={() => { play(s.house.lightOff ? 'ligar' : 'desligar'); toggleCeiling(); }}>
@@ -461,11 +496,11 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
                 className="stk-btn"
                 onClick={() => {
                   if (furniture.use) furniture.stop();
-                  openQuintal();
+                  setOutside(!outside);
                 }}
-                aria-label={`Lá fora: passear com o ${s.pet.name} e os amigos`}
+                aria-label={outside ? `Levar o ${s.pet.name} para dentro de casa` : `Levar o ${s.pet.name} lá para fora`}
               >
-                <span className="stk"><StickerTree size={30} /></span>
+                <span className="stk">{outside ? <StickerHouse size={30} /> : <StickerTree size={30} />}</span>
               </button>
             ),
             ]
@@ -528,7 +563,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
             </button>
           </div>
         )}
-        {!trekTheme && <span className="hr-hint" aria-hidden="true">‹ arraste para ver a casa ›</span>}
+        {!trekTheme && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver lá fora ›' : '‹ arraste para ver a casa ›'}</span>}
       </section>
       </PetView.Provider>
 

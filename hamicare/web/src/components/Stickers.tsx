@@ -15,6 +15,20 @@ export function StickerClothes({ size = 44 }: P) {
   );
 }
 
+export function StickerHouse({ size = 44 }: P) {
+  return (
+    <svg {...box(size)}>
+      <path d="M8 30 32 10l24 20" fill="none" stroke="#7a4a2c" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M14 29 32 14l18 15v24H14Z" fill="#ffb24c" />
+      <rect x="22" y="33" width="20" height="17" rx="6" fill="#fff2dc" />
+      <circle cx="32" cy="43" r="3.4" fill="#f28c38" />
+      <circle cx="27.5" cy="38.5" r="1.8" fill="#f28c38" />
+      <circle cx="32" cy="36.6" r="1.8" fill="#f28c38" />
+      <circle cx="36.5" cy="38.5" r="1.8" fill="#f28c38" />
+    </svg>
+  );
+}
+
 export function StickerTree({ size = 44 }: P) {
   return (
     <svg {...box(size)}>

@@ -1,18 +1,17 @@
-/* Lá fora: o lugar em tela cheia onde o Lumbi passeia com os dos amigos. */
-.lg-tela { position: fixed; inset: 0; z-index: 44; overflow: hidden; }
+/* Clareira dos amigos: o cenário em pé onde o Lumbi passeia com os dos amigos. */
+.lg-tela { position: fixed; inset: 0; z-index: 44; overflow: hidden; background: #9cc765; }
 .lg-palco { position: relative; width: 100%; max-width: 560px; height: 100%; margin: 0 auto; overflow: hidden; }
 .lg-mundo { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
 .lg-scene { display: block; width: 100%; height: 100%; }
 /* as árvores do kit das arenas têm a escala no próprio desenho: sem balanço aqui (mudaria a origem) */
 .lg-scene .tree-sway, .lg-scene .flower { animation: none; transform-box: view-box; transform-origin: 0 0; }
-.lg-mini * { animation: none !important; }
 .lg-topo { position: absolute; z-index: 2; inset: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 14px auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
 .lg-topo > * { pointer-events: auto; }
 .lg-volta { display: grid; place-items: center; width: 46px; height: 46px; padding-right: 2px; border-radius: 50%; background: #ffffff; color: #3a2f4a; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
 .lg-nome { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 46px; padding: 0 14px 0 18px; border-radius: 99px; background: #ffffff; color: #3a2f4a; font-size: 16px; font-weight: 800; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
 .lg-nome span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lg-nome svg { flex: none; }
-.lg-volta:active, .lg-nome:active, .lg-perfil:active, .lg-oi:active, .lg-item:active .lg-mini { transform: scale(0.96); }
+.lg-volta:active, .lg-nome:active, .lg-perfil:active, .lg-oi:active { transform: scale(0.96); }
 .lg-base { position: absolute; z-index: 2; inset: auto 14px calc(14px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
 .lg-cartao { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 88px; padding: 12px 14px 12px 20px; border-radius: 26px; background: #fff6fb; color: #3a2f4a; text-align: left; }
 .lg-cartao > svg { flex: none; color: #8a6f9c; }
@@ -33,16 +32,16 @@
 .lg-lumbi.is-on .lg-tag { background: #c2386a; color: #ffffff; }
 .lg-coracoes { position: absolute; left: 50%; translate: -50% 0; overflow: visible; pointer-events: none; }
 .lg-coracoes path { opacity: 0; }
-/* escolher o lugar */
-.lg-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; padding-bottom: 12px; }
-.lg-item { display: grid; gap: 3px; align-content: start; min-width: 0; text-align: left; color: var(--ink); }
-.lg-mini { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 4; margin-bottom: 4px; border-radius: 20px; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
-.lg-item[aria-pressed='true'] .lg-mini { outline: 4px solid #c2386a; outline-offset: -1px; }
-.lg-item b { font-size: 14px; font-weight: 800; line-height: 1.2; text-wrap: balance; }
-.lg-item small { font-size: 12.5px; font-weight: 700; line-height: 1.25; color: var(--muted); text-wrap: pretty; }
-.lg-item.is-fechado .lg-scene { opacity: 0.62; }
-.lg-cadeado { position: absolute; inset: 0; display: grid; place-items: center; }
-.lg-cadeado svg { box-sizing: content-box; padding: 10px; border-radius: 50%; background: #ffffff; color: #3a2f4a; }
+/* a clareira dentro da aba Amigos: a mesma cena, numa janela; tocar abre em tela cheia */
+.lg-janela { position: relative; height: 540px; overflow: hidden; border-radius: 28px; background: #9cc765; }
+.lg-abrir { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: flex-end; padding: 12px; border-radius: inherit; }
+.lg-abrir span { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #ffffff; color: #3a2f4a; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.lg-abrir:active span { transform: scale(0.94); }
+.lg-passos { display: grid; gap: 16px; padding: 6px 0 14px; counter-reset: p; }
+.lg-passos li { display: grid; grid-template-columns: 40px 1fr; column-gap: 14px; counter-increment: p; }
+.lg-passos li::before { content: counter(p); grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #c2386a; color: #fff; font-family: var(--font-display); font-size: 19px; font-weight: 800; }
+.lg-passos b { font-family: var(--font-display); font-size: 18px; font-weight: 800; line-height: 1.2; }
+.lg-passos span { font-size: 15px; line-height: 1.4; color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) {
   .lg-tela { animation: lg-abre 240ms cubic-bezier(0.23, 1, 0.32, 1); }
   .lg-cartao.is-amigo { animation: lg-sobe 200ms cubic-bezier(0.23, 1, 0.32, 1); }

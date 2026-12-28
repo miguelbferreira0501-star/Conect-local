@@ -12,6 +12,7 @@ import { openLegal } from './Legal';
 import { showPlusOffers } from './PlusCard';
 import { toast } from './ui';
 import { openUi } from '../lib/bus';
+import { abrirClareira } from './quintal/abrir';
 import { unreadMail } from '../lib/mail';
 import { getSocial } from '../lib/social';
 import { dayOf, isPremium, todayKey, todayTasks, useApp } from '../lib/store';
@@ -176,7 +177,7 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
         <h3>Comunidade</h3>
       </div>
       <div className="mn-list">
-        <button onClick={() => go('amigos')}>
+        <button onClick={() => (onClose(), abrirClareira())}>
           <UserPlus size={20} strokeWidth={2.3} /> <span>Convidar amigos</span> <ChevronRight size={18} />
         </button>
         <button onClick={() => go('ideias')}>

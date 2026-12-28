@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { largura, lotacao, novoPonto, vagas, type Ponto } from './passeio';
-import { FANTASIA } from './fantasia';
-import { TERRA } from './terra';
+import { PAISAGENS } from '../fora/cenas';
 import { gameCfg } from '../../lib/game';
 
 const rng = (seed: number) => () => {
@@ -10,11 +9,9 @@ const rng = (seed: number) => () => {
 };
 
 describe('lá fora', () => {
-  it('cada arena (e a Lua) tem o seu cenário, com nome próprio', () => {
-    const todos = { ...TERRA, ...FANTASIA };
-    for (const a of gameCfg().arenas) expect(todos[a.id], a.id).toBeTruthy();
-    expect(todos.lua).toBeTruthy();
-    expect(new Set(Object.values(todos).map((l) => l.nome)).size).toBe(Object.keys(todos).length);
+  it('cada arena tem a sua paisagem lá fora (a casinha fica com a clareira de sempre)', () => {
+    for (const a of gameCfg().arenas) if (a.id !== 'casinha') expect(PAISAGENS[a.id], a.id).toBeTruthy();
+    expect(new Set(Object.values(PAISAGENS).map((l) => l.nome)).size).toBe(Object.keys(PAISAGENS).length);
   });
 
   it('os Lumbis nunca pisam no lago, nem um em cima do outro, nem embaixo do cartão', () => {

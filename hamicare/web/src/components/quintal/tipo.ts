@@ -2,11 +2,8 @@ import type { ReactNode } from 'react';
 import type { Cena } from '../arenas/kit';
 import type { Clima } from '../arenas/tipo';
 
-/** Um lugar lá fora: um para cada arena. */
+/** Um cenário de tela em pé. */
 export interface Lugar {
-  nome: string;
-  /** Uma frase curta (aparece ao trocar de lugar). */
-  dica: string;
   ceu: [string, string];
   /** Céu que não muda com a hora (fundo do mar, espaço). */
   fixo?: boolean;

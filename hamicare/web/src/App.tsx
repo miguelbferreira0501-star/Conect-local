@@ -24,7 +24,8 @@ import { Onboarding } from './screens/Onboarding';
 import { SettingsSheet } from './screens/Settings';
 import { Evolution } from './screens/Evolution';
 import { PedeHost } from './components/PedePorMim';
-import { QuintalHost } from './components/quintal/Quintal';
+import { ClareiraHost } from './components/quintal/AreaAmigos';
+import { abrirClareira } from './components/quintal/abrir';
 import { GuardianHost } from './components/Guardian';
 import { Paywall } from './screens/Paywall';
 import { AccountSection, SyncChoiceModal } from './screens/Account';
@@ -266,7 +267,7 @@ export default function App() {
   return (
     <GrowthContext.Provider value={growth.scale}>
       <main className="shell">
-        {tab === 'inicio' && <PetMotion.Provider value={true}><Home onGo={go} onSettings={() => setMenu(true)} onEvolution={() => setEvolution(true)} onArenas={() => go('mundo', 'arenas')} onPlus={() => setPlus(true)} onTeam={() => go('amigos', undefined, 'liga')} onCopa={() => go('amigos', undefined, 'liga')} onWorld={(sub) => go('mundo', sub ?? 'casa')} onBag={() => go('bolsa')} onInvite={() => go('amigos', undefined, 'amigos')} /></PetMotion.Provider>}
+        {tab === 'inicio' && <PetMotion.Provider value={true}><Home onGo={go} onSettings={() => setMenu(true)} onEvolution={() => setEvolution(true)} onArenas={() => go('mundo', 'arenas')} onPlus={() => setPlus(true)} onTeam={() => go('amigos', undefined, 'liga')} onCopa={() => go('amigos', undefined, 'liga')} onWorld={(sub) => go('mundo', sub ?? 'casa')} onBag={() => go('bolsa')} onInvite={abrirClareira} /></PetMotion.Provider>}
         {tab === 'atividades' && <Activities onShareTask={(task) => shareTo({ kind: 'atividade', task })} onPlus={() => setPlus(true)} onHome={() => go('inicio')} onBack={missionsFrom ? () => go(missionsFrom) : undefined} />}
         {tab === 'crescer' && <Grow onGo={(t) => go(t)} onPlus={() => setPlus(true)} />}
         {tab === 'loja' && <StoreTab onPlus={() => setPlus(true)} onGift={(id) => (setGift(id), go('amigos'))} />}
@@ -320,7 +321,7 @@ export default function App() {
       <LegalHost />
       {!showWelcome && !needAccount && <MoodCheckinHost />}
       <GuardianHost />
-      <QuintalHost onInvite={() => go('amigos', undefined, 'amigos')} />
+      <ClareiraHost onAmigos={() => go('amigos', undefined, 'amigos')} />
       <PedeHost quiet={showWelcome || needAccount || !!current} />
       <DuoSync />
       <BackButton atHome={tab === 'inicio'} goHome={() => go(tab === 'atividades' && missionsFrom ? missionsFrom : 'inicio')} />
