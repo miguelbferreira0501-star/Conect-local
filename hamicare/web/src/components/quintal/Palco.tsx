@@ -5,8 +5,7 @@ import type { Profile, PublicPet } from '../../lib/social/types';
 import { play } from '../../lib/sound';
 import { GrowthContext, Hamster, PetMotion, PetView } from '../Hamster';
 import type { SkyTime } from '../Scene';
-import { A, W } from './pecas';
-import { ClareiraScene } from './ClareiraScene';
+import { A, ClareiraScene, W } from './ClareiraScene';
 import { lotacao, novoPonto, passeio, vagas, type Ponto } from './passeio';
 
 export interface Bicho {

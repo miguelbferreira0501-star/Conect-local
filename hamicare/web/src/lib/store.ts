@@ -662,7 +662,7 @@ function commit(next: State) {
 
 // ---------- Manutenção (tempo passando) ----------
 
-const DECAY_PER_HOUR = { felicidade: 1.5, saciedade: 2.5, limpeza: 1, energia: 0.5 };
+const DECAY_PER_HOUR = { felicidade: 1.5, limpeza: 1, energia: 0.5 };
 
 export function decayStats(s: State, now = Date.now()): State {
   const hours = (now - s.pet.statsAt) / 3_600_000;
@@ -670,7 +670,8 @@ export function decayStats(s: State, now = Date.now()): State {
   const st = s.pet.stats;
   const stats = {
     felicidade: clamp(st.felicidade - DECAY_PER_HOUR.felicidade * hours, 5, 100),
-    saciedade: clamp(st.saciedade - DECAY_PER_HOUR.saciedade * hours, 5, 100),
+    // ele não pede mais comida (a área de brincar e a prateleira de comida saíram)
+    saciedade: Math.max(st.saciedade, 80),
     limpeza: clamp(st.limpeza - DECAY_PER_HOUR.limpeza * hours, 5, 100),
     // Acordado, o cansaço do tempo parado nunca passa de "um pouco cansado" (só brincar e viajar cansam mais).
     energia: s.pet.sleeping ? clamp(st.energia + 12 * hours, 5, 100) : Math.max(Math.min(st.energia, 35), st.energia - DECAY_PER_HOUR.energia * hours),
@@ -1371,29 +1372,6 @@ export function care(kind: Exclude<CareId, 'comida' | 'dormir'>) {
   commit(applyCare(decayStats(state), kind, CARE_EFFECT[kind] ?? {}));
 }
 
-export function feed(foodId: string): boolean {
-  const item = itemById(foodId);
-  if (!item?.food || !owned(state, foodId) || state.pet.sleeping) return false;
-  const s = { ...decayStats(state), inventory: { ...state.inventory, [foodId]: state.inventory[foodId] - 1 } };
-  commit(applyCare(s, 'comida', item.food));
-  return true;
-}
-
-/** Carinho na área de Interações: cada toque rende 1 coração, até este tanto por dia. */
-export const HEART_TAP_CAP = 40;
-/** Corações que um petisco rende (os mais gostosos valem mais). */
-export const heartsOf = (foodId: string) => Math.max(1, Math.round((itemById(foodId)?.food?.felicidade ?? 4) / 5));
-
-/** Soma corações do carinho (toque, com limite diário) ou do petisco. Devolve quantos entraram. */
-export function addHearts(n: number, from: 'toque' | 'petisco'): number {
-  const key = todayKey();
-  const today = state.pet.heartsDay?.date === key ? state.pet.heartsDay.n : 0;
-  const add = from === 'toque' ? Math.max(0, Math.min(n, HEART_TAP_CAP - today)) : Math.max(0, n);
-  if (!add) return 0;
-  commit({ ...state, pet: { ...state.pet, hearts: (state.pet.hearts ?? 0) + add, heartsDay: from === 'toque' ? { date: key, n: today + add } : state.pet.heartsDay } });
-  return add;
-}
-
 export function toggleSleep() {
   const s = decayStats(state);
   const sleeping = !s.pet.sleeping;
@@ -1497,18 +1475,15 @@ export function toggleWish(itemId: string) {
   commit({ ...state, wishlist: has ? state.wishlist.filter((w) => w !== itemId) : [...state.wishlist, itemId] });
 }
 
-/** Presente do dia: lumis sempre e, em alguns dias, uma comidinha junto. Uma vez por dia. */
-export function claimDailyGift(): { coins: number; food?: string } | null {
+/** Presente do dia: lumis. Uma vez por dia. */
+export function claimDailyGift(): { coins: number } | null {
   const today = todayKey();
   if (state.lastGift === today) return null;
   const h = hashStr(`${state.seed}:${today}`);
-  const foods = ['morango', 'milho', 'cenoura', 'maca', 'banana'];
-  const food = h % 10 < 4 ? foods[h % foods.length] : undefined;
   const [min, max] = gameCfg().extra.gift;
   const coins = min + (Math.floor(h / 10) % (max - min + 1));
-  const next = grant({ ...state, lastGift: today }, { kind: 'presente', coins, date: today });
-  commit(food ? { ...next, inventory: { ...next.inventory, [food]: (next.inventory[food] ?? 0) + 1 } } : next);
-  return { coins, food };
+  commit(grant({ ...state, lastGift: today }, { kind: 'presente', coins, date: today }));
+  return { coins };
 }
 
 // ---------- Pets companheiros ----------
@@ -1840,7 +1815,6 @@ export interface TrekResult {
   coins: number;
   treasure: number;
   xp: number;
-  food: string;
   story: string;
   /** Lugar do cartão de lembrança (arena onde mora, ou "lua") e quantos a pessoa já tem dele. */
   place: string;
@@ -1849,7 +1823,6 @@ export interface TrekResult {
   tale: number;
 }
 
-const TREK_FOODS = ['morango', 'milho', 'cenoura', 'maca', 'banana'];
 const TREK_STORIES = [
   'achou uma trilha nova e voltou cheio de história pra contar',
   'fez um amigo no caminho e dividiu o lanche com ele',
@@ -1905,21 +1878,20 @@ export function buyDestination(id: string): BuyResult | 'plus' {
   return 'ok';
 }
 
-/** O Lumbi voltou: lumis, XP, uma comidinha, um cartão de lembrança e uma história. */
+/** O Lumbi voltou: lumis, XP, um cartão de lembrança e uma história. */
 export function finishTrek(now = Date.now()): TrekResult | null {
   const t = state.trek;
   if (!t || now < t.endsAt) return null;
   const today = todayKey();
   const date = dayDiff(t.day, today) <= 1 ? t.day : today;
   const h = hashStr(`${state.seed}:viagem:${t.startedAt}`);
-  const food = TREK_FOODS[Math.abs(h) % TREK_FOODS.length];
   const place = trekPlaceOf(state);
   const cards = (state.trekCards?.[place] ?? 0) + 1;
-  let next: State = { ...state, trek: null, trekCards: { ...(state.trekCards ?? {}), [place]: cards }, inventory: { ...state.inventory, [food]: (state.inventory[food] ?? 0) + 1 } };
+  let next: State = { ...state, trek: null, trekCards: { ...(state.trekCards ?? {}), [place]: cards } };
   next = logEventIn(logEventIn(grant(next, { kind: 'viagem', date }), 'aventura'), `viagem:${place}`);
   commit(next);
   const { base, treasure } = trekCoins(date, gameCfg());
-  return { coins: base, treasure, xp: next.game.paid[`viagem:${date}`]?.xp ?? TREK.xp, food, story: TREK_STORIES[Math.abs(h) % TREK_STORIES.length], place, cards, tale: Math.floor(Math.abs(h) / 8) % TREK_TALES.length };
+  return { coins: base, treasure, xp: next.game.paid[`viagem:${date}`]?.xp ?? TREK.xp, story: TREK_STORIES[Math.abs(h) % TREK_STORIES.length], place, cards, tale: Math.floor(Math.abs(h) / 8) % TREK_TALES.length };
 }
 
 // ---------- Trilha "Hábito que fica" (21 dias) ----------

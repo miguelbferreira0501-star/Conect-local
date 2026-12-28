@@ -23,7 +23,6 @@ import recapAgua from '../assets/ilustra/recap-agua.webp';
 import espaco from '../assets/ilustra/espaco.webp';
 import foguete from '../assets/ilustra/foguete.webp';
 import luaSala from '../assets/ilustra/lua-sala.webp';
-import iconeMaca from '../assets/ilustra/icone-maca.webp';
 import iconeBau from '../assets/ilustra/icone-bau.webp';
 import iconeCartao from '../assets/ilustra/icone-cartao.webp';
 import cartaoVerso from '../assets/ilustra/cartao-verso.webp';
@@ -59,7 +58,6 @@ export const ILUSTRA = {
   espaco,
   foguete,
   luaSala,
-  iconeMaca,
   iconeBau,
   iconeCartao,
   cartaoVerso,

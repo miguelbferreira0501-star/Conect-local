@@ -10,8 +10,8 @@ import { FriendsBanner } from '../components/FriendsBanner';
 import { WidgetTip } from '../components/WidgetTip';
 import { ShareDay } from '../components/ShareDay';
 import { MOON_N } from '../data/arenas';
-import { MoonOutdoors, OUTDOOR_W } from '../components/Outdoors';
-import { chaoDeFora, Fora } from '../components/fora/Fora';
+import { Fora, OUTDOOR_W } from '../components/fora/Fora';
+import { chaoDeFora } from '../components/fora/cenarios';
 import { skyOf } from '../components/Scene';
 import { gameCfg } from '../lib/game';
 import { Room, useKindOf, HOME_ROOM_H, HOME_ROOM_W } from '../components/Room';
@@ -146,12 +146,10 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
     const t = setTimeout(() => setTrekGo(true), 1000);
     return () => clearTimeout(t);
   }, [goalDone]);
-  // Lá fora, a página tem a cor do gramado de agora (de dia, à tarde e à noite, quando escurece).
-  const groundPeriod = periodOf(new Date(now));
   useEffect(() => {
     // Na viagem, a página continua o chão do caminho.
     // Lá fora, a página continua o gramado.
-    const p = trekTheme ? tonePalette((TREK_THEMES[trekTheme] ?? TREK_THEMES.casinha).ground) : outside ? tonePalette(chaoDeFora(paisagem, sky, groundPeriod)) : floorPalette(floor);
+    const p = trekTheme ? tonePalette((TREK_THEMES[trekTheme] ?? TREK_THEMES.casinha).ground) : outside ? tonePalette(chaoDeFora(paisagem, sky)) : floorPalette(floor);
     const root = document.documentElement.style;
     root.setProperty('--home-floor', p.tone);
     root.setProperty('--home-page', p.page);
@@ -162,7 +160,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
     root.setProperty('--home-soft', p.soft);
     root.setProperty('--home-soft2', p.soft2);
     return () => ['--home-floor', '--home-page', '--home-card', '--home-deep', '--home-page-dark', '--home-ink', '--home-soft', '--home-soft2'].forEach((k) => root.removeProperty(k));
-  }, [floor, trekTheme, outside, paisagem, sky, groundPeriod]);
+  }, [floor, trekTheme, outside, paisagem, sky]);
   const day = dayOf(s, today);
   const tasks = todayTasks(s, today);
   const done = tasks.filter((t) => t.id in day.done).length;
@@ -415,14 +413,10 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
             <WalkLumbi fur={s.pet.fur} width={84} />
           </TripScene>
         ) : outside ? (
-          <PanRoom key={onMoon ? 'lua' : 'fora'} width={onMoon ? 1.9 : OUTDOOR_W / 390}>
-            {onMoon ? (
-              <MoonOutdoors height={ROOM_H}>{duo}</MoonOutdoors>
-            ) : (
-              <Fora arena={paisagem} time={sky} period={period} height={ROOM_H}>
-                {duo}
-              </Fora>
-            )}
+          <PanRoom key="fora" width={OUTDOOR_W / 390}>
+            <Fora arena={paisagem} time={sky} height={ROOM_H}>
+              {duo}
+            </Fora>
           </PanRoom>
         ) : (
           <PanRoom key="casa" px={HOME_ROOM_W}>

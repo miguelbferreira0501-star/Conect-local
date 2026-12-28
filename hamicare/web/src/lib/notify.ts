@@ -16,7 +16,7 @@ export function pickReminder(s: State, now = Date.now()): { kind: NotifKind; tex
   const pending = todayTasks(s, today).filter((t) => !(t.id in dayOf(s, today).done)).length;
   const pick = (list: string[]) => list[Math.floor(now / 86_400_000) % list.length];
   if (k.aventura && s.adventure && s.adventure.endsAt <= now) return { kind: 'aventura', text: pick(NOTIFS.aventura) };
-  if (k.hami && (s.pet.stats.saciedade < 30 || s.pet.stats.felicidade < 30)) return { kind: 'hami', text: pick(NOTIFS.hami) };
+  if (k.hami && s.pet.stats.felicidade < 30) return { kind: 'hami', text: pick(NOTIFS.hami) };
   if (k.tarefas && pending > 0) return { kind: 'tarefas', text: pick(NOTIFS.tarefas) };
   if (k.agua) return { kind: 'agua', text: reminderText('agua', s.pet.name, Math.floor(now / 3_600_000)) };
   if (k.missoes) return { kind: 'missoes', text: pick(NOTIFS.missoes) };

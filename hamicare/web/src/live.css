@@ -108,15 +108,9 @@
 .tree-sway {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: sway 5s ease-in-out infinite;
 }
-.flower {
-  animation: sway 3.2s ease-in-out infinite;
-}
-@keyframes sway {
-  0%, 100% { rotate: -2.5deg; }
-  50% { rotate: 2.5deg; }
-}
+/* cenários das arenas parados: árvores, bandeiras, nuvens e folhas não ficam se mexendo */
+.arena-scene :is(.float-bob, .flag-wave, .smoke-rise, .fall-slow, .bird-fly, .cloud-drift, .water-fall) { animation: none; }
 .firefly {
   animation: firefly 4s ease-in-out infinite;
 }
@@ -582,45 +576,6 @@
 }
 
 /* Comida */
-.food-tray {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-.food-tile {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding: 10px 4px 8px;
-  border-radius: 18px;
-  background: var(--surface);
-  border: 2px solid var(--line);
-  box-shadow: 0 3px 0 var(--line);
-  cursor: grab;
-}
-.food-count {
-  position: absolute;
-  top: -6px;
-  right: -4px;
-  min-width: 22px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 12px;
-  font-weight: 900;
-}
-.food-ghost {
-  position: fixed;
-  z-index: 70;
-  translate: -50% -50%;
-  font-size: 54px;
-  line-height: 1;
-  pointer-events: none;
-  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.2));
-}
-
 /* Banho */
 .bath-steps {
   display: grid;
@@ -5013,8 +4968,7 @@
 .lt-bond-bar i { width: 9px; height: 22px; border-radius: 4px; background: #ECE6F5; }
 
 /* Topo da aba do Lumbi: Brincar em cima, com o sininho do correio ao lado */
-.lt-top { display: flex; align-items: center; gap: 10px; }
-.lt-top > .pc5 { flex: 1; min-width: 0; }
+.lt-top { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .lt-top > .lt-bell { flex: none; }
 div.lt-mood { cursor: default; }
 div.lt-mood:active { transform: none; }

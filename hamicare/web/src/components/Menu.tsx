@@ -3,7 +3,7 @@
 // linhas cinza com o quadradinho de feito ao lado, os números do bem-estar em blocos e os atalhos.
 // Cores próprias: fundo cinza-lavanda, cartão ameixa e detalhes rosa.
 import { useEffect, useState } from 'react';
-import { type LucideIcon, CalendarHeart, Check, ChevronRight, Clapperboard, Coins, Copy, Crown, FileText, Flame, Lightbulb, Lock, Mail, Map, Orbit, PawPrint, Pencil, Plus, Rainbow, Settings, ShieldCheck, Smartphone, Target, TrendingUp, UserPlus, Wind, X } from 'lucide-react';
+import { type LucideIcon, CalendarHeart, Check, ChevronRight, Clapperboard, Coins, Copy, Crown, FileText, Flame, Lightbulb, Lock, Mail, Map, Orbit, Pencil, Plus, Rainbow, Settings, ShieldCheck, Smartphone, Target, TrendingUp, UserPlus, Wind, X } from 'lucide-react';
 import { Hamster } from './Hamster';
 import { WidgetGallery } from './WidgetGallery';
 import { openGuardian } from './Guardian';
@@ -54,7 +54,6 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
   const care: { icon: Ico; title: string; sub: string; ok: boolean; on: () => void; badge?: number; snd: string }[] = [
     { icon: Target, title: 'Missões de hoje', sub: list.length ? `${done} de ${list.length} feitas` : 'Nenhuma para hoje', ok: !!list.length && done >= list.length, on: () => go('missoes'), snd: 'aba' },
     { icon: Mail, title: 'Cartinhas', sub: mail ? `${mail} ${mail === 1 ? 'nova' : 'novas'} esperando você` : 'Tudo lido', ok: !mail, on: () => go('correio'), badge: mail, snd: 'abrir' },
-    { icon: PawPrint, title: `Brincar com o ${pet}`, sub: 'Carinho, petisco e brincadeiras', ok: false, on: () => go('interacoes'), snd: 'feliz' },
   ];
   const more: { icon: Ico; label: string; on: () => void }[] = [
     { icon: Orbit, label: 'Planetas', on: () => go('planetas') },

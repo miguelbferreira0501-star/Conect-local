@@ -127,7 +127,7 @@ export interface PetState {
   facts: string[];
   /** Menino, menina ou outro (escolhido no começo; muda os pronomes do perfil). */
   gender?: PetGender;
-  /** Corações ganhos na área de Interações (carinho e petiscos). */
+  /** Corações da antiga área de brincar (guardados, sem uso hoje). */
   hearts?: number;
   /** Corações do carinho de hoje (o toque rende até um limite por dia). */
   heartsDay?: { date: string; n: number };

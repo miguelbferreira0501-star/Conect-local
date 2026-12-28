@@ -96,7 +96,7 @@ export const SALA: Record<string, CasaPiece> = {
     art: (c1) => (
       <>
         {R(29, 0, 2, 70, 1, INK)}
-        <ellipse className="lamp-glow" cx={30} cy={98} rx={24} ry={20} fill="#FFF3C4" opacity={0.45} />
+        <path className="lamp-glow" d="M8 86 H52 A24 30 0 0 1 8 86Z" fill="#FFF3C4" opacity={0.45} />
         <path d="M18 84 Q18 68 30 68 Q42 68 42 84 Z" fill={c1} />
         <path d="M34 69 Q42 72 42 84 H36 Z" fill={dk(c1, 0.14)} />
         <circle className="lamp-bulb" cx={30} cy={92} r={10} fill="#FFFBE8" />
