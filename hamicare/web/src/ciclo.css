@@ -3,6 +3,8 @@
 .cic { display: grid; gap: 14px; padding-bottom: 24px; color: var(--ink); }
 .cic-pet { position: relative; margin: 0 auto; }
 .cic-pet-dog { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
+.cic-art { flex: none; margin: 0 auto; object-fit: contain; }
+.colo-top .cic-art { margin: 0 4px 0 0; }
 .cic-manta { position: absolute; left: 0; bottom: 0; width: 100%; overflow: visible; }
 .cic-hero { display: grid; justify-items: center; gap: 6px; text-align: center; color: #4a1f33; }
 .cic-hero h3 { font-family: var(--font-display); font-size: 27px; font-weight: 800; line-height: 1.1; text-wrap: balance; }

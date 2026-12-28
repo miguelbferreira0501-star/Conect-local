@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Lock, Settings2, Stethoscope, X } from 'lucide-react';
 import { between, type Ciclo as Data, type DayNote, doctorNotes, forecast, gapsOf, getCiclo, lengthOf, marginOf, newCiclo, patterns, periodAt, setCiclo, statusOf, SYMPTOMS, useCiclo, withEnd, withNote, without, withStart } from '../lib/ciclo';
+import { ILUSTRA } from '../lib/ilustra';
 import { isNativeApp } from '../lib/native';
 import { askNativePermission } from '../lib/nativeReminders';
 import { play } from '../lib/sound';
@@ -15,6 +16,8 @@ import { toast } from './ui';
 /** O Lumbi enroladinho na manta, com a bolsa morna ao lado. */
 function Colo({ cozy, size = 132 }: { cozy: boolean; size?: number }) {
   const s = useApp();
+  // A ilustração tem a pelagem creme; nas outras cores fica o Lumbi desenhado, na cor certa.
+  if (cozy && s.pet.fur === 'caramelo') return <img className="cic-art" src={ILUSTRA.colo} alt="" width={size * 1.16} height={size * 1.16} draggable={false} />;
   return (
     <div className="cic-pet" style={{ width: size * 1.5, height: size }} aria-hidden="true">
       <div className="cic-pet-dog">

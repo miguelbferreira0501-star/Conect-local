@@ -8,6 +8,7 @@ import boasVindas1 from '../assets/ilustra/boas-vindas-1.webp';
 import boasVindas2 from '../assets/ilustra/boas-vindas-2.webp';
 import tarefasFeitas from '../assets/ilustra/tarefas-feitas.webp';
 import ofensivaApagada from '../assets/ilustra/ofensiva-apagada.webp';
+import colo from '../assets/ilustra/colo.webp';
 import humor from '../assets/ilustra/humor.webp';
 import respiracao from '../assets/ilustra/respiracao.webp';
 import notificacoes from '../assets/ilustra/notificacoes.webp';
@@ -43,6 +44,7 @@ export const ILUSTRA = {
   boasVindas2,
   tarefasFeitas,
   ofensivaApagada,
+  colo,
   humor,
   respiracao,
   notificacoes,
