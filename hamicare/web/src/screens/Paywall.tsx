@@ -162,10 +162,12 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
 
   return (
     <div className="pw grid gap-4">
-      <button className="pw-back" onClick={() => setStep('intro')} aria-label="Voltar">
-        <ChevronLeft size={22} />
-      </button>
-      <h2 className="pw-title">{trials.anual || trials.mensal ? 'Escolha seu plano e comece o teste grátis' : 'Escolha seu plano'}</h2>
+      <div className="pw-cabeca">
+        <button className="pw-back" onClick={() => setStep('intro')} aria-label="Voltar">
+          <ChevronLeft size={22} />
+        </button>
+        <h2 className="pw-title">{trials.anual || trials.mensal ? 'Escolha seu plano e comece o teste grátis' : 'Escolha seu plano'}</h2>
+      </div>
       <div className="grid gap-3" role="radiogroup" aria-label="Planos">
         <button className={`pw-plan pw-plan-year ${plan === 'anual' ? 'is-on' : ''}`} role="radio" aria-checked={plan === 'anual'} onClick={() => setPlan('anual')}>
           <span className="pw-badge">MAIS ESCOLHIDO · MELHOR PREÇO</span>
@@ -189,6 +191,13 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
         {compare ? 'Esconder o que muda' : 'Comparar Grátis e Plus'}
       </button>
       {compare && <Compare />}
+      {iapAvailable() ? (
+        <AppStoreBuy store={iapStore()} plan={plan} trial={trials[plan]} price={plan === 'anual' ? `${yearPrice} por ano` : `${monthPrice} por mês`} userId={user?.id ?? null} onClose={onClose} />
+      ) : play ? (
+        <AppStoreBuy store="google" plan={plan} price={plan === 'anual' ? `${yearPrice} por ano` : `${monthPrice} por mês`} userId={user?.id ?? null} onClose={onClose} />
+      ) : (
+        <p className="rounded-2xl bg-white/15 p-4 text-center text-[14px]">O teste grátis e a assinatura são feitos no app do Lumbi, pela Google Play ou pela App Store, com a forma de pagamento cadastrada na loja. A assinatura renova sozinha no fim de cada período até você cancelar, e o cancelamento leva poucos toques nos ajustes da loja.</p>
+      )}
       <div className="pw-laurel" aria-label="O essencial é sempre grátis e sem anúncios">
         <Laurel />
         <span>
@@ -197,13 +206,6 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
         </span>
         <Laurel flip />
       </div>
-      {iapAvailable() ? (
-        <AppStoreBuy store={iapStore()} plan={plan} trial={trials[plan]} price={plan === 'anual' ? `${yearPrice} por ano` : `${monthPrice} por mês`} userId={user?.id ?? null} onClose={onClose} />
-      ) : play ? (
-        <AppStoreBuy store="google" plan={plan} price={plan === 'anual' ? `${yearPrice} por ano` : `${monthPrice} por mês`} userId={user?.id ?? null} onClose={onClose} />
-      ) : (
-        <p className="rounded-2xl bg-white/15 p-4 text-center text-[14px]">O teste grátis e a assinatura são feitos no app do Lumbi, pela Google Play ou pela App Store, com a forma de pagamento cadastrada na loja. A assinatura renova sozinha no fim de cada período até você cancelar, e o cancelamento leva poucos toques nos ajustes da loja.</p>
-      )}
       {!fromOnboarding && <GuardianLinks onClose={onClose} />}
       <button className="pw-later" onClick={onClose}>
         {later}

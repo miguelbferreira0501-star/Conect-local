@@ -16,6 +16,7 @@ import { abrirClareira } from './quintal/abrir';
 import { unreadMail } from '../lib/mail';
 import { getSocial } from '../lib/social';
 import { dayOf, isPremium, todayKey, todayTasks, useApp } from '../lib/store';
+import { useTrialDays } from '../lib/iap';
 import { streakOf } from '../logic/streak';
 import { copyText, dayDiff } from '../lib/util';
 import { play } from '../lib/sound';
@@ -24,6 +25,7 @@ type Ico = LucideIcon;
 
 export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => void }) {
   const s = useApp();
+  const trial = useTrialDays();
   const [code, setCode] = useState<string | null>(null);
   const [gallery, setGallery] = useState(false);
   const [hop, setHop] = useState(0);
@@ -156,7 +158,7 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
             <b>Lumbi Plus</b>
             <small>{isPremium(s) ? 'Sua mesada, fantasias e turma maior' : `Lumis toda semana e mimos pro ${pet}`}</small>
           </span>
-          <span className="mn-plus-pill">{isPremium(s) ? 'Ver' : 'Testar grátis'}</span>
+          <span className="mn-plus-pill">{isPremium(s) ? 'Ver' : trial ? 'Testar grátis' : 'Ver planos'}</span>
         </button>
       )}
 

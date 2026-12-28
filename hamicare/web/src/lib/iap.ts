@@ -1,5 +1,6 @@
 // Compra do Lumbi+ dentro dos apps nativos: iPhone (StoreKit 2, pela App Store) e Android (Google Play Billing).
 // A compra é confirmada no nosso servidor, que confere com a Apple ou com o Google antes de liberar o Plus.
+import { useEffect, useState } from 'react';
 import { INTRO_ELIGIBILITY_STATUS, NativePurchases, PURCHASE_TYPE, type Product } from '@capgo/native-purchases';
 import { nativePlatform } from './native';
 import { http } from './social/api';
@@ -61,6 +62,24 @@ export async function loadStoreOffers(): Promise<StoreOffers> {
   return out;
 }
 
+let ofertas: Promise<StoreOffers> | null = null;
+/** Dias de teste grátis que a loja oferece a esta pessoa agora (0 = nenhum, ou ainda perguntando). Só com isso os
+ *  botões e cartões falam em teste grátis: assim ninguém toca em "Testar grátis" e encontra só a cobrança. */
+export function useTrialDays(): number {
+  const [days, setDays] = useState(0);
+  useEffect(() => {
+    if (!iapAvailable()) return;
+    let vivo = true;
+    ofertas ??= loadStoreOffers();
+    ofertas.then(
+      ({ trials }) => vivo && setDays(trials.anual?.days ?? trials.mensal?.days ?? 0),
+      () => (ofertas = null),
+    );
+    return () => void (vivo = false);
+  }, []);
+  return days;
+}
+
 async function confirm(jws: string): Promise<string | null> {
   const r = await http<{ premiumUntil: string | null; bonus?: number }>('POST', '/billing/apple', { jws });
   if (r.premiumUntil) grantPremium(r.premiumUntil);
@@ -78,6 +97,7 @@ async function confirmGoogle(purchaseToken: string, productId: string): Promise<
 /** Compra o plano, com o teste grátis da loja quando ele é passado. Devolve até quando vai o Plus, 'pendente'
  *  (pagamento ainda não caiu) ou null se a pessoa desistiu. */
 export async function buyPlan(plan: IapPlan, userId: string, trial?: StoreTrial): Promise<string | null> {
+  ofertas = null; // depois da compra, a loja pode não oferecer mais o teste
   let tx;
   try {
     tx = await NativePurchases.purchaseProduct({
