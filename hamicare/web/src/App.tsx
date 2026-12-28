@@ -24,6 +24,7 @@ import { Onboarding } from './screens/Onboarding';
 import { SettingsSheet } from './screens/Settings';
 import { Evolution } from './screens/Evolution';
 import { PedeHost } from './components/PedePorMim';
+import { QuintalHost } from './components/quintal/Quintal';
 import { GuardianHost } from './components/Guardian';
 import { Paywall } from './screens/Paywall';
 import { AccountSection, SyncChoiceModal } from './screens/Account';
@@ -319,6 +320,7 @@ export default function App() {
       <LegalHost />
       {!showWelcome && !needAccount && <MoodCheckinHost />}
       <GuardianHost />
+      <QuintalHost onInvite={() => go('amigos', undefined, 'amigos')} />
       <PedeHost quiet={showWelcome || needAccount || !!current} />
       <DuoSync />
       <BackButton atHome={tab === 'inicio'} goHome={() => go(tab === 'atividades' && missionsFrom ? missionsFrom : 'inicio')} />

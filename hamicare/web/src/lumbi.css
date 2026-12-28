@@ -856,8 +856,6 @@ span.ll-love i:nth-child(2)::after { top: -4.5px; }
 @media (prefers-reduced-motion: reduce) { .fb-spark { animation: none; } }
 
 /* ===== Início: o cenário vai até o topo da tela (sem faixa da cor da página atrás da barra de status) ===== */
-.home-room.is-out { padding-top: 0; }
-.home-room.is-out > .hr-scroll .outdoors { height: calc(330px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) !important; }
 .home-room.is-in::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 0; height: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 2px); background: var(--hr-top, #f3e6d6); background-position: bottom; }
 
 /* ===== Barra de abas: ícones com contorno branco grosso; a aba atual só ganha um fundinho cinza (simples) ===== */

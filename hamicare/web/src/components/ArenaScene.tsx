@@ -64,7 +64,7 @@ function skyFor(look: ArenaLook, time: SkyTime): Sky {
 }
 
 /** Partículas do clima de cada arena. */
-function Ambient({ kind, night }: { kind: ArenaLook['ambient']; night: boolean }) {
+export function Ambient({ kind, night }: { kind: ArenaLook['ambient']; night: boolean }) {
   switch (kind) {
     case 'petalas':
       return night ? (
@@ -96,7 +96,7 @@ function Ambient({ kind, night }: { kind: ArenaLook['ambient']; night: boolean }
 // ---------- Toques: cada coisa reage do seu jeito (som, partículas e um pulinho) ----------
 
 type Fx = 'folhas' | 'petalas' | 'coracoes' | 'bolhas' | 'brilhos' | 'notas';
-const TAP: Record<string, { sound: SoundId; fx: Fx; anim?: string }> = {
+export const TAP: Record<string, { sound: SoundId; fx: Fx; anim?: string }> = {
   arvore: { sound: 'sacudir', fx: 'folhas' },
   flor: { sound: 'brilho', fx: 'petalas' },
   casa: { sound: 'pronto', fx: 'coracoes' },
