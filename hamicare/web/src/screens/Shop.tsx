@@ -403,8 +403,8 @@ function RoomSetCard({ st, onPlus }: { st: (typeof ROOM_SETS)[number]; onPlus: (
           </small>
         </span>
         {on ? (
-          <span className="rs-btn is-on">
-            <Check size={16} strokeWidth={3} /> Na casa
+          <span className="rs-ok" role="img" aria-label="Já está na sua casa">
+            <Check size={24} strokeWidth={3.4} aria-hidden="true" />
           </span>
         ) : mine ? (
           <button className="rs-btn" onClick={() => applySet(st.id) && (play('colocar'), toast(`${st.name} montado!`))}>

@@ -1,4 +1,4 @@
-// Loja (aba própria): só as lojinhas (vendinha, roupas, casa, comida e baús). As coleções temáticas e as casas
+// Loja (aba própria): só as lojinhas (vendinha, roupas, casa e baús). As coleções temáticas e as casas
 // prontas continuam aqui para as lojinhas usarem.
 // Os lumis só aparecem aqui, onde se compra.
 import { useState } from 'react';
@@ -111,7 +111,7 @@ export function HouseStyles() {
 export function StoreTab({ onPlus, onGift }: { onPlus: () => void; onGift: (itemId: string) => void }) {
   const s = useApp();
   const [open, setOpen] = useState<{ item: Item; list: Item[] } | null>(null);
-  // Só as lojinhas (Vendinha, Roupas, Casa, Comida e Baús): as seções "Itens" e "Limitados" saíram.
+  // Só as lojinhas (Vendinha, Roupas, Casa e Baús): as seções "Itens" e "Limitados" saíram.
   return (
     <div className="st st-only-shops">
       <div className="st-awning" aria-hidden="true" />

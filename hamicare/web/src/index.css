@@ -946,12 +946,13 @@ h3 {
 }
 .room-pendulum {
   transform-box: fill-box;
-  transform-origin: 50% -400%;
-  animation: pendulum 2s ease-in-out infinite alternate;
+  /* a haste e a bolinha balançam juntas, presas em cima (o giro é pequeno para não sair do vidro) */
+  transform-origin: 50% 0;
+  animation: pendulum 1.4s ease-in-out infinite alternate;
 }
 @keyframes pendulum {
-  from { rotate: -10deg; }
-  to { rotate: 10deg; }
+  from { rotate: -5deg; }
+  to { rotate: 5deg; }
 }
 @media (prefers-reduced-motion: reduce) {
   .room-pendulum { animation: none; }
