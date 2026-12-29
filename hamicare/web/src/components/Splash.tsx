@@ -1,11 +1,11 @@
 // Abertura do app, minimalista e num verde só (o mesmo da tela de carregamento do celular). O Lumbi (na pelagem
-// da pessoa) chega de narigão na tela para cheirar quem está do outro lado, reconhece, fica feliz e bate a
-// patinha na tela: as almofadinhas da pata viram janelas e o app se abre por dentro delas.
+// da pessoa) entra andando com uma cordinha, a cordinha estica, ele dá um tranco e sai puxando a tela do app.
 // Uma vez por abertura; tocar pula. Com "reduzir movimento" do aparelho, só aparece e some.
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import iconNormal from '../assets/brand/lumbi-icon.webp';
 import iconNatal from '../assets/brand/lumbi-icon-natal.webp';
-import { SplashHead, SplashPaw, SplashTela } from './SplashHead';
+import { WalkLumbi } from './WalkLumbi';
 import { play } from '../lib/sound';
 import { getState } from '../lib/store';
 import { prefersReducedMotion } from '../lib/util';
@@ -14,13 +14,17 @@ import { prefersReducedMotion } from '../lib/util';
 const NATAL = new Date().getMonth() === 11;
 const icon = NATAL ? iconNatal : iconNormal;
 
-
 let shown = false;
 let gone = false;
-/** Quando a patinha encosta na tela e quando a janela começa a crescer (a coreografia está em macio.css). */
-const TOQUE_MS = 1680;
-const ABRE_MS = 1800;
-const ABRINDO_MS = 640;
+/** Quando a cordinha estica, quando ele começa a puxar e quanto dura o puxão (a coreografia está em macio.css). */
+const TRANCO_MS = 1240;
+const PUXA_MS = 1440;
+const PUXANDO_MS = 1300;
+/** A tela do app só desliza junto quando está no topo e sem janela aberta por cima (sempre assim ao abrir o app).
+ *  Se a pessoa voltou no meio de uma página, ela fica parada e só o verde sai da frente. */
+const podeDeslizar = () =>
+  window.scrollY < 1 &&
+  ![...document.body.children].some((e) => e.id !== 'root' && !e.classList.contains('splash') && getComputedStyle(e).position === 'fixed');
 /** No app das lojas, tira a tela de carregamento do celular assim que a abertura está pronta (senão ela
  *  cobriria o começo da animação). No navegador não existe. */
 const tiraCarregamento = () => {
@@ -89,10 +93,16 @@ export function Splash() {
     if (stage === 'off') return;
     shown = true;
     const calm = prefersReducedMotion();
-    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 900 : ABRE_MS) : setTimeout(() => setStage('off'), stage === 'out' ? ABRINDO_MS : 320);
+    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 900 : PUXA_MS) : setTimeout(() => setStage('off'), stage === 'out' && !calm ? PUXANDO_MS : 320);
     if (stage === 'on') tiraCarregamento();
-    const som = stage === 'on' && !calm ? window.setTimeout(() => play('pega', { step: 4 }), TOQUE_MS) : 0;
+    const som = stage === 'on' && !calm ? window.setTimeout(() => play('pega', { step: 4 }), TRANCO_MS) : 0;
     return () => (clearTimeout(t), clearTimeout(som));
+  }, [stage]);
+  useLayoutEffect(() => {
+    if (stage !== 'out' || prefersReducedMotion() || !podeDeslizar()) return;
+    const raiz = document.documentElement;
+    raiz.classList.add('sp-puxando');
+    return () => raiz.classList.remove('sp-puxando');
   }, [stage]);
   useEffect(() => {
     if (stage === 'on' || gone) return;
@@ -100,29 +110,22 @@ export function Splash() {
     window.dispatchEvent(new Event('lumbi:splash-out'));
   }, [stage]);
   if (stage === 'off') return null;
-  const fur = getState().pet.fur;
-  return (
+  return createPortal(
     <div className={`splash ${stage === 'on' ? '' : `is-out is-${stage}`}`} onPointerDown={() => setStage((v) => (v === 'on' ? 'pula' : v))} aria-hidden="true">
-      <div className="sp-fundo">
-        <span className="sp-icon">
-          <img src={icon} alt="" draggable={false} />
-        </span>
-        <div className="sp-chega">
-          <div className="sp-fareja">
-            <SplashHead fur={fur} />
-          </div>
-        </div>
-        <div className="sp-bate">
-          <SplashPaw fur={fur} />
+      <div className="sp-fundo" />
+      <span className="sp-icon">
+        <img src={icon} alt="" draggable={false} />
+      </span>
+      <div className="sp-anda">
+        <svg className="sp-corda" viewBox="0 0 100 60" preserveAspectRatio="none">
+          <path d="M0 0Q56 100 100 0" />
+        </svg>
+        <span className="sp-no" />
+        <div className="sp-cao">
+          <WalkLumbi fur={getState().pet.fur} width={170} speed={2} />
         </div>
       </div>
-      <div className="sp-janela">
-        <SplashTela />
-        <div className="sp-parado">
-          <SplashHead fur={fur} />
-        </div>
-        <SplashPaw fur={fur} furada />
-      </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
