@@ -9,8 +9,8 @@ import { ITEMS, STYLES } from '../data/items';
 import { FURS } from '../data/fur';
 import type { State } from '../types';
 
-/** Preços do Lumbi+. yearFull = 12 × o mensal (para mostrar quanto o anual economiza). */
-export const PLUS_PRICE = { month: 'R$ 10,00', year: 'R$ 65,90', yearMonthly: 'R$ 5,49', yearFull: 'R$ 120,00', saving: '45%' };
+/** Preços do Lumbi+. yearFull = 12 × o mensal (para mostrar quanto o anual economiza). São os mesmos da Google Play. */
+export const PLUS_PRICE = { month: 'R$ 9,99', year: 'R$ 65,99', yearMonthly: 'R$ 5,50', yearFull: 'R$ 119,88', saving: '45%' };
 
 /** Quanto conteúdo é só do Plus (para mostrar números de verdade). */
 export const PLUS_COUNTS = {
