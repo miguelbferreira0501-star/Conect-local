@@ -1,19 +1,36 @@
-// Abertura do app, minimalista e num verde só (o mesmo da tela de carregamento do celular): o ícone,
-// pequeno e no mesmo lugar dessa tela (a passagem não dá pulo), dá uma respirada, o nome aparece embaixo
-// e um portal redondo se abre a partir do Lumbi e mostra o app. Em dezembro a logo é a de Natal.
+// Abertura do app, minimalista e num verde só (o mesmo da tela de carregamento do celular): o ícone some, a
+// cabecinha do Lumbi (na pelagem da pessoa) espia por trás do nome de olhinhos apertados, pula para a frente
+// dele, inclina a cabeça e dá uma piscadinha com um sininho. Aí a tela se dissolve no app.
 // Uma vez por abertura; tocar pula. Com "reduzir movimento" do aparelho, só aparece e some.
 import { useEffect, useState } from 'react';
 import iconNormal from '../assets/brand/lumbi-icon.webp';
 import iconNatal from '../assets/brand/lumbi-icon-natal.webp';
+import { SplashHead } from './SplashHead';
+import { play } from '../lib/sound';
+import { getState } from '../lib/store';
+import { prefersReducedMotion } from '../lib/util';
 
 // Em dezembro a abertura usa a logo de Natal; a partir de 1º de janeiro volta sozinha ao normal.
 const NATAL = new Date().getMonth() === 11;
 const icon = NATAL ? iconNatal : iconNormal;
-import { prefersReducedMotion } from '../lib/util';
+
 
 let shown = false;
 let gone = false;
 const NAME = 'Lumbi';
+/** Quando a cabecinha pisca e quando a abertura começa a sair (a coreografia está em macio.css). */
+const PISCA_MS = 1640;
+const FIM_MS = 2400;
+/** No app das lojas, tira a tela de carregamento do celular assim que a abertura está pronta (senão ela
+ *  cobriria o começo da animação). No navegador não existe. */
+const tiraCarregamento = () => {
+  try {
+    const w = window as unknown as { Capacitor?: { Plugins?: { SplashScreen?: { hide?: (o: object) => Promise<void> } } } };
+    void w.Capacitor?.Plugins?.SplashScreen?.hide?.({ fadeOutDuration: 100 })?.catch(() => undefined);
+  } catch {
+    /* some sozinha */
+  }
+};
 const LAST = 'lumbi:ultimo-uso';
 /** Depois de quanto tempo sem usar o app a abertura volta a aparecer. */
 const AWAY_MS = 4 * 3600_000;
@@ -72,8 +89,10 @@ export function Splash() {
     if (stage === 'off') return;
     shown = true;
     const calm = prefersReducedMotion();
-    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 700 : 1750) : setTimeout(() => setStage('off'), calm ? 300 : 820);
-    return () => clearTimeout(t);
+    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 900 : FIM_MS) : setTimeout(() => setStage('off'), 420);
+    if (stage === 'on') tiraCarregamento();
+    const som = stage === 'on' && !calm ? window.setTimeout(() => play('brilho'), PISCA_MS) : 0;
+    return () => (clearTimeout(t), clearTimeout(som));
   }, [stage]);
   useEffect(() => {
     if (stage === 'on' || gone) return;
@@ -83,19 +102,18 @@ export function Splash() {
   if (stage === 'off') return null;
   return (
     <div className={`splash ${stage === 'out' ? 'is-out' : ''}`} onPointerDown={() => setStage('out')} aria-hidden="true">
-      <div className="sp-bg">
-        <p className="sp-name">
-          {NAME.split('').map((ch, i) => (
-            <span key={i} style={{ ['--i' as string]: i }}>
-              {ch}
-            </span>
-          ))}
-        </p>
-      </div>
-      <div className="sp-mark">
-        <span className="sp-icon">
-          <img src={icon} alt="" draggable={false} />
-        </span>
+      <span className="sp-icon">
+        <img src={icon} alt="" draggable={false} />
+      </span>
+      <div className="sp-palco">
+        <p className="sp-name">{NAME}</p>
+        <div className="sp-janela">
+          <div className="sp-pula">
+            <div className="sp-inclina">
+              <SplashHead fur={getState().pet.fur} />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
