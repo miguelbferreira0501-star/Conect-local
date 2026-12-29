@@ -215,27 +215,48 @@ const NATAL: Record<string, Piece3> = {
     },
   },
   'boneco-neve': {
+    // desenhado inteiro numa peça só: assim o rosto, o cachecol e a cartola ficam sempre no lugar
     dim: [58, 96, 50],
     round: 25,
     make: (c1, c2) => [
-      lathe([29, 0, 26], arc(0, 22, 25, -62, 62, 12, 24).map(([x, y]) => [x, y] as P2), { c: '#F6FAFF', dark: '#D9E6F4', top: '#F6FAFF' }),
-      lathe([29, 40, 26], arc(0, 13, 17.5, -56, 90, 10, 16).map(([x, y]) => [x, y] as P2), { c: '#F6FAFF', dark: '#D9E6F4' }),
-      lathe([29, 38, 26], [[15, 0], [17, 3], [15, 7]], { c: c1 }),
-      bb([29, 0, 8], [50, 80, 2], (
+      bb([29, 0, 25], [58, 96, 50], (
         <>
-          <path d="M8 -46 L13 -26 L20 -27 L15 -46Z" fill={c1} /><path d="M12.4 -30 L19.4 -31" stroke="#FFFFFF" strokeWidth={2.4} />
-          {[-24, -15].map((y) => <circle key={y} cy={y} r={2.2} fill="#4A3E58" />)}
-          <circle cx={-6} cy={-60} r={1.9} fill="#33294A" /><circle cx={6} cy={-60} r={1.9} fill="#33294A" />
-          <path d="M0 -57 L12 -54 L0 -52.5Z" fill="#F5914B" />
-          <path d="M-5 -50 Q0 -47 5 -50" stroke="#33294A" strokeWidth={1.6} fill="none" strokeLinecap="round" />
-          <circle cx={-10} cy={-54} r={2.4} fill="#F9C4CC" /><circle cx={10} cy={-53} r={2.4} fill="#F9C4CC" />
-          <path d="M-22 -34 L-33 -44 M-29 -40 L-34 -37" stroke="#8A5A38" strokeWidth={2.6} strokeLinecap="round" />
-          <path d="M22 -34 L33 -44 M29 -40 L34 -36" stroke="#8A5A38" strokeWidth={2.6} strokeLinecap="round" />
+          {/* bracinhos de galho com luvas */}
+          <g stroke="#5F3B28" strokeWidth={2.8} strokeLinecap="round" fill="none">
+            <path d="M-20 -31 L-32 -42" /><path d="M20 -31 L32 -40" />
+          </g>
+          <g fill={dk(c1, 0.1)}>
+            <path d="M-29.5 -40 C-29 -46 -32 -51 -36 -50 C-40 -49 -39.5 -42.5 -35 -38.5 C-33 -37 -30 -37.5 -29.5 -40Z" /><circle cx={-29.6} cy={-45} r={2.5} />
+            <path d="M29.5 -38 C29 -44 32 -49 36 -48 C40 -47 39.5 -40.5 35 -36.5 C33 -35 30 -35.5 29.5 -38Z" /><circle cx={29.6} cy={-43} r={2.5} />
+          </g>
+          {/* corpo e cabeça, com a sombra macia do lado direito */}
+          <path d="M-11 0 Q-15.5 0 -18.7 -4 A25.5 25.5 0 1 1 18.7 -4 Q15.5 0 11 0Z" fill="#F8FBFF" />
+          <path d="M11 0 Q15.5 0 18.7 -4 A25.5 25.5 0 0 0 11 -44.4 C21 -30 17 -8 -4 0Z" fill="#DCE8F5" />
+          <circle cy={-57} r={17.5} fill="#F8FBFF" />
+          <path d="M9 -72 A17.5 17.5 0 0 1 2 -39.6 C14 -46 16 -62 9 -72Z" fill="#DCE8F5" />
+          {[-24, -14.5].map((y) => <circle key={y} cx={1} cy={y} r={2.3} fill="#3F3552" />)}
+          {/* rosto */}
+          <circle cx={-7} cy={-59} r={2.2} fill="#33294A" /><circle cx={7} cy={-59} r={2.2} fill="#33294A" />
+          <circle cx={-6.3} cy={-59.8} r={0.7} fill="#FFFFFF" /><circle cx={7.7} cy={-59.8} r={0.7} fill="#FFFFFF" />
+          <circle cx={-11.3} cy={-53.5} r={2.6} fill="#F9B9C3" opacity={0.85} /><circle cx={11.3} cy={-53.5} r={2.6} fill="#F9B9C3" opacity={0.85} />
+          <path d="M-4.5 -49.5 Q0 -45.6 4.5 -49.5" stroke="#33294A" strokeWidth={1.6} fill="none" strokeLinecap="round" />
+          <path d="M-1.6 -56.6 L7.5 -53.2 L-1.6 -52.200Z" fill="#F5914B" stroke="#F5914B" strokeWidth={1.6} strokeLinejoin="round" />
+          {/* cachecol: a volta no pescoço e a ponta caída */}
+          <path d="M-14 -36 L-4.5 -33.5 L-6.5 -16 L-15.5 -18Z" fill={dk(c1, 0.1)} />
+          <path d="M-14.4 -23.3 L-5.7 -21.4" stroke="#FFFFFF" strokeWidth={2.4} />
+          <path d="M-15.5 -44.5 Q0 -37.5 15.5 -44.5 Q19 -41.5 16.5 -37 Q0 -28.5 -16.5 -37 Q-19 -41.5 -15.5 -44.500Z" fill={c1} />
+          <path d="M8 -41.7 Q12 -42.8 15.5 -44.5 Q19 -41.5 16.5 -37 Q12 -34.7 7 -33.6 Q9.5 -37.5 8 -41.700Z" fill={dk(c1, 0.12)} />
+          {/* cartola */}
+          <g transform="rotate(5 0 -71)">
+            <ellipse cy={-71} rx={18.5} ry={4.2} fill={dk(c2, 0.12)} />
+            <ellipse cy={-72.3} rx={18.5} ry={4} fill={lt(c2, 0.1)} />
+            <path d="M-11.5 -73 L-12.5 -91 Q0 -88 12.5 -91 L11.5 -73 Q0 -69.6 -11.5 -73Z" fill={c2} />
+            <path d="M-11.7 -77.5 Q0 -74 11.7 -77.5 L11.5 -73 Q0 -69.6 -11.5 -73Z" fill={c1} />
+            <path d="M-9 -78.5 L-9.6 -88" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" opacity={0.2} />
+            <ellipse cy={-91} rx={12.5} ry={2.9} fill={lt(c2, 0.16)} />
+          </g>
         </>
       )),
-      lathe([29, 66, 26], [[18, 0], [18, 3]], { c: c2 }),
-      lathe([29, 69, 26], [[11.5, 0], [12.5, 18]], { c: c2 }),
-      lathe([29, 69, 26], [[11.8, 0], [12, 5]], { c: RED, top: RED, shine: 0 }),
     ],
   },
   'mesa-natal': {
@@ -887,7 +908,7 @@ const BIBLIO: Record<string, Piece3> = {
     dim: [46, 172, 32],
     make: (c1, c2) => [
       box([0, 0, 0], [46, 30, 32], { c: c1, on: { front: (w, h) => <>{R(6, 6, w - 12, h - 12, 3, dk(c1, 0.12))}{R(8, 8, w - 16, h - 17, 2, lt(c1, 0.08))}</> } }),
-      box([5, 30, 3], [36, 82, 26], { c: c1, on: { front: (w, h) => <>{R(5, 6, w - 10, h - 12, 3, '#5A3E3A')}<path d={`M${w / 2} 8 V${h - 24}`} stroke={GOLD} strokeWidth={1.8} /><g className="room-pendulum"><circle cx={w / 2} cy={h - 20} r={6.4} fill={GOLD} /><circle cx={w / 2 - 1.6} cy={h - 22} r={2} fill="#FFFFFF" opacity={0.6} /></g><path d={`M9 ${h * 0.4} L${w * 0.5} 10`} stroke="#FFFFFF" strokeWidth={3} opacity={0.22} strokeLinecap="round" /></> } }),
+      box([5, 30, 3], [36, 82, 26], { c: c1, on: { front: (w, h) => <>{R(5, 6, w - 10, h - 12, 3, '#5A3E3A')}<g transform={`translate(${w / 2} 9)`}><g className="room-pendulum"><path d={`M0 0 V${h - 34}`} stroke={GOLD} strokeWidth={1.8} strokeLinecap="round" /><circle cy={h - 31} r={5.6} fill={GOLD} /><circle cx={-1.5} cy={h - 32.8} r={1.7} fill="#FFFFFF" opacity={0.6} /></g></g><path d={`M9 ${h * 0.4} L${w * 0.5} 10`} stroke="#FFFFFF" strokeWidth={3} opacity={0.22} strokeLinecap="round" /></> } }),
       box([0, 112, 0], [46, 40, 32], { c: c1, on: { front: (w, h) => <><circle cx={w / 2} cy={h / 2} r={16} fill={GOLD} /><circle cx={w / 2} cy={h / 2} r={13.4} fill="#FFFDF6" />{Array.from({ length: 12 }, (_, i) => <path key={i} d="M0 -11.6 V-9.4" transform={`translate(${w / 2} ${h / 2}) rotate(${i * 30})`} stroke="#5A3E3A" strokeWidth={1.5} strokeLinecap="round" />)}<path d={`M${w / 2} ${h / 2} l-4 -5 M${w / 2} ${h / 2} l2 -8.6`} stroke="#5A3E3A" strokeWidth={2} strokeLinecap="round" /></> } }),
       ext('z', [[-2, 152], [48, 152], [48, 156], [36, 162], [23, 170], [10, 162], [-2, 156]], -1, 32, { c: c1, cap: lt(c1, 0.12), capArt: <circle cx={23} cy={-160} r={3} fill={c2} /> }),
     ],

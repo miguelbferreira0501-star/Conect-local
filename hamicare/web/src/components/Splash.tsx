@@ -1,19 +1,40 @@
-// Abertura do app, minimalista e num verde só (o mesmo da tela de carregamento do celular): o ícone,
-// pequeno e no mesmo lugar dessa tela (a passagem não dá pulo), dá uma respirada, o nome aparece embaixo
-// e um portal redondo se abre a partir do Lumbi e mostra o app. Em dezembro a logo é a de Natal.
+// Abertura do app, minimalista e num verde só (o mesmo da tela de carregamento do celular). O Lumbi (na pelagem
+// da pessoa) entra andando com uma cordinha, a cordinha estica, ele dá um tranco e sai puxando a tela do app.
 // Uma vez por abertura; tocar pula. Com "reduzir movimento" do aparelho, só aparece e some.
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import iconNormal from '../assets/brand/lumbi-icon.webp';
 import iconNatal from '../assets/brand/lumbi-icon-natal.webp';
+import { WalkLumbi } from './WalkLumbi';
+import { play } from '../lib/sound';
+import { getState } from '../lib/store';
+import { prefersReducedMotion } from '../lib/util';
 
 // Em dezembro a abertura usa a logo de Natal; a partir de 1º de janeiro volta sozinha ao normal.
 const NATAL = new Date().getMonth() === 11;
 const icon = NATAL ? iconNatal : iconNormal;
-import { prefersReducedMotion } from '../lib/util';
 
 let shown = false;
 let gone = false;
-const NAME = 'Lumbi';
+/** Quando a cordinha estica, quando ele começa a puxar e quanto dura o puxão (a coreografia está em macio.css). */
+const TRANCO_MS = 1240;
+const PUXA_MS = 1440;
+const PUXANDO_MS = 1300;
+/** A tela do app só desliza junto quando está no topo e sem janela aberta por cima (sempre assim ao abrir o app).
+ *  Se a pessoa voltou no meio de uma página, ela fica parada e só o verde sai da frente. */
+const podeDeslizar = () =>
+  window.scrollY < 1 &&
+  ![...document.body.children].some((e) => e.id !== 'root' && !e.classList.contains('splash') && getComputedStyle(e).position === 'fixed');
+/** No app das lojas, tira a tela de carregamento do celular assim que a abertura está pronta (senão ela
+ *  cobriria o começo da animação). No navegador não existe. */
+const tiraCarregamento = () => {
+  try {
+    const w = window as unknown as { Capacitor?: { Plugins?: { SplashScreen?: { hide?: (o: object) => Promise<void> } } } };
+    void w.Capacitor?.Plugins?.SplashScreen?.hide?.({ fadeOutDuration: 100 })?.catch(() => undefined);
+  } catch {
+    /* some sozinha */
+  }
+};
 const LAST = 'lumbi:ultimo-uso';
 /** Depois de quanto tempo sem usar o app a abertura volta a aparecer. */
 const AWAY_MS = 4 * 3600_000;
@@ -57,7 +78,7 @@ export function afterSplash(cb: () => void): () => void {
 }
 
 export function Splash() {
-  const [stage, setStage] = useState<'on' | 'out' | 'off'>(() => (shown || !firstLoad ? 'off' : 'on'));
+  const [stage, setStage] = useState<'on' | 'out' | 'pula' | 'off'>(() => (shown || !firstLoad ? 'off' : 'on'));
   // voltando ao app depois de muito tempo (sem recarregar): a abertura aparece de novo
   useEffect(() => {
     let hiddenAt = 0;
@@ -72,8 +93,16 @@ export function Splash() {
     if (stage === 'off') return;
     shown = true;
     const calm = prefersReducedMotion();
-    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 700 : 1750) : setTimeout(() => setStage('off'), calm ? 300 : 820);
-    return () => clearTimeout(t);
+    const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 900 : PUXA_MS) : setTimeout(() => setStage('off'), stage === 'out' && !calm ? PUXANDO_MS : 320);
+    if (stage === 'on') tiraCarregamento();
+    const som = stage === 'on' && !calm ? window.setTimeout(() => play('pega', { step: 4 }), TRANCO_MS) : 0;
+    return () => (clearTimeout(t), clearTimeout(som));
+  }, [stage]);
+  useLayoutEffect(() => {
+    if (stage !== 'out' || prefersReducedMotion() || !podeDeslizar()) return;
+    const raiz = document.documentElement;
+    raiz.classList.add('sp-puxando');
+    return () => raiz.classList.remove('sp-puxando');
   }, [stage]);
   useEffect(() => {
     if (stage === 'on' || gone) return;
@@ -81,22 +110,22 @@ export function Splash() {
     window.dispatchEvent(new Event('lumbi:splash-out'));
   }, [stage]);
   if (stage === 'off') return null;
-  return (
-    <div className={`splash ${stage === 'out' ? 'is-out' : ''}`} onPointerDown={() => setStage('out')} aria-hidden="true">
-      <div className="sp-bg">
-        <p className="sp-name">
-          {NAME.split('').map((ch, i) => (
-            <span key={i} style={{ ['--i' as string]: i }}>
-              {ch}
-            </span>
-          ))}
-        </p>
+  return createPortal(
+    <div className={`splash ${stage === 'on' ? '' : `is-out is-${stage}`}`} onPointerDown={() => setStage((v) => (v === 'on' ? 'pula' : v))} aria-hidden="true">
+      <div className="sp-fundo" />
+      <span className="sp-icon">
+        <img src={icon} alt="" draggable={false} />
+      </span>
+      <div className="sp-anda">
+        <svg className="sp-corda" viewBox="0 0 100 60" preserveAspectRatio="none">
+          <path d="M0 0Q56 100 100 0" />
+        </svg>
+        <span className="sp-no" />
+        <div className="sp-cao">
+          <WalkLumbi fur={getState().pet.fur} width={170} speed={2} />
+        </div>
       </div>
-      <div className="sp-mark">
-        <span className="sp-icon">
-          <img src={icon} alt="" draggable={false} />
-        </span>
-      </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
