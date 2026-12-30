@@ -19,7 +19,7 @@ export interface Quadro {
   pe: number; pd: number;
 }
 export type Canal = keyof Quadro;
-export const REPOUSO: Quadro = { y: 0, lean: 0, sy: 1, cab: 0, cx: 0, cy: 0, rx: 0, ry: 0, oe: 50, oec: -46, od: 50, odc: -46, be: 32, bec: -14, bd: 32, bdc: -14, ra: 96, rac: 34, pe: 0, pd: 0 };
+export const REPOUSO: Quadro = { y: 0, lean: 0, sy: 1, cab: 0, cx: 0, cy: 0, rx: 0, ry: 0, oe: 50, oec: -46, od: 50, odc: -46, be: 43, bec: -22, bd: 43, bdc: -22, ra: 96, rac: 34, pe: 0, pd: 0 };
 
 export type Gesto =
   | 'tchau' | 'festa' | 'pular' | 'danca' | 'comer' | 'segurar' | 'lua' | 'meditar' | 'sentar' | 'dormir'

@@ -388,9 +388,9 @@ export const NOVA_ROUPA_ITEMS: Item[] = [
   // Ateliê: conjuntos completos
   ...vestir('a-cardiga-xadrez', 'Cardigã e saia xadrez', 'roupa', 120, [['creme', 'creme', '#F3DDB8', '#C96A6A'], ['rosa', 'rosa', '#F7B5C8', '#8A6FC9'], ['verde', 'verde', '#A9CFA0', '#5E7FB8']]),
   ...vestir('a-uniforme', 'Conjunto de explorador', 'roupa', 120, [['azul', 'azul', '#8FBBEF', '#4D5FA8'], ['rosa', 'rosa', '#F7B5C8', '#C2648C'], ['verde', 'verde', '#9FD1A6', '#4E8463']]),
-  ...vestir('a-jaqueta-orelhinha', 'Jaqueta do Lumbi', 'roupa', 130, [['azul', 'azul', '#5B7FD0', '#FFF3DC'], ['vermelha', 'vermelha', '#E0606A', '#FFF3DC'], ['verde', 'verde', '#4F9A72', '#FFE9B8']]),
+  ...vestir('a-jaqueta-orelhinha', 'Jaqueta de coração', 'roupa', 130, [['azul', 'azul', '#5B7FD0', '#FFF3DC'], ['vermelha', 'vermelha', '#E0606A', '#FFF3DC'], ['verde', 'verde', '#4F9A72', '#FFE9B8']]),
   ...vestir('a-colete-laco', 'Colete com gravatinha', 'roupa', 125, [['verde', 'verde', '#6FA982', '#8A6A4E'], ['azul', 'azul', '#6E8FD6', '#3F4C86'], ['vinho', 'vinho', '#A8506A', '#4A3B52']]),
-  ...vestir('a-camiseta-lumbi', 'Camiseta do Lumbi', 'roupa', 70, [['azul', 'azul', '#A9D4F5', '#5B8DEF'], ['amarela', 'amarela', '#FFE08A', '#F29A45'], ['rosa', 'rosa', '#FFD0DE', '#EE7FA8']]),
+  ...vestir('a-camiseta-lumbi', 'Camiseta de margarida', 'roupa', 70, [['azul', 'azul', '#A9D4F5', '#5B8DEF'], ['amarela', 'amarela', '#FFE08A', '#F29A45'], ['rosa', 'rosa', '#FFD0DE', '#EE7FA8']]),
   ...vestir('a-vestido-jardineira', 'Vestidinho xadrez', 'roupa', 120, [['rosa', 'rosa', '#EE8FAA', '#B9577A'], ['azul', 'azul', '#8FB0EA', '#4D5FA8'], ['amarelo', 'amarelo', '#F4CF6E', '#D9893A']]),
   // Natal
   ...vestir('n-sueter-natal', 'Suéter natalino', 'roupa', 85, [['vermelho', 'vermelho', '#D9474F', '#3E9E6A'], ['verde', 'verde', '#3E9E6A', '#FFFFFF']]),
@@ -1165,7 +1165,7 @@ export const ITEMS: Item[] = [
   W('alvo', 'Alvo de dardos', 'brinquedo', 20, { emoji: '🎯', size: 10 }),
   // Coleção de roupas da loja: desenhadas em vetor no próprio corpo do Lumbi (vestem igual em pé, de lado, sentado,
   // dormindo e andando). `base` é o molde e c1/c2 as cores.
-  W('moletom-urso', 'Moletom de ursinho', 'roupa', 70, { base: 'moletom', c1: '#B8693F', c2: '#8E4E2C' }),
+  W('moletom-urso', 'Moletom de coração', 'roupa', 70, { base: 'moletom', c1: '#B8693F', c2: '#8E4E2C' }),
   W('sueter-trancas', 'Suéter de tricô', 'roupa', 60, { base: 'sueter', c1: '#F3DDB8', c2: '#D9B07C' }),
   W('capa-chuva', 'Capa de chuva', 'roupa', 55, { base: 'jaqueta', c1: '#FFD54F', c2: '#E8A91C' }),
   W('pijama-lua', 'Pijama de lua e estrelas', 'roupa', 50, { base: 'pijama', c1: '#6F93E0', c2: '#FFE27A' }),

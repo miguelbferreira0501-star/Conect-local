@@ -14,8 +14,8 @@ export interface Membro {
   larg: [number, number, number, number];
 }
 
-export const BRACO_E: Membro = { x: 71, y: 114, lado: -1, comp: 41, larg: [8.2, 9.6, 10.8, 10.6] };
-export const BRACO_D: Membro = { x: 129, y: 114, lado: 1, comp: 41, larg: [8.2, 9.6, 10.8, 10.6] };
+export const BRACO_E: Membro = { x: 65.4, y: 114, lado: -1, comp: 41, larg: [9.4, 9.9, 10.6, 10.4] };
+export const BRACO_D: Membro = { x: 134.6, y: 114, lado: 1, comp: 41, larg: [9.4, 9.9, 10.6, 10.4] };
 export const ORELHA_E: Membro = { x: 54, y: 35, lado: -1, comp: 47, larg: [9.4, 14, 17.2, 17] };
 export const ORELHA_D: Membro = { x: 141.4, y: 35, lado: 1, comp: 47, larg: [9.4, 14, 17.2, 17] };
 export const RABO: Membro = { x: 134, y: 168, lado: 1, comp: 34, larg: [7.6, 9.6, 11, 10.4] };
@@ -96,8 +96,8 @@ export function membro(m: Membro, ang: number, curva: number, de = 0, ate = 1, f
   return `M${f(ini[0])} ${f(ini[1])}${lisa(fora)}L${f(fim[0])} ${f(fim[1])}${ponta}${lisa([...dentro].reverse())}${raiz}Z`;
 }
 
-/** Tronco: ombro estreitinho, barriga redonda embaixo. */
-export const CORPO = 'M73 99C82 94 118 94 127 99C133.5 104 137.4 119 141 134C144 145 146.4 151 146.4 158.6C146.4 170.6 131 176.4 100 176.4C69 176.4 53.6 170.6 53.6 158.6C53.6 151 56 145 59 134C62.6 119 66.5 104 73 99Z';
+/** Tronco: ombro largo e redondinho, barriga redonda embaixo. */
+export const CORPO = 'M73 98C82 94 118 94 127 98C137.6 100.6 142.4 107 143 118C143.6 131 146.8 146 146.8 157.6C146.8 170.4 131 176.4 100 176.4C69 176.4 53.2 170.4 53.2 157.6C53.2 146 56.4 131 57 118C57.6 107 62.4 100.6 73 98Z';
 /** Perninhas (ficam no chão enquanto o corpo balança). */
 export const PERNA_E = 'M55 160H97.4V184.6C97.4 189.6 94.4 192 89.6 192H67.4C61.4 192 58.4 188.6 57.6 183.6C56.8 177.6 54.8 168 55 160Z';
 export const PERNA_D = 'M145 160H102.6V184.6C102.6 189.6 105.6 192 110.4 192H132.6C138.6 192 141.6 188.6 142.4 183.6C143.2 177.6 145.2 168 145 160Z';

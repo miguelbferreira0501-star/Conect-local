@@ -35,44 +35,10 @@
   text-align: center;
 }
 
-/* Topo do Início: menu e mundo à esquerda, trilho que recolhe à direita. */
+/* Topo do Início: menu e mundo à esquerda, casa e paisagem à direita. */
 .hr-top { align-items: flex-start !important; justify-content: space-between; pointer-events: none; }
 .hr-top > * { pointer-events: auto; }
 .hr-top .hr-left { position: static; display: grid; gap: 4px; }
-.hr-rail {
-  display: grid;
-  justify-items: center;
-  gap: 0;
-  width: 66px;
-  padding: 6px 0 4px;
-  border-radius: 30px;
-  background: rgba(44, 52, 104, 0.32);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-.hr-rail > .stk-btn + .stk-btn { border-top: 1.5px solid rgba(255, 255, 255, 0.35); height: 60px; width: 50px; }
-.hr-rail-toggle {
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 22px;
-  margin-bottom: 2px;
-  border: 0;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.4);
-  color: #4a5794;
-}
-.hr-rail-toggle svg { transition: transform 200ms ease; }
-.hr-rail.is-closed { padding-bottom: 6px; }
-.hr-rail.is-closed .hr-rail-toggle { margin: 0; }
-.hr-rail.is-closed .hr-rail-toggle svg { transform: rotate(180deg); }
-/* setinha embaixo: para baixo (fechado) abre todos; para cima (aberto) recolhe */
-.hr-rail .hr-rail-toggle { margin: 4px 0 2px; }
-.hr-rail.is-closed .hr-rail-toggle svg { transform: none; }
-.hr-rail.is-open .hr-rail-toggle svg { transform: rotate(180deg); }
-.hr-rail-toggle:active { transform: scale(0.94); }
-/* fechado: só o primeiro botão que aparece de verdade (a Liga só aparece depois de carregar) */
-.hr-rail.is-closed > .stk-btn ~ .stk-btn { display: none; }
 /* o balão de fala não passa por baixo do trilho */
 .home-room .hr-bubble { max-width: calc(100% - 150px); }
 
@@ -376,9 +342,6 @@
 
 /* Rodada 79: botões do Início menores, banner compacto e cenário mais baixo (tarefas sem rolar). */
 .stk-btn { width: 42px; height: 42px; }
-.hr-rail { width: 50px; padding: 4px 0 3px; border-radius: 24px; }
-.hr-rail > .stk-btn + .stk-btn { height: 46px; width: 38px; }
-.hr-rail-toggle { width: 38px; height: 18px; }
 .stk-badge { min-width: 17px; height: 17px; font-size: 10px; line-height: 13px; right: 0; }
 .home-room .hr-bubble { max-width: calc(100% - 120px); }
 .pb-slide { min-height: 84px; padding: 10px 50px 18px 16px; border-radius: 22px; }
@@ -408,7 +371,6 @@
    Também deixa o Início bem mais leve: as partes com filtro de cor não são redesenhadas a cada quadro. */
 .tabbar .tab svg, .tabbar .tab img { filter: drop-shadow(0 1px 1.5px rgba(40, 30, 70, 0.22)); }
 .home-room, .pb, .hc-trip { contain: layout paint; }
-.hr-rail { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(44, 52, 104, 0.28); padding: 5px 0 !important; }
 
 /* Brincar (aba Lumbi): botão simples. */
 

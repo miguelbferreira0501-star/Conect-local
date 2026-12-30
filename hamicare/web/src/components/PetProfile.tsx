@@ -58,9 +58,9 @@ export function jeitosDe(s: State): Record<string, number> {
 const OSSO = 'M13 9.6C11.8 4.4 5 3.6 3.4 8 2.8 9.7 3.2 11 4 12 3.2 13 2.8 14.3 3.4 16 5 20.4 11.8 19.6 13 14.4H27C28.2 19.6 35 20.4 36.6 16 37.2 14.3 36.8 13 36 12 36.8 11 37.2 9.7 36.6 8 35 3.6 28.2 4.4 27 9.6Z';
 function Osso({ v, i }: { v: number; i: number }) {
   return (
-    <svg viewBox="0 0 40 24" className="pf-osso" aria-hidden="true">
-      <clipPath id={`pf-o${i}`}><path d={OSSO} /></clipPath>
-      <g clipPath={`url(#pf-o${i})`}>
+    <svg viewBox="0 0 40 24" className="fic-osso" aria-hidden="true">
+      <clipPath id={`fic-o${i}`}><path d={OSSO} /></clipPath>
+      <g clipPath={`url(#fic-o${i})`}>
         <rect width="40" height="24" fill="#D9E6F5" />
         <rect width={v ? 3 + v * 35 : 0} height="24" fill="#F7B53C" />
       </g>
@@ -70,7 +70,7 @@ function Osso({ v, i }: { v: number; i: number }) {
 /** A coleira de onde a ficha pende, com a plaquinha de osso. */
 function Coleira() {
   return (
-    <svg className="pf-coleira" viewBox="0 0 358 74" aria-hidden="true">
+    <svg className="fic-coleira" viewBox="0 0 358 74" aria-hidden="true">
       <path d="M-10 6Q179 46 368 6V26Q179 66 -10 26Z" fill="#E8604F" />
       <path d="M-10 21Q179 61 368 21V26Q179 66 -10 26Z" fill="#CC4C3D" />
       {[40, 84, 128, 230, 274, 318].map((x) => <circle key={x} cx={x} cy={16 + 20 * (1 - ((x - 179) / 189) ** 2)} r="3.4" fill="#FFD76B" />)}
@@ -106,27 +106,27 @@ export function PetProfile({ open, onClose }: { open: boolean; onClose: () => vo
   ];
 
   return createPortal(
-    <div className="pf" role="dialog" aria-modal="true" aria-label={`Perfil do ${s.pet.name}`}>
-      <div className="pf-in">
-        <div className="pf-top">
-          <button className="pf-ico" onClick={onClose} aria-label="Fechar">
+    <div className="fic" role="dialog" aria-modal="true" aria-label={`Perfil do ${s.pet.name}`}>
+      <div className="fic-in">
+        <div className="fic-top">
+          <button className="fic-ico" onClick={onClose} aria-label="Fechar">
             <X size={22} strokeWidth={2.6} />
           </button>
-          <button className="pf-ico" onClick={() => (onClose(), openUi('ajustes'))} aria-label="Ajustes">
+          <button className="fic-ico" onClick={() => (onClose(), openUi('ajustes'))} aria-label="Ajustes">
             <Glyph e="⚙️" size={26} />
           </button>
         </div>
 
-        <section className="pf-ficha">
+        <section className="fic-ficha">
           <Coleira />
-          <div className="pf-main">
-            <div className="pf-foto">
+          <div className="fic-main">
+            <div className="fic-foto">
               <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} size={148} mood="risada" gesto="tchau" label={s.pet.name} />
             </div>
-            <div className="pf-info">
+            <div className="fic-info">
               {edit ? (
                 <form
-                  className="pf-edit"
+                  className="fic-edit"
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (name.trim()) updatePet({ name: name.trim().slice(0, 18) });
@@ -135,31 +135,31 @@ export function PetProfile({ open, onClose }: { open: boolean; onClose: () => vo
                   }}
                 >
                   <input className="field" value={name} maxLength={18} onChange={(e) => setName(e.target.value)} aria-label="Nome" autoFocus />
-                  <div className="pf-genero">
+                  <div className="fic-genero">
                     {(['menino', 'menina', 'outro'] as PetGender[]).map((g) => (
                       <button type="button" key={g} aria-pressed={gender === g} className={gender === g ? 'is-on' : ''} onClick={() => updatePet({ gender: g })}>
                         {g === 'outro' ? 'Outro' : g === 'menino' ? 'Menino' : 'Menina'}
                       </button>
                     ))}
                   </div>
-                  <button className="pf-salva" type="submit">
+                  <button className="fic-salva" type="submit">
                     Salvar
                   </button>
                 </form>
               ) : (
                 <>
-                  <button className="pf-nome" onClick={() => (setName(s.pet.name), setEdit(true))} aria-label={`${s.pet.name}: editar nome e pronome`}>
+                  <button className="fic-nome" onClick={() => (setName(s.pet.name), setEdit(true))} aria-label={`${s.pet.name}: editar nome e pronome`}>
                     <b>{s.pet.name}</b>
                     <Pencil size={17} strokeWidth={2.6} />
                   </button>
-                  <p className="pf-fase">
+                  <p className="fic-fase">
                     {PRONOUN[gender]} <i>{cresce.name}</i>
                   </p>
                 </>
               )}
             </div>
           </div>
-          <dl className="pf-linhas">
+          <dl className="fic-linhas">
             {ficha.map(([k, v]) => (
               <div key={k}>
                 <dt>{k}</dt>
@@ -169,28 +169,28 @@ export function PetProfile({ open, onClose }: { open: boolean; onClose: () => vo
           </dl>
         </section>
 
-        <section className="pf-cartao">
+        <section className="fic-cartao">
           <h3>O laço de vocês</h3>
-          <div className="pf-ossos" role="img" aria-label={`${laco.ossos.filter((v) => v === 1).length} de 5 ossinhos`}>
+          <div className="fic-ossos" role="img" aria-label={`${laco.ossos.filter((v) => v === 1).length} de 5 ossinhos`}>
             {laco.ossos.map((v, i) => (
               <Osso key={i} v={v} i={i} />
             ))}
           </div>
-          <p className="pf-laco">
+          <p className="fic-laco">
             <b>{laco.nome}</b>
             {laco.falta > 0 && <span>Mais {laco.falta} {laco.falta === 1 ? 'dia' : 'dias'} de cuidado para o próximo ossinho</span>}
           </p>
         </section>
 
-        <section className="pf-cartao">
+        <section className="fic-cartao">
           <h3>Personalidade</h3>
-          <div className="pf-jeitos">
+          <div className="fic-jeitos">
             {JEITOS.map((x) => (
               <button key={x.id} className={x.id === j.id ? 'is-on' : ''} aria-pressed={x.id === j.id} aria-label={`${x.label}: ${Math.round(valor[x.id] * 100)}%`} onClick={() => (play('toque'), setJeito(x.id))}>
-                <span className="pf-barra">
+                <span className="fic-barra">
                   <i style={{ transform: `scaleY(${valor[x.id].toFixed(3)})`, background: x.cor }} />
                 </span>
-                <span className="pf-cara" style={{ background: `color-mix(in srgb, ${x.cor} 24%, #ffffff)`, boxShadow: x.id === j.id ? `0 0 0 3px ${x.cor}` : undefined }}>
+                <span className="fic-cara" style={{ background: `color-mix(in srgb, ${x.cor} 24%, #ffffff)`, boxShadow: x.id === j.id ? `0 0 0 3px ${x.cor}` : undefined }}>
                   <svg viewBox={LUMBI_HEAD_BOX} aria-hidden="true">
                     <LumbiHeadArt fur={s.pet.fur} mood={x.mood} />
                   </svg>
@@ -198,15 +198,15 @@ export function PetProfile({ open, onClose }: { open: boolean; onClose: () => vo
               </button>
             ))}
           </div>
-          <p className="pf-dica" aria-live="polite">
+          <p className="fic-dica" aria-live="polite">
             <b>{j.label}</b>
             <span>{s.pet.trait === j.id ? `“${TRAITS[s.pet.trait].hello}” ` : ''}{j.como}</span>
           </p>
         </section>
 
-        <section className="pf-cartao">
+        <section className="fic-cartao">
           <h3>Álbum do {s.pet.name}</h3>
-          <div className="pf-abas" role="tablist">
+          <div className="fic-abas" role="tablist">
             <button role="tab" aria-selected={album === 'lugares'} onClick={() => setAlbum('lugares')}>
               Lugares <small>{abertos}/{lugares.length}</small>
             </button>
@@ -215,7 +215,7 @@ export function PetProfile({ open, onClose }: { open: boolean; onClose: () => vo
             </button>
           </div>
           {album === 'lugares' ? (
-            <div className="pf-fotos">
+            <div className="fic-fotos">
               {lugares.map(({ id, nivel, livre }) => (
                 <figure key={id} className={livre ? '' : 'is-falta'}>
                   <span style={livre ? { background: `linear-gradient(180deg, ${CENARIOS[id].ceu[0]}, ${CENARIOS[id].ceu[1]})` } : undefined}>
@@ -227,7 +227,7 @@ export function PetProfile({ open, onClose }: { open: boolean; onClose: () => vo
             </div>
           ) : (
             <>
-              <div className="pf-achados">
+              <div className="fic-achados">
                 {(finds.length ? finds : [null, null, null]).map((f, i) => (
                   <span key={i} className={f ? '' : 'is-falta'} title={f ? `${f.name} (${f.place})` : 'Ainda não achou'}>
                     {f ? <Glyph e={f.emoji} size={42} /> : <b>?</b>}
@@ -235,7 +235,7 @@ export function PetProfile({ open, onClose }: { open: boolean; onClose: () => vo
                   </span>
                 ))}
               </div>
-              {!finds.length && <p className="pf-vazio">Leve o {s.pet.name} para um passeio: ele sempre volta com alguma coisa na boca.</p>}
+              {!finds.length && <p className="fic-vazio">Leve o {s.pet.name} para um passeio: ele sempre volta com alguma coisa na boca.</p>}
             </>
           )}
         </section>

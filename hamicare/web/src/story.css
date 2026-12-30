@@ -208,61 +208,61 @@ span.tcal-ico { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .obx-full-pet { animation: none; } }
 
 /* ---------- Perfil do Lumbi: a ficha presa na coleira ---------- */
-.pf { position: fixed; inset: 0; z-index: 47; overflow-y: auto; overflow-x: hidden; background: #cfe6fb; color: #263a5e; animation: fade-in 200ms ease; }
-.pf-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 520px; margin: 0 auto; padding: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px calc(28px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
-.pf-top { display: flex; justify-content: space-between; }
-.pf-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #ffffff; color: #263a5e; transition: transform 140ms ease-out; }
-.pf-ico:active, .pf-nome:active, .pf-salva:active { transform: scale(0.96); }
-.pf-ficha { position: relative; margin-top: 14px; padding: 58px 18px 16px; border-radius: 30px; background: #ffffff; }
-.pf-coleira { position: absolute; left: 0; right: 0; top: -20px; width: 100%; overflow: hidden; pointer-events: none; }
-.pf-main { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; align-items: center; }
-.pf-foto { display: grid; place-items: end center; height: 142px; overflow: hidden; border-radius: 26px; background: #a9d6fa; }
-.pf-foto > * { margin-bottom: -14px; }
-.pf-info { min-width: 0; }
-.pf-nome { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px; color: #263a5e; text-align: left; transition: transform 140ms ease-out; }
-.pf-nome b { min-width: 0; overflow: hidden; font-family: var(--font-display); font-size: 29px; font-weight: 800; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
-.pf-nome svg { flex: none; color: #3f8ceb; }
-.pf-fase { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 15px; font-weight: 700; color: #57698a; }
-.pf-fase i { padding: 3px 11px; border-radius: 99px; background: #ffe9b8; color: #7a5410; font-style: normal; font-weight: 800; }
-.pf-linhas { display: grid; margin-top: 14px; }
-.pf-linhas div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 2px; border-top: 2px dotted #d6e3f2; font-size: 15.5px; line-height: 1.3; }
-.pf-linhas dt { flex: none; font-weight: 700; color: #57698a; }
-.pf-linhas dd { min-width: 0; font-weight: 800; text-align: right; overflow-wrap: anywhere; }
-.pf-edit { display: grid; gap: 8px; }
-.pf-genero { display: flex; flex-wrap: wrap; gap: 6px; }
-.pf-genero button { min-height: 36px; padding: 0 11px; border-radius: 99px; background: #e6eff9; color: #263a5e; font-size: 14px; font-weight: 800; }
-.pf-genero button.is-on { background: #2f72cf; color: #ffffff; }
-.pf-salva { min-height: 44px; border-radius: 99px; background: #ffd35c; color: #22407a; font-size: 16px; font-weight: 800; transition: transform 140ms ease-out; }
-.pf-cartao { padding: 16px 18px 18px; border-radius: 28px; background: #ffffff; }
-.pf-cartao h3 { font-family: var(--font-display); font-size: 21px; font-weight: 800; line-height: 1.2; }
-.pf-ossos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
-.pf-osso { width: 100%; height: auto; }
-.pf-laco, .pf-dica { display: grid; gap: 2px; margin-top: 10px; font-size: 15px; font-weight: 600; line-height: 1.35; color: #57698a; }
-.pf-laco b, .pf-dica b { font-size: 16.5px; font-weight: 800; color: #263a5e; }
-.pf-dica { min-height: 64px; margin-top: 14px; padding: 12px 14px; border-radius: 18px; background: #eef5fc; }
-.pf-jeitos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 14px; }
-.pf-jeitos button { display: grid; justify-items: center; gap: 10px; }
-.pf-barra { position: relative; width: 14px; height: 92px; overflow: hidden; border-radius: 99px; background: #e3edf8; }
-.pf-barra i { position: absolute; inset: 0; border-radius: 99px; transform-origin: 50% 100%; }
-.pf-cara { display: grid; place-items: center; width: 100%; max-width: 48px; aspect-ratio: 1; overflow: hidden; border-radius: 16px; }
-.pf-cara svg { width: 86%; overflow: visible; }
-.pf-abas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 99px; background: #e6eff9; }
-.pf-abas button { min-height: 42px; border-radius: 99px; color: #57698a; font-size: 15px; font-weight: 800; }
-.pf-abas button[aria-selected='true'] { background: #ffffff; color: #263a5e; }
-.pf-abas small { margin-left: 3px; font-size: 13px; font-weight: 700; }
-.pf-fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; margin-top: 14px; }
-.pf-fotos figure { display: grid; gap: 6px; }
-.pf-fotos figure > span { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: 18px; }
-.pf-fotos img { position: absolute; left: 50%; bottom: 0; width: 134%; max-width: none; translate: -50% 0; }
-.pf-fotos figcaption { font-size: 14px; font-weight: 800; text-align: center; }
-.pf-fotos .is-falta > span { background: #e6eff9; color: #7d90b0; }
-.pf-fotos .is-falta figcaption { color: #57698a; font-weight: 700; }
-.pf-achados { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
-.pf-achados span { display: grid; place-items: center; align-content: center; gap: 4px; aspect-ratio: 1; padding: 6px; border-radius: 18px; background: #fff3d8; text-align: center; }
-.pf-achados small { font-size: 12.5px; font-weight: 700; line-height: 1.15; }
-.pf-achados .is-falta { background: #e6eff9; }
-.pf-achados .is-falta b { font-family: var(--font-display); font-size: 26px; color: #7d90b0; }
-.pf-vazio { margin-top: 12px; font-size: 15px; font-weight: 600; line-height: 1.4; color: #57698a; text-align: center; }
+.fic { position: fixed; inset: 0; z-index: 47; overflow-y: auto; overflow-x: hidden; background: #cfe6fb; color: #263a5e; animation: fade-in 200ms ease; }
+.fic-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 520px; margin: 0 auto; padding: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px calc(28px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+.fic-top { display: flex; justify-content: space-between; }
+.fic-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #ffffff; color: #263a5e; transition: transform 140ms ease-out; }
+.fic-ico:active, .fic-nome:active, .fic-salva:active { transform: scale(0.96); }
+.fic-ficha { position: relative; margin-top: 14px; padding: 58px 18px 16px; border-radius: 30px; background: #ffffff; }
+.fic-coleira { position: absolute; left: 0; right: 0; top: -20px; width: 100%; overflow: hidden; pointer-events: none; }
+.fic-main { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; align-items: center; }
+.fic-foto { display: grid; place-items: end center; height: 142px; overflow: hidden; border-radius: 26px; background: #a9d6fa; }
+.fic-foto > * { margin-bottom: -14px; }
+.fic-info { min-width: 0; }
+.fic-nome { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px; color: #263a5e; text-align: left; transition: transform 140ms ease-out; }
+.fic-nome b { min-width: 0; overflow: hidden; font-family: var(--font-display); font-size: 29px; font-weight: 800; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+.fic-nome svg { flex: none; color: #3f8ceb; }
+.fic-fase { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 15px; font-weight: 700; color: #57698a; }
+.fic-fase i { padding: 3px 11px; border-radius: 99px; background: #ffe9b8; color: #7a5410; font-style: normal; font-weight: 800; }
+.fic-linhas { display: grid; margin-top: 14px; }
+.fic-linhas div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 2px; border-top: 2px dotted #d6e3f2; font-size: 15.5px; line-height: 1.3; }
+.fic-linhas dt { flex: none; font-weight: 700; color: #57698a; }
+.fic-linhas dd { min-width: 0; font-weight: 800; text-align: right; overflow-wrap: anywhere; }
+.fic-edit { display: grid; gap: 8px; }
+.fic-genero { display: flex; flex-wrap: wrap; gap: 6px; }
+.fic-genero button { min-height: 36px; padding: 0 11px; border-radius: 99px; background: #e6eff9; color: #263a5e; font-size: 14px; font-weight: 800; }
+.fic-genero button.is-on { background: #2f72cf; color: #ffffff; }
+.fic-salva { min-height: 44px; border-radius: 99px; background: #ffd35c; color: #22407a; font-size: 16px; font-weight: 800; transition: transform 140ms ease-out; }
+.fic-cartao { padding: 16px 18px 18px; border-radius: 28px; background: #ffffff; }
+.fic-cartao h3 { font-family: var(--font-display); font-size: 21px; font-weight: 800; line-height: 1.2; }
+.fic-ossos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+.fic-osso { width: 100%; height: auto; }
+.fic-laco, .fic-dica { display: grid; gap: 2px; margin-top: 10px; font-size: 15px; font-weight: 600; line-height: 1.35; color: #57698a; }
+.fic-laco b, .fic-dica b { font-size: 16.5px; font-weight: 800; color: #263a5e; }
+.fic-dica { min-height: 64px; margin-top: 14px; padding: 12px 14px; border-radius: 18px; background: #eef5fc; }
+.fic-jeitos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 14px; }
+.fic-jeitos button { display: grid; justify-items: center; gap: 10px; }
+.fic-barra { position: relative; width: 14px; height: 92px; overflow: hidden; border-radius: 99px; background: #e3edf8; }
+.fic-barra i { position: absolute; inset: 0; border-radius: 99px; transform-origin: 50% 100%; }
+.fic-cara { display: grid; place-items: center; width: 100%; max-width: 48px; aspect-ratio: 1; overflow: hidden; border-radius: 16px; }
+.fic-cara svg { width: 86%; overflow: visible; }
+.fic-abas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 99px; background: #e6eff9; }
+.fic-abas button { min-height: 42px; border-radius: 99px; color: #57698a; font-size: 15px; font-weight: 800; }
+.fic-abas button[aria-selected='true'] { background: #ffffff; color: #263a5e; }
+.fic-abas small { margin-left: 3px; font-size: 13px; font-weight: 700; }
+.fic-fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; margin-top: 14px; }
+.fic-fotos figure { display: grid; gap: 6px; }
+.fic-fotos figure > span { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: 18px; }
+.fic-fotos img { position: absolute; left: 50%; bottom: 0; width: 134%; max-width: none; translate: -50% 0; }
+.fic-fotos figcaption { font-size: 14px; font-weight: 800; text-align: center; }
+.fic-fotos .is-falta > span { background: #e6eff9; color: #7d90b0; }
+.fic-fotos .is-falta figcaption { color: #57698a; font-weight: 700; }
+.fic-achados { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.fic-achados span { display: grid; place-items: center; align-content: center; gap: 4px; aspect-ratio: 1; padding: 6px; border-radius: 18px; background: #fff3d8; text-align: center; }
+.fic-achados small { font-size: 12.5px; font-weight: 700; line-height: 1.15; }
+.fic-achados .is-falta { background: #e6eff9; }
+.fic-achados .is-falta b { font-family: var(--font-display); font-size: 26px; color: #7d90b0; }
+.fic-vazio { margin-top: 12px; font-size: 15px; font-weight: 600; line-height: 1.4; color: #57698a; text-align: center; }
 
 /* ---------- Lumbi usando os móveis ---------- */
 .room-item.is-usable { cursor: pointer; }
@@ -1654,8 +1654,11 @@ span.tcal-ico { background: transparent; }
 @keyframes lf-chama { 0% { transform: skewX(-3.5deg) scale(1.02, 0.96); } 50% { transform: skewX(1.5deg) scale(0.98, 1.05); } 100% { transform: skewX(4deg) scale(1.01, 0.98); } }
 @keyframes lf-chama2 { 0% { transform: skewX(5deg) scale(0.98, 1.04); } 50% { transform: skewX(-1deg) scale(1.02, 0.95); } 100% { transform: skewX(-5deg) scale(0.99, 1.03); } }
 @keyframes lf-light { 0% { opacity: 0; transform: scale(0.5, 0.2); } 55% { opacity: 1; transform: scale(0.94, 1.14); } 100% { transform: none; } }
-.lf-pet { position: absolute; left: 0; right: 0; bottom: calc(18 * var(--lf)); display: grid; justify-items: center; animation: lf-pet 300ms cubic-bezier(0.23, 1, 0.32, 1) both; }
-.lf-pet svg { width: calc(214 * var(--lf)); height: calc(214 * var(--lf)); will-change: transform; }
+.lf-pet { position: absolute; left: 0; right: 0; bottom: calc(6 * var(--lf)); display: grid; justify-items: center; animation: lf-pet 300ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.lf-pet .lv-img { height: calc(254 * var(--lf)); width: auto; }
+.lv-img { display: block; max-width: none; background: center / 100% 100% no-repeat; margin: 0 auto; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.lf-burst { position: absolute; left: 50%; top: 58%; width: calc(250 * var(--lf)); aspect-ratio: 1; margin: calc(-125 * var(--lf)) 0 0 calc(-125 * var(--lf)); border-radius: 50%; border: calc(12 * var(--lf)) solid #ffd76a; opacity: 0; animation: lf-burst 700ms cubic-bezier(0.23, 1, 0.32, 1) 160ms both; }
+@keyframes lf-burst { 0% { opacity: 0.9; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.6); } }
 @keyframes lf-pet { from { opacity: 0; transform: translateY(18px) scale(0.92); } to { opacity: 1; transform: none; } }
 
 
@@ -1670,4 +1673,4 @@ span.tcal-ico { background: transparent; }
 .sk:has(.streak-hammer) .lf { --lf: clamp(0.5px, calc((var(--sobra) - 480px) / 300), 1px); }
 .fw .lf { --lf: clamp(0.5px, calc((var(--sobra) - 512px) / 300), 1px); }
 .fw .lf-fire.is-0 path { stroke: #fff; stroke-width: 12px; stroke-linejoin: round; paint-order: stroke; }
-@media (prefers-reduced-motion: reduce) { .lf-back, .lf-pet, .lf-fire { animation: none; } .lf-sparks { display: none; } }
+@media (prefers-reduced-motion: reduce) { .lf-back, .lf-pet, .lf-fire { animation: none; } .lf-burst, .lf-sparks { display: none; } }

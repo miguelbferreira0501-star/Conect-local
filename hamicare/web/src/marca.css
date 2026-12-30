@@ -135,21 +135,19 @@
 .cd-manda { position: absolute; right: 12px; bottom: 14px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 16px; background: #e4f2ff; color: var(--lb); }
 
 /* ---------- lá fora: trocar a paisagem ---------- */
-.lg-btn { position: absolute; right: 12px; top: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); z-index: 4; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 14px 0 10px; border: 0; border-radius: 99px; background: rgba(255, 255, 255, 0.92); color: #22407a; font-family: var(--font-display); font-size: 14.5px; font-weight: 800; }
-.lg-btn::before { content: ''; position: absolute; inset: -5px; }
 .lg-grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 12px; padding: 4px 0 10px; }
 .lg-item { display: grid; justify-items: center; gap: 1px; padding: 0; border: 0; background: none; color: var(--ink, #2f2740); }
 .lg-item b { margin-top: 6px; font-family: var(--font-display); font-size: 16px; font-weight: 800; line-height: 1.1; }
 .lg-item small { font-size: 12.5px; font-weight: 700; color: var(--muted, #6b6478); }
 .lg-foto { position: relative; width: 100%; aspect-ratio: 1.28; overflow: hidden; border-radius: 20px; }
 .lg-foto img { position: absolute; inset: auto 0 0; width: 100%; }
+.lg-foto.is-casa { display: grid; place-items: center; background: var(--surface-2, #f4f2f8); }
+.lg-foto.is-casa .rs-art { width: 100%; scale: 1.6; }
 .lg-item.is-on .lg-foto { box-shadow: 0 0 0 4px var(--lb); }
 .lg-item:disabled { opacity: 1; }
 .lg-item:disabled .lg-foto img { opacity: 0.45; }
 .lg-ok, .lg-cad { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lb); color: #ffffff; }
 .lg-cad { background: rgba(34, 64, 122, 0.75); }
 @media (prefers-reduced-motion: reduce) { .gu, .gu-meio .bl, .cg, .cg.is-sai, .cg-confete i, .ct-papel, .cd { animation: none; } .cg-confete { display: none; } }
-.lg-foto.is-casa { display: grid; place-items: center; background: var(--surface-2, #f4f2f8); }
-.lg-foto.is-casa .rs-art { width: 100%; scale: 1.6; }
 /* balão do Lumbi: as patinhas ficam do lado do corpinho, na mesma altura dos braços dele */
 .bag2-arrumar { padding: 14px 16px 110px; }

@@ -1,8 +1,8 @@
 import { PlusWeeklyCard } from '../components/PlusWeekly';
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
-import { ChevronRight, Flame, House, Mail, MapPin, Plus } from 'lucide-react';
+import { ChevronRight, Flame, Mail, Plus } from 'lucide-react';
 import { openPede } from '../components/PedePorMim';
-import { StickerLetter, StickerLines, StickerMap, StickerPlanet } from '../components/Stickers';
+import { StickerHouse, StickerLetter, StickerLines, StickerMap, StickerPlace, StickerPlanet, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
 import { FriendsBanner } from '../components/FriendsBanner';
 import { WidgetTip } from '../components/WidgetTip';
@@ -402,7 +402,7 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
             </Room>
           </PanRoom>
         )}
-        {/* Botões do cenário, em estilo adesivo, só na esquerda. Trocar de lugar fica na etiqueta de baixo. */}
+        {/* Botões do cenário, em estilo adesivo: na esquerda o menu e os passeios; na direita, sair de casa e trocar a paisagem. */}
         <div className="hr-top">
           <div className="hr-left">
             <button className="stk-btn" onClick={onSettings} aria-label={`Menu${mailN ? `: ${mailN} cartas novas` : ''}`}>
@@ -433,6 +433,27 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
               </button>
             )}
           </div>
+          {!s.trek && !adv && (
+            <div className="hr-right">
+              <button
+                className="stk-btn"
+                onClick={() => {
+                  if (furniture.use) furniture.stop();
+                  setOutside(!outside);
+                }}
+                aria-label={outside ? `Levar o ${s.pet.name} para casa` : `Levar o ${s.pet.name} lá para fora`}
+              >
+                <span className="stk">{outside ? <StickerHouse size={30} /> : <StickerTree size={30} />}</span>
+              </button>
+              {outside && !onMoon && (
+                <button className="stk-btn" onClick={() => setLugares(true)} aria-label={`Trocar o lugar (agora: ${NOME_CURTO[paisagem]})`}>
+                  <span className="stk">
+                    <StickerPlace size={30} />
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
         {trekBack && (
           <>
@@ -476,19 +497,9 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
           </div>
         )}
         {!trekTheme && !(outside && !onMoon) && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver lá fora ›' : '‹ arraste para ver a casa ›'}</span>}
-        {!s.trek && !adv && (
-          <button className="lg-btn" onClick={() => setLugares(true)} aria-label={`Escolher onde o ${s.pet.name} fica`}>
-            {outside ? <MapPin size={15} strokeWidth={2.8} /> : <House size={15} strokeWidth={2.8} />} {outside ? NOME_CURTO[paisagem] : 'Em casa'}
-          </button>
-        )}
       </section>
 
-      <Lugares open={lugares} onClose={() => setLugares(false)} atual={outside ? paisagem : 'casa'} naLua={onMoon} onPick={(id) => {
-        if (furniture.use) furniture.stop();
-        if (id !== 'casa' && id !== 'lua') (salvaLugar(id), setLugar(id));
-        setOutside(id !== 'casa');
-        setLugares(false);
-      }} />
+      <Lugares open={lugares} onClose={() => setLugares(false)} atual={paisagem} onPick={(id) => (salvaLugar(id), setLugar(id), setLugares(false))} />
       <TrekBar now={now} />
 
       {/* Aventura do dia (minimalista): bolinhas que acendem a cada tarefa; completa, o Lumbi sai em viagem. */}
