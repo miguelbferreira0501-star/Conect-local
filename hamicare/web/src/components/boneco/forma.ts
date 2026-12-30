@@ -16,11 +16,11 @@ export interface Membro {
   cotovelo?: boolean;
 }
 
-/** Bracinho em gota: nasce fininho no canto do pescoço (atrás do corpo), engorda até a mão e dobra no cotovelo. */
-export const BRACO_E: Membro = { x: 75, y: 102.5, lado: -1, comp: 50, larg: [3.2, 8.8, 12.2, 12], cotovelo: true };
-export const BRACO_D: Membro = { x: 125, y: 102.5, lado: 1, comp: 50, larg: [3.2, 8.8, 12.2, 12], cotovelo: true };
-export const ORELHA_E: Membro = { x: 54, y: 35, lado: -1, comp: 47, larg: [9.4, 14, 17.2, 17] };
-export const ORELHA_D: Membro = { x: 141.4, y: 35, lado: 1, comp: 47, larg: [9.4, 14, 17.2, 17] };
+/** Bracinho: nasce no ombro redondo, atrás do corpo, engorda até a mão, dobra no cotovelo e fica solto do tronco. */
+export const BRACO_E: Membro = { x: 72.4, y: 108.4, lado: -1, comp: 42, larg: [8, 9.6, 11.2, 11.6], cotovelo: true };
+export const BRACO_D: Membro = { x: 127.6, y: 108.4, lado: 1, comp: 42, larg: [8, 9.6, 11.2, 11.6], cotovelo: true };
+export const ORELHA_E: Membro = { x: 54, y: 35, lado: -1, comp: 47, larg: [11.4, 14, 16.8, 17.2] };
+export const ORELHA_D: Membro = { x: 141.4, y: 35, lado: 1, comp: 47, larg: [11.4, 14, 16.8, 17.2] };
 export const RABO: Membro = { x: 134, y: 168, lado: 1, comp: 34, larg: [7.6, 9.6, 11, 10.4] };
 
 const G = Math.PI / 180;
@@ -31,11 +31,12 @@ function meia(l: Membro['larg'], t: number) {
   const p = Math.min(2.999, Math.max(0, t * 3));
   const i = Math.floor(p);
   const u = p - i;
-  const a = l[Math.max(0, i - 1)], b = l[i], c = l[i + 1], d = l[Math.min(3, i + 2)];
+  // nas pontas a largura para de crescer: assim o lado encontra a ponta redonda sem quina
+  const a = i ? l[i - 1] : l[1], b = l[i], c = l[i + 1], d = i < 2 ? l[i + 2] : l[2];
   return b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a)));
 }
 
-const PASSOS = 7;
+const PASSOS = 10;
 /**
  * O membro como um caminho só. `ang` é o ângulo na raiz (0 = para baixo, 90 = para fora, 180 = para cima) e
  * `curva` é quanto ele vira até a ponta. `de`/`ate` pegam só um pedaço (mangas e punhos) e `folga` engorda um
@@ -48,7 +49,7 @@ export function membro(m: Membro, ang: number, curva: number, de = 0, ate = 1, f
   const ds = m.comp / F;
   const dobra = (t: number) => {
     if (!m.cotovelo) return t * t * (1.7 - 0.7 * t);
-    const u = Math.min(1, Math.max(0, (t - 0.2) / 0.6));
+    const u = Math.min(1, Math.max(0, (t - 0.12) / 0.8));
     return u * u * (3 - 2 * u);
   };
   const ca = (t: number) => (ang + curva * dobra(t)) * G;
@@ -79,10 +80,13 @@ export function membro(m: Membro, ang: number, curva: number, de = 0, ate = 1, f
   }
   const giro = m.lado > 0 ? 1 : 0;
   const r1 = meia(m.larg, ate) + folga, r0 = meia(m.larg, de) + folga;
+  // ponto imaginário antes do começo, continuando a mesma curva
+  const vira = (a: [number, number], b: [number, number], c: [number, number]): [number, number] => [3 * b[0] - 3 * a[0] + c[0], 3 * b[1] - 3 * a[1] + c[1]];
   const lisa = (P: [number, number][]) => {
     let d = '';
     for (let i = 0; i < P.length - 1; i++) {
-      const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+      const p1 = P[i], p2 = P[i + 1];
+      const p0 = i ? P[i - 1] : vira(P[1], p1, P[2]), p3 = P[i + 2] ?? vira(P[i], p2, P[i - 1]);
       d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
     }
     return d;
@@ -104,15 +108,15 @@ export function membro(m: Membro, ang: number, curva: number, de = 0, ate = 1, f
   return `M${f(ini[0])} ${f(ini[1])}${lisa(fora)}L${f(fim[0])} ${f(fim[1])}${ponta}${lisa([...dentro].reverse())}${raiz}Z`;
 }
 
-/** Tronco em pera: estreito no pescoço, vai abrindo até a barriga (o braço sai de trás dele, sem ombro saltado). */
-export const CORPO = 'M70 97C80 92.6 120 92.6 130 97C133.4 108 138.6 121 141.6 133.6C143.4 141 143.6 147.6 142.6 153C139.6 167.4 123 174.8 100 174.8C77 174.8 60.4 167.4 57.4 153C56.4 147.6 56.6 141 58.4 133.6C61.4 121 66.6 108 70 97Z';
+/** Tronco: peito fininho em cima e barriga fofinha embaixo. */
+export const CORPO = 'M76.6 98C86 94.4 114 94.4 123.4 98C127.6 101.4 129.4 110 132.8 119.6C137 131 149.4 139.6 149.4 155.6C149.4 170.6 129.4 178 100 178C70.6 178 50.6 170.6 50.6 155.6C50.6 139.6 63 131 67.2 119.6C70.6 110 72.4 101.4 76.6 98Z';
 /** Perninhas (ficam no chão enquanto o corpo balança). */
-export const PERNA_E = 'M57 148H95V180.6C95 183 94 184.4 94 186.400C94 189.8 92.4 192 89 192H70.6C66.4 192 64 189.8 62.4 185.8C58.6 176 56.4 160 57 148Z';
-export const PERNA_D = 'M143 148H105V180.6C105 183 106 184.4 106 186.400C106 189.8 107.6 192 111 192H129.4C133.6 192 136 189.8 137.6 185.8C141.4 176 143.6 160 143 148Z';
+export const PERNA_E = 'M54.4 160H97.6V182.6C97.6 188.8 94 192 88.4 192H69.4C61.6 192 57.4 188.6 56 181.6C54.8 175.6 54 168 54.4 160Z';
+export const PERNA_D = 'M145.6 160H102.4V182.6C102.4 188.8 106 192 111.6 192H130.6C138.4 192 142.6 188.6 144 181.6C145.2 175.6 146 168 145.6 160Z';
 /** Sentado: pezinhos redondos na frente. */
 export const PE_E = { cx: 72, cy: 180.6, rx: 17.6, ry: 12.4 };
 export const PE_D = { cx: 128, cy: 180.6, rx: 17.6, ry: 12.4 };
-/** A cabeça é desenhada maior e entra no corpo nesta escala (centro no pescoço). */
-export const CABECA_NO_CORPO = 'translate(100 104.4) scale(0.85 0.77) translate(-97.7 -107.4)';
+/** Põe a cabeça bem no meio do corpo. */
+export const CABECA_NO_CORPO = 'translate(2.3 0)';
 /** Cabeça larga e redondinha, um tiquinho mais bochechuda embaixo. */
 export const CABECA = 'M97.7 11.6C127.4 11.6 149 30.6 153 57.4C156.6 83.6 140.4 107.4 97.7 107.4C55 107.4 38.8 83.6 42.4 57.4C46.4 30.6 68 11.6 97.7 11.6Z';

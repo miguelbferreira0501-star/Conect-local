@@ -511,7 +511,7 @@ export function Hamster({
           </radialGradient>
         )}
       </defs>
-      <g transform={`translate(100 192) scale(${Math.round(k * 1000) / 1000} ${Math.round(k * 1080) / 1000}) translate(-100 -192)`}>
+      <g transform={k < 1 ? `translate(100 192) scale(${k}) translate(-100 -192)` : undefined}>
         {phase >= 3 && <circle cx="100" cy="104" r="96" fill={`url(#g${uid})`} />}
         <EffectBack id={outfit.efeito} geo={BODY_GEO} uid={uid} />
         <g data-m="tudo" transform={DESENHO.tudo(q)}>
@@ -585,14 +585,14 @@ export function Hamster({
               {/* colares no pescoço (atrás do queixo) */}
               {neckItem && (
                 <g clipPath={`url(#n${uid})`}>
-                  <Accessory id={outfit.acessorio} geo={{ top: 93.5, h: 64, w: 44, eyeY: 62 }} paw="none" head={{ cx: 101, cy: 67.5, rx: 42.5, ry: 33.5 }} />
+                  <Accessory id={outfit.acessorio} geo={{ top: 93.5, h: 64, w: 44, eyeY: 62 }} paw="none" head={{ cx: 99, cy: 62, rx: 50, ry: 43 }} />
                 </g>
               )}
               {braco("e", true)}
               {braco("d", true)}
               {outfit.acessorio && !neckItem && (
                 <g transform={naMao ? "translate(4 1)" : undefined}>
-                  <Accessory id={outfit.acessorio} geo={{ top: 93.5, h: 64, w: 52.6, eyeY: 62 }} paw="none" head={{ cx: 101, cy: 67.5, rx: 42.5, ry: 33.5 }} />
+                  <Accessory id={outfit.acessorio} geo={{ top: 93.5, h: 64, w: 52.6, eyeY: 62 }} paw="none" head={{ cx: 99, cy: 62, rx: 50, ry: 43 }} />
                 </g>
               )}
             </g>

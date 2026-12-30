@@ -19,7 +19,7 @@ export interface Quadro {
   pe: number; pd: number;
 }
 export type Canal = keyof Quadro;
-export const REPOUSO: Quadro = { y: 0, lean: 0, sy: 1, cab: 0, cx: 0, cy: 0, rx: 0, ry: 0, oe: 50, oec: -46, od: 50, odc: -46, be: 38, bec: -5, bd: 38, bdc: -5, ra: 96, rac: 34, pe: 0, pd: 0 };
+export const REPOUSO: Quadro = { y: 0, lean: 0, sy: 1, cab: 0, cx: 0, cy: 0, rx: 0, ry: 0, oe: 50, oec: -46, od: 50, odc: -46, be: 57, bec: -20, bd: 57, bdc: -20, ra: 96, rac: 34, pe: 0, pd: 0 };
 
 export type Gesto =
   | 'tchau' | 'festa' | 'pular' | 'danca' | 'comer' | 'segurar' | 'lua' | 'meditar' | 'sentar' | 'dormir'
@@ -39,7 +39,7 @@ const chao = (t: number, hz: number) => {
 };
 
 /** O braço que dobra (segurar, abraçar, dar tchau, patinha na bochecha) passa para a frente do corpo e da orelha. */
-export const bracoNaFrente = (curva: number) => curva < -42 || curva > 40;
+export const bracoNaFrente = (curva: number) => curva < -42 || curva > 26;
 
 /** Para onde cada parte quer ir agora, em cada gesto. */
 export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): Quadro {
@@ -60,22 +60,22 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
   switch (g) {
     case 'tchau':
       q.lean += 2.4; q.cab += 7 + o(t, 0.85) * 1.6; q.rx -= 1.4;
-      q.bd = 104 + o(t, 1.7) * 9; q.bdc = 56 + o(t, 1.7, -0.8) * 15; q.od = 60;
-      q.be = 34; q.ra += o(t, 2.4) * 14;
+      q.bd = 98 + o(t, 1.7) * 10; q.bdc = 43 + o(t, 1.7, -0.8) * 12; q.od = 60;
+      q.be = 46; q.ra += o(t, 2.4) * 14;
       break;
     case 'festa':
       q.y = pulo(t, 1.5) * 13 * v; q.sy += (pulo(t, 1.5) * 0.045 - chao(t, 1.5) * 0.075) * v;
-      q.be = 106 + o(t, 1.5) * 12; q.bd = q.be; q.bec = 52 + o(t, 1.5, -1.1) * 11; q.bdc = q.bec;
+      q.be = 104 + o(t, 1.5) * 12; q.bd = q.be; q.bec = 42 + o(t, 1.5, -1.1) * 11; q.bdc = q.bec;
       q.cab += o(t, 0.75) * 6; q.oe = 64 + o(t, 1.5, -1) * 22; q.od = q.oe; q.ra += o(t, 3) * 18;
       break;
     case 'pular':
       q.y = pulo(t, 1.35) * 27 * v; q.sy += (pulo(t, 1.35) * 0.06 - chao(t, 1.35) * 0.12) * v;
-      q.be = 74 + pulo(t, 1.35) * 46 * v; q.bd = q.be; q.bec = 26; q.bdc = 26;
+      q.be = 74 + pulo(t, 1.35) * 46 * v; q.bd = q.be; q.bec = 18; q.bdc = 18;
       q.oe = 66 + o(t, 1.35, -1.7) * 40; q.od = q.oe; q.cab += o(t, 0.675) * 5; q.ra += o(t, 2.7) * 20;
       break;
     case 'danca':
       q.lean += o(t, 0.95) * 6.4; q.cab += o(t, 0.95, -0.8) * 10; q.cx += o(t, 0.95) * 2.4; q.sy += abs(o(t, 0.95)) * 0.026;
-      q.be = 72 + o(t, 0.95) * 44; q.bd = 72 - o(t, 0.95) * 44; q.bec = 10 + o(t, 0.95, -1.2) * 24; q.bdc = 10 - o(t, 0.95, -1.2) * 24;
+      q.be = 72 + o(t, 0.95) * 44; q.bd = 72 - o(t, 0.95) * 44; q.bec = 2 + o(t, 0.95, -1.2) * 18; q.bdc = 2 - o(t, 0.95, -1.2) * 18;
       q.ra += o(t, 1.9) * 16;
       break;
     case 'comer':
@@ -90,7 +90,7 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       break;
     case 'lua':
       q.y = (14 + o(t, 0.28) * 9) * (parado ? 0.6 : 1); q.lean += o(t, 0.17) * 3.4; q.cab += o(t, 0.17, -0.9) * 5;
-      q.be = 78 + o(t, 0.28, -1) * 18; q.bd = 78 + o(t, 0.28, -1.6) * 18; q.bec = 10 + o(t, 0.28, -2) * 24; q.bdc = 10 + o(t, 0.28, -2.6) * 24;
+      q.be = 78 + o(t, 0.28, -1) * 18; q.bd = 78 + o(t, 0.28, -1.6) * 18; q.bec = 6 + o(t, 0.28, -2) * 14; q.bdc = 6 + o(t, 0.28, -2.6) * 14;
       q.oe = 74 + o(t, 0.28, -1.4) * 14; q.od = 74 + o(t, 0.28, -2) * 14; q.oec = -14; q.odc = -14;
       break;
     case 'meditar':
@@ -98,7 +98,7 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       break;
     case 'pensa': // patinha na bochecha, cabeça deitada nela
       q.lean -= 2.6; q.cab += 10 + o(t, 0.42) * 2; q.cx += 1.6; q.rx += 1.4; q.ry -= 2.2;
-      q.bd = 62 + o(t, 0.84) * 3; q.bdc = 106 + o(t, 0.84, -1) * 8; q.be = 36; q.bec = -8;
+      q.bd = 62 + o(t, 0.84) * 3; q.bdc = 106 + o(t, 0.84, -1) * 8; q.be = 48; q.bec = -14;
       break;
     case 'olha-e':
       q.lean += 2.2; q.cab -= 3; q.rx -= 5.2; q.cx -= 2.2; q.ry += 0.4;
@@ -114,7 +114,7 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       break;
     case 'espreguica': {
       const s = parado ? 1 : max(0, sin(Math.min(1, t / 2.1) * PI));
-      q.sy += 0.075 * s; q.be = 32 + 74 * s; q.bd = q.be; q.bec = -5 + 62 * s; q.bdc = q.bec; q.cab += 7 * s; q.ry -= 3 * s; q.oe = 50 + 8 * s; q.od = q.oe;
+      q.sy += 0.075 * s; q.be = 50 + 62 * s; q.bd = q.be; q.bec = -20 + 66 * s; q.bdc = q.bec; q.cab += 7 * s; q.ry -= 3 * s; q.oe = 50 + 8 * s; q.od = q.oe;
       break;
     }
     case 'abana':
@@ -127,7 +127,7 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       q.sy -= 0.03 - o(t, 1.4) * 0.014; q.cab += o(t, 0.7) * 6; q.cy += 1.4; q.be = 50 + o(t, 1.4) * 8; q.bd = 50 - o(t, 1.4) * 8; q.oe = 44; q.od = 44; q.ra += o(t, 2.6) * 24;
       break;
     case 'triste':
-      q.sy -= 0.028; q.cab += 5; q.cy += 3; q.ry += 2.4; q.oe = 38; q.od = 38; q.be = 20; q.bd = 20; q.ra = 60; q.rac = 6;
+      q.sy -= 0.028; q.cab += 5; q.cy += 3; q.ry += 2.4; q.oe = 38; q.od = 38; q.be = 28; q.bd = 28; q.ra = 60; q.rac = 6;
       break;
     case 'frio':
       q.be = 20; q.bd = 20; q.bec = -96; q.bdc = -96; q.lean += o(t, 5) * 0.7; q.cab += o(t, 5, -1) * 0.9; q.sy -= 0.02;
@@ -143,7 +143,7 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       const s = o(t, hz);
       const forca = g === 'puxar' ? 8 : 2.6;
       q.pe = max(0, s) * 8.5; q.pd = max(0, -s) * 8.5; q.y = abs(s) * 2.6; q.lean += d * forca + s * 3.4; q.cab += s * 3.6 + d * 2; q.cx += d * 2.6; q.rx += d * 7.6; q.sy += (abs(s) - 0.5) * 0.03;
-      q.be = 40 - s * 24; q.bd = 40 + s * 24; q.bec = -8 - o(t, hz, -1) * 16; q.bdc = -8 + o(t, hz, -1) * 16;
+      q.be = 48 - s * 22; q.bd = 48 + s * 22; q.bec = -8 - o(t, hz, -1) * 16; q.bdc = -8 + o(t, hz, -1) * 16;
       q.oe += o(t, hz * 2, -1) * 9; q.od += o(t, hz * 2, -1) * 9; q.ra += o(t, hz * 2) * 20;
       if (g === 'puxar') { q.be = 20; q.bd = 20; q.bec = -84; q.bdc = -84; q.sy -= 0.03; q.oe += 14; q.od -= 4; }
       break;
