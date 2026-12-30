@@ -1655,6 +1655,8 @@ span.tcal-ico { background: transparent; }
 .lf-pet .lv-img { height: calc(254 * var(--lf)); width: auto; }
 .lv-img { display: block; max-width: none; background: center / 100% 100% no-repeat; margin: 0 auto; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .lf-burst { position: absolute; left: 50%; top: 58%; width: calc(250 * var(--lf)); aspect-ratio: 1; margin: calc(-125 * var(--lf)) 0 0 calc(-125 * var(--lf)); border-radius: 50%; border: calc(12 * var(--lf)) solid #ffd76a; opacity: 0; animation: lf-burst 700ms cubic-bezier(0.23, 1, 0.32, 1) 160ms both; }
+.lv-img.is-pulinho { transform-origin: 50% 100%; animation: lf-pulinho 760ms infinite; }
+@keyframes lf-pulinho { 0%, 100% { transform: scale(1.05, 0.93); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 46% { transform: translateY(-15%) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); } 88% { transform: none; } }
 @keyframes lf-burst { 0% { opacity: 0.9; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.6); } }
 @keyframes lf-pet { from { opacity: 0; transform: translateY(18px) scale(0.92); } to { opacity: 1; transform: none; } }
 

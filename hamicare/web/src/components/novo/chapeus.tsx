@@ -28,9 +28,9 @@ const coracao = (x: number, y: number, s: number) =>
 const Pesponto = ({ d, c }: { d: string; c: string }) => <path d={d} fill="none" stroke={c} strokeWidth="1.5" strokeDasharray="3.6 2.6" strokeLinecap="round" />;
 
 /** Tamanho no Lumbi: encolhe em volta da testa, para a barra continuar assentada no mesmo lugar. */
-const TAMANHO: Record<string, number> = { laco: 0.94, festa: 0.9, noel: 0.88, cartola: 0.76, sol: 0.84, palha: 0.84 };
+const TAMANHO: Record<string, number> = { laco: 0.84, festa: 0.76, noel: 0.76, cartola: 0.64, boina: 0.68, capitao: 0.66, jornaleiro: 0.68, fedora: 0.7, sol: 0.7, palha: 0.7, palheta: 0.72 };
 export function ChapeuNoLumbi(p: { modelo: string; c1: string; c2: string }) {
-  const k = TAMANHO[p.modelo] ?? 0.86;
+  const k = TAMANHO[p.modelo] ?? 0.73;
   return <g transform={`translate(100 51) scale(${k}) translate(-100 -51)`}><Chapeu {...p} /></g>;
 }
 

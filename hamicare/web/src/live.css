@@ -3094,6 +3094,7 @@
 .shop-door-text small { font-size: 13px; font-weight: 600; opacity: 0.92; line-height: 1.3; max-width: 130px; }
 .shop-door-art {
   position: absolute;
+  z-index: 1;
   right: -6px;
   bottom: -14px;
   pointer-events: none;

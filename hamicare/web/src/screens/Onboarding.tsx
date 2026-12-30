@@ -115,7 +115,7 @@ export function Onboarding() {
       {/* Na tela do Plus o Lumbi aparece lá dentro, de cartola: aqui em cima ficaria repetido. */}
       {showPet && (
         <div className="obx-pet-hop flex justify-center" key={`pet-${step}`}>
-          <Hamster fur={a.fur} grams={JOURNEY_GRAMS[dir].start} phase={0} mood="feliz" outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null }} size={104} label={petName} />
+          <Alive><Hamster fur={a.fur} grams={JOURNEY_GRAMS[dir].start} phase={0} mood="feliz" outfit={{ chapeu: null, oculos: null, roupa: null, acessorio: null }} size={104} gesto="tchau" label={petName} /></Alive>
         </div>
       )}
 

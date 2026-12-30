@@ -62,7 +62,7 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
   switch (g) {
     case 'tchau':
       q.lean += 2.4; q.cab += 7 + o(t, 0.85) * 1.6; q.rx -= 1.4;
-      q.bd = 92 + o(t, 1.7) * 6; q.bdc = 74 + o(t, 1.7, -0.8) * 14; q.od = 60;
+      q.bd = 92 + o(t, 1.7) * 6; q.bdc = 54 + o(t, 1.7, -0.8) * 20; q.od = 60;
       q.be = 46; q.ra += o(t, 2.4) * 14;
       break;
     case 'festa':

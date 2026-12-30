@@ -20,12 +20,16 @@ const TIRAS = [t1, t2, t3, t4, t5, t6, t7, t8, t9, t10];
 const F = { w: 360, h: 494, cols: 9, n: 90, fps: 60, de: 5 };
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-type Tira = { quadros: ImageBitmap[] | null; abre: Promise<void> };
+type Tira = { quadros: ImageBitmap[] | null; falhou?: boolean; abre: Promise<void> };
 let tiras: Tira[] | null = null;
 
 /** Abre uma tira e já separa os nove quadros: cada desenho manda para a tela só um quadro pequeno, não a tira toda. */
 async function abreTira(src: string): Promise<ImageBitmap[]> {
-  const tira = await createImageBitmap(await (await fetch(src)).blob());
+  // pela imagem, e não por fetch: onde a página não pode buscar arquivos (app de teste), a imagem abre do mesmo jeito
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  const tira = await createImageBitmap(img);
   const quadros = await Promise.all(Array.from({ length: F.cols }, (_, i) => createImageBitmap(tira, i * F.w, 0, F.w, F.h)));
   tira.close();
   return quadros;
@@ -37,7 +41,7 @@ export function preparaPulo() {
   let fila = Promise.resolve();
   tiras = TIRAS.map((src) => {
     const tira: Tira = { quadros: null, abre: fila };
-    fila = tira.abre = fila.then(() => abreTira(src)).then((q) => void (tira.quadros = q), () => {});
+    fila = tira.abre = fila.then(() => abreTira(src).catch(() => abreTira(src))).then((q) => void (tira.quadros = q), () => void (tira.falhou = true));
     return tira;
   });
 }
@@ -56,7 +60,10 @@ function LumbiPula() {
     if (!cv || !ctx) return;
     preparaPulo();
     const fs = tiras;
-    if (!fs) return;
+    if (!fs) {
+      cv.classList.add('is-pulinho');
+      return;
+    }
     let raf = 0;
     let live = true;
     let last = -1;
@@ -68,7 +75,13 @@ function LumbiPula() {
       t0 ||= no(t, F.de);
       const k = Math.floor(((t - t0) / 1000) * F.fps) % F.n;
       if (k === last) return;
-      const q = fs[Math.floor(k / F.cols)].quadros?.[k % F.cols];
+      const n = Math.floor(k / F.cols);
+      const q = fs[n].quadros?.[k % F.cols];
+      // tira que não abriu de jeito nenhum: passa para a seguinte em vez de ficar parado nela
+      if (!q && fs[n].falhou) {
+        t0 = no(t, ((n + 1) % fs.length) * F.cols);
+        return;
+      }
       // tira ainda abrindo: segura o quadro atual e o relógio, sem pular pedaço
       if (!q) {
         t0 = no(t, last < 0 ? F.de : last);
@@ -78,12 +91,16 @@ function LumbiPula() {
       ctx.clearRect(0, 0, F.w, F.h);
       ctx.drawImage(q, 0, 0);
       cv.style.backgroundImage = 'none';
+      cv.classList.remove('is-pulinho');
     };
+    // demorou ou não abriu: o desenho parado pula sozinho até os quadros chegarem (ele nunca fica congelado)
+    const espera = setTimeout(() => last < 0 && cv.classList.add('is-pulinho'), 500);
     void fs[0].abre.then(() => {
-      if (live && fs[0].quadros) raf = requestAnimationFrame(draw);
+      if (live && fs.some((x) => !x.falhou)) raf = requestAnimationFrame(draw);
     });
     return () => {
       live = false;
+      clearTimeout(espera);
       cancelAnimationFrame(raf);
       soltaPulo(fs);
     };
