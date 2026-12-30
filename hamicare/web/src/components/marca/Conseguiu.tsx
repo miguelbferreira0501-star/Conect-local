@@ -15,8 +15,18 @@ export function ConseguiuHost() {
   const [a, setA] = useState<Aviso | null>(null);
   const [sai, setSai] = useState(false);
   useEffect(() => {
-    mostra = (x) => (setSai(false), setA(x));
-    return () => void (mostra = null);
+    // Se a conquista ou a sequência abriu por cima, o aviso espera ela fechar (até 30 segundos).
+    let t = 0;
+    const tenta = (x: Aviso, n: number) => {
+      clearTimeout(t);
+      t = window.setTimeout(() => {
+        if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return void (n < 75 && tenta(x, n + 1));
+        setSai(false);
+        setA(x);
+      }, n ? 400 : 90);
+    };
+    mostra = (x) => tenta(x, 0);
+    return () => (clearTimeout(t), void (mostra = null));
   }, []);
   useEffect(() => {
     if (!a) return;
