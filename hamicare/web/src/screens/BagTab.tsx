@@ -8,6 +8,7 @@ import { Hamster } from '../components/Hamster';
 import { Room, HOME_ROOM_W } from '../components/Room';
 import { PanRoom } from '../components/PanRoom';
 import { ItemIcon } from '../components/ItemIcon';
+import { HouseTab } from './World';
 import { PlaceFurniture } from '../components/PlaceFurniture';
 import { Swatch } from '../components/Swatch';
 import { RoomPreview } from '../components/RoomPreview';
@@ -21,7 +22,7 @@ import { play } from '../lib/sound';
 import type { State, WearSlot } from '../types';
 import { ILUSTRA } from '../lib/ilustra';
 
-type Part = 'roupas' | 'casa';
+type Part = 'arrumar' | 'roupas' | 'casa';
 type WearCat = 'tudo' | 'fav' | WearSlot | 'pelagem';
 type HouseCat = 'tudo' | 'fav' | 'conjuntos' | 'movel' | 'decor' | 'brinquedo' | 'parede' | 'piso';
 
@@ -384,7 +385,7 @@ function SetsView() {
               <RoomPreview st={{ id: st.id, ...st.house }} />
             </span>
             <b>{st.name}</b>
-            <small>{now === st.id ? 'Montado agora' : st.from === 'arena' ? 'Casa da arena' : 'Coleção'}</small>
+            <small>{now === st.id ? 'Montado agora' : st.from === 'arena' ? 'Casa' : 'Coleção'}</small>
             {now === st.id && (
               <span className="bag2-check" aria-hidden="true">
                 <Check size={13} strokeWidth={4} />
@@ -397,17 +398,24 @@ function SetsView() {
   );
 }
 
-export function BagTab({ onStore, onDecorate }: { onStore: () => void; onDecorate: () => void }) {
-  const [part, setPart] = useState<Part>('roupas');
+export function BagTab({ onStore, inicio = 'roupas' }: { onStore: () => void; inicio?: Part }) {
+  const [part, setPart] = useState<Part>(inicio);
   return (
     <div className="bag2">
-      <Closet key={part} part={part} onStore={onStore} onDecorate={onDecorate} />
-      {/* Roupas / Casa, embaixo (como o provador dos apps de pet) */}
+      {part === 'arrumar' ? (
+        <div className="bag2-arrumar">
+          <HouseTab />
+        </div>
+      ) : (
+        <Closet key={part} part={part} onStore={onStore} onDecorate={() => setPart('arrumar')} />
+      )}
+      {/* Roupas / Casa / Arrumar, embaixo (como o provador dos apps de pet) */}
       <nav className="bag2-switch" aria-label="Partes da bolsa">
         {(
           [
             ['roupas', 'Roupas', <Shirt key="r" />],
             ['casa', 'Casa', <Sofa key="c" />],
+            ['arrumar', 'Arrumar', <Blocks key="a" />],
           ] as [Part, string, ReactNode][]
         ).map(([id, label, icon]) => (
           <button key={id} className={part === id ? 'is-on' : ''} aria-pressed={part === id} onClick={() => (setPart(id), play('toque'))}>

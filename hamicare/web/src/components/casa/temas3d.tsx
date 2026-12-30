@@ -1099,12 +1099,9 @@ const ANIVER: Record<string, Piece3> = {
     ],
   },
   'cadeira-festa': {
-    // cadeira branca com laço
+    // cadeira branca com a almofadinha colorida, sem enfeite
     dim: [46, 92, 44],
-    make: (c1, c2) => [
-      ...(MOVEIS3.cadeira.make(c1, c2)),
-      bb([23, 58, 36], [40, 34, 2], <><path d="M0 0 C-19 3 -20 -14 -10 -12 C-4 -11 -1 -5 0 0 C1 -5 4 -11 10 -12 C20 -14 19 3 0 0Z M0 0 L-10 20 L-3 16Z M0 0 L10 20 L3 16Z" fill={c2} /><circle r={3.6} fill={dk(c2, 0.14)} /></>),
-    ],
+    make: (c1, c2) => MOVEIS3.cadeira.make(c1, c2),
   },
   'letreiro-festa': {
     // varal com PARABÉNS

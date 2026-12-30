@@ -70,7 +70,7 @@ export function LevelUpScreen({ c, onClose }: { c: LevelC; onClose: () => void }
   }
 
   return (
-    <div className={`lvl-screen lvl-${stage}`} role="dialog" aria-modal="true" aria-label={stage === 'nivel' ? `Nível ${c.level}` : arena ? `Arena nova: ${arena.name}` : 'Nível novo'}>
+    <div className={`lvl-screen lvl-${stage}`} role="dialog" aria-modal="true" aria-label={stage === 'nivel' ? `Nível ${c.level}` : arena ? `Lugar novo: ${arena.name}` : 'Nível novo'}>
       {(stage === 'arena' || stage === 'casa') && arena && (
         <div className="lvl-arena-bg" aria-hidden="true" style={{ background: `linear-gradient(${arena.colors[0]}, ${arena.colors[1]})` }}>
           <div className="streak-rays lvl-rays" />
@@ -122,14 +122,14 @@ export function LevelUpScreen({ c, onClose }: { c: LevelC; onClose: () => void }
             </ArenaScene>
           </div>
           <div className="lvl-card w-full">
-            <p className="eyebrow !text-[#8a63d2]">Arena {arena.n} aberta</p>
+            <p className="eyebrow !text-[#8a63d2]">Lugar novo</p>
             <h1 className="font-display text-[30px] font-bold leading-tight text-[#2b2240]">{arena.name}</h1>
             <p className="text-[15px] font-semibold text-[#4b4560]">{arena.desc}</p>
             {companionOfArena(arena.n) && (
               <p className="lvl-egg">
                 <Egg colors={companionOfArena(arena.n)!.egg} size={42} />
                 <span>
-                  <b>Ganhou um ovo misterioso!</b> Ele choca com {HATCH_DAYS} dias de cuidado. Veja no Mapa das Arenas.
+                  <b>Ganhou um ovo misterioso!</b> Ele choca com {HATCH_DAYS} dias de cuidado.
                 </span>
               </p>
             )}
@@ -150,7 +150,7 @@ export function LevelUpScreen({ c, onClose }: { c: LevelC; onClose: () => void }
                   {pet('feliz', 92)}
                 </Room>
                 <div>
-                  <p className="section-label !text-[#6b6480]">Presentes da arena</p>
+                  <p className="section-label !text-[#6b6480]">Presentes</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {(c.coins ?? 0) > 0 && (
                       <span className="reward-chip !bg-[#f3eefc] !text-[#2b2240]">
@@ -182,7 +182,7 @@ export function LevelUpScreen({ c, onClose }: { c: LevelC; onClose: () => void }
                     <button className="btn btn-soft w-full" onClick={onClose}>
                       Explorar depois
                     </button>
-                    <p className="text-center text-[13px] font-semibold text-[#6b6480]">A casa de agora fica guardada. Dá pra trocar quando quiser no Mapa das Arenas.</p>
+                    <p className="text-center text-[13px] font-semibold text-[#6b6480]">A casa de agora fica guardada. Dá pra trocar quando quiser na Bolsa, em Arrumar.</p>
                   </div>
                 )}
               </>

@@ -162,14 +162,15 @@
   100% { transform: none; }
 }
 .sp-cao { position: relative; transform-origin: 60% 100%; animation: sp-inclina 1440ms linear both; }
-.sp-cao svg { width: 100%; height: auto; }
+.sp-cao .dog-pose { width: var(--w) !important; height: calc(var(--w) * 1.46) !important; }
+.sp-cao svg { width: calc(var(--w) * 1.52); height: calc(var(--w) * 1.52); }
 @keyframes sp-inclina {
   0%, 76.4% { transform: none; animation-timing-function: ease-out; }
   84% { transform: rotate(-5deg); animation-timing-function: ease-in-out; }
   100% { transform: rotate(9deg); }
 }
-/* a cordinha vai do pescoço dele até a beirada da tela do app */
-.sp-corda { position: absolute; right: 53%; top: calc(var(--w) * 0.69); width: calc(50vw - var(--w) * 0.17 + var(--sp-folga) + 5px); height: calc(var(--w) * 0.36); overflow: visible; }
+/* a cordinha vai da cintura dele até a beirada da tela do app */
+.sp-corda { position: absolute; right: 22%; top: calc(var(--w) * 1.02); width: calc(50vw + var(--w) * 0.14 + var(--sp-folga) + 5px); height: calc(var(--w) * 0.36); overflow: visible; }
 .sp-corda path { fill: none; stroke: #e8604c; stroke-width: 5px; stroke-linecap: round; vector-effect: non-scaling-stroke; transform-origin: 0 0; animation: sp-estica 1440ms linear both; }
 @keyframes sp-estica {
   0%, 40% { transform: scaleY(1); animation-timing-function: ease-in; }
@@ -177,7 +178,7 @@
   84% { transform: scaleY(0.16); }
   90%, 100% { transform: scaleY(0.02); }
 }
-.sp-no { position: absolute; right: 53%; top: calc(var(--w) * 0.69 - 8px); width: 16px; height: 16px; margin-right: calc(50vw - var(--w) * 0.17 + var(--sp-folga) - 2px); border-radius: 50%; background: #e8604c; }
+.sp-no { position: absolute; right: 22%; top: calc(var(--w) * 1.02 - 8px); width: 16px; height: 16px; margin-right: calc(50vw + var(--w) * 0.14 + var(--sp-folga) - 2px); border-radius: 50%; background: #e8604c; }
 /* o puxão */
 .splash.is-out:not(.is-pula) .sp-icon { display: none; }
 .splash.is-out:not(.is-pula) :is(.sp-fundo, .sp-anda) { animation: sp-vai 1300ms var(--sp-curva) both; }

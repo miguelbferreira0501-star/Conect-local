@@ -1,5 +1,5 @@
 // Neve: um iglu enorme de gorro (as abas caem como orelhas) e um cachorro de neve de cachecol.
-import { beira, c, cao, el, em, g, l, nuvem, osso, p, pata, pedestal, pinheiro, praca, r } from './kit.mjs';
+import { c, cao, el, em, g, l, manchas, nuvem, osso, p, pata, pedestal, pinheiro, praca, r } from './kit.mjs';
 const P1 = ['#8DBFC4', '#7BAEB8', '#9A8E8C'], P2 = ['#4F9A86', '#3B8175', '#8A5F48'];
 const monte = (x, y, w, h, a, b) => em(`M${x - w} ${y}L${x - 5} ${y - h}Q${x} ${y - h - 4} ${x + 5} ${y - h}L${x + w} ${y}Z`, a, p(`M${x + 1} ${y - h - 6}L${x + w * 0.1} ${y - h * 0.6}L${x - w * 0.04} ${y - h * 0.4}L${x + w * 0.22} ${y}H${x + w}V${y - h - 6}Z`, b), p(`M${x - w} ${y - h - 6}H${x + w}V${y - h * 0.66}L${x + w * 0.24} ${y - h * 0.56}L${x + w * 0.12} ${y - h * 0.68}L${x} ${y - h * 0.5}L${x - w * 0.12} ${y - h * 0.66}L${x - w * 0.26} ${y - h * 0.54}Z`, '#FFFFFF'));
 const lampiao = (x, y) => el(x, y + 1, 12, 3, '#B9CFEE') + p(`M${x - 8} ${y}L${x - 5} ${y - 34}H${x + 5}L${x + 8} ${y}Z`, '#A9C9EA') + p(`M${x + 1} ${y - 34}H${x + 5}L${x + 8} ${y}H${x + 2}Z`, '#8DB2DC') + r(x - 10, y - 40, 20, 7, 2, '#CFE4F8') + p(`M${x - 7} ${y - 41}C${x - 10} ${y - 52} ${x - 3} ${y - 54} ${x - 1} ${y - 62}C${x + 6} ${y - 57} ${x + 10} ${y - 49} ${x + 6} ${y - 41}Z`, '#FF9F5C') + p(`M${x - 3} ${y - 41}C${x - 5} ${y - 47} ${x} ${y - 49} ${x + 1} ${y - 53}C${x + 5} ${y - 49} ${x + 5} ${y - 45} ${x + 3} ${y - 41}Z`, '#FFE08A');
@@ -31,6 +31,5 @@ export default [
   // trenó com presentes
   el(80, 356, 38, 4, '#8FB0DE'), r(56, 312, 26, 22, 2, '#4FB7B0'), r(72, 312, 10, 22, 2, '#389A96'), r(65, 312, 5, 22, 0, '#FFF6EA'), r(80, 318, 24, 16, 2, '#FFD678'), r(95, 318, 9, 16, 2, '#F0B94E'), r(89, 318, 5, 16, 0, '#EE6A63'), l('M67 311C58 302 60 298 67 308C74 298 77 302 68 311', '#FFF6EA', 2.6), r(48, 334, 64, 7, 3.500, '#C77F4C'), r(90, 334, 22, 7, 3.500, '#A56338'), l('M58 341V352M100 341V352', '#8A5F48', 3), l('M46 353H108C120 353 122 340 114 337', '#EE6A63', 4),
   pinheiro(432, 356, 74, P2, '#FFFFFF'), el(404, 351, 20, 7, '#F6FAFF'), p('M384 351A20 7 0 0 0 424 351C414 355 396 355 384 351Z', '#D3E3F7'), c(398, 345, 3.4, '#EE6A63'), c(406, 346, 3.400, '#EE6A63'), c(402, 340, 3.400, '#EE6A63'),
-  // água na frente: a página continua nela
-  beira(368, ['#8FB2E2', '#FFFFFF', '#DDF1FD', '#BFE1F8', '#9CCBF0', '#FFFFFF'], [l('M320 384l16 8l-6 9l14 9M336 392l18 -3', '#FFFFFF', 2.4), g(216, 404, 1, el(0, 0, 26, 8, '#8FBCE8'), el(0, 2, 22, 6, '#4E86C6'), l('M10 0C16 -26 30 -34 42 -36', '#A9713F', 3), l('M42 -36V-6', '#FFFFFF', 1.4), c(42, -5, 3, '#EE6A63')), '']),
+  manchas([[124, 388, 17], [350, 382, 20], [388, 398, 11], [150, 411, 10]], '#BDD4F3'),
 ];

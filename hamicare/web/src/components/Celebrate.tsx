@@ -3,7 +3,7 @@
 import { LumiPile } from './art/lumi';
 import { useEffect, useState } from 'react';
 import { Hamster } from './Hamster';
-import { LumbiNoFogo, preparaPulo } from './LumbiVideo';
+import { LumbiNoFogo } from './LumbiNoFogo';
 import { CartaoDoDia } from './marca/CartaoDoDia';
 import { Modal } from './ui';
 import { JOURNEY_TEXT } from '../data/lines';
@@ -32,10 +32,6 @@ export function DailyWelcome({ onClose }: { onClose: () => void }) {
   const st = streakOf(s.days, today, s.createdAt);
   const [step, setStep] = useState<0 | 1>(0);
   const [shown, setShown] = useState(Math.max(0, st.count - 1));
-  // enquanto a pessoa lê as boas-vindas, o pulo da próxima tela já vai abrindo
-  useEffect(() => {
-    if (st.count > 0) preparaPulo();
-  }, [st.count]);
   useEffect(() => {
     if (step !== 1) return;
     const t = setTimeout(() => setShown(st.count), 500);

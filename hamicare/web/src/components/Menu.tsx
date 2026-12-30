@@ -59,7 +59,7 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
   ];
   const more: { icon: Ico; label: string; on: () => void }[] = [
     { icon: Orbit, label: 'Planetas', on: () => go('planetas') },
-    { icon: Map, label: 'Mundo', on: () => go('mundo') },
+    { icon: Map, label: 'Passeios', on: () => go('mundo') },
     { icon: Wind, label: 'Bem-estar', on: () => go('bemestar') },
     { icon: Rainbow, label: 'Áreas da vida', on: () => go('areas') },
     { icon: CalendarHeart, label: 'Temporada', on: () => go('temporada') },

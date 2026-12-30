@@ -207,6 +207,8 @@ export default function App() {
   function go(next: Tab, sub?: WorldTab, friendsSub?: FriendsTab) {
     // Loja e armário saíram do Mundo: agora são abas próprias.
     if (next === 'mundo' && sub === 'loja') (next = 'loja'), (sub = undefined);
+    // Arrumar a casa também: fica na Bolsa.
+    if (next === 'mundo' && sub === 'casa') next = 'bolsa';
     if (next === 'mundo' && sub === 'armario') (next = 'bolsa'), (sub = undefined);
     if (next === 'loja' || next === 'bolsa' || next === 'mundo') markSeen(next);
     if (next !== 'atividades') setMissionsFrom(null);
@@ -264,12 +266,12 @@ export default function App() {
   return (
     <GrowthContext.Provider value={growth.scale}>
       <main className="shell">
-        {tab === 'inicio' && <PetMotion.Provider value={true}><Home onGo={go} onSettings={() => setMenu(true)} onEvolution={() => setEvolution(true)} onArenas={() => go('mundo', 'arenas')} onPlus={() => setPlus(true)} onTeam={() => go('amigos', undefined, 'liga')} onCopa={() => go('amigos', undefined, 'liga')} onWorld={(sub) => go('mundo', sub ?? 'casa')} onBag={() => go('bolsa')} onInvite={abrirClareira} /></PetMotion.Provider>}
+        {tab === 'inicio' && <PetMotion.Provider value={true}><Home onGo={go} onSettings={() => setMenu(true)} onEvolution={() => setEvolution(true)} onPlus={() => setPlus(true)} onWorld={(sub) => go('mundo', sub)} onBag={() => go('bolsa')} onInvite={abrirClareira} /></PetMotion.Provider>}
         {tab === 'atividades' && <Activities onShareTask={(task) => shareTo({ kind: 'atividade', task })} onPlus={() => setPlus(true)} onHome={() => go('inicio')} onBack={missionsFrom ? () => go(missionsFrom) : undefined} />}
         {tab === 'crescer' && <Grow onGo={(t) => go(t)} onPlus={() => setPlus(true)} />}
         {tab === 'loja' && <StoreTab onPlus={() => setPlus(true)} onGift={(id) => (setGift(id), go('amigos'))} />}
-        {tab === 'bolsa' && <BagTab onStore={() => go('loja')} onDecorate={() => go('mundo', 'casa')} />}
-        {tab === 'mundo' && <World key={worldTab ?? 'mundo'} initialTab={worldTab} onBack={() => go('inicio')} onPlus={() => setPlus(true)} onGift={(id) => (setGift(id), go('amigos'))} />}
+        {tab === 'bolsa' && <BagTab key={worldTab ?? 'bolsa'} inicio={worldTab === 'casa' ? 'arrumar' : 'roupas'} onStore={() => go('loja')} />}
+        {tab === 'mundo' && <World onBack={() => go('inicio')} onPlus={() => setPlus(true)} />}
         {tab === 'bem-estar' && <PetMotion.Provider value={true}><Wellbeing onPlus={() => setPlus(true)} /></PetMotion.Provider>}
         {tab === 'amigos' && <Friends key={friendsTab ?? 'amigos'} initialTab={friendsTab} share={share} onShareDone={() => setShare(null)} giftItem={gift} onGiftDone={() => setGift(null)} account={account} />}
       </main>

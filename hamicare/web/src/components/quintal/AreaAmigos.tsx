@@ -130,7 +130,7 @@ export function Clareira({ onClose, onAmigos, time = skyOf() }: { onClose: () =>
                 <small>{n ? 'Cada amigo novo traz o Lumbi dele para cá' : `O Lumbi dele vem passear aqui com o ${bichos[0].nome}`}</small>
               </span>
               <span className="lg-dupla" aria-hidden="true">
-                <Hamster fur={s.pet.fur === 'chocolate' ? 'caramelo' : 'chocolate'} size={64} neutral view="3q" idle={false} />
+                <Hamster fur={s.pet.fur === 'chocolate' ? 'caramelo' : 'chocolate'} size={64} neutral idle={false} />
               </span>
               <ChevronRight size={24} strokeWidth={2.6} />
             </button>

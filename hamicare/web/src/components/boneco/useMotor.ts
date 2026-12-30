@@ -1,0 +1,129 @@
+// Liga o movimento a um Lumbi da tela: um relógio só para todos, e cada um para sozinho quando sai de vista.
+// Escreve direto no desenho (sem refazer a tela), então fica liso até em celular simples.
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
+import { BRACO_D, BRACO_E, ORELHA_D, ORELHA_E, RABO, membro } from './forma';
+import { Corpo, REPOUSO, SOZINHO, alvo, type Gesto, type Quadro } from './motor';
+
+const f = (v: number) => Math.round(v * 100) / 100;
+
+/** Base do tronco: daqui para cima ele balança; os pés ficam no chão. */
+const BASE = 176;
+/** O valor de cada pedaço do desenho para um quadro. As partes da roupa dizem que trecho do braço vestem. */
+export const DESENHO = {
+  tudo: (q: Quadro) => `translate(0 ${f(-q.y)})`,
+  corpo: (q: Quadro) => `translate(100 ${BASE}) skewX(${f(-q.lean)}) scale(${f(1 / Math.sqrt(q.sy))} ${f(q.sy)}) translate(-100 ${-BASE})`,
+  cab: (q: Quadro) => `translate(${f(2.3 + q.cx)} ${f(q.cy)}) rotate(${f(q.cab)} 97.7 103)`,
+  rosto: (q: Quadro) => `translate(${f(q.rx)} ${f(q.ry)})`,
+  oe: (q: Quadro) => membro(ORELHA_E, q.oe, q.oec),
+  od: (q: Quadro) => membro(ORELHA_D, q.od, q.odc),
+  be: (q: Quadro, de = 0, ate = 1, folga = 0) => membro(BRACO_E, q.be, q.bec, de, ate, folga),
+  bd: (q: Quadro, de = 0, ate = 1, folga = 0) => membro(BRACO_D, q.bd, q.bdc, de, ate, folga),
+  ra: (q: Quadro) => membro(RABO, q.ra, q.rac),
+  pe: (q: Quadro) => `translate(0 ${f(-q.pe)})`,
+  pd: (q: Quadro) => `translate(0 ${f(-q.pd)})`,
+  /** Deitado: a barriga sobe e desce devagar. */
+  sono: (q: Quadro) => `translate(100 121) scale(${f(1 / Math.sqrt(q.sy))} ${f(1 + (q.sy - 1) * 2.6)}) translate(-100 -121)`,
+  /** Estampa da manga: gira junto com o braço. */
+  ge: (q: Quadro) => `rotate(${f(q.be + q.bec * 0.4)} ${BRACO_E.x} ${BRACO_E.y})`,
+  gd: (q: Quadro) => `rotate(${f(-q.bd - q.bdc * 0.4)} ${BRACO_D.x} ${BRACO_D.y})`,
+  /** Rabo das fantasias. */
+  gr: (q: Quadro) => `rotate(${f((REPOUSO.ra - q.ra) * 0.8)} ${RABO.x} ${RABO.y})`,
+} as const;
+export type Pedaco = keyof typeof DESENHO;
+const CAMINHO = new Set<string>(['oe', 'od', 'be', 'bd', 'ra']);
+
+type El = { el: SVGElement; k: Pedaco; d: boolean; de: number; ate: number; folga: number };
+interface Motor { passo: (agora: number) => void }
+const vivos = new Set<Motor>();
+let raf = 0;
+const roda = (t: number) => {
+  raf = vivos.size ? requestAnimationFrame(roda) : 0;
+  if (!document.hidden) for (const m of vivos) m.passo(t);
+};
+const liga = (m: Motor) => {
+  vivos.add(m);
+  raf ||= requestAnimationFrame(roda);
+};
+
+// para onde a pessoa tocou por último (ele olha para lá)
+const toque = { x: 0, y: 0, t: -1e9 };
+if (typeof window !== 'undefined') {
+  const v = (e: PointerEvent) => {
+    if (e.type === 'pointermove' && e.pointerType === 'mouse' && !e.buttons) return;
+    toque.x = e.clientX;
+    toque.y = e.clientY;
+    toque.t = performance.now();
+  };
+  window.addEventListener('pointerdown', v, { passive: true });
+  window.addEventListener('pointermove', v, { passive: true });
+}
+
+export function useMotor(ref: RefObject<SVGSVGElement | null>, { ativo, gesto, vida }: { ativo: boolean; gesto: Gesto | null; vida: boolean }) {
+  const pedir = useRef({ gesto, vida, desde: 0 });
+  if (pedir.current.gesto !== gesto) pedir.current = { gesto, vida, desde: typeof performance === 'undefined' ? 0 : performance.now() };
+  pedir.current.vida = vida;
+  const els = useRef<El[]>([]);
+  // a roupa muda as peças: refaz a lista depois de cada desenho
+  useLayoutEffect(() => {
+    if (!ativo || !ref.current) return;
+    els.current = Array.from(ref.current.querySelectorAll<SVGElement>('[data-m]')).map((el) => {
+      const k = el.dataset.m as Pedaco;
+      return { el, k, d: CAMINHO.has(k), de: +(el.dataset.de ?? 0), ate: +(el.dataset.ate ?? 1), folga: +(el.dataset.folga ?? 0) };
+    });
+  });
+  useEffect(() => {
+    const svg = ref.current;
+    if (!ativo || !svg) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const c = new Corpo(alvo(pedir.current.gesto, 0.35, REPOUSO, true));
+    let antes = 0;
+    const t0 = performance.now() - Math.random() * 4000;
+    let livre: { g: Gesto; de: number; ate: number } | null = null;
+    let proximo = performance.now() + 900 + Math.random() * 1600;
+    let ultimo: Gesto | null = null;
+    let visto = -1;
+    let olhar = [0, 0];
+    const m: Motor = {
+      passo(agora) {
+        const dt = Math.min(0.045, Math.max(0.001, (agora - (antes || agora - 16)) / 1000));
+        antes = agora;
+        const { gesto: g, vida: viva, desde } = pedir.current;
+        if (viva && !g) {
+          if (livre && agora > livre.ate) (livre = null), (proximo = agora + 1500 + Math.random() * 2600);
+          if (!livre && agora > proximo) {
+            let r = Math.random() * SOZINHO.reduce((n, x) => n + x[2], 0);
+            let e = SOZINHO[0];
+            for (const x of SOZINHO) if ((r -= x[2]) <= 0) { e = x; break; }
+            if (e[0] === ultimo) e = SOZINHO[(SOZINHO.indexOf(e) + 1) % SOZINHO.length];
+            ultimo = e[0];
+            livre = { g: e[0], de: agora, ate: agora + e[1] * 1000 };
+          }
+        } else livre = null;
+        const agoraG = g ?? livre?.g ?? null;
+        const a = alvo(agoraG, agoraG ? (agora - (g ? desde : livre!.de)) / 1000 : (agora - t0) / 1000, REPOUSO);
+        // olhando para o dedo
+        if (viva && agora - toque.t < 1700) {
+          if (visto !== toque.t) {
+            visto = toque.t;
+            const b = svg.getBoundingClientRect();
+            const k = (v: number) => Math.max(-1, Math.min(1, v));
+            olhar = [k((toque.x - b.left - b.width / 2) / 170), k((toque.y - b.top - b.height * 0.32) / 260)];
+          }
+          a.rx += olhar[0] * 5.4; a.ry += olhar[1] * 3.6; a.cab += olhar[0] * 5; a.lean += olhar[0] * 1.6;
+        }
+        c.passo(a, dt);
+        for (const { el, k, d, de, ate, folga } of els.current)
+          el.setAttribute(d ? 'd' : 'transform', (DESENHO[k] as (q: Quadro, a?: number, b?: number, c?: number) => string)(c.q, de, ate, folga));
+      },
+    };
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver === 'function') {
+      io = new IntersectionObserver(([e]) => (e.isIntersecting ? ((antes = 0), liga(m)) : vivos.delete(m)), { rootMargin: '40px' });
+      io.observe(svg);
+    } else liga(m);
+    return () => {
+      io?.disconnect();
+      vivos.delete(m);
+    };
+  }, [ativo, ref]);
+}

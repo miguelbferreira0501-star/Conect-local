@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Gift as GiftIcon, Heart, House, Plus, Share2, Target, Trophy, UserPlus, Users, X } from 'lucide-react';
+import { Gift as GiftIcon, Heart, House, Plus, Share2, Target, UserPlus, Users, X } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { Empty, Sheet, toast } from '../components/ui';
 import { itemById } from '../data/items';
@@ -11,7 +11,6 @@ import { clearInvite, pendingInvite, shareInvite } from '../lib/social/invite';
 import { isNativeApp } from '../lib/native';
 import { codeKey, isServerKey } from '../shared/friendCode';
 import { VisitsCard } from './social/Ranking';
-import { LigaTab } from './social/Liga';
 import { DuoCard } from '../components/Duo';
 import { postKey, type Feed, type FriendState, type Gift, type GroupChallenge, type Profile, type SocialApi } from '../lib/social/types';
 import { Avatar, Composer, PostCard, type ShareDraft } from './social/Post';
@@ -25,13 +24,13 @@ import { ILUSTRA } from '../lib/ilustra';
 
 export type { ShareDraft };
 
-export type FriendsTab = 'liga' | 'copa' | 'feed' | 'turma' | 'grupos' | 'amigos' | 'desafios' | 'ranking' | 'presentes';
+export type FriendsTab = 'feed' | 'grupos' | 'amigos' | 'desafios' | 'presentes';
 type Tab = FriendsTab;
 
 export function Friends({ share, onShareDone, giftItem, onGiftDone, account, initialTab }: { share: ShareDraft; onShareDone: () => void; giftItem: string | null; onGiftDone: () => void; account: React.ReactNode; initialTab?: Tab }) {
   const s = useApp();
   const { api, loading } = useSocial();
-  const [tab, setTab] = useState<Tab>(!initialTab || initialTab === 'ranking' || initialTab === 'copa' || initialTab === 'turma' ? 'liga' : initialTab);
+  const [tab, setTab] = useState<Tab>(initialTab ?? 'feed');
   const [me, setMe] = useState<Profile | null>(null);
   const [fs, setFs] = useState<FriendState | null>(null);
   const [myPosts, setMyPosts] = useState(0);
@@ -39,7 +38,7 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
   const [menu, setMenu] = useState(false);
   const [profile, setProfile] = useState<string | null>(null);
   const [profileErr, setProfileErr] = useState<string | null>(null);
-  // Veio de um botão (Liga, Convidar amigos…): rola direto até a seção, sem a pessoa ter que arrastar.
+  // Veio de um botão (Convidar amigos…): rola direto até a seção, sem a pessoa ter que arrastar.
   const tabsRef = useRef<HTMLDivElement>(null);
   const jumped = useRef(false);
   useEffect(() => {
@@ -126,7 +125,6 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
   const myId = me?.id ?? '';
   // abas em pílula, com ícone de linha; a selecionada fica escura
   const TABS: { id: Tab; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'liga', icon: <Trophy size={17} strokeWidth={2.2} />, label: 'Liga' },
     { id: 'feed', icon: <House size={17} strokeWidth={2.2} />, label: 'Feed' },
     { id: 'grupos', icon: <Users size={17} strokeWidth={2.2} />, label: 'Grupos' },
     { id: 'amigos', icon: <Heart size={17} strokeWidth={2.2} />, label: 'Amigos', badge: fs?.incoming.length },
@@ -157,7 +155,6 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
       {tab === 'amigos' && <FriendsTab api={api} fs={fs} refresh={refreshFriends} onOpenProfile={setProfile} onAdd={() => setMenu(true)} />}
       {tab === 'desafios' && <ChallengesTab api={api} profiles={fs ? Object.fromEntries([...fs.friends, ...(me ? [me] : [])].map((p) => [p.id, p])) : {}} myId={myId} />}
       {tab === 'presentes' && <GiftsTab api={api} />}
-      {(tab === 'liga' || tab === 'copa' || tab === 'ranking' || tab === 'turma') && <LigaTab api={api} onOpenProfile={setProfile} />}
       <GiftSheet api={api} itemId={giftItem} friends={fs?.friends ?? []} onClose={onGiftDone} />
       <AddFriendMenu open={menu} me={me} server={api.kind === 'servidor'} onClose={() => setMenu(false)} onCode={() => (setMenu(false), setAdding(true))} />
       <AddFriend

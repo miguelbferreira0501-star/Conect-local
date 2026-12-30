@@ -56,7 +56,7 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
   const furLocked = (f: (typeof FURS)[number]) => (f.plus && !isPremium(s)) || (!!f.price && !owned(s, `fur:${f.id}`));
   const pickFur = (f: (typeof FURS)[number]) => {
     if (f.plus && !isPremium(s)) return onPlus();
-    if (f.price && !owned(s, `fur:${f.id}`)) return toast(`A pelagem ${f.label} fica no Armário (aba Mundo).`);
+    if (f.price && !owned(s, `fur:${f.id}`)) return toast(`A pelagem ${f.label} fica na Loja.`);
     updatePet({ fur: f.id });
   };
   const first = s.profile.name.trim().split(/\s+/)[0];

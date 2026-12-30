@@ -234,7 +234,7 @@ export const COLECOES_ITEMS: Item[] = [
   ...casa('mesa-doces', 'Mesa de docinhos', 'movel', 130, [['rosa', 'rosa', '#F7B4C6', '#8FCDEB'], ['azul', 'azul', '#A9D3F2', '#F7B4C6']]),
   ...casa('arco-baloes', 'Arco de balões', 'decor', 150, [['rosa', 'rosa e lilás', '#F48FB0', '#B39AF0'], ['azul', 'azul e menta', '#7FB8EC', '#9EDCC6']]),
   ...casa('baloes-chao', 'Buquê de balões', 'decor', 60, [['coloridos', '', '#F48FB0', '#B39AF0']]),
-  ...casa('cadeira-festa', 'Cadeira com laço', 'movel', 45, [['branca', 'rosa', '#FFFFFF', '#F48FB0']]),
+  ...casa('cadeira-festa', 'Cadeira branca', 'movel', 45, [['branca', 'rosa', '#FFFFFF', '#F48FB0']]),
   ...casa('letreiro-festa', 'Letreiro Parabéns', 'decor', 45, [['colorido', '', '#F48FB0', '#B39AF0']]),
   ...casa('leques-festa', 'Leques de papel', 'decor', 40, [['coloridos', '', '#F48FB0', '#8FCDEB']]),
   ...casa('tapete-confete', 'Tapete de confete', 'decor', 80, [['rosa', 'rosa', '#F48FB0', '#B39AF0']]),

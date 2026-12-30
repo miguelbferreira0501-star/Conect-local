@@ -1,5 +1,5 @@
 // Bosque da Casinha: a casa é a cara de um cachorro (orelhas no telhado) e o jardim tem um cãozinho podado no arbusto.
-import { beira, patinho, vitoria, arvore, c, cao, el, em, flor, g, l, leque, moita, nuvem, osso, p, pedestal, praca, r } from './kit.mjs';
+import { arvore, c, cao, el, em, flor, g, l, leque, manchas, moita, nuvem, osso, p, pedestal, praca, r } from './kit.mjs';
 const V = ['#86C46A', '#6FAF5C', '#8A6A4C', '#A5D880'], F = ['#A9D6A0', '#98C993', '#A79B84'];
 const janela = (x, y) => c(x, y, 13.5, '#9A5A34') + c(x, y, 10, '#FFE9A3') + p(`M${x - 10} ${y}A10 10 0 0 0 ${x + 10} ${y}Z`, '#FFD678') + l(`M${x} ${y - 10}V${y + 10}M${x - 10} ${y}H${x + 10}`, '#9A5A34', 2.4);
 export default [
@@ -29,6 +29,5 @@ export default [
   // caixa de correio
   g(-9, 1, 1, el(424, 351, 15, 3.5, '#5A9A41'), r(420.5, 318, 7, 33, 1, '#A9713F'), r(425, 318, 3, 33, 1, '#8A5730'), p('M404 320V304A11 11 0 0 1 415 293H434A11 11 0 0 1 445 304V320Z', '#E8695B'), p('M404 320V304A11 11 0 0 1 426 304V320Z', '#F58B7A'), osso(415, 309, 0.42, '#FFF8E6'), r(436, 286, 3, 12, 1, '#FFD678'), r(436, 286, 9, 6, 1, '#FFD678')),
   leque(388, 351, 0.55, ['#7DBE55', '#5D9F48']),
-  // água na frente: a página continua nela
-  beira(368, ['#6BAA4D', '#E9FBE4', '#9DE3E6', '#6FCDE2', '#4DB4D9', '#DDF8F8'], [vitoria(396, 398, 0.62, ['#8CCB68', '#6DB255'], true), patinho(222, 412, 0.92) + patinho(264, 416, 0.55), '']),
+  manchas([[106, 384, 17], [352, 376, 20], [384, 392, 11], [148, 408, 10]], '#8BCB67'),
 ];

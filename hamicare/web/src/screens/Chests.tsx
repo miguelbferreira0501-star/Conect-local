@@ -89,7 +89,7 @@ export function ChestShopView() {
 
       {pending.length > 0 && (
         <section className="card grid gap-2 p-4 free-chests" aria-label="Baús grátis">
-          <h3 className="font-display text-[18px] font-bold">Presentes das arenas</h3>
+          <h3 className="font-display text-[18px] font-bold">Presentes de nível</h3>
           {(Object.keys(counts) as ChestId[]).map((c) => (
             <div key={c} className="flex items-center gap-3">
               <Chest kind={c} size={48} />

@@ -6,7 +6,7 @@ import { PieceArt, StillPet } from '../components/StillPet';
 import type { Outfit } from '../types';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Crown, Gift, Heart, Lock, RefreshCw } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Crown, Gift, Heart, Lock, RefreshCw } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { Room } from '../components/Room';
 import { RoomPreview } from '../components/RoomPreview';
@@ -36,13 +36,6 @@ const AISLES: Record<'roupas' | 'casa', ItemKind[]> = {
   casa: ['movel', 'decor', 'brinquedo', 'parede', 'piso'],
 };
 const forSale = () => ITEMS.filter((i) => !i.souvenir && !i.chestOnly && inSeason(i) && i.price > 0);
-/** As cores do mesmo modelo de roupa (mesmo desenho, cores diferentes), na ordem da loja. */
-export function variantsOf(item: Item): Item[] {
-  if (!WEARABLE_KINDS.includes(item.kind)) return [item];
-  const base = item.base ?? item.id;
-  const all = ITEMS.filter((i) => (i.base ?? i.id) === base && i.kind === item.kind && modeloDe(i.id) === modeloDe(item.id) && !i.souvenir && !i.chestOnly && inSeason(i) && i.price > 0);
-  return all.length ? all : [item];
-}
 /** Uma vitrine por modelo: cada roupa aparece uma vez só (as cores ficam lá dentro, na hora de escolher). */
 function oneOfEach(items: Item[]): { item: Item; colors: Item[] }[] {
   const seen = new Map<string, { item: Item; colors: Item[] }>();
@@ -89,7 +82,7 @@ export function ShopHub({ onPlus, onGift }: { onPlus: () => void; onGift: (itemI
               </span>
               {badge > 0 && <span className="shop-door-badge">{id === 'baus' ? badge : '!'}</span>}
               <span className="shop-door-art" aria-hidden="true">
-                <Alive><Hamster growth={1} fur={s.pet.fur} outfit={SHOPS[id].outfit} size={id === 'vendinha' ? 120 : 84} mood="feliz" /></Alive>
+                <Alive><Hamster growth={1} fur={s.pet.fur} outfit={SHOPS[id].outfit} size={id === 'vendinha' ? 120 : id === 'baus' ? 84 : 72} mood="feliz" /></Alive>
               </span>
             </button>
           );
@@ -238,12 +231,12 @@ function ShopTile({ item, onTry, colors }: { item: Item; onTry: (item: Item, lis
 }
 
 function TileGrid({ items, onTry }: { items: Item[]; onTry: (item: Item, list?: Item[]) => void; group?: boolean }) {
-  // roupas: um quadradinho por modelo; tocando, aparecem todas as cores daquela peça para escolher
+  // um quadradinho por modelo; nos móveis dá para escolher a cor, nas roupas não
   return (
     <ul className="sm-grid">
       {oneOfEach(items).map(({ item, colors }) => {
-        const all = WEARABLE_KINDS.includes(item.kind) ? variantsOf(item) : colors;
-        return <ShopTile key={item.id} item={item} colors={all} onTry={(it) => onTry(it, all.length > 1 ? all : WEARABLE_KINDS.includes(it.kind) ? [it] : items)} />;
+        const wear = WEARABLE_KINDS.includes(item.kind);
+        return <ShopTile key={item.id} item={item} colors={wear ? undefined : colors} onTry={(it) => onTry(it, wear ? [it] : colors.length > 1 ? colors : items)} />;
       })}
     </ul>
   );
@@ -595,8 +588,8 @@ export function TryOn({ item, list, onPick, onClose, onPlus, onGift }: { item: I
   if (['movel', 'decor', 'brinquedo'].includes(item.kind) && !['pisca', 'bandeirinhas'].includes(item.id)) return <PlaceFurniture item={item} onPick={onPick} onClose={onClose} onPlus={onPlus} />;
   const res = canBuy(s, item.id);
   const wear = WEARABLE_KINDS.includes(item.kind);
-  // Ateliê: a roupa no Lumbi e, embaixo, todas as cores e opções daquela peça
-  if (wear) return <ColorRoom item={item} list={list.length > 1 ? list : variantsOf(item)} onPick={onPick} onClose={onClose} onPlus={onPlus} onGift={onGift} />;
+  // Ateliê: a roupa no Lumbi e, embaixo, o botão de comprar
+  if (wear) return <Provador item={item} onClose={onClose} onPlus={onPlus} onGift={onGift} />;
   const outfit = wear ? { ...s.pet.outfit, [item.kind]: item.id } : s.pet.outfit;
   const home = !wear && ['movel', 'decor', 'brinquedo', 'parede', 'piso'].includes(item.kind);
   const preview = home ? previewHouse(s.house, item) : null;
@@ -713,19 +706,16 @@ function PalcoAtelie() {
 }
 
 /**
- * Provador de roupa: o Lumbi vestindo a peça num tapetinho redondo e, embaixo, a folha creme com as cores do
- * mesmo modelo ("escolha a cor que você mais gosta"), o botão de comprar e as miniaturas de cada cor.
+ * Provador de roupa: o Lumbi vestindo a peça num tapetinho redondo e, embaixo, a folha creme com o nome e o botão de
+ * comprar. Cada modelo tem uma cor só (as outras cores que a pessoa já comprou continuam na Bolsa).
  */
-function ColorRoom({ item, list, onPick, onClose, onPlus, onGift }: { item: Item; list: Item[]; onPick: (item: Item) => void; onClose: () => void; onPlus: () => void; onGift?: (itemId: string) => void }) {
+function Provador({ item, onClose, onPlus, onGift }: { item: Item; onClose: () => void; onPlus: () => void; onGift?: (itemId: string) => void }) {
   const s = useApp();
   const res = canBuy(s, item.id);
   const outfit = { ...s.pet.outfit, [item.kind]: item.id } as Outfit;
   const kids = s.profile.ageGroup === 'ate12';
   const wished = s.wishlist.includes(item.id);
   const wearing = s.pet.outfit[item.kind as WearSlot] === item.id;
-  const many = list.length > 1;
-  // as cores ficam guardadas: só aparecem quando a pessoa toca em "Ver cores"
-  const [colors, setColors] = useState(false);
   return (
     <div className="fitting fit-cz" role="dialog" aria-modal="true" aria-label={item.name}>
       <div className="cz-stage">
@@ -748,8 +738,7 @@ function ColorRoom({ item, list, onPick, onClose, onPlus, onGift }: { item: Item
         </div>
       </div>
       <div className="cz-sheet">
-        <p className="cz-title">{colors ? 'Escolha a cor que você mais gosta!' : item.name}</p>
-        {colors && <p className="cz-sub">{item.name}</p>}
+        <p className="cz-title">{item.name}</p>
         {res === 'ja-tem' ? (
           <button className="cz-buy" disabled={wearing} onClick={() => (wearItem(item.id), toast('Vestido!'))}>
             <Check size={18} strokeWidth={3} /> {wearing ? 'Vestindo' : 'Vestir agora'}
@@ -768,37 +757,6 @@ function ColorRoom({ item, list, onPick, onClose, onPlus, onGift }: { item: Item
           </button>
         )}
         {res === 'sem-sementes' && <p className="cz-note">Faltam {item.price - s.coins} lumis</p>}
-        {many && (
-          <button className={`cz-colors ${colors ? 'is-open' : ''}`} onClick={() => (play('toque'), setColors((v) => !v))} aria-expanded={colors} data-sound="none">
-            <span className="cz-dots" aria-hidden="true">
-              {list.slice(0, 4).map((it) => (
-                <i key={it.id} style={{ background: it.c1 ?? '#ddd' }} />
-              ))}
-            </span>
-            {colors ? 'Esconder cores' : `Ver cores (${list.length})`}
-            <ChevronDown size={16} strokeWidth={3} />
-          </button>
-        )}
-        {many && colors && (
-          <div className="cz-grid" role="radiogroup" aria-label="Cores">
-            {list.map((it) => {
-              const r = canBuy(s, it.id);
-              return (
-                <button key={it.id} role="radio" aria-checked={it.id === item.id} className={`cz-pick ${it.id === item.id ? 'is-on' : ''}`} onClick={() => (play('vestir'), onPick(it))} aria-label={it.name} data-sound="none">
-                  <span className="cz-thumb">
-                    <PieceArt fur={s.pet.fur} kind={it.kind} id={it.id} size={56} />
-                  </span>
-                  {r === 'ja-tem' && (
-                    <span className="cz-own" aria-hidden="true">
-                      <Check size={12} strokeWidth={3.4} />
-                    </span>
-                  )}
-                  {r === 'plus' && <span className="cz-tag">PLUS</span>}
-                </button>
-              );
-            })}
-          </div>
-        )}
         {onGift && res !== 'plus' && !kids && (
           <button className="cz-link" onClick={() => (onClose(), onGift(item.id))}>
             <Gift size={14} /> Presentear um amigo

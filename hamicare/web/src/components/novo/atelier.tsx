@@ -7,6 +7,9 @@
 import { useId, type ReactNode } from 'react';
 import { mix } from '../room/kit';
 import { itemById } from '../../data/items';
+import { CORPO, PERNA_D, PERNA_E } from '../boneco/forma';
+import { REPOUSO, alvo, type Quadro } from '../boneco/motor';
+import { DESENHO } from '../boneco/useMotor';
 
 const W = '#FFFFFF';
 const OURO = '#F6C453';
@@ -39,30 +42,27 @@ export interface Peca {
   barra?: (t: Tons) => string;
 }
 
-// ---------------------------------------------------------------- silhuetas
-const CORPO: Record<Exclude<Corpo, 'nada'>, string> = {
-  blusa: 'M72 97 Q100 108 128 97 Q138 100 141.5 113 L148 163 Q148.4 166 145.4 166.6 Q100 173.4 54.6 166.6 Q51.6 166 52 163 L58.5 113 Q62 100 72 97 Z',
-  curta: 'M72 97 Q100 108 128 97 Q138 100 141.5 113 L146.6 154 Q147 157 144 157.6 Q100 164 56 157.6 Q53 157 53.4 154 L58.5 113 Q62 100 72 97 Z',
-  longa: 'M72 97 Q100 108 128 97 Q138 100 141.5 113 L150.4 177 Q150.8 180 147.8 180.6 Q100 187.4 52.2 180.6 Q49.2 180 49.6 177 L58.5 113 Q62 100 72 97 Z',
-  vestido: 'M72 97 Q100 108 128 97 Q138 100 140.5 113 L141.6 138 Q147 158 156.4 177.4 Q157.6 180.4 154.4 181.2 Q100 191 45.6 181.2 Q42.4 180.4 43.6 177.4 Q53 158 58.4 138 L59.5 113 Q62 100 72 97 Z',
-  regata: 'M76 97 Q100 112 124 97 L132 98 Q132.4 112 142 117 L147.6 163 Q148 166 145 166.6 Q100 173.4 55 166.6 Q52 166 52.4 163 L58 117 Q67.6 112 68 98 Z',
+// ---------------------------------------------------------------- molde
+// A peça é o próprio corpo do Lumbi "pintado" até a barra, com um fio de pano por cima do pelo: não existe folga.
+// Só a saia, o casaco comprido e o tule descem soltos, e sempre começam na cintura dele.
+const BARRA_Y: Record<Exclude<Corpo, 'nada'>, [number, number]> = { blusa: [159, 167.4], curta: [150, 159], longa: [159, 167.4], vestido: [136, 145], regata: [159, 167.4] };
+const barraD = (c: Exclude<Corpo, 'nada'>, sobe = 0) => { const [a, b] = BARRA_Y[c]; return `Q100 ${2 * b - a - sobe} 40 ${a - sobe}`; };
+/** Tudo acima da barra. */
+const acima = (c: Exclude<Corpo, 'nada'>) => `M40 80H160V${BARRA_Y[c][0]}${barraD(c)}Z`;
+const SAIA: Partial<Record<Corpo | Baixo, string>> = {
+  vestido: 'M58.2 134Q100 143 141.8 134C145 146 150.6 160 157 173.4Q158.6 177.2 154.4 178.4Q100 190 45.6 178.4Q41.4 177.2 43 173.4C49.4 160 55 146 58.2 134Z',
+  longa: 'M54.4 150H145.6L148.4 176Q148.8 179.4 145.6 179.8Q100 187.4 54.4 179.8Q51.2 179.4 51.6 176Z',
+  saia: 'M55.6 146Q100 155 144.4 146C148 157 152 167 156 175Q157.4 178.6 153.4 179.4Q100 189.4 46.6 179.4Q42.6 178.6 44 175C48 167 52 157 55.6 146Z',
 };
 const BARRA: Record<Exclude<Corpo, 'nada'>, string> = {
-  blusa: 'M46 162.6 Q100 171 154 162.6',
-  curta: 'M46 153.4 Q100 161.6 154 153.4',
-  longa: 'M44 176.6 Q100 185.4 156 176.6',
-  vestido: 'M36 176.6 Q100 188.6 164 176.6',
-  regata: 'M46 162.6 Q100 171 154 162.6',
+  blusa: `M160 ${BARRA_Y.blusa[0]}${barraD('blusa')}`,
+  curta: `M160 ${BARRA_Y.curta[0]}${barraD('curta')}`,
+  longa: 'M44 175.4Q100 184.4 156 175.4',
+  vestido: 'M36 174Q100 187.6 164 174',
+  regata: `M160 ${BARRA_Y.regata[0]}${barraD('regata')}`,
 };
-const BAIXO: Record<Exclude<Baixo, 'tule' | 'cauda'>, string> = {
-  short: 'M56 146 H144 L148.6 177.4 Q149 180.4 146 180.8 Q126 184.4 106.6 182.4 Q103.8 182 103.2 179.4 L100 169 L96.8 179.4 Q96.2 182 93.4 182.4 Q74 184.4 54 180.8 Q51 180.4 51.4 177.4 Z',
-  calca: 'M56 146 H144 L145.4 184 Q145.4 187 142.4 187.4 Q124 190 107 188.4 Q104 188 103.6 185 L100 170 L96.4 185 Q96 188 93 188.4 Q76 190 57.6 187.4 Q54.6 187 54.6 184 Z',
-  saia: 'M58 146 H142 L155 175.6 Q156.2 178.6 153 179.4 Q100 189.4 47 179.4 Q43.8 178.6 45 175.6 Z',
-};
-const MANGA = {
-  l: { curta: 'M74 97.6 C60 97 46.4 112 34.6 127.4 Q32.8 130 35.2 132 Q45 140 58.6 141.6 Q61.6 141.8 62 138.8 L66.4 118 Z', longa: 'M74 97.6 C58.6 97 43 113.6 31.4 134.6 Q30 137.2 32.4 139.2 Q43 147.6 58.4 148.6 Q61.4 148.6 61.8 145.6 L67 120 Z', p: 'M28 125.6 Q42 138.6 64 139.6', pl: 'M25 133 Q40 145.8 64 146.4' },
-  r: { curta: 'M126 97.6 C139 97 151.6 112 162.4 127.4 Q164.2 130 161.8 132 Q149.6 140.6 134 140.4 Q131 140.4 130.8 137.4 L129.4 118 Z', longa: 'M126 97.6 C140.6 97 154.4 113.6 165.4 134.6 Q166.8 137.2 164.4 139.2 Q152 147.8 136.4 147.4 Q133.4 147.2 133.2 144.2 L129.4 120 Z', p: 'M170 125.6 Q152 139.4 126 138.4', pl: 'M171 133 Q154 146.8 129 145.4' },
-} as const;
+/** Manga curta e comprida: até onde vão no braço. */
+const MANGA = { curta: 0.56, longa: 0.8 } as const;
 
 // ---------------------------------------------------------------- desenhinhos
 const estrela = (x: number, y: number, r: number) =>
@@ -297,99 +297,129 @@ const Tule = ({ c, uid }: { c: string; uid: string }) => (
   <g key={uid}>
     {[[cl(c, 0.5), 66, 176, 9.4, 9], [cl(c, 0.22), 58, 168, 8.6, 8], [c, 49, 160, 7.8, 7]].map(([cor, w, y, r, n], i) => {
       const L = w as number, Y = y as number, R = r as number, N = n as number;
-      return <g key={i} fill={cor as string}><path d={`M58 146 Q100 154 142 146 L${100 + L} ${Y} Q100 ${Y + 12} ${100 - L} ${Y}Z`} />{Array.from({ length: N + 1 }, (_, j) => { const k = (j / N) * 2 - 1; return <circle key={j} cx={100 + k * (L - 3)} cy={Y + 5 - k * k * 5} r={R} />; })}</g>;
+      return <g key={i} fill={cor as string}><path d={`M55.8 145 Q100 154 144.2 145 L${100 + L} ${Y} Q100 ${Y + 12} ${100 - L} ${Y}Z`} />{Array.from({ length: N + 1 }, (_, j) => { const k = (j / N) * 2 - 1; return <circle key={j} cx={100 + k * (L - 3)} cy={Y + 5 - k * k * 5} r={R} />; })}</g>;
     })}
   </g>
 );
-const CAUDA = 'M57 140 Q100 150 143 140 Q147 158 136 172 Q148 176 158 190 Q159.4 193.4 155 193 Q126 188 100 193.6 Q74 188 45 193 Q40.6 193.4 42 190 Q52 176 64 172 Q53 158 57 140Z';
+const CAUDA = 'M57.4 139 Q100 149 142.6 139 C146 148 148.6 156 146 164 Q143 171 137 174 Q149 178 158 190 Q159.4 193.4 155 193 Q126 188 100 193.6 Q74 188 45 193 Q40.6 193.4 42 190 Q51 178 63 174 Q57 171 54 164 C51.4 156 54 148 57.4 139Z';
 
 /** O que fica atrás do corpo: capa. */
 export function PecaAtras({ u }: { u: PecaUsada }) {
   return u.p.atras ? <>{u.p.atras(u.t)}</> : null;
 }
-/** Tronco e parte de baixo, em pé (sem as mangas, que vão com os bracinhos). */
-export function PecaCorpo({ u, uid }: { u: PecaUsada; uid: string }) {
+/** A parte de baixo que veste as perninhas (cada uma anda com o seu pé). */
+export function PecaPernas({ u, uid, q }: { u: PecaUsada; uid: string; q: Quadro }) {
   const { p, t } = u;
-  const sil = p.corpo === 'nada' ? null : CORPO[p.corpo];
+  if (p.baixo !== 'calca' && p.baixo !== 'short') return null;
   const cb = p.corBaixo?.(t) ?? t.b;
-  const bd = p.baixo && p.baixo !== 'tule' && p.baixo !== 'cauda' ? BAIXO[p.baixo] : null;
+  const ate = p.baixo === 'short' ? 178 : 185.4;
   return (
-    <g>
+    <>
+      <clipPath id={`pl${uid}`}><path d={`M40 150H160V${ate}Q121 ${ate + 3.4} 100 ${ate}Q79 ${ate + 3.4} 40 ${ate}Z`} /></clipPath>
+      {([['pe', PERNA_E], ['pd', PERNA_D]] as const).map(([k, d]) => (
+        <g key={k} data-m={k} transform={DESENHO[k](q)}>
+          <clipPath id={`${k}${uid}`}><path d={d} /></clipPath>
+          <g clipPath={`url(#pl${uid})`}>
+            <path d={d} fill={cb} stroke={cb} strokeWidth="1.6" />
+            {p.arteBaixo && <g clipPath={`url(#${k}${uid})`}>{p.arteBaixo(t)}</g>}
+          </g>
+        </g>
+      ))}
+    </>
+  );
+}
+/** Tronco e quadril (as mangas vão com os bracinhos e as pernas da calça com as perninhas). */
+export function PecaCorpo({ u, uid, senta }: { u: PecaUsada; uid: string; senta?: boolean }) {
+  const { p, t } = u;
+  const c = p.corpo === 'nada' ? null : p.corpo;
+  const cb = p.corBaixo?.(t) ?? t.b;
+  const calca = p.baixo === 'calca' || p.baixo === 'short';
+  const solta = c === 'vestido' || c === 'longa' ? SAIA[c]! : null;
+  const cor = p.cor(t);
+  const pano = (
+    <>
+      {p.padrao && <Estampa p={p.padrao(t)} uid={`t${uid}`} />}
+      {p.arte?.(t)}
+      {p.barra && c && <Barrinha d={BARRA[c]} c={p.barra(t)} l={c === 'vestido' ? 8 : 9} />}
+    </>
+  );
+  return (
+    <g transform={senta && solta ? 'translate(0 -3)' : undefined}>
       <defs>
-        {sil && <clipPath id={`k${uid}`}><path d={sil} /></clipPath>}
-        {(bd || p.baixo === 'cauda') && <clipPath id={`j${uid}`}><path d={bd ?? CAUDA} /></clipPath>}
+        <clipPath id={`co${uid}`}><path d={CORPO} /></clipPath>
+        {c && <clipPath id={`k${uid}`}><path d={acima(c)} /></clipPath>}
+        {solta && <clipPath id={`so${uid}`}><path d={solta} /></clipPath>}
+        {p.baixo === 'saia' && <clipPath id={`j${uid}`}><path d={SAIA.saia} /></clipPath>}
+        {p.baixo === 'cauda' && <clipPath id={`j${uid}`}><path d={CAUDA} /></clipPath>}
       </defs>
-      {bd && <g><path d={bd} fill={cb} />{p.arteBaixo && <g clipPath={`url(#j${uid})`}>{p.arteBaixo(t)}</g>}</g>}
+      {calca && (
+        <g>
+          <path d={CORPO} fill={cb} stroke={cb} strokeWidth="1.6" clipPath={`url(#q${uid}b)`} />
+          <clipPath id={`q${uid}b`}><path d="M40 142H160V190H40Z" /></clipPath>
+          {p.arteBaixo && <g clipPath={`url(#co${uid})`}>{p.arteBaixo(t)}</g>}
+        </g>
+      )}
+      {p.baixo === 'saia' && <g><path d={SAIA.saia} fill={cb} />{p.arteBaixo && <g clipPath={`url(#j${uid})`}>{p.arteBaixo(t)}</g>}</g>}
       {p.baixo === 'tule' && <Tule c={cb} uid={uid} />}
       {p.baixo === 'cauda' && <g><path d={CAUDA} fill={cb} /><g clipPath={`url(#j${uid})`}>{p.padrao && <Estampa p={p.padrao(t)} uid={`c${uid}`} />}<path d="M50 171 Q100 184 150 171 L170 200 H30Z" fill={cl(cb, 0.35)} /><path d="M50 143 Q100 154 150 143" fill="none" stroke={cl(cb, 0.55)} strokeWidth="6" /></g></g>}
-      {sil && (
-        <g>
-          <path d={sil} fill={p.cor(t)} />
-          <g clipPath={`url(#k${uid})`}>
-            {p.padrao && <Estampa p={p.padrao(t)} uid={`t${uid}`} />}
-            {p.arte?.(t)}
-            {p.barra && p.corpo !== 'nada' && <Barrinha d={BARRA[p.corpo]} c={p.barra(t)} l={p.corpo === 'vestido' ? 8 : 9} />}
-          </g>
+      {solta && <g><path d={solta} fill={cor} /><g clipPath={`url(#so${uid})`}>{pano}</g></g>}
+      {c && (
+        <g clipPath={`url(#k${uid})`}>
+          <path d={CORPO} fill={cor} stroke={cor} strokeWidth="1.6" />
+          <g clipPath={`url(#co${uid})`}>{pano}</g>
         </g>
       )}
       {p.gola?.(t)}
     </g>
   );
 }
-/** Uma manga: larguinha, passa do bracinho e deixa a patinha de fora. */
-export function PecaManga({ u, s, uid }: { u: PecaUsada; s: 'l' | 'r'; uid: string }) {
+/** Uma manga: o mesmo molde do bracinho (dobra junto com ele) e a patinha de fora. */
+export function PecaManga({ u, s, uid, q }: { u: PecaUsada; s: 'e' | 'd'; uid: string; q: Quadro }) {
   const m = u.p.manga?.(u.t);
   if (!m) return null;
-  const d = MANGA[s][m.longa ? 'longa' : 'curta'];
+  const ate = MANGA[m.longa ? 'longa' : 'curta'];
   const id = `m${s}${uid}`;
+  const k = `b${s}` as const;
+  const pe = ate - (m.longa ? 0.15 : 0.16);
+  const tira = (de: number, folga: number, fill?: string) => <path data-m={k} data-de={de} data-ate={ate} data-folga={folga} d={DESENHO[k](q, de, ate, folga)} fill={fill} />;
   return (
     <g>
-      <clipPath id={id}><path d={d} /></clipPath>
-      <path d={d} fill={m.c} />
-      <g clipPath={`url(#${id})`}>
-        {m.padrao && <g transform={s === 'l' ? 'rotate(38 60 110)' : 'rotate(-38 140 110)'}><Estampa p={m.padrao} uid={`e${s}${uid}`} /></g>}
-        {m.punho && <path d={m.longa ? MANGA[s].pl : MANGA[s].p} fill="none" stroke={m.punho} strokeWidth="11" />}
-      </g>
+      {tira(0, 0.8, m.c)}
+      {m.padrao && (
+        <>
+          <clipPath id={id}>{tira(0, 0.8)}</clipPath>
+          <g clipPath={`url(#${id})`}><g data-m={`g${s}`} transform={DESENHO[`g${s}`](q)}><Estampa p={m.padrao} uid={`e${s}${uid}`} /></g></g>
+        </>
+      )}
+      {m.punho && tira(pe, 1.1, m.punho)}
     </g>
   );
 }
 
-/** Sentado, dormindo e andando: a mesma peça, recortada no corpo da pose por quem chama. */
-export function PecaPose({ u, pose, w, h, uid }: { u: PecaUsada; pose: 'senta' | 'dorme' | 'anda'; w: number; h: number; uid: string }) {
+/** Deitado: a mesma peça veste o corpo até o quadril (o bumbum e o rabo ficam de fora, menos na calça e na saia). */
+export function PecaDeitada({ u, uid }: { u: PecaUsada; uid: string }) {
   const { p, t } = u;
-  const cor = p.cor(t);
   const cb = p.baixo ? (p.corBaixo?.(t) ?? t.b) : null;
-  const nua = p.corpo === 'nada';
-  if (pose === 'senta')
-    return (
-      <g>
-        {!nua && <path d={`M0 0 H${w} V${cb || p.corpo === 'vestido' || p.corpo === 'longa' ? 146 : 131} Q94 ${cb || p.corpo === 'vestido' || p.corpo === 'longa' ? 156 : 142} 0 ${cb || p.corpo === 'vestido' || p.corpo === 'longa' ? 146 : 131}Z`} fill={cb && p.baixo !== 'tule' ? cb : cor} />}
-        {!nua && cb && <path d={`M0 0 H${w} V129 Q94 139 0 129Z`} fill={cor} />}
-        {nua && p.baixo && <path d={`M0 ${p.baixo === 'cauda' ? 126 : 130} Q94 ${p.baixo === 'cauda' ? 134 : 140} ${w} ${p.baixo === 'cauda' ? 126 : 130} V152 Q94 162 0 152Z`} fill={cb!} />}
-        <clipPath id={`s${uid}`}><path d={`M0 0 H${w} V${cb ? 129 : 132} Q94 ${cb ? 139 : 143} 0 ${cb ? 129 : 132}Z`} /></clipPath>
-        <g clipPath={`url(#s${uid})`}>
-          {!nua && p.padrao && <Estampa p={p.padrao(t)} uid={`s${uid}`} />}
-          <g transform="translate(94 121.4) scale(.86 .8) translate(-100 -134)">{!nua && p.arte?.(t)}{p.gola?.(t)}</g>
-        </g>
-      </g>
-    );
-  // de lado: o tecido, a estampa e a parte de baixo; nada de botão ou gola da frente
-  const cinto = pose === 'anda' ? 'y' : 'x';
-  if (nua && !p.baixo) return pose === 'anda' && p.atras ? <path d={`M58 96 H${w} V${h} H92 Q70 130 58 96Z`} fill={t.a} /> : <rect width={w} height={h} fill={t.a} opacity={p.atras ? 1 : 0.999} />;
+  const ate = p.corpo === 'curta' ? 128 : p.corpo === 'vestido' || p.corpo === 'longa' ? 168 : 146;
+  const corte = (x: number) => `M0 0H${x - 8}Q${x + 14} 64 ${x} 130H0Z`;
+  if (p.corpo === 'nada' && !cb) return p.atras ? <path d={corte(150)} fill={t.a} /> : <path d={corte(20)} fill={t.a} />;
   return (
     <g>
-      {!nua && <rect width={w} height={h} fill={cor} />}
-      {/* a cor da peça sempre aparece, mesmo quando o tecido de cima é claro (jardineira, salopete) */}
-      {!nua && p.padrao && <Estampa p={p.padrao(t)} uid={`l${uid}`} />}
-      {cb && (cinto === 'y' ? <rect y={nua ? 128 : 140} width={w} height={h} fill={cb} /> : <rect x="140" width={w} height={h} fill={cb} />)}
-      {cor !== t.a && cb !== t.a && pose === 'anda' && <path d="M66 92 H92 L98 141 H72Z" fill={t.a} />}
-      {cor !== t.a && cb !== t.a && pose === 'dorme' && <rect x="118" width="22" height={h} fill={t.a} />}
+      {cb && <path d={corte(p.baixo === 'short' ? 172 : 200)} fill={cb} />}
+      {p.corpo === 'nada' && cb && <path d={corte(126)} fill="none" />}
+      {p.corpo !== 'nada' && (
+        <g>
+          <clipPath id={`dt${uid}`}><path d={corte(ate)} /></clipPath>
+          <g clipPath={`url(#dt${uid})`}>
+            <rect width="200" height="130" fill={p.cor(t)} />
+            {p.padrao && <Estampa p={p.padrao(t)} uid={`dt${uid}`} />}
+            {p.barra && p.cor(t) !== t.a && cb !== t.a && <path d={corte(94)} fill={t.a} />}
+            {(p.barra || (p.cor(t) !== t.a && cb !== t.a)) && <path d={`M${ate - 8} 0Q${ate + 14} 64 ${ate} 130`} fill="none" stroke={p.barra?.(t) ?? t.a} strokeWidth="12" />}
+          </g>
+        </g>
+      )}
     </g>
   );
-}
-/** Atrás do corpo sentado (capa caindo pelas costas). */
-export function PecaPoseAtras({ u }: { u: PecaUsada }) {
-  return u.p.atras ? <g transform="translate(94 124) scale(.94 .78) translate(-100 -142)">{u.p.atras(u.t)}</g> : null;
 }
 /** Macacão de fantasia sozinho (miniatura): corpo inteiro com pezinhos, manga comprida e a barriguinha. */
 export function MacacaoThumb({ cor, barriga, listras }: { cor: string; barriga?: string; listras?: string }) {
@@ -397,17 +427,20 @@ export function MacacaoThumb({ cor, barriga, listras }: { cor: string; barriga?:
   const id = `mc${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <g>
-      <path d="M74 98 Q100 90 126 98 Q124 114 100 116 Q76 114 74 98Z" fill={tom(cor, 0.26)} />
-      <path d={BAIXO.calca} fill={cor} />
-      <path d={CORPO.curta} fill={cor} />
+      <path d={FORRO} fill={tom(cor, 0.26)} />
+      <path d={`${PERNA_E} ${PERNA_D}`} fill={m} />
+      <path d={CORPO} fill={cor} />
       {barriga && <ellipse cx="100" cy="141" rx="24" ry="27" fill={barriga} />}
-      {listras && <g><clipPath id={id}><path d={`${CORPO.curta} ${BAIXO.calca}`} /></clipPath><path clipPath={`url(#${id})`} d="M40 122 Q100 132 160 122 M40 143 Q100 153 160 143 M40 164 Q100 174 160 164" fill="none" stroke={listras} strokeWidth="10" /></g>}
-      <path d={MANGA.l.longa} fill={m} />
-      <path d={MANGA.r.longa} fill={m} />
+      {listras && <g><clipPath id={id}><path d={CORPO} /></clipPath><path clipPath={`url(#${id})`} d="M40 122 Q100 132 160 122 M40 143 Q100 153 160 143 M40 164 Q100 174 160 164" fill="none" stroke={listras} strokeWidth="10" /></g>}
+      <path d={DESENHO.be(CABIDE, 0, 0.84, 0.8)} fill={m} />
+      <path d={DESENHO.bd(CABIDE, 0, 0.84, 0.8)} fill={m} />
       <GolaRedonda c={tom(cor, 0.14)} l={6} />
     </g>
   );
 }
+/** Os braços abertos de quem está no cabide, e o forro que aparece na gola. */
+const CABIDE: Quadro = { ...alvo(null, 0, REPOUSO, true), be: 44, bd: 44, bec: -6, bdc: -6 };
+const FORRO = 'M74 99 Q100 91 126 99 Q124 114 100 116 Q76 114 74 99Z';
 /** Cor da manga de lado (andando). */
 export const pecaManga = (u: PecaUsada | null) => u?.p.manga?.(u.t).c ?? null;
 /** Cor da calça nas perninhas de lado (andando). */
@@ -428,10 +461,11 @@ export function PecaThumb({ u }: { u: PecaUsada }) {
   return (
     <svg viewBox={`${cx - l / 2} ${cy - l / 2} ${l} ${l}`} data-fit="fixo" className="block h-full w-full overflow-visible" aria-hidden="true">
       <PecaAtras u={u} />
-      {forro && <path d="M74 98 Q100 90 126 98 Q124 114 100 116 Q76 114 74 98Z" fill={forro} />}
+      {forro && <path d={FORRO} fill={forro} />}
+      <PecaPernas u={u} uid={uid} q={CABIDE} />
       <PecaCorpo u={u} uid={uid} />
-      <PecaManga u={u} s="l" uid={uid} />
-      <PecaManga u={u} s="r" uid={uid} />
+      <PecaManga u={u} s="e" uid={uid} q={CABIDE} />
+      <PecaManga u={u} s="d" uid={uid} q={CABIDE} />
     </svg>
   );
 }

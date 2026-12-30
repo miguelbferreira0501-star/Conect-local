@@ -2,8 +2,8 @@
 // Sozinho, ele respira, pisca, mexe a cabeça e as orelhas e abana o rabo.
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Hamster, PetMotion, type DogPose } from './Hamster';
+import type { Gesto } from './boneco/motor';
 import { SleepingHami } from './SleepingHami';
-import { useGaze } from './useGaze';
 import { play, type SoundId } from '../lib/sound';
 import { useApp } from '../lib/store';
 import type { Outfit, PetMood } from '../types';
@@ -15,24 +15,24 @@ import type { Condition, HamiProp } from '../lib/hamiDay';
  */
 export type Trick = 'toque' | 'carinho' | 'choro' | 'acenar' | 'coracao' | 'danca' | 'musica' | 'travesseiro' | 'estrela' | 'comemora' | 'rola' | 'late' | 'curioso';
 
-type TrickInfo = { mood: PetMood; sound: SoundId; ms: number; say?: string; pose?: DogPose; prop?: HamiProp; fx?: string };
+type TrickInfo = { mood: PetMood; sound: SoundId; ms: number; say?: string; gesto?: Gesto; prop?: HamiProp; fx?: string };
 export const TRICKS: Record<Trick, TrickInfo> = {
   // carinho: amassadinho, pulinho, olhinhos fechados de alegria, bracinhos batendo e coraçõezinhos
   // toque simples do Início: só um latidinho e um pulinho bem pequeno
-  toque: { mood: 'risada', sound: 'latido', ms: 1300 },
-  carinho: { mood: 'risada', sound: 'latido', ms: 1400, fx: 'gest-pat' },
+  toque: { mood: 'risada', sound: 'latido', ms: 1500, gesto: 'carinho' },
+  carinho: { mood: 'risada', sound: 'latido', ms: 2000, gesto: 'carinho' },
   // chorão fofinho (sozinho, de tempos em tempos, quando ele precisa de ajuda)
-  choro: { mood: 'choro', sound: 'choro', ms: 2600, fx: 'fx-sob' },
-  acenar: { mood: 'feliz', sound: 'feliz', ms: 2400, pose: 'tchau', fx: 'lb-act-hello' },
-  coracao: { mood: 'amor', sound: 'coracao', ms: 2800, prop: 'coracao', fx: 'lb-act-hug' },
-  danca: { mood: 'risada', sound: 'festa', ms: 2800, pose: 'festa', fx: 'lb-act-dance' },
-  musica: { mood: 'calmo', sound: 'cancao', ms: 3800, prop: 'fones', fx: 'lb-act-groove' },
-  travesseiro: { mood: 'sono', sound: 'bocejo', ms: 3200, prop: 'travesseiro', fx: 'lb-act-cuddle' },
-  estrela: { mood: 'animado', sound: 'feliz', ms: 2600, prop: 'estrela', fx: 'lb-act-proud' },
-  comemora: { mood: 'risada', sound: 'feliz', ms: 1900, pose: 'festa' },
-  rola: { mood: 'risada', sound: 'risada', ms: 2200, pose: 'rolar' },
-  late: { mood: 'boca', sound: 'latido', ms: 1300, fx: 'lb-act-bark' },
-  curioso: { mood: 'surpreso', sound: 'squeak', ms: 2200, fx: 'lb-act-tilt' },
+  choro: { mood: 'choro', sound: 'choro', ms: 2600, gesto: 'triste' },
+  acenar: { mood: 'feliz', sound: 'feliz', ms: 2400, gesto: 'tchau' },
+  coracao: { mood: 'amor', sound: 'coracao', ms: 2800, prop: 'coracao', gesto: 'abraca' },
+  danca: { mood: 'risada', sound: 'festa', ms: 2800, gesto: 'danca' },
+  musica: { mood: 'calmo', sound: 'cancao', ms: 3800, prop: 'fones', gesto: 'danca', fx: 'lb-notas' },
+  travesseiro: { mood: 'sono', sound: 'bocejo', ms: 3200, prop: 'travesseiro', gesto: 'abraca' },
+  estrela: { mood: 'animado', sound: 'feliz', ms: 2600, prop: 'estrela', gesto: 'abana' },
+  comemora: { mood: 'risada', sound: 'feliz', ms: 2100, gesto: 'festa' },
+  rola: { mood: 'risada', sound: 'risada', ms: 2200, gesto: 'pular' },
+  late: { mood: 'boca', sound: 'latido', ms: 1700, gesto: 'abana' },
+  curioso: { mood: 'surpreso', sound: 'squeak', ms: 2600, gesto: 'pensa' },
 };
 /** O que ele faz quando alguém toca (cada toque, uma diferente). */
 const TAP_TRICKS: Trick[] = ['carinho', 'coracao', 'acenar', 'danca', 'estrela', 'late', 'rola', 'musica', 'comemora', 'curioso'];
@@ -74,22 +74,6 @@ interface Props {
 
 let seq = 0;
 
-type Beat = 'glance-l' | 'glance-r' | 'ear' | 'tilt' | 'wag' | 'think' | 'love' | 'happy' | 'up' | 'sleepy' | 'stretch';
-/** Peso de cada gesto: olhar para os lados é o mais comum; coraçõezinhos são raros (ficam especiais). Sem "?". */
-// (sem a risada de língua de fora: parado, ele fica com o sorrisinho calmo e só muda o olhar, a cabeça, as orelhas e o rabo)
-const BEATS: [Beat, number][] = [['glance-l', 5], ['glance-r', 5], ['ear', 4], ['tilt', 3], ['wag', 3.4], ['up', 2], ['love', 0.8]];
-const BEAT_MS: Record<Beat, number> = { 'glance-l': 1500, 'glance-r': 1500, ear: 900, tilt: 1700, wag: 1300, up: 1400, think: 2000, love: 1900, happy: 1400, sleepy: 1500, stretch: 1500 };
-/** Ao abrir o app, ele "acorda" (como um bichinho de verdade): sonolento, espreguiça, olha em volta curioso e sorri. */
-const INTRO: Beat[] = ['glance-l', 'glance-r', 'wag'];
-let introDone = false;
-function pickBeat(): Beat {
-  const total = BEATS.reduce((n, [, w]) => n + w, 0);
-  let r = Math.random() * total;
-  for (const [b, w] of BEATS) if ((r -= w) <= 0) return b;
-  return 'glance-l';
-}
-const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
 export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = '', children, label, growth, cond, wear, prop, pose, fx = '', cryEvery = 0, auto = false, act = null, simple = false, life = simple }: Props) {
   const s = useApp();
   // fora da tela principal e do Bem-estar ele fica parado: sem gestos, ações sozinho nem truques
@@ -99,8 +83,7 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
     auto = false;
     cryEvery = 0;
   }
-  // parado ele vive (respira, olha em volta, mexe orelha e rabo), mas não faz ações sozinho (sem braço levantando
-  // nem olhinho fechado balançando). Toques continuam respondendo.
+  // parado ele vive (respira, olha em volta, pensa, espreguiça: boneco/motor.ts); as ações grandes são só no toque
   auto = false;
   const [trick, setTrick] = useState<{ t: Trick; id: number } | null>(null);
   const timers = useRef<number[]>([]);
@@ -137,41 +120,6 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
   }, [act?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const lastTap = useRef(-1);
 
-  // Vida própria quando está parado (como um bichinho de verdade): de tempos em tempos, um gesto pequeno
-  // e diferente — olhar para um lado, mexer a orelha, inclinar a cabeça, abanar o rabo, ficar curioso ("?")
-  // ou soltar coraçõezinhos. Intervalos variados para não parecer robô; um gesto por vez (leve no celular).
-  const [beat, setBeat] = useState<Beat | null>(null);
-  useEffect(() => {
-    if (!life || asleep || reduceMotion()) return;
-    let id = 0;
-    let last: Beat | null = null;
-    // a abertura só conta como vista quando começa de verdade (no modo estrito o efeito roda duas vezes)
-    const queue: Beat[] = introDone ? [] : [...INTRO];
-    const next = (first = false) => {
-      id = window.setTimeout(() => {
-        if (!trickRef.current && !document.hidden) {
-          introDone = true;
-          let b = queue.shift() ?? pickBeat();
-          if (!queue.length && b === last) b = pickBeat();
-          last = b;
-          setBeat(b);
-          id = window.setTimeout(() => {
-            setBeat(null);
-            next();
-          }, BEAT_MS[b]);
-          return;
-        }
-        next();
-      }, queue.length ? (first ? 500 : 240) : first ? 1400 : 1900 + Math.random() * 3400);
-    };
-    next(true);
-    return () => clearTimeout(id);
-  }, [life, asleep]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Ele olha para onde a pessoa toca (o rostinho e a cabeça viram para o dedo).
-  const rootRef = useRef<HTMLDivElement>(null);
-  const looking = useGaze(rootRef, life && !asleep);
-
   function run(t: Trick, quiet = false) {
     if (!motion) return;
     const id = ++seq;
@@ -198,18 +146,17 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
   }
 
   const now = trick ? TRICKS[trick.t] : null;
-  const idleBeat = !trick && !asleep ? beat : null;
-  const petMood: PetMood = asleep ? 'dormindo' : (now?.mood ?? (idleBeat === 'love' ? 'amor' : idleBeat === 'happy' ? 'risada' : idleBeat === 'sleepy' || idleBeat === 'stretch' ? 'sono' : mood));
+  const petMood: PetMood = asleep ? 'dormindo' : (now?.mood ?? mood);
   const bubble = now?.say ?? say;
   return (
-    <div ref={rootRef} className={`live-pet ${life && !asleep ? 'll-on' : ''} ${looking && !trick ? 'll-look' : ''} ${idleBeat ? `ll-${idleBeat}` : ''} ${className}`}>
+    <div className={`live-pet ${className}`}>
       {bubble && (
         <p key={bubble + (trick?.id ?? 0)} className="live-say" aria-live="polite">
           {bubble}
         </p>
       )}
       <button className="live-pet-btn" data-sound="none" aria-label={label ?? `Fazer carinho no ${s.pet.name}`} onClick={tap} onContextMenu={(e) => e.preventDefault()}>
-        <span key={trick?.id ?? 0} className={`live-body ${trick ? (now?.fx ?? '') : fx}`}>
+        <span className={`live-body ${trick ? (now?.fx ?? '') : fx}`}>
           {asleep ? (
             <SleepingHami fur={s.pet.fur} size={size * 0.72} place="chao" outfit={s.pet.outfit} />
           ) : (
@@ -224,22 +171,13 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
               prop={trick ? now?.prop : prop}
               size={size}
               label={s.pet.name}
-              pose={trick ? now?.pose : pose}
+              pose={trick ? undefined : pose}
+              gesto={now?.gesto}
+              idle={life || !!trick || !!pose || motion}
               growth={growth}
             />
           )}
         </span>
-        {idleBeat === 'think' && (
-          <span className="ll-think" aria-hidden="true">
-            ?
-          </span>
-        )}
-        {idleBeat === 'love' && (
-          <span className="ll-love" aria-hidden="true">
-            <i />
-            <i />
-          </span>
-        )}
         {trick?.t === 'carinho' && (
           <span key={`h${trick.id}`} className="pet-hearts" aria-hidden="true">
             <i />
@@ -268,54 +206,11 @@ export function PetAct({ t, size = 140, every = 0, auto = false, className = '',
   return <LivePet size={size} act={act} auto={auto} className={className} />;
 }
 
-/**
- * Vida própria para qualquer Lumbi de vitrine (Plus, Loja, Amigos…): respira, pisca e, em intervalos
- * irregulares, olha para um lado, inclina a cabeça, mexe a orelha ou abana o rabo, como um bichinho de verdade
- * (e não uma figura parada). Cada um começa num tempo diferente, para os vários Lumbis da tela não se mexerem juntos.
- */
-export function Alive({ children, className = '', calm = false }: { children: ReactNode; className?: string; calm?: boolean }) {
-  const [beat, setBeat] = useState<Beat | null>(null);
-  useEffect(() => {
-    if (reduceMotion()) return;
-    let id = 0;
-    let last: Beat | null = null;
-    const pool = calm ? BEATS.filter(([b]) => b !== 'love') : BEATS;
-    const pick = (): Beat => {
-      const total = pool.reduce((n, [, w]) => n + w, 0);
-      let r = Math.random() * total;
-      for (const [b, w] of pool) if ((r -= w) <= 0) return b;
-      return 'glance-l';
-    };
-    const next = (first = false) => {
-      id = window.setTimeout(() => {
-        if (!document.hidden) {
-          let b = pick();
-          if (b === last) b = pick();
-          last = b;
-          setBeat(b);
-          id = window.setTimeout(() => {
-            setBeat(null);
-            next();
-          }, BEAT_MS[b]);
-          return;
-        }
-        next();
-      }, first ? 600 + Math.random() * 2200 : 1700 + Math.random() * 3600);
-    };
-    next(true);
-    return () => clearTimeout(id);
-  }, [calm]);
+/** Vida própria para qualquer Lumbi de vitrine (Plus, Loja, Amigos…): cada um começa num tempo diferente. */
+export function Alive({ children, className = '' }: { children: ReactNode; className?: string; calm?: boolean }) {
   return (
     <PetMotion.Provider value={true}>
-      <div className={`alive ll-on ${beat ? `ll-${beat}` : ''} ${className}`}>
-        {children}
-        {beat === 'love' && (
-          <span className="ll-love" aria-hidden="true">
-            <i />
-            <i />
-          </span>
-        )}
-      </div>
+      <div className={`alive ${className}`}>{children}</div>
     </PetMotion.Provider>
   );
 }
