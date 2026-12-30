@@ -24,7 +24,7 @@ export const ORELHA_D: Membro = { x: 141.4, y: 35, lado: 1, comp: 47, larg: [11.
 export const RABO: Membro = { x: 134, y: 168, lado: 1, comp: 34, larg: [7.6, 9.6, 11, 10.4] };
 
 const G = Math.PI / 180;
-const f = (v: number) => Math.round(v * 10) / 10;
+const f = (v: number) => Math.round(v * 1e3) / 1e3;
 
 /** Largura no ponto t (0 = raiz, 1 = ponta), macia entre os quatro pontos. */
 function meia(l: Membro['larg'], t: number) {

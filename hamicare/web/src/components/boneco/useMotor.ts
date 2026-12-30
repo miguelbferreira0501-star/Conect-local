@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { BRACO_D, BRACO_E, ORELHA_D, ORELHA_E, RABO, membro } from './forma';
 import { Corpo, REPOUSO, bracoNaFrente, SOZINHO, alvo, type Gesto, type Quadro } from './motor';
 
-const f = (v: number) => Math.round(v * 100) / 100;
+// casas de sobra: arredondar demais faz a respiração andar aos soquinhos (parece que ele treme)
+const f = (v: number) => Math.round(v * 1e4) / 1e4;
 
 /** Base do tronco: daqui para cima ele balança; os pés ficam no chão. */
 const BASE = 176;

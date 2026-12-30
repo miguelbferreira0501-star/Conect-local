@@ -207,14 +207,13 @@ span.tcal-ico { background: transparent; }
 @keyframes obx-cmp-glow { from { filter: brightness(1) saturate(1); } to { filter: brightness(1.06) saturate(1.1); } }
 @media (prefers-reduced-motion: reduce) { .obx-full-pet { animation: none; } }
 
-/* ---------- Perfil do Lumbi: a ficha presa na coleira ---------- */
+/* ---------- Perfil do Lumbi: a ficha dele ---------- */
 .fic { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; color: #263a5e; }
 .fic-nome:active, .fic-salva:active { transform: scale(0.96); }
-.fic-ficha { position: relative; margin-top: 12px; padding: 58px 18px 16px; border-radius: 30px; background: #ffffff; }
-.fic-coleira { position: absolute; left: 0; right: 0; top: -20px; width: 100%; overflow: hidden; pointer-events: none; }
+.fic-ficha { padding: 18px 18px 14px; border-radius: 30px; background: #ffffff; }
 .fic-main { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; align-items: center; }
 .fic-foto { display: grid; place-items: end center; height: 142px; overflow: hidden; border-radius: 26px; background: #a9d6fa; }
-.fic-foto > * { margin-bottom: -14px; }
+.fic-foto > * { margin-bottom: 2px; }
 .fic-info { min-width: 0; }
 .fic-nome { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px; color: #263a5e; text-align: left; transition: transform 140ms ease-out; }
 .fic-nome b { min-width: 0; overflow: hidden; font-family: var(--font-display); font-size: 29px; font-weight: 800; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }

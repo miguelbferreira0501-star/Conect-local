@@ -110,7 +110,7 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       q.cab -= 12; q.lean += 2.4; q.cx -= 1.4; q.ry -= 1; q.od = 74; q.odc = -60; q.ra += o(t, 1.6) * 10;
       break;
     case 'cheira':
-      q.ry -= 4.4 - o(t, 3) * 0.9; q.cy -= 1.6; q.cab += o(t, 0.5) * 4.6; q.cx += o(t, 0.5) * 2.6; q.sy += 0.014;
+      q.ry -= 4.4 - o(t, 1.1) * 0.9; q.cy -= 1.6; q.cab += o(t, 0.5) * 4.6; q.cx += o(t, 0.5) * 2.6; q.sy += 0.014;
       break;
     case 'espreguica': {
       const s = parado ? 1 : max(0, sin(Math.min(1, t / 2.1) * PI));
@@ -118,7 +118,7 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       break;
     }
     case 'abana':
-      q.lean += o(t, 2.3) * 1.9; q.ra = 100 + o(t, 2.3) * 32; q.rac = 34 + o(t, 2.3, -1.1) * 44; q.cy -= 0.8; q.oe += o(t, 2.3, -1) * 5; q.od -= o(t, 2.3, -1) * 5; q.y = abs(o(t, 1.15)) * 1.6;
+      q.cab += 4; q.ra = 100 + o(t, 1.7) * 30; q.rac = 34 + o(t, 1.7, -1.1) * 40; q.cy -= 0.8; // só o rabo: o corpo fica quieto
       break;
     case 'timido':
       q.be = 30; q.bd = 30; q.bec = -196; q.bdc = -196; q.cab += o(t, 0.7) * 5; q.lean += o(t, 0.7, 0.7) * 2.4; q.cy += 1.8; q.ra += o(t, 2) * 14;

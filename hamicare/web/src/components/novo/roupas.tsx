@@ -130,7 +130,7 @@ export function novaOf(id: string | null | undefined): { def: NovaDef; base: str
   const it = itemById(id);
   const base = it?.base ?? '';
   const def = NOVA_ROUPA[base];
-  if (!def) return null;
+  if (!def || (it && it.kind !== 'roupa')) return null;
   return { def, base, c1: it?.c1 ?? '#7EC8E3', c2: it?.c2 ?? WHITE };
 }
 
@@ -1048,7 +1048,7 @@ function NovaThumbArt({ id }: { id: string }) {
   const c2 = it?.c2 ?? WHITE;
   if (NOVO_CHAPEU.has(base))
     return (
-      <svg viewBox="50 -2 100 64" className="block h-full w-full overflow-visible" aria-hidden="true">
+      <svg viewBox={base === 'n-laco' ? '100 18 52 44' : '50 -2 100 64'} className="block h-full w-full overflow-visible" aria-hidden="true">
         <NovaHat base={base} c1={c1} c2={c2} />
       </svg>
     );

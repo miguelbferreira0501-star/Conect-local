@@ -1,4 +1,4 @@
-// Perfil do Lumbi: a ficha dele presa na coleira (foto, nome, idade, humano, mania…), o laço de vocês em ossinhos, a
+// Perfil do Lumbi: a ficha dele (foto, nome, idade, humano, mania…), o laço de vocês em ossinhos, a
 // personalidade em seis medidores que crescem com o que a pessoa faz de verdade, e o álbum de lugares e achadinhos.
 import { useState } from 'react';
 import { Lock, Pencil } from 'lucide-react';
@@ -68,17 +68,6 @@ function Osso({ v, i }: { v: number; i: number }) {
     </svg>
   );
 }
-/** A coleira de onde a ficha pende, com a plaquinha de osso. */
-function Coleira() {
-  return (
-    <svg className="fic-coleira" viewBox="0 0 358 74" aria-hidden="true">
-      <path d="M-10 6Q179 46 368 6V26Q179 66 -10 26Z" fill="#E8604F" />
-      <path d="M-10 21Q179 61 368 21V26Q179 66 -10 26Z" fill="#CC4C3D" />
-      {[40, 84, 128, 230, 274, 318].map((x) => <circle key={x} cx={x} cy={16 + 20 * (1 - ((x - 179) / 189) ** 2)} r="3.4" fill="#FFD76B" />)}
-      <circle cx="179" cy="54" r="8" fill="none" stroke="#C9CFDB" strokeWidth="4" />
-    </svg>
-  );
-}
 const data = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
 
 /** A página do Lumbi: é o começo da aba dele. */
@@ -112,10 +101,9 @@ export function PetProfile() {
   return (
     <div className="fic" aria-label={`Perfil do ${s.pet.name}`} role="region">
         <section className="fic-ficha">
-          <Coleira />
           <div className="fic-main">
             <div className="fic-foto">
-              <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} size={148} mood="risada" gesto="tchau" label={s.pet.name} />
+              <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} size={132} growth={1} idle={false} mood="feliz" label={s.pet.name} />
             </div>
             <div className="fic-info">
               {edit ? (

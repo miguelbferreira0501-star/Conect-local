@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ITEMS } from '../data/items';
 import { NovaThumb, novaOf } from './novo/roupas';
+import { pecaOf } from './novo/atelier';
 import { casaKey, temCasa } from './casa';
 import { DogPose } from './DogPose';
 import { Hamster } from './Hamster';
@@ -37,6 +38,16 @@ describe('coleção nova de roupas (feita do zero)', () => {
       // miniatura da peça sozinha (sem o Lumbi)
       expect(renderToStaticMarkup(<NovaThumb id={it.id} />).length, `${it.id} miniatura`).toBeGreaterThan(100);
     }
+  });
+});
+
+describe('peças com o mesmo nome de modelo (roupa e chapéu de marinheiro)', () => {
+  it('chapéu, óculos e acessório nunca aparecem com o desenho de uma roupa', () => {
+    for (const it of ITEMS.filter((i) => ['chapeu', 'oculos', 'acessorio', 'efeito'].includes(i.kind))) {
+      expect(pecaOf(it.id), it.id).toBeNull();
+      expect(novaOf(it.id), it.id).toBeNull();
+    }
+    expect(pecaOf('marinheiro-roupa')).not.toBeNull();
   });
 });
 

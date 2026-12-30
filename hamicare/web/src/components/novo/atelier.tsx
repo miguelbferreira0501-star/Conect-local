@@ -283,6 +283,8 @@ export interface PecaUsada { p: Peca; t: Tons; chave: string }
 export function pecaOf(id: string | null | undefined): PecaUsada | null {
   if (!id) return null;
   const it = itemById(id);
+  // chapéu e roupa podem ter o mesmo nome de modelo (marinheiro): aqui é só roupa
+  if (it && it.kind !== 'roupa') return null;
   const base = it?.base ?? id;
   const chave = PECAS[id] ? id : base;
   const p = PECAS[chave];
