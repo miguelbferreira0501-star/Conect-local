@@ -5004,3 +5004,160 @@
 .chest-prize-fit .icon-still > .piece-art, .chest-prize-fit .icon-still > .still-pet { width: 100% !important; height: 100% !important; margin: 0; }
 .chest-prize-fit svg { max-height: 108px; }
 
+
+/* ---------- Cupom do Lumbi+ ---------- */
+.of {
+  position: fixed;
+  inset: 0;
+  z-index: 420;
+  display: grid;
+  place-items: center;
+  padding: 16px 24px;
+}
+.of-fundo {
+  position: absolute;
+  inset: 0;
+  background: rgba(30, 24, 62, 0.58);
+  animation: of-some 200ms ease-out;
+}
+.of-tudo {
+  position: relative;
+  width: min(100%, 330px);
+  padding-top: 122px;
+  animation: of-sobe 420ms cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+.of-pet {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  margin-left: -95px;
+}
+.of-cupom {
+  position: relative;
+  color: #3b2b4d;
+  text-align: center;
+}
+.of-alto,
+.of-baixo {
+  /* os picotes do bilhete: um furinho de cada lado na emenda */
+  --furo: 12px;
+  background-repeat: no-repeat;
+}
+.of-alto {
+  display: grid;
+  gap: 1px;
+  padding: 18px 20px 20px;
+  border-radius: 28px 28px 0 0;
+  background: radial-gradient(circle at 0 100%, transparent var(--furo), #f0718f calc(var(--furo) + 0.5px)) left / 51% 100% no-repeat, radial-gradient(circle at 100% 100%, transparent var(--furo), #f0718f calc(var(--furo) + 0.5px)) right / 51% 100% no-repeat;
+  color: #fff;
+}
+.of-alto b {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.of-alto span {
+  font-size: 14px;
+  font-weight: 700;
+}
+.of-baixo {
+  position: relative;
+  padding: 20px 20px 12px;
+  border-radius: 0 0 28px 28px;
+  background: radial-gradient(circle at 0 0, transparent var(--furo), #fff6e4 calc(var(--furo) + 0.5px)) left / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent var(--furo), #fff6e4 calc(var(--furo) + 0.5px)) right / 51% 100% no-repeat;
+}
+.of-baixo::before {
+  content: '';
+  position: absolute;
+  top: -1.5px;
+  left: 20px;
+  right: 20px;
+  border-top: 3px dashed #ffd6a8;
+}
+.of-selo {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #ffd35c;
+  font-size: 14px;
+  font-weight: 900;
+}
+.of-preco {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.of-preco small {
+  font-size: 18px;
+}
+.of-conta {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #6b5a7c;
+}
+.of-conta s {
+  margin-left: 4px;
+  opacity: 0.75;
+}
+.of-tempo {
+  margin-top: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.of-tempo b {
+  font-variant-numeric: tabular-nums;
+}
+.of-ver {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 14px;
+  border-radius: 20px;
+  background: #d9466c;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #b23356;
+}
+.of-ver:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.of-nao {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #6b5a7c;
+}
+.of-x {
+  position: absolute;
+  top: 74px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  color: #3b2b4d;
+}
+@keyframes of-some {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes of-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .of-tudo {
+    animation: of-some 200ms ease-out;
+  }
+}

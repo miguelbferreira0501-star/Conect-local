@@ -6,7 +6,8 @@ import { costumeOf } from './Wear';
 import { furById } from '../data/fur';
 import type { Outfit } from '../types';
 import { NovaCorpo, costumeLook, novaOf, novaSleeve } from './novo/roupas';
-import { PecaDeitada, pecaManga, pecaOf } from './novo/atelier';
+import { PecaDeitada, pecaManga, pecaOf, tapaShort } from './novo/atelier';
+import { ShortDeitado, shortOf } from './novo/shorts';
 import { REPOUSO, alvo } from './boneco/motor';
 import { DESENHO, useMotor } from './boneco/useMotor';
 
@@ -54,6 +55,7 @@ function Deitado({ fur: furId, outfit = NO_OUTFIT, width, still, label }: Omit<P
   const nova = peca ? null : novaOf(outfit.roupa);
   const costume = nova || peca ? null : costumeOf(outfit.roupa);
   const pele = costumeLook(nova)?.body ?? costume?.c1 ?? null;
+  const short = pele || tapaShort(outfit.roupa) ? null : shortOf(outfit.short);
   const manga = pele ?? (peca ? pecaManga(peca) : novaSleeve(nova));
   const [w, h] = QUADRO.dorme;
   return (
@@ -66,10 +68,11 @@ function Deitado({ fur: furId, outfit = NO_OUTFIT, width, still, label }: Omit<P
       {manga && <path d="M62 100H90V121H62Q67 110.5 62 100Z" fill={shadeHex(manga, 0.05)} />}
       <g data-m="sono" transform={DESENHO.sono(q)}>
         <path d={COSTAS} fill={C.body} />
-        {(peca || nova || costume) && (
+        {(peca || nova || costume || short) && (
           <g clipPath={`url(#co${uid})`}>
             {costume && <rect width="200" height="130" fill={costume.c1} />}
             {nova && <NovaCorpo n={nova} pose="dorme" w={w} h={h} uid={uid} />}
+            {short && <ShortDeitado u={short} uid={uid} />}
             {peca && <PecaDeitada u={peca} uid={uid} />}
           </g>
         )}

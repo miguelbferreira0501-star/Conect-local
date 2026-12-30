@@ -22,6 +22,13 @@ import { play } from '../lib/sound';
 import type { State, WearSlot } from '../types';
 import { ILUSTRA } from '../lib/ilustra';
 
+/** Ícone de shorts, no traço dos outros ícones. */
+const ShortsIcon = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 4h14l2 15.5h-7.6L12 12l-1.4 7.5H3zM4.7 8h14.6" />
+  </svg>
+);
+
 type Part = 'arrumar' | 'roupas' | 'casa';
 type WearCat = 'tudo' | 'fav' | WearSlot | 'pelagem';
 type HouseCat = 'tudo' | 'fav' | 'conjuntos' | 'movel' | 'decor' | 'brinquedo' | 'parede' | 'piso';
@@ -30,6 +37,7 @@ const WEAR_CATS: [WearCat, string, ReactNode][] = [
   ['tudo', 'Tudo', <LayoutGrid key="a" />],
   ['fav', 'Favoritos', <Heart key="b" />],
   ['roupa', 'Roupas', <Shirt key="c" />],
+  ['short', 'Shorts', <ShortsIcon key="s" />],
   ['chapeu', 'Chapéus', <Crown key="d" />],
   ['oculos', 'Óculos', <Glasses key="e" />],
   ['acessorio', 'Acessórios', <Gem key="f" />],

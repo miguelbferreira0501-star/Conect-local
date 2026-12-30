@@ -19,7 +19,7 @@ import { lugarLivre } from '../data/vaga';
 import { STYLES, stylePrice } from '../data/items';
 import { ITEMS, KIND_LABEL, LOOKS, SEASONS, WEARABLE_KINDS, currentSeason, inSeason, itemById, retired, type Item, type ItemKind } from '../data/items';
 import { periodOf } from '../data/lines';
-import { modeloDe, prateleiraDe, type Prateleira } from '../components/novo/atelier';
+import { comPeca, modeloDe, prateleiraDe, type Prateleira } from '../components/novo/atelier';
 import { levelOf } from '../logic/progress';
 import { hashStr, mulberry32 } from '../lib/util';
 import { applySet, buyStyle, currentSet, owned, spinShop, spinsToday } from '../lib/store';
@@ -31,7 +31,7 @@ import type { House, WearSlot } from '../types';
 
 const ORDER: ShopId[] = ['vendinha', 'roupas', 'casa', 'baus'];
 const AISLES: Record<'roupas' | 'casa', ItemKind[]> = {
-  roupas: ['chapeu', 'oculos', 'roupa', 'acessorio', 'efeito'],
+  roupas: ['chapeu', 'oculos', 'roupa', 'short', 'acessorio', 'efeito'],
   casa: ['movel', 'decor', 'brinquedo', 'parede', 'piso'],
 };
 const forSale = () => ITEMS.filter((i) => !i.souvenir && !i.chestOnly && inSeason(i) && i.price > 0);
@@ -337,9 +337,10 @@ const ABAS_ROUPA: [Aba, string, string][] = [
   ['tudo', 'Tudo', 'i:tudo'],
   ['blusas', 'Blusas', 'n-sueter-vermelho'],
   ['conjuntos', 'Conjuntos', 'n-polo-verde'],
+  ['short', 'Shorts', 's-jeans-claro'],
   ['vestidos', 'Vestidos', 'n-vestido-rosa'],
   ['fantasias', 'Fantasias', 'n-raposa'],
-  ['chapeu', 'Chapéus', 'n-bone-vermelho'],
+  ['chapeu', 'Chapéus', 'b-virado-mostarda'],
   ['oculos', 'Óculos', 'n-redondo-preto'],
   ['acessorio', 'Acessórios', 'n-gravata-vermelha'],
   ['looks', 'Looks', 'i:looks'],
@@ -356,7 +357,7 @@ function naAba(i: Item, aba: Aba): boolean {
 /** Em "Tudo", as roupas vêm primeiro; depois chapéus, óculos e acessórios (os de "Sou assim" por último). */
 function arruma(items: Item[], aba: Aba): Item[] {
   if (aba !== 'tudo') return items;
-  const ordem = (i: Item) => (i.tag === 'identidade' ? 9 : ['roupa', 'chapeu', 'oculos', 'acessorio'].indexOf(i.kind));
+  const ordem = (i: Item) => (i.tag === 'identidade' ? 9 : ['roupa', 'short', 'chapeu', 'oculos', 'acessorio'].indexOf(i.kind));
   return [...items].sort((a, b) => ordem(a) - ordem(b));
 }
 function TabIcon({ id }: { id: string }) {
@@ -711,7 +712,7 @@ function PalcoAtelie() {
 function Provador({ item, onClose, onPlus, onGift }: { item: Item; onClose: () => void; onPlus: () => void; onGift?: (itemId: string) => void }) {
   const s = useApp();
   const res = canBuy(s, item.id);
-  const outfit = { ...s.pet.outfit, [item.kind]: item.id } as Outfit;
+  const outfit = comPeca(s.pet.outfit, item);
   const kids = s.profile.ageGroup === 'ate12';
   const wished = s.wishlist.includes(item.id);
   const wearing = s.pet.outfit[item.kind as WearSlot] === item.id;

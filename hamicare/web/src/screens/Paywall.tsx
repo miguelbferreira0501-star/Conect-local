@@ -17,11 +17,12 @@ import { Glyph } from '../components/art';
 import { PlusWeeklyCard } from '../components/PlusWeekly';
 import { PlusSlides } from '../components/PlusSlides';
 import { PLUS_WEEKLY } from '../lib/store';
-import { buyPlan, iapAvailable, iapStore, loadStoreOffers, restorePlans, type IapPlan, type StorePrice, type StoreTrial } from '../lib/iap';
+import { buyPlan, iapAvailable, iapStore, loadStoreOffers, restorePlans, type IapPlan, type StoreDeal, type StorePrice, type StoreTrial } from '../lib/iap';
 import { buyPlayPlan, loadPlayPrices, playService, restorePlayPlans } from '../lib/playBilling';
 import { openLegal } from '../components/Legal';
 import { openUi } from '../lib/bus';
 import { ILUSTRA } from '../lib/ilustra';
+import { contasDo, dealAtivo } from '../lib/oferta';
 
 export { PLUS_PRICE };
 
@@ -72,11 +73,11 @@ function Compare() {
 }
 
 /** Lumbi+ em duas etapas: o que muda (com o Lumbi vestido) e a escolha do plano. O essencial de autocuidado é sempre grátis. */
-export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () => void; fromOnboarding?: boolean; fur?: string; name?: string }) {
+export function Paywall({ onClose, fromOnboarding, fur, name, planos }: { onClose: () => void; planos?: boolean; fromOnboarding?: boolean; fur?: string; name?: string }) {
   const s = useApp();
   const { user } = useAccount();
   const premium = isPremium(s);
-  const [step, setStep] = useState<'intro' | 'planos'>('intro');
+  const [step, setStep] = useState<'intro' | 'planos'>(planos ? 'planos' : 'intro');
   const [plan, setPlan] = useState<Plan>('anual');
   const [compare, setCompare] = useState(false);
   const pet = name ?? (s.pet.name || 'Lumbi');
@@ -88,12 +89,14 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
   const [play, setPlay] = useState(false);
   // Teste grátis só pela loja, confirmado com a forma de pagamento da pessoa (vira assinatura se ela não cancelar).
   const [trials, setTrials] = useState<Partial<Record<Plan, StoreTrial>>>({});
+  const [deals, setDeals] = useState<Partial<Record<Plan, StoreDeal>>>({});
   useEffect(() => {
     if (iapAvailable())
       loadStoreOffers()
         .then((o) => {
           setPrices(o.prices);
           setTrials(o.trials);
+          setDeals(o.deals);
         })
         .catch(() => {});
     else
@@ -103,8 +106,11 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
         loadPlayPrices().then(setPrices).catch(() => {});
       });
   }, []);
-  const yearPrice = prices.anual?.price ?? PLUS_PRICE.year;
-  const monthPrice = prices.mensal?.price ?? PLUS_PRICE.month;
+  const contas = contasDo(prices);
+  const yearPrice = contas.ano;
+  const monthPrice = contas.mes;
+  // A oferta do cupom, enquanto está no prazo que a pessoa viu.
+  const deal = dealAtivo(deals.anual);
 
   if (premium) {
     return (
@@ -172,13 +178,13 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
           <span className="pw-badge">MAIS ESCOLHIDO · MELHOR PREÇO</span>
           <b className="text-[19px]">12 meses</b>
           <span className="pw-year-month">
-            {PLUS_PRICE.yearMonthly}
-            <small>/mês</small>
+            {deal ? deal.price : contas.porMes}
+            <small>{deal ? ' no 1º ano' : '/mês'}</small>
           </span>
           <span>
-            <s className="opacity-70">{PLUS_PRICE.yearFull}</s> {yearPrice} por ano
+            {deal ? `depois, ${yearPrice} por ano` : <><s className="opacity-70">{contas.cheio}</s> {yearPrice} por ano</>}
           </span>
-          <span className="text-[14px] opacity-85">{trials.anual ? `${trials.anual.days} dias grátis · ` : ''}economize {PLUS_PRICE.saving} · um ano inteiro de cuidado</span>
+          <span className="text-[14px] opacity-85">{!deal && trials.anual ? `${trials.anual.days} dias grátis · ` : ''}{contas.desconto > 0 && !deal ? `economize ${contas.desconto}% · ` : ''}um ano inteiro de cuidado</span>
         </button>
         <button className={`pw-plan pw-plan-month ${plan === 'mensal' ? 'is-on' : ''}`} role="radio" aria-checked={plan === 'mensal'} onClick={() => setPlan('mensal')}>
           <b className="text-[19px]">Mensal</b>
@@ -191,7 +197,7 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
       </button>
       {compare && <Compare />}
       {iapAvailable() ? (
-        <AppStoreBuy store={iapStore()} plan={plan} trial={trials[plan]} price={plan === 'anual' ? `${yearPrice} por ano` : `${monthPrice} por mês`} userId={user?.id ?? null} onClose={onClose} />
+        <AppStoreBuy store={iapStore()} plan={plan} deal={plan === 'anual' ? deal : undefined} trial={plan === 'anual' && deal ? undefined : trials[plan]} price={plan === 'anual' ? `${yearPrice} por ano` : `${monthPrice} por mês`} userId={user?.id ?? null} onClose={onClose} />
       ) : play ? (
         <AppStoreBuy store="google" plan={plan} price={plan === 'anual' ? `${yearPrice} por ano` : `${monthPrice} por mês`} userId={user?.id ?? null} onClose={onClose} />
       ) : (
@@ -214,7 +220,7 @@ export function Paywall({ onClose, fromOnboarding, fur, name }: { onClose: () =>
 }
 
 /** Assinar pela loja (App Store no iPhone, Google Play no Android): compra, restaurar e o aviso de renovação automática. */
-function AppStoreBuy({ plan, price, userId, onClose, store = 'apple', trial }: { plan: Plan; price: string; userId: string | null; onClose: () => void; store?: 'apple' | 'google'; trial?: StoreTrial }) {
+function AppStoreBuy({ plan, price, userId, onClose, store = 'apple', trial, deal }: { deal?: StoreDeal; plan: Plan; price: string; userId: string | null; onClose: () => void; store?: 'apple' | 'google'; trial?: StoreTrial }) {
   const google = store === 'google';
   const [busy, setBusy] = useState(false);
   const needAccount = () => {
@@ -241,8 +247,8 @@ function AppStoreBuy({ plan, price, userId, onClose, store = 'apple', trial }: {
   }
   return (
     <div className="grid gap-3">
-      <button className="pw-cta" disabled={busy} onClick={() => (userId ? run(() => (google && !iapAvailable() ? buyPlayPlan(plan) : buyPlan(plan, userId, trial)), '') : needAccount())}>
-        {busy ? (google ? 'Falando com o Google Play…' : 'Falando com a App Store…') : trial ? `Começar meus ${trial.days} dias grátis` : `Assinar por ${price}`}
+      <button className="pw-cta" disabled={busy} onClick={() => (userId ? run(() => (google && !iapAvailable() ? buyPlayPlan(plan) : buyPlan(plan, userId, deal ?? trial)), '') : needAccount())}>
+        {busy ? (google ? 'Falando com o Google Play…' : 'Falando com a App Store…') : trial ? `Começar meus ${trial.days} dias grátis` : deal ? `Assinar por ${deal.price} no 1º ano` : `Assinar por ${price}`}
       </button>
       {trial && (
         <p className="pw-legal">
@@ -252,7 +258,7 @@ function AppStoreBuy({ plan, price, userId, onClose, store = 'apple', trial }: {
       )}
       {google ? (
         <p className="pw-legal">
-          Assinatura {plan} de {price}, com renovação automática até você cancelar. A cobrança é feita na sua conta Google {trial ? 'no fim do teste' : 'quando você confirma a compra'} e a cada renovação.
+          Assinatura {plan} de {deal ? `${deal.price} no primeiro ano e, depois, ${price}` : price}, com renovação automática até você cancelar. A cobrança é feita na sua conta Google {trial ? 'no fim do teste' : 'quando você confirma a compra'} e a cada renovação.
           Cancele quando quiser no app Google Play (seu perfil → Pagamentos e assinaturas → Assinaturas).
         </p>
       ) : (

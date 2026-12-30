@@ -46,7 +46,9 @@ export function membro(m: Membro, ang: number, curva: number, de = 0, ate = 1, f
   const F = 28;
   const pts: [number, number, number][] = [];
   let x = m.x, y = m.y;
-  const ds = m.comp / F;
+  // braço levantado estica um pouco: a cabeça é grande e a mão precisa passar por fora dela
+  const estica = m.cotovelo ? 1 + 0.36 * Math.min(1, Math.max(0, (curva - 6) / 34)) : 1;
+  const ds = (m.comp * estica) / F;
   const dobra = (t: number) => {
     if (!m.cotovelo) return t * t * (1.7 - 0.7 * t);
     const u = Math.min(1, Math.max(0, (t - 0.12) / 0.8));

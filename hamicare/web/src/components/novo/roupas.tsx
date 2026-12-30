@@ -8,6 +8,8 @@ import { useId, type ReactNode } from 'react';
 import { mix } from '../room/kit';
 import { itemById } from '../../data/items';
 import { MacacaoThumb, PecaThumb, pecaOf } from './atelier';
+import { ShortThumb, shortOf } from './shorts';
+import { ChapeuThumb, chapeuOf } from './chapeus';
 
 const dk = (c: string, t = 0.16) => mix(c, '#2B2140', t);
 const lt = (c: string, t = 0.3) => mix(c, '#FFFFFF', t);
@@ -1032,13 +1034,16 @@ export function NovaPescoco({ base, c1, c2 }: { base: string; c1: string; c2: st
 /** A peça tem miniatura própria (é da coleção nova)? */
 export function hasNovaThumb(id: string): boolean {
   const base = itemById(id)?.base ?? '';
-  return NOVO_CHAPEU.has(base) || NOVO_OCULOS.has(base) || NOVO_PESCOCO.has(base) || !!novaOf(id) || !!pecaOf(id);
+  return NOVO_CHAPEU.has(base) || NOVO_OCULOS.has(base) || NOVO_PESCOCO.has(base) || !!novaOf(id) || !!pecaOf(id) || !!shortOf(id) || !!chapeuOf(id);
 }
 
 /** Miniatura da peça sozinha (vitrine da loja e da Bolsa): a roupa dobradinha de frente, sem o Lumbi. */
 export function NovaThumb({ id }: { id: string }) {
   const peca = pecaOf(id);
   if (peca) return <PecaThumb u={peca} />;
+  const short = shortOf(id);
+  if (short) return <ShortThumb u={short} />;
+  if (chapeuOf(id)) return <ChapeuThumb id={id} />;
   return <NovaThumbArt id={id} />;
 }
 function NovaThumbArt({ id }: { id: string }) {

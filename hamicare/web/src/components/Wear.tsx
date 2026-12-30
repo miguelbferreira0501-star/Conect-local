@@ -2,6 +2,7 @@
 // então as variações de cor usam o mesmo desenho. Coordenadas no quadro 0–200 do Hamster.
 import { itemById } from '../data/items';
 
+import { Chapeu, chapeuOf } from './novo/chapeus';
 import { NOVO_CHAPEU, NOVO_OCULOS, NOVO_PESCOCO, NovaGlasses, NovaHat, NovaPescoco } from './novo/roupas';
 
 const INK = '#2B2224';
@@ -47,6 +48,8 @@ export function Cape({ id, geo }: { id: string | null | undefined; geo: Geo }) {
 }
 
 export function Hat({ id, geo }: { id: string | null; geo: Geo }) {
+  const ch = chapeuOf(id);
+  if (ch) return <Chapeu {...ch} />;
   const nv = nova(id, NOVO_CHAPEU);
   if (nv) return <NovaHat {...nv} />;
   const { top, w, h } = geo;

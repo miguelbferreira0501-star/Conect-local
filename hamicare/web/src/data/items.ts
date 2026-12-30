@@ -4,7 +4,7 @@ import { CASA_EMOJI, casaKeyOf } from './casa';
 import { formaDe, larguraDaChave } from './forma';
 import type { Forma } from './planta';
 import { montar, PLANTAS } from './quartos';
-export type ItemKind = 'chapeu' | 'oculos' | 'roupa' | 'acessorio' | 'efeito' | 'movel' | 'decor' | 'brinquedo' | 'comida' | 'parede' | 'piso';
+export type ItemKind = 'chapeu' | 'oculos' | 'roupa' | 'short' | 'acessorio' | 'efeito' | 'movel' | 'decor' | 'brinquedo' | 'comida' | 'parede' | 'piso';
 export type Season = 'natal' | 'junina' | 'halloween';
 
 export interface Item {
@@ -374,6 +374,20 @@ function vestir(base: string, nome: string, kind: ItemKind, price: number, lista
   return lista.map(([suf, cor, c1, c2]) => W(`${base}-${suf}`, cor ? `${nome} ${cor}` : nome, kind, price, { base, c1, c2, ...extra }));
 }
 export const NOVA_ROUPA_ITEMS: Item[] = [
+  // ---------- Shorts e saias (vão por baixo de qualquer blusa) ----------
+  W('s-bermuda-caqui', 'Bermuda cáqui com cinto', 'short', 60, { base: 's-bermuda', c1: '#CDB07C', c2: '#93654C' }),
+  W('s-jeans-claro', 'Short jeans claro', 'short', 60, { base: 's-jeans', c1: '#8FB3DB' }),
+  W('s-moletom-rosa', 'Short de moletom', 'short', 45, { base: 's-moletom', c1: '#F49BB6', c2: '#FFFFFF' }),
+  W('s-saia-jeans', 'Saia jeans', 'short', 65, { base: 's-saia-jeans', c1: '#5E80B4' }),
+  W('s-praia-coral', 'Short de praia florido', 'short', 50, { base: 's-praia', c1: '#FF8C7A', c2: '#FFFFFF' }),
+  W('s-listrado-azul', 'Short listrado', 'short', 45, { base: 's-listrado', c1: '#8DAAE0', c2: '#5F7FC2' }),
+  W('s-cargo-verde', 'Bermuda cargo', 'short', 70, { base: 's-cargo', c1: '#8B9A62' }),
+  W('s-xadrez-vinho', 'Short xadrez', 'short', 70, { base: 's-xadrez', c1: '#A8506A', c2: '#5B2338' }),
+  W('s-saia-pregas-lilas', 'Saia de pregas', 'short', 65, { base: 's-saia-pregas', c1: '#B9A3F0', c2: '#FFFFFF' }),
+  W('s-social-preto', 'Bermuda social', 'short', 80, { base: 's-social', c1: '#3E3F4E', c2: '#7A3E33' }),
+  // ---------- Chapéus novos ----------
+  W('b-virado-mostarda', 'Boné virado para trás', 'chapeu', 60, { base: 'b-virado', c1: '#DDB35C', c2: '#93654C' }),
+  W('b-jornaleiro-caramelo', 'Boina italiana', 'chapeu', 60, { base: 'b-jornaleiro', c1: '#C08B68', c2: '#FFFFFF' }),
   ...vestir('n-moletom', 'Moletom', 'roupa', 90, [['azul', 'azul', '#7EB6E8', '#FFFFFF'], ['rosa', 'rosa', '#F7A6B8', '#FFFFFF'], ['verde', 'verde', '#7CCB8E', '#FFFFFF'], ['amarelo', 'amarelo', '#F6C453', '#FFFFFF'], ['lilas', 'lilás', '#B9A6EE', '#FFFFFF'], ['cinza', 'cinza', '#A9ADB8', '#F7A6B8']]),
   ...vestir('n-sueter', 'Suéter do ossinho', 'roupa', 80, [['vermelho', 'vermelho', '#E8606A', '#FFFFFF'], ['marinho', 'azul-marinho', '#4D5FA8', '#F6C453'], ['verde', 'verde', '#5DAE7C', '#FFFFFF']]),
   ...vestir('n-sueter-coracao', 'Suéter de coração', 'roupa', 80, [['lilas', 'lilás', '#B9A3F0', '#FF8FB4'], ['creme', 'creme', '#F4E3C8', '#F06E6E']]),
@@ -1461,6 +1475,7 @@ export const KIND_LABEL: Record<ItemKind, string> = {
   chapeu: 'Chapéus',
   oculos: 'Óculos',
   roupa: 'Roupas',
+  short: 'Shorts',
   acessorio: 'Acessórios',
   efeito: 'Efeitos',
   movel: 'Móveis',
@@ -1471,7 +1486,7 @@ export const KIND_LABEL: Record<ItemKind, string> = {
   piso: 'Pisos',
 };
 
-export const WEARABLE_KINDS: ItemKind[] = ['chapeu', 'oculos', 'roupa', 'acessorio', 'efeito'];
+export const WEARABLE_KINDS: ItemKind[] = ['chapeu', 'oculos', 'roupa', 'short', 'acessorio', 'efeito'];
 
 /** Looks completos: comprar o look sai 20% mais barato (só as peças que faltam). */
 export interface Look {

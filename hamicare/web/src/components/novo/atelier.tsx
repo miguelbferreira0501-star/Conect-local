@@ -6,8 +6,10 @@
 // Quadro: o do Lumbi em pé (0–200), pescoço em y≈106, barra da blusa em y≈166, pezinhos em y≈190.
 import { useId, type ReactNode } from 'react';
 import { mix } from '../room/kit';
-import { itemById } from '../../data/items';
+import { itemById, type Item } from '../../data/items';
+import type { Outfit } from '../../types';
 import { CORPO, PERNA_D, PERNA_E } from '../boneco/forma';
+import { modeloChapeu } from './chapeus';
 import { REPOUSO, alvo, type Quadro } from '../boneco/motor';
 import { DESENHO } from '../boneco/useMotor';
 
@@ -331,9 +333,10 @@ export function PecaPernas({ u, uid, q }: { u: PecaUsada; uid: string; q: Quadro
   );
 }
 /** Tronco e quadril (as mangas vão com os bracinhos e as pernas da calça com as perninhas). */
-export function PecaCorpo({ u, uid, senta }: { u: PecaUsada; uid: string; senta?: boolean }) {
+export function PecaCorpo({ u, uid, senta, curta }: { u: PecaUsada; uid: string; senta?: boolean; curta?: boolean }) {
   const { p, t } = u;
-  const c = p.corpo === 'nada' ? null : p.corpo;
+  // com um short por baixo a blusa sobe um pouco, para ele aparecer
+  const c = p.corpo === 'nada' ? null : curta && (p.corpo === 'blusa' || p.corpo === 'regata') ? 'curta' : p.corpo;
   const cb = p.corBaixo?.(t) ?? t.b;
   const calca = p.baixo === 'calca' || p.baixo === 'short';
   const solta = c === 'vestido' || c === 'longa' ? SAIA[c]! : null;
@@ -472,6 +475,22 @@ export function PecaThumb({ u }: { u: PecaUsada }) {
   );
 }
 
+/** Esta roupa já cobre o quadril (vestido, conjunto, casaco comprido ou fantasia)? Então o short não aparece. */
+export function tapaShort(id: string | null | undefined): boolean {
+  if (!id) return false;
+  const u = pecaOf(id);
+  if (!u) return true;
+  return !!u.p.baixo || u.p.corpo === 'vestido' || u.p.corpo === 'longa';
+}
+
+/** Veste a peça por cima do que ele já usa: o short tira o vestido ou a fantasia que o cobriria, e vice-versa. */
+export function comPeca(o: Outfit, item: Item): Outfit {
+  const n = { ...o, [item.kind]: item.id } as Outfit;
+  if (item.kind === 'short' && tapaShort(n.roupa)) n.roupa = null;
+  if (item.kind === 'roupa' && n.short && tapaShort(item.id)) n.short = null;
+  return n;
+}
+
 /** Prateleira da peça na loja. */
 export type Prateleira = 'blusas' | 'conjuntos' | 'vestidos' | 'fantasias';
 export function prateleiraDe(id: string): Prateleira {
@@ -482,4 +501,7 @@ export function prateleiraDe(id: string): Prateleira {
   return baixo ? 'conjuntos' : 'blusas';
 }
 /** Modelo da peça: peças de desenho próprio (jaqueta college, moletom de urso) contam como modelo separado. */
-export const modeloDe = (id: string): string | null => pecaOf(id)?.chave ?? null;
+export const modeloDe = (id: string): string | null => {
+  const it = itemById(id);
+  return it?.kind === 'chapeu' ? modeloChapeu(it.base ?? it.id) : (pecaOf(id)?.chave ?? null);
+};

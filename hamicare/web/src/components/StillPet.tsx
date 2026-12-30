@@ -84,7 +84,7 @@ function trimmed(c: HTMLCanvasElement): HTMLCanvasElement {
 type Props = { fur: string; outfit: Outfit; size: number; mood?: PetMood; label?: string; growth?: number; ghost?: boolean };
 
 export const StillPet = memo(function StillPet({ fur, outfit, size, mood = 'feliz', label = '', growth = 1, ghost = false }: Props) {
-  const key = `v5|${ghost ? 'g|' : ''}${fur}|${outfit.chapeu}|${outfit.oculos}|${outfit.roupa}|${outfit.acessorio}|${outfit.efeito ?? ''}|${mood}|${size}|${growth}`;
+  const key = `v6|${ghost ? 'g|' : ''}${fur}|${outfit.chapeu}|${outfit.oculos}|${outfit.roupa}|${outfit.short ?? ''}|${outfit.acessorio}|${outfit.efeito ?? ''}|${mood}|${size}|${growth}`;
   const [url, setUrl] = useState(() => cache.get(key) ?? null);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {

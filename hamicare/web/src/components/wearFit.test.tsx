@@ -4,13 +4,15 @@ import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ITEMS } from '../data/items';
 import { NovaThumb, novaOf } from './novo/roupas';
-import { pecaOf } from './novo/atelier';
+import { comPeca, pecaOf, tapaShort } from './novo/atelier';
+import { shortOf } from './novo/shorts';
+import { chapeuOf } from './novo/chapeus';
 import { casaKey, temCasa } from './casa';
 import { DogPose } from './DogPose';
 import { Hamster } from './Hamster';
 
 const NONE = { chapeu: null, oculos: null, roupa: null, acessorio: null };
-const WEAR = ['roupa', 'chapeu', 'oculos', 'acessorio'];
+const WEAR = ['roupa', 'short', 'chapeu', 'oculos', 'acessorio'];
 const forSaleAll = ITEMS.filter((i) => WEAR.includes(i.kind) && !i.souvenir && !i.chestOnly && i.price > 0);
 const forSale = forSaleAll.filter((i) => i.base?.startsWith('n-'));
 
@@ -48,6 +50,32 @@ describe('peças com o mesmo nome de modelo (roupa e chapéu de marinheiro)', ()
       expect(novaOf(it.id), it.id).toBeNull();
     }
     expect(pecaOf('marinheiro-roupa')).not.toBeNull();
+  });
+});
+
+describe('shorts e chapéus novos', () => {
+  const item = (id: string) => ITEMS.find((i) => i.id === id)!;
+  it('todo short tem desenho próprio e aparece com e sem blusa, mas não embaixo de vestido', () => {
+    const shorts = ITEMS.filter((i) => i.kind === 'short');
+    expect(shorts.length).toBeGreaterThanOrEqual(10);
+    const html = (o: object) => renderToStaticMarkup(<Hamster fur="caramelo" outfit={{ ...NONE, ...o }} idle={false} />);
+    for (const it of shorts) {
+      expect(shortOf(it.id), it.id).not.toBeNull();
+      expect(html({ short: it.id }).length, it.id).toBeGreaterThan(html({}).length);
+      expect(html({ short: it.id, roupa: 'n-moletom-azul' }).length, it.id).toBeGreaterThan(html({ roupa: 'n-moletom-azul' }).length);
+    }
+    expect(tapaShort('n-vestido-rosa')).toBe(true);
+    expect(tapaShort('n-moletom-azul')).toBe(false);
+  });
+  it('vestir um short tira o vestido (e o contrário), sem mexer na blusa', () => {
+    const s = item('s-jeans-claro');
+    expect(comPeca({ ...NONE, roupa: 'n-vestido-rosa' }, s)).toMatchObject({ roupa: null, short: s.id });
+    expect(comPeca({ ...NONE, roupa: 'n-moletom-azul' }, s)).toMatchObject({ roupa: 'n-moletom-azul', short: s.id });
+    expect(comPeca({ ...NONE, short: s.id }, item('n-vestido-rosa'))).toMatchObject({ roupa: 'n-vestido-rosa', short: null });
+  });
+  it('os chapéus antigos usam o desenho novo', () => {
+    for (const id of ['bone', 'cowboy', 'cartola', 'boina-preto', 'laco', 'palha', 'gorro']) expect(chapeuOf(id), id).not.toBeNull();
+    expect(chapeuOf('viking')).toBeNull();
   });
 });
 

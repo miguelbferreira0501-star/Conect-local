@@ -103,7 +103,7 @@ export function PetProfile() {
         <section className="fic-ficha">
           <div className="fic-main">
             <div className="fic-foto">
-              <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} size={132} growth={1} idle={false} mood="feliz" label={s.pet.name} />
+              <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} size={s.pet.outfit.chapeu ? 108 : 132} growth={1} idle={false} mood="feliz" label={s.pet.name} />
             </div>
             <div className="fic-info">
               {edit ? (

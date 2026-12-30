@@ -24,6 +24,7 @@ import type { LumbiSec } from './screens/social/LumbiTop';
 import { Onboarding } from './screens/Onboarding';
 import { SettingsSheet } from './screens/Settings';
 import { Evolution } from './screens/Evolution';
+import { OfertaHost } from './components/OfertaPlus';
 import { PedeHost } from './components/PedePorMim';
 import { ClareiraHost } from './components/quintal/AreaAmigos';
 import { abrirClareira } from './components/quintal/abrir';
@@ -99,6 +100,9 @@ export default function App() {
   const [season, setSeason] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
   const [plus, setPlus] = useState(false);
+  /** Veio do cupom: os planos abrem direto na escolha. */
+  const [planos, setPlanos] = useState(false);
+  const fechaPlus = () => (setPlus(false), setPlanos(false));
   const [evolution, setEvolution] = useState(false);
   const [share, setShare] = useState<ShareDraft>(null);
   const [gift, setGift] = useState<string | null>(null);
@@ -307,8 +311,8 @@ export default function App() {
       <SeasonPass open={season} onClose={() => setSeason(false)} />
       <WalletSheet open={walletOpen} onClose={() => setWalletOpen(false)} />
       <SettingsSheet open={settings} onClose={() => setSettings(false)} onPlus={() => (setSettings(false), setPlus(true))} account={account} />
-      <Sheet open={plus} onClose={() => setPlus(false)} title="Lumbi+" top>
-        <Paywall onClose={() => setPlus(false)} />
+      <Sheet open={plus} onClose={fechaPlus} title="Lumbi+" top>
+        <Paywall key={planos ? 'planos' : 'intro'} planos={planos} onClose={fechaPlus} />
       </Sheet>
       {current?.type === 'level' ? <LevelUpScreen c={current} onClose={() => setQueue((q) => q.slice(1))} /> : <CelebrationModal c={current} onClose={() => setQueue((q) => q.slice(1))} />}
       {current?.type === 'streak' && <StreakScreen count={current.count} hammer={current.hammer} onClose={() => setQueue((q) => q.slice(1))} onShare={(photo) => (setQueue((q) => q.slice(1)), shareTo({ kind: 'foto', photo }))} />}
@@ -327,6 +331,7 @@ export default function App() {
       <DuoSync />
       <BackButton atHome={tab === 'inicio'} goHome={() => go(tab === 'atividades' && missionsFrom ? missionsFrom : 'inicio')} />
       {recap && <RecapScreen month={recap} onClose={() => setRecap(null)} />}
+      <OfertaHost planos={plus && !planos} noInicio={tab === 'inicio' && !plus} quieto={showWelcome || needAccount || !!current || !!recap} onVer={() => (setPlanos(true), setPlus(true))} />
       <UpdateNotice blocked={showWelcome || needAccount || !!current || !!recap} />
       <Toaster />
     </GrowthContext.Provider>

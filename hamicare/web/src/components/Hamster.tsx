@@ -25,7 +25,8 @@ import {
 } from "./Wear";
 import type { Outfit, PetMood } from "../types";
 import { NovaCapuz, NovaCorpo, NovaRabo, costumeLook, novaOf, novaSleeve } from "./novo/roupas";
-import { PecaAtras, PecaCorpo, PecaManga, PecaPernas, pecaOf, pecaPerna } from "./novo/atelier";
+import { PecaAtras, PecaCorpo, PecaManga, PecaPernas, pecaOf, pecaPerna, tapaShort } from "./novo/atelier";
+import { ShortCorpo, ShortPernas, shortOf } from "./novo/shorts";
 import { CABECA, CABECA_NO_CORPO, CORPO, PERNA_D, PERNA_E, PE_D, PE_E } from "./boneco/forma";
 import { REPOUSO, alvo, type Gesto, type Quadro } from "./boneco/motor";
 import { DESENHO, useMotor } from "./boneco/useMotor";
@@ -476,10 +477,13 @@ export function Hamster({
   /** Fantasias que já trazem o próprio rabinho. */
   const ownTail = outfit.roupa === "macacao-dino";
   const calca = pecaPerna(peca);
+  /** Short: some embaixo de vestido, conjunto e fantasia (que já têm a parte de baixo). */
+  const short = pele || tapaShort(outfit.roupa) ? null : shortOf(outfit.short);
 
   // os braços saem de trás do corpo; a cópia da frente só aparece quando ele dobra o braço para dentro
   const braco = (s: "e" | "d", frente?: boolean) => (
-    <g key={s} {...(frente ? { "data-m": `f${s}`, visibility: DESENHO[`f${s}`](q) } : null)}>
+    <g key={s} {...(frente ? { "data-m": `f${s}`, visibility: DESENHO[`f${s}`](q), clipPath: `url(#x${s}${uid})` } : null)}>
+      {frente && <clipPath id={`x${s}${uid}`}><path data-m={`x${s}`} d={DESENHO[`x${s}`](q)} clipRule="evenodd" /></clipPath>}
       {!ghost && <path data-m={`b${s}`} d={DESENHO[`b${s}`](q)} fill={membroC} style={wetStyle} />}
       {pele && <path data-m={`b${s}`} data-ate="0.84" data-folga="0.8" d={DESENHO[`b${s}`](q, 0, 0.84, 0.8)} fill={shadeHex(pele, 0.06)} />}
       {peca && <PecaManga u={peca} s={s} uid={frente ? `${uid}f` : uid} q={q} />}
@@ -540,6 +544,7 @@ export function Hamster({
                 </g>
               )}
               {peca && <PecaPernas u={peca} uid={uid} q={q} />}
+              {short && <ShortPernas u={short} uid={uid} q={q} />}
             </g>
           )}
           <g transform={senta ? "translate(0 9)" : undefined}>
@@ -558,7 +563,8 @@ export function Hamster({
                   <Clothes id={outfit.roupa} geo={{ top: 10, w: 60, h: 163, eyeY: 62, hole: { cx: FACE_CX, cy: 70, rx: 47, ry: 28 } }} />
                 </g>
               )}
-              {peca && <PecaCorpo u={peca} uid={uid} senta={senta} />}
+              {short && <ShortCorpo u={short} uid={uid} porBaixo={!!peca && peca.p.corpo !== 'nada'} />}
+              {peca && <PecaCorpo u={peca} uid={uid} senta={senta} curta={!!short} />}
               {/* a sombrinha da cabeça no peito, chapada, acompanha a cabeça */}
               {!ghost && (
                 <g clipPath={`url(#cb${uid})`}>
@@ -575,7 +581,7 @@ export function Hamster({
                 </g>
               )}
               <PropInHands prop={pose === "segurar" ? undefined : prop} />
-              {pose === "meditar" && !ghost && <LotusLegs c={membroC} pano={pele ?? calca?.c} />}
+              {pose === "meditar" && !ghost && <LotusLegs c={membroC} pano={pele ?? calca?.c ?? short?.c1} />}
 
               {/* cabeça: rostinho, orelhas, chapéu e óculos acompanham */}
               <g data-m="cab" transform={DESENHO.cab(q)}>

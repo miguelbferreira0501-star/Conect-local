@@ -16,6 +16,15 @@ export const iapStore = (): 'apple' | 'google' => (android() ? 'google' : 'apple
 
 export interface StorePrice {
   price: string;
+  /** O mesmo preço em número, para as contas (por mês, economia). */
+  valor?: number;
+  moeda?: string;
+}
+/** Preço menor no primeiro período, cadastrado como oferta do plano na Google Play (sem ser o teste grátis). */
+export interface StoreDeal {
+  offerId: string;
+  offerToken: string;
+  price: string;
 }
 /** Teste grátis que a loja oferece para o plano: começa na folha de pagamento da loja, com a forma de pagamento
  *  da pessoa, e vira assinatura no fim se ela não cancelar. Só aparece para quem ainda pode usar o teste. */
@@ -27,6 +36,7 @@ export interface StoreTrial {
 export interface StoreOffers {
   prices: Partial<Record<IapPlan, StorePrice>>;
   trials: Partial<Record<IapPlan, StoreTrial>>;
+  deals: Partial<Record<IapPlan, StoreDeal>>;
 }
 
 const DAYS_PER_UNIT = { day: 1, week: 7, month: 30, year: 365 } as const;
@@ -41,7 +51,7 @@ function freeDays(p: Product): number {
 
 /** Preços e testes grátis como a loja mostra (na moeda e no formato da pessoa). */
 export async function loadStoreOffers(): Promise<StoreOffers> {
-  const out: StoreOffers = { prices: {}, trials: {} };
+  const out: StoreOffers = { prices: {}, trials: {}, deals: {} };
   if (!iapAvailable()) return out;
   const { products } = await NativePurchases.getProducts({ productIdentifiers: Object.values(IAP_PRODUCTS), productType: PURCHASE_TYPE.SUBS });
   for (const p of products) {
@@ -51,7 +61,10 @@ export async function loadStoreOffers(): Promise<StoreOffers> {
     if (id.includes(IAP_PRODUCTS.mensal) || (android() && p.identifier === 'mensal')) plans.push('mensal');
     if (id.includes(IAP_PRODUCTS.anual) || (android() && p.identifier === 'anual')) plans.push('anual');
     for (const plan of plans) {
-      out.prices[plan] ??= { price: p.priceString };
+      out.prices[plan] ??= { price: p.priceString, valor: p.price || undefined, moeda: p.currencyCode || undefined };
+      const intro = p.introductoryPrice;
+      if (android() && p.offerId && p.offerToken && intro && intro.price > 0 && !(p.price && intro.price >= p.price))
+        out.deals[plan] = { offerId: p.offerId, offerToken: p.offerToken, price: intro.priceString };
       const days = freeDays(p);
       if (!days) continue;
       // A Google Play só devolve a oferta de teste para quem ainda pode usar; a App Store diz se a pessoa pode.
@@ -63,21 +76,26 @@ export async function loadStoreOffers(): Promise<StoreOffers> {
 }
 
 let ofertas: Promise<StoreOffers> | null = null;
-/** Dias de teste grátis que a loja oferece a esta pessoa agora (0 = nenhum, ou ainda perguntando). Só com isso os
- *  botões e cartões falam em teste grátis: assim ninguém toca em "Testar grátis" e encontra só a cobrança. */
-export function useTrialDays(): number {
-  const [days, setDays] = useState(0);
+/** O que a loja oferece a esta pessoa agora (null = ainda perguntando, ou fora dos apps). */
+export function useLoja(): StoreOffers | null {
+  const [o, setO] = useState<StoreOffers | null>(null);
   useEffect(() => {
     if (!iapAvailable()) return;
     let vivo = true;
     ofertas ??= loadStoreOffers();
     ofertas.then(
-      ({ trials }) => vivo && setDays(trials.anual?.days ?? trials.mensal?.days ?? 0),
+      (x) => vivo && setO(x),
       () => (ofertas = null),
     );
     return () => void (vivo = false);
   }, []);
-  return days;
+  return o;
+}
+/** Dias de teste grátis que a loja oferece a esta pessoa agora (0 = nenhum, ou ainda perguntando). Só com isso os
+ *  botões e cartões falam em teste grátis: assim ninguém toca em "Testar grátis" e encontra só a cobrança. */
+export function useTrialDays(): number {
+  const o = useLoja();
+  return o?.trials.anual?.days ?? o?.trials.mensal?.days ?? 0;
 }
 
 async function confirm(jws: string): Promise<string | null> {
@@ -94,9 +112,9 @@ async function confirmGoogle(purchaseToken: string, productId: string): Promise<
   return r.pending ? 'pendente' : r.premiumUntil;
 }
 
-/** Compra o plano, com o teste grátis da loja quando ele é passado. Devolve até quando vai o Plus, 'pendente'
+/** Compra o plano, com o teste grátis ou a oferta da loja quando passados. Devolve até quando vai o Plus, 'pendente'
  *  (pagamento ainda não caiu) ou null se a pessoa desistiu. */
-export async function buyPlan(plan: IapPlan, userId: string, trial?: StoreTrial): Promise<string | null> {
+export async function buyPlan(plan: IapPlan, userId: string, oferta?: { offerToken?: string }): Promise<string | null> {
   ofertas = null; // depois da compra, a loja pode não oferecer mais o teste
   let tx;
   try {
@@ -106,7 +124,7 @@ export async function buyPlan(plan: IapPlan, userId: string, trial?: StoreTrial)
       quantity: 1,
       appAccountToken: userId,
       // Android: o plano básico cadastrado na Play Console (mensal / anual).
-      ...(android() ? { planIdentifier: plan, ...(trial?.offerToken ? { offerToken: trial.offerToken } : {}) } : {}),
+      ...(android() ? { planIdentifier: plan, ...(oferta?.offerToken ? { offerToken: oferta.offerToken } : {}) } : {}),
     });
   } catch (e) {
     const msg = String((e as Error)?.message ?? e).toLowerCase();

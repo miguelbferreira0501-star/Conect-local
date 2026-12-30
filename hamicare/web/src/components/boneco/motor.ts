@@ -38,8 +38,10 @@ const chao = (t: number, hz: number) => {
   return p >= 0.72 ? sin(((p - 0.72) / 0.28) * PI) : 0;
 };
 
-/** O braço que dobra (segurar, abraçar, dar tchau, patinha na bochecha) passa para a frente do corpo e da orelha. */
-export const bracoNaFrente = (curva: number) => curva < -42 || curva > 26;
+/** O braço que dobra para dentro (segurar, abraçar) passa por cima do corpo; o que levanta (tchau, patinha na
+ *  bochecha) sai de trás do ombro e só a mão passa na frente da orelha. */
+export const bracoLevantado = (curva: number) => curva > 26;
+export const bracoNaFrente = (curva: number) => curva < -42 || bracoLevantado(curva);
 
 /** Para onde cada parte quer ir agora, em cada gesto. */
 export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): Quadro {
@@ -60,12 +62,12 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
   switch (g) {
     case 'tchau':
       q.lean += 2.4; q.cab += 7 + o(t, 0.85) * 1.6; q.rx -= 1.4;
-      q.bd = 98 + o(t, 1.7) * 10; q.bdc = 43 + o(t, 1.7, -0.8) * 12; q.od = 60;
+      q.bd = 92 + o(t, 1.7) * 6; q.bdc = 74 + o(t, 1.7, -0.8) * 14; q.od = 60;
       q.be = 46; q.ra += o(t, 2.4) * 14;
       break;
     case 'festa':
       q.y = pulo(t, 1.5) * 13 * v; q.sy += (pulo(t, 1.5) * 0.045 - chao(t, 1.5) * 0.075) * v;
-      q.be = 104 + o(t, 1.5) * 12; q.bd = q.be; q.bec = 42 + o(t, 1.5, -1.1) * 11; q.bdc = q.bec;
+      q.be = 96 + o(t, 1.5) * 8; q.bd = q.be; q.bec = 66 + o(t, 1.5, -1.1) * 12; q.bdc = q.bec;
       q.cab += o(t, 0.75) * 6; q.oe = 64 + o(t, 1.5, -1) * 22; q.od = q.oe; q.ra += o(t, 3) * 18;
       break;
     case 'pular':
@@ -98,7 +100,7 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       break;
     case 'pensa': // patinha na bochecha, cabeça deitada nela
       q.lean -= 2.6; q.cab += 10 + o(t, 0.42) * 2; q.cx += 1.6; q.rx += 1.4; q.ry -= 2.2;
-      q.bd = 62 + o(t, 0.84) * 3; q.bdc = 106 + o(t, 0.84, -1) * 8; q.be = 48; q.bec = -14;
+      q.bd = 62 + o(t, 0.84) * 3; q.bdc = 118 + o(t, 0.84, -1) * 7; q.be = 48; q.bec = -14;
       break;
     case 'olha-e':
       q.lean += 2.2; q.cab -= 3; q.rx -= 5.2; q.cx -= 2.2; q.ry += 0.4;
@@ -114,7 +116,7 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       break;
     case 'espreguica': {
       const s = parado ? 1 : max(0, sin(Math.min(1, t / 2.1) * PI));
-      q.sy += 0.075 * s; q.be = 50 + 62 * s; q.bd = q.be; q.bec = -20 + 66 * s; q.bdc = q.bec; q.cab += 7 * s; q.ry -= 3 * s; q.oe = 50 + 8 * s; q.od = q.oe;
+      q.sy += 0.075 * s; q.be = 50 + 46 * s; q.bd = q.be; q.bec = -20 + 92 * s; q.bdc = q.bec; q.cab += 7 * s; q.ry -= 3 * s; q.oe = 50 + 8 * s; q.od = q.oe;
       break;
     }
     case 'abana':
