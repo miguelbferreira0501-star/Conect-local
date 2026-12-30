@@ -163,7 +163,7 @@ function PlusBanner({ onPlus }: { onPlus: () => void }) {
         <small>{PLUS_COUNTS.items} itens lindos só para o {s.pet.name || 'Lumbi'}</small>
       </span>
       <span className="sm-plus-art" aria-hidden="true">
-        <Hamster idle={false} growth={1} fur={s.pet.fur} outfit={{ chapeu: 'coroa-rei', oculos: null, roupa: null, acessorio: null, efeito: null }} size={74} mood="feliz" />
+        <Hamster idle={false} growth={1} fur={s.pet.fur} outfit={{ chapeu: 'cartola', oculos: null, roupa: null, acessorio: null, efeito: null }} size={74} mood="feliz" />
       </span>
       <span className="sm-plus-go" aria-hidden="true">
         <ChevronRight size={18} />

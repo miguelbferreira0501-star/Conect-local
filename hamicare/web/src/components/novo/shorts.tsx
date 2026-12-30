@@ -5,16 +5,19 @@ import { mix } from '../room/kit';
 import { itemById } from '../../data/items';
 import { DESENHO } from '../boneco/useMotor';
 import { REPOUSO, type Quadro } from '../boneco/motor';
+import { QUADRIL_JUSTO, PERNA_D, PERNA_E } from '../boneco/forma';
 
 const W = '#FFFFFF';
 const OURO = '#EFC15A';
 const claridade = (c: string) => (0.21 * parseInt(c.slice(1, 3), 16) + 0.72 * parseInt(c.slice(3, 5), 16) + 0.07 * parseInt(c.slice(5, 7), 16)) / 255;
 const esc = (c: string, t = 0.14) => (claridade(c) < 0.24 ? mix(c, W, t) : mix(c, '#2F2140', t));
 
-const QUADRIL = 'M50.4 144.6Q100 155.6 149.6 144.6C151.6 151 152 159 151 166.6L149.6 178.4Q126 183 104.4 181.4Q103 178.8 100 178.8Q97 178.8 95.6 181.4Q74 183 50.4 178.4L49 166.6C48 159 48.4 151 50.4 144.6Z';
-const PERNA = { pe: 'M49.4 164H98.6V180Q98.4 184.8 93.6 185L56.4 184.6Q51.8 184.4 51.2 180Z', pd: 'M150.6 164H101.4V180Q101.6 184.8 106.4 185L143.6 184.6Q148.2 184.4 148.8 180Z' } as const;
-const SAIA = 'M50.4 144.6Q100 155.6 149.6 144.6C153 156 157 167 160.4 178.4Q161.4 182 157.6 183Q100 194.6 42.4 183Q38.6 182 39.6 178.4C43 167 47 156 50.4 144.6Z';
-const COS = 'M46 148.8Q100 160.6 154 148.8';
+// O short é o próprio corpo pintado: o quadril usa o contorno do tronco e as pernas o das perninhas, sem sobra nenhuma.
+const CINTURA = 'M30 146Q100 160 170 146V200H30Z';
+const PERNA = { pe: PERNA_E, pd: PERNA_D } as const;
+const BARRA = 'M40 150H160V181.6H40Z';
+const SAIA = 'M52.6 146.4Q100 155.4 147.4 146.4C149.6 151 150.8 158 152.6 166L155.4 177.6Q156 181 152.4 181.8Q100 191 47.6 181.8Q44 181 44.6 177.6L47.4 166C49.2 158 50.4 151 52.6 146.4Z';
+const COS = 'M30 150Q100 164 170 150';
 
 type Fecho = 'prata' | 'ouro' | 'botao' | 'cordao';
 interface Modelo {
@@ -71,8 +74,9 @@ export function ShortPernas({ u, uid, q }: { u: ShortUsado; uid: string; q: Quad
     <>
       {(['pe', 'pd'] as const).map((k) => (
         <g key={k} data-m={k} transform={DESENHO[k](q)}>
-          <clipPath id={`s${k}${uid}`}><path d={PERNA[k]} /></clipPath>
-          <path d={PERNA[k]} fill={u.c1} />
+          <clipPath id={`sr${k}${uid}`}><path d={BARRA} /></clipPath>
+          <clipPath id={`s${k}${uid}`}><path d={PERNA[k]} clipPath={`url(#sr${k}${uid})`} /></clipPath>
+          <path d={PERNA[k]} fill={u.c1} stroke={u.c1} strokeWidth="0.9" clipPath={`url(#sr${k}${uid})`} />
           <g clipPath={`url(#s${k}${uid})`}>{u.m.frente(u.c1, u.c2, `${k}${uid}`)}</g>
         </g>
       ))}
@@ -83,18 +87,19 @@ export function ShortPernas({ u, uid, q }: { u: ShortUsado; uid: string; q: Quad
 /** O quadril do short com o cós e o cinto. */
 export function ShortCorpo({ u, uid, porBaixo }: { u: ShortUsado; uid: string; porBaixo?: boolean }) {
   const { m, c1, c2 } = u;
-  const d = m.saia ? SAIA : QUADRIL;
+  const d = m.saia ? SAIA : QUADRIL_JUSTO;
   const fecho = porBaixo ? null : m.fecho;
   const cinto = m.cinto?.(c2, c1) ?? (m.fecho === 'cordao' ? esc(c1, 0.1) : esc(c1, 0.22));
   return (
     <g clipPath={porBaixo ? `url(#sb${uid})` : undefined}>
       {/* embaixo da blusa: o cós não aparece pelos lados dela */}
       {porBaixo && <clipPath id={`sb${uid}`}><path d="M20 149H40Q100 167 160 149H180V210H20Z" /></clipPath>}
-      <clipPath id={`sq${uid}`}><path d={d} /></clipPath>
-      <path d={d} fill={c1} />
+      <clipPath id={`sc${uid}`}><path d={CINTURA} /></clipPath>
+      <clipPath id={`sq${uid}`}><path d={d} clipPath={m.saia ? undefined : `url(#sc${uid})`} /></clipPath>
+      <path d={d} fill={c1} stroke={m.saia ? undefined : c1} strokeWidth="0.9" clipPath={m.saia ? undefined : `url(#sc${uid})`} />
       <g clipPath={`url(#sq${uid})`}>
         {m.frente(c1, c2, uid)}
-        {!porBaixo && <path d={COS} fill="none" stroke={cinto} strokeWidth="9.6" />}
+        {!porBaixo && <path d={COS} fill="none" stroke={cinto} strokeWidth="8.4" />}
         {!porBaixo && m.passadores && [[70, 152.8, 7], [130, 152.8, -7]].map(([x, y, r]) => <rect key={x} x={x - 2.8} y={y - 6} width="5.6" height="12" rx="1.6" fill={c1} transform={`rotate(${r} ${x} ${y})`} />)}
       </g>
       {fecho === 'prata' && <rect x="93" y="150" width="14" height="9.6" rx="2.6" fill="#D9DDE4" />}

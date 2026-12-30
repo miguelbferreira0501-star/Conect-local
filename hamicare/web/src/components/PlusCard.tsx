@@ -14,7 +14,7 @@ export const PLUS_PRICE = { month: 'R$ 9,99', year: 'R$ 65,99', yearMonthly: 'R$
 
 /** Quanto conteúdo é só do Plus (para mostrar números de verdade). */
 export const PLUS_COUNTS = {
-  items: ITEMS.filter((i) => i.plus).length,
+  items: ITEMS.filter((i) => i.plus && !i.souvenir).length,
   furs: FURS.filter((f) => f.plus && !f.partner).length,
   styles: STYLES.filter((s) => s.plus).length,
 };

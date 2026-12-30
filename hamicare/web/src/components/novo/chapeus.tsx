@@ -16,6 +16,7 @@ const MESMO: Record<string, string> = {
   bone: 'bone', 'n-bone': 'bone', cowboy: 'fedora', 'n-fedora': 'fedora', cartola: 'cartola', boina: 'boina', 'n-boina': 'boina',
   gorro: 'gorro', 'n-gorro': 'gorro', festa: 'festa', 'n-festa': 'festa', 'gorro-natal': 'noel', 'n-noel': 'noel', laco: 'laco', 'n-laco': 'laco',
   palha: 'palha', 'chapeu-sol': 'sol', 'n-balde': 'balde', 'b-virado': 'virado', 'b-jornaleiro': 'jornaleiro',
+  'b-bandana': 'bandana', 'b-viseira': 'viseira', 'b-cloche': 'cloche', 'b-palheta': 'palheta', 'b-capitao': 'capitao', 'b-orelheira': 'orelheira', 'b-esportivo': 'esportivo',
 };
 export const modeloChapeu = (base: string | undefined): string | null => (base ? (MESMO[base] ?? null) : null);
 
@@ -25,6 +26,13 @@ const Fivela = ({ x, y, r = 0, c = OURO, l = 11, h = 9 }: { x: number; y: number
 const coracao = (x: number, y: number, s: number) =>
   `M${x} ${y + 0.8 * s}C${x - 1.5 * s} ${y - 0.2 * s} ${x - 0.9 * s} ${y - 1.2 * s} ${x} ${y - 0.4 * s}C${x + 0.9 * s} ${y - 1.2 * s} ${x + 1.5 * s} ${y - 0.2 * s} ${x} ${y + 0.8 * s}Z`;
 const Pesponto = ({ d, c }: { d: string; c: string }) => <path d={d} fill="none" stroke={c} strokeWidth="1.5" strokeDasharray="3.6 2.6" strokeLinecap="round" />;
+
+/** Tamanho no Lumbi: encolhe em volta da testa, para a barra continuar assentada no mesmo lugar. */
+const TAMANHO: Record<string, number> = { laco: 0.94, festa: 0.9, noel: 0.88, cartola: 0.76, sol: 0.84, palha: 0.84 };
+export function ChapeuNoLumbi(p: { modelo: string; c1: string; c2: string }) {
+  const k = TAMANHO[p.modelo] ?? 0.86;
+  return <g transform={`translate(100 51) scale(${k}) translate(-100 -51)`}><Chapeu {...p} /></g>;
+}
 
 export function Chapeu({ modelo, c1, c2 }: { modelo: string; c1: string; c2: string }) {
   const e = esc(c1);
@@ -157,6 +165,83 @@ export function Chapeu({ modelo, c1, c2 }: { modelo: string; c1: string; c2: str
           <rect x="-6.4" y="-7" width="12.8" height="14.4" rx="5" fill={esc(c1, 0.18)} />
         </g>
       );
+    case 'bandana':
+      // lenço amarrado na cabeça: bolinhas e o nó do lado
+      return (
+        <g>
+          <path d="M137 45C146 40 156 42 160 49C152 53 144 53 138 50ZM136 48C143 52 149 61 148 69C140 66 135 58 134 51Z" fill={e} />
+          <path d="M58 47C56 23 76 8 100 8C124 8 144 23 142 47Q100 61 58 47Z" fill={c1} />
+          {[[76, 26], [100, 18], [124, 26], [88, 36], [112, 36], [68, 40], [132, 40]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="3.2" fill={c2} />)}
+          <path d="M58.6 41Q100 54.6 141.4 41L142 47Q100 61 58 47Z" fill={e} />
+          <circle cx="138.6" cy="47" r="5" fill={e} />
+        </g>
+      );
+    case 'viseira':
+      // viseira de sol: só a faixa e a aba, a cabeça fica de fora
+      return (
+        <g>
+          <path d="M59 47Q100 53 141 47L143 56Q100 62 57 56Z" fill={c2} />
+          <path d="M58 53Q100 60 142 53C146.6 58 150 64 151 70C151.2 72.4 149 73 147 72Q100 58 53 72C51 73 48.8 72.4 49 70C50 64 53.4 58 58 53Z" fill={c1} />
+          <Pesponto d="M57 67Q100 54.4 143 67" c={cl(c1, 0.55)} />
+        </g>
+      );
+    case 'cloche':
+      // chapéu sino de feltro, com fita e um laço do lado
+      return (
+        <g>
+          <path d="M62 47C58 17 77 0 100 0C123 0 142 17 138 47Q100 58 62 47Z" fill={c1} />
+          <path d="M61.6 34Q100 46 138.4 34L138 47Q100 58 62 47Z" fill={c2} />
+          <path d="M61 43Q100 54.6 139 43C146 48 151 55 153 62C153.6 65.6 151 67 147.6 66Q100 55 52.4 66C49 67 46.4 65.6 47 62C49 55 54 48 61 43Z" fill={e} />
+          <path d="M126 40C120 32 110 31 109 35C108 40 110 45 113 46.4C117 47.4 123 44 126 40C130 33 139 30 141 34C142.6 38 142 43 139.6 45C136 46.6 130 44 126 40Z" fill={cl(c2, 0.22)} />
+          <circle cx="126" cy="40" r="4" fill={esc(c2, 0.12)} />
+        </g>
+      );
+    case 'palheta': {
+      // chapéu palheta: copa reta, aba reta e fita listrada
+      return (
+        <g>
+          <path d="M38 45C38 39.6 52 40.6 66 42.6Q100 52 134 42.6C148 40.6 162 39.6 162 45C162 54 132 61 100 61C68 61 38 54 38 45Z" fill={e} />
+          <path d="M67 13Q100 6 133 13L135 45Q100 56 65 45Z" fill={c1} />
+          <path d="M67 13Q100 20 133 13Q100 6 67 13Z" fill={cl(c1, 0.35)} />
+          <path d="M65.8 29Q100 39.6 134.2 29L135 45Q100 56 65 45Z" fill={c2} />
+          <path d="M65.4 36.8Q100 47.4 134.6 36.8" fill="none" stroke={W} strokeWidth="3.6" />
+        </g>
+      );
+    }
+    case 'capitao':
+      // quepe de capitão: topo claro e fofo, faixa, viseira e um coração dourado
+      return (
+        <g>
+          <path d="M45 27C45 9 70 -1 100 -1C130 -1 155 9 155 27C155 35 143 39 133 41Q100 50 67 41C57 39 45 35 45 27Z" fill={c1} />
+          <path d="M67 41Q100 50 133 41C143 39 155 35 155 27C140 36 120 38 100 38C80 38 60 36 45 27C45 35 57 39 67 41Z" fill={mix(c1, '#3A2350', 0.1)} />
+          <path d="M65 36Q100 47 135 36L136.4 50Q100 62 63.6 50Z" fill={c2} />
+          <path d="M65 49Q100 60.6 135 49C134.6 58.4 122 66.4 100 66.4C78 66.4 65.4 58.4 65 49Z" fill={esc(c2, 0.22)} />
+          <path d="M65 48.6Q100 60 135 48.6" fill="none" stroke={OURO} strokeWidth="2.6" />
+          <path d={coracao(100, 40, 7.4)} fill={OURO} />
+        </g>
+      );
+    case 'orelheira':
+      // gorro de inverno com a aba de pelinho virada para cima
+      return (
+        <g>
+          <path d="M60 46C56 16 76 -1 100 -1C124 -1 144 16 140 46Q100 56 60 46Z" fill={c1} />
+          <path d="M100 -1V30M82 3Q74 14 73 30M118 3Q126 14 127 30" stroke={e} strokeWidth="2" fill="none" />
+          {[-1, 1].map((s) => <rect key={s} x={s < 0 ? 51 : 131} y="24" width="18" height="34" rx="9" fill={mix(c2, '#8A6A4A', 0.12)} transform={`rotate(${s * -7} ${s < 0 ? 60 : 140} 40)`} />)}
+          <path d="M66 25C72 21 78 24 82 26C88 23 94 27 100 27C106 27 112 23 118 26C122 24 128 21 134 25C140 29 141 45 138 51C133 58 126 58 121 58.6C114 63 107 60.6 100 60.6C93 60.6 86 63 79 58.6C74 58 67 58 62 51C59 45 60 29 66 25Z" fill={c2} />
+        </g>
+      );
+    case 'esportivo':
+      // boné de corrida: faixa no meio e aba de outra cor
+      return (
+        <g>
+          <ellipse cx="100" cy="1.8" rx="7" ry="4" fill={c2} />
+          <path d="M58.4 50C55.4 20 74 2.4 100 2.4C126 2.4 144.6 20 141.6 50Q100 60 58.4 50Z" fill={c1} />
+          <path d="M90 3Q86 26 87 56Q100 58 113 56Q114 26 110 3Q100 1.4 90 3Z" fill={c2} />
+          <path d="M97 2.6Q95.4 28 96 57H104Q104.6 28 103 2.6Z" fill={c1} />
+          <path d="M58.6 45.6Q100 57 141.4 45.6C146 52 148.6 58.6 149.4 65.4C149.6 67.6 147.6 68.4 145.6 67.4Q100 52 54.4 67.4C52.4 68.4 50.4 67.6 50.6 65.4C51.4 58.6 54 52 58.6 45.6Z" fill={c2} />
+          <Pesponto d="M57 61.6Q100 47.4 143 61.6" c={cl(c2, 0.5)} />
+        </g>
+      );
     default:
       return null;
   }
@@ -183,7 +268,7 @@ export function ChapeuThumb({ id }: { id: string }) {
   if (!c) return null;
   return (
     <svg viewBox={QUADRO[c.modelo] ?? '34 -18 132 96'} className="block h-full w-full overflow-visible" aria-hidden="true">
-      <Chapeu {...c} />
+      <g transform={c.modelo === 'viseira' ? 'translate(0 -28)' : undefined}><Chapeu {...c} /></g>
     </svg>
   );
 }

@@ -113,6 +113,8 @@ export function membro(m: Membro, ang: number, curva: number, de = 0, ate = 1, f
 /** Tronco: peito fininho em cima e barriga fofinha embaixo. */
 export const CORPO = 'M76.6 98C86 94.4 114 94.4 123.4 98C127.6 101.4 129.4 110 132.8 119.6C137 131 149.4 139.6 149.4 155.6C149.4 170.6 129.4 178 100 178C70.6 178 50.6 170.6 50.6 155.6C50.6 139.6 63 131 67.2 119.6C70.6 110 72.4 101.4 76.6 98Z';
 /** Perninhas (ficam no chão enquanto o corpo balança). */
+/** Tronco com a coxa: a mesma silhueta, sem o degrau entre a barriga e a perna (para o que veste o quadril). */
+export const QUADRIL_JUSTO = `${CORPO} M50.6 155.6H149.4C149.4 164 146.6 169.6 145.2 177H54.8C53.4 169.6 50.6 164 50.6 155.6Z`;
 export const PERNA_E = 'M54.4 160H97.6V182.6C97.6 188.8 94 192 88.4 192H69.4C61.6 192 57.4 188.6 56 181.6C54.8 175.6 54 168 54.4 160Z';
 export const PERNA_D = 'M145.6 160H102.4V182.6C102.4 188.8 106 192 111.6 192H130.6C138.4 192 142.6 188.6 144 181.6C145.2 175.6 146 168 145.6 160Z';
 /** Sentado: pezinhos redondos na frente. */

@@ -25,6 +25,7 @@ import { Onboarding } from './screens/Onboarding';
 import { SettingsSheet } from './screens/Settings';
 import { Evolution } from './screens/Evolution';
 import { OfertaHost } from './components/OfertaPlus';
+import { CUPOM_LIGADO } from './lib/oferta';
 import { PedeHost } from './components/PedePorMim';
 import { ClareiraHost } from './components/quintal/AreaAmigos';
 import { abrirClareira } from './components/quintal/abrir';
@@ -331,7 +332,7 @@ export default function App() {
       <DuoSync />
       <BackButton atHome={tab === 'inicio'} goHome={() => go(tab === 'atividades' && missionsFrom ? missionsFrom : 'inicio')} />
       {recap && <RecapScreen month={recap} onClose={() => setRecap(null)} />}
-      <OfertaHost planos={plus && !planos} noInicio={tab === 'inicio' && !plus} quieto={showWelcome || needAccount || !!current || !!recap} onVer={() => (setPlanos(true), setPlus(true))} />
+      {CUPOM_LIGADO && <OfertaHost planos={plus && !planos} noInicio={tab === 'inicio' && !plus} quieto={showWelcome || needAccount || !!current || !!recap} onVer={() => (setPlanos(true), setPlus(true))} />}
       <UpdateNotice blocked={showWelcome || needAccount || !!current || !!recap} />
       <Toaster />
     </GrowthContext.Provider>

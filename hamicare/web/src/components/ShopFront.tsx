@@ -52,7 +52,7 @@ export const SHOPS: Record<ShopId, ShopLook> = {
   },
   casa: {
     name: 'Marcenaria do {pet}',
-    outfit: O('capacete-obra', 'colete-obra'),
+    outfit: O('bone-amarelo', 'colete-obra'),
     awning: '#FEC852',
     sound: 'colocar',
     lines: [
@@ -64,7 +64,7 @@ export const SHOPS: Record<ShopId, ShopLook> = {
   },
   baus: {
     name: 'Porto dos Baús',
-    outfit: O('pirata', 'casaco-capitao'),
+    outfit: O('b-capitao-branco', 'casaco-capitao'),
     awning: '#2FABC6',
     sound: 'bau-treme',
     lines: [

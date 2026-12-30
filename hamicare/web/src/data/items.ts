@@ -386,6 +386,13 @@ export const NOVA_ROUPA_ITEMS: Item[] = [
   W('s-saia-pregas-lilas', 'Saia de pregas', 'short', 65, { base: 's-saia-pregas', c1: '#B9A3F0', c2: '#FFFFFF' }),
   W('s-social-preto', 'Bermuda social', 'short', 80, { base: 's-social', c1: '#3E3F4E', c2: '#7A3E33' }),
   // ---------- Chapéus novos ----------
+  W('b-bandana-vermelha', 'Bandana de bolinhas', 'chapeu', 40, { base: 'b-bandana', c1: '#E8606A', c2: '#FFFFFF' }),
+  W('b-viseira-rosa', 'Viseira de sol', 'chapeu', 45, { base: 'b-viseira', c1: '#F49BB6', c2: '#FFF6E6' }),
+  W('b-esportivo-azul', 'Boné de corrida', 'chapeu', 55, { base: 'b-esportivo', c1: '#FFF6E6', c2: '#5E8FD6' }),
+  W('b-cloche-lilas', 'Chapéu de feltro com laço', 'chapeu', 70, { base: 'b-cloche', c1: '#B9A3F0', c2: '#7D63C9' }),
+  W('b-palheta-creme', 'Chapéu palheta', 'chapeu', 65, { base: 'b-palheta', c1: '#F3DCA2', c2: '#4F76B8' }),
+  W('b-capitao-branco', 'Quepe de capitão', 'chapeu', 75, { base: 'b-capitao', c1: '#FFFFFF', c2: '#3E568F' }),
+  W('b-orelheira-marrom', 'Gorro de pelinho', 'chapeu', 70, { base: 'b-orelheira', c1: '#A9765A', c2: '#FFF1DC' }),
   W('b-virado-mostarda', 'Boné virado para trás', 'chapeu', 60, { base: 'b-virado', c1: '#DDB35C', c2: '#93654C' }),
   W('b-jornaleiro-caramelo', 'Boina italiana', 'chapeu', 60, { base: 'b-jornaleiro', c1: '#C08B68', c2: '#FFFFFF' }),
   ...vestir('n-moletom', 'Moletom', 'roupa', 90, [['azul', 'azul', '#7EB6E8', '#FFFFFF'], ['rosa', 'rosa', '#F7A6B8', '#FFFFFF'], ['verde', 'verde', '#7CCB8E', '#FFFFFF'], ['amarelo', 'amarelo', '#F6C453', '#FFFFFF'], ['lilas', 'lilás', '#B9A6EE', '#FFFFFF'], ['cinza', 'cinza', '#A9ADB8', '#F7A6B8']]),
@@ -1199,7 +1206,7 @@ export const ITEMS: Item[] = [
   W('oculos-dourados', 'Óculos redondos dourados', 'oculos', 35, { base: 'redondos', c1: '#D9A93A', c2: '#B8862A' }),
   // Exclusivos das arenas (vêm de presente ao abrir cada arena; não estão à venda)
   ...arenaItems(2, 'raro', [
-    ['flor-encantada', 'Flor encantada', 'chapeu', { base: 'flor', c1: '#FF8FC7', c2: '#FFD34D' }],
+    ['flor-encantada', 'Laço encantado', 'chapeu', { base: 'laco', c1: '#FF8FC7', c2: '#FFD34D' }],
     ['banco-galho', 'Banco de galhos', 'movel', { art: 'art:banco-galho', size: 32 }],
     ['casa-passaro', 'Casinha de passarinho', 'decor', { art: 'art:casa-passaro', size: 12 }],
     ['p-jardim', 'Parede do jardim', 'parede', {}],
@@ -1236,7 +1243,7 @@ export const ITEMS: Item[] = [
     ['f-chale', 'Piso de chalé', 'piso', { rarity: 'raro' }],
   ]),
   ...arenaItems(7, 'epico', [
-    ['fone-neon', 'Fone neon', 'chapeu', { base: 'fone', c1: '#A57CF0', c2: '#3AE0D0' }],
+    ['fone-neon', 'Boné neon', 'chapeu', { base: 'b-virado', c1: '#A57CF0', c2: '#3AC9BC' }],
     ['luminaria-neon', 'Luminária neon', 'decor', { art: 'art:luminaria-neon', size: 12 }],
     ['poltrona-moderna', 'Poltrona moderna', 'movel', { art: 'art:poltrona-moderna', size: 24 }],
     ['p-cidade', 'Parede da cidade', 'parede', { rarity: 'raro' }],
@@ -1250,14 +1257,14 @@ export const ITEMS: Item[] = [
     ['f-areia-mar', 'Areia do fundo do mar', 'piso', { rarity: 'raro' }],
   ]),
   ...arenaItems(9, 'epico', [
-    ['tiara-sonhos', 'Tiara dos sonhos', 'chapeu', { base: 'tiara', c1: '#D7C2FF', c2: '#FF9FC2' }],
+    ['tiara-sonhos', 'Boina dos sonhos', 'chapeu', { base: 'boina', c1: '#D7C2FF', c2: '#FF9FC2' }],
     ['cama-nuvem', 'Cama de nuvem', 'movel', { art: 'art:cama-nuvem', size: 42 }],
     ['luminaria-lua', 'Luminária de lua', 'decor', { art: 'art:luminaria-lua', size: 13 }],
     ['p-sonhos', 'Parede dos sonhos', 'parede', { rarity: 'raro' }],
     ['f-algodao', 'Piso de algodão-doce', 'piso', { rarity: 'raro' }],
   ]),
   ...arenaItems(10, 'epico', [
-    ['coroa-castelo', 'Coroa do castelo', 'chapeu', { base: 'coroa-rei', c1: '#F6C445', c2: '#5B8DEF', rarity: 'lendario' }],
+    ['coroa-castelo', 'Cartola do castelo', 'chapeu', { base: 'cartola', c1: '#5B6FC4', c2: '#F6C445', rarity: 'lendario' }],
     ['manto-real', 'Manto real', 'roupa', { base: 'capa', c1: '#D7263D', c2: '#F6C445' }],
     ['trono', 'Trono', 'movel', { art: 'art:trono', size: 28, rarity: 'lendario' }],
     ['tapete-vermelho', 'Tapete vermelho', 'decor', { art: 'art:tapete-vermelho', size: 56 }],
@@ -1273,7 +1280,7 @@ export const ITEMS: Item[] = [
     ['f-metal', 'Piso de nave', 'piso', {}],
   ]),
   ...arenaItems(12, 'lendario', [
-    ['aureola-celeste', 'Auréola celeste', 'chapeu', { base: 'aureola', c1: '#FFF3B0', c2: '#F2A516' }],
+    ['aureola-celeste', 'Chapéu celeste', 'chapeu', { base: 'b-cloche', c1: '#9CC4F2', c2: '#F6C445' }],
     ['asas-celestes', 'Asas celestes', 'acessorio', { base: 'asas-anjo', c1: '#FFF7DA', c2: '#F2C94C' }],
     ['fonte-celeste', 'Fonte celeste', 'decor', { art: 'art:fonte-celeste', size: 24 }],
     ['portal-celeste', 'Portal celeste', 'decor', { art: 'art:portal-celeste', size: 30 }],
@@ -1460,6 +1467,11 @@ for (const i of ITEMS) if (OLD_FURNITURE.has(i.id)) i.souvenir = true;
 // a caminha redonda saiu do jogo: some da loja e das casas de quem tinha
 export const isOldFurniture = (id: string) => OLD_FURNITURE.has(id) || id.startsWith('n-caminha-');
 
+/** Chapéus de antes da coleção lisa (coroas, tiaras, orelhas, fones…): saíram da loja, dos baús, dos presentes e dos
+ *  looks. Quem já tinha continua com o seu. */
+const CHAPEUS_ANTIGOS = /^(coroa|coroa-(rei|estrelas|flores)|chef(-doce)?|fone-(rosa|preto|branco|azul|menta)|flor-(rosa|amarelo|branco|lilas|vermelho)|faixa-\w+|orelhas-coelho-\w+|touca-(urso-\w+|morango)|n?-?tiara(-(jardim|borboleta-\w+|lilas|rosa|azul|dourada|prata|verde))?|aureola|viking|sapo|antenas|unicornio|pirata|formatura|bruxa|bruxinha-rosa|chapeu-(mago-\w+|cogumelo|marinheiro)|capacete-obra(-rosa)?|n-flores|n-coroa|n-rena|gorro-gatinho)$/;
+for (const i of ITEMS) if (i.kind === 'chapeu' && CHAPEUS_ANTIGOS.test(i.id)) i.souvenir = true;
+
 /** Peça que saiu da loja (ainda vale para quem já tem). As roupas antigas voltaram: nenhuma peça de vestir está fora. */
 export const retired = (id: string) => REMOVED_WEAR.has(id);
 
@@ -1504,33 +1516,33 @@ export const LOOKS: Look[] = [
   { id: 'n-festa', name: 'Dia de festa', emoji: '🎉', items: ['n-festa-rosa', 'n-vestido-rosa', 'n-coracao'] },
   { id: 'n-praia', name: 'Dia de praia', emoji: '🏖️', items: ['n-balde-verde', 'n-listrada-azul'] },
   { id: 'n-natal', name: 'Natal', emoji: '🎄', items: ['n-noel', 'n-noel-roupa', 'n-sininho-vermelha'] },
-  { id: 'n-natal-rena', name: 'Renazinha', emoji: '🎄', items: ['n-rena', 'n-sueter-natal-vermelho', 'n-cachecol-natal'] },
-  { id: 'n-jardim', name: 'Jardineiro', emoji: '🌼', items: ['n-flores', 'n-jardineira-jeans'] },
+  { id: 'n-natal-rena', name: 'Renazinha', emoji: '🎄', items: ['n-noel', 'n-sueter-natal-vermelho', 'n-cachecol-natal'] },
+  { id: 'n-jardim', name: 'Jardineiro', emoji: '🌼', items: ['chapeu-palha', 'n-jardineira-jeans'] },
   { id: 'n-raposinha', name: 'Raposinha', emoji: '🐶', items: ['n-raposa', 'n-coleira-vermelha'] },
   { id: 'n-ursinho', name: 'Ursinho', emoji: '🧸', items: ['n-urso', 'n-gravata-vermelha'] },
-  { id: 'n-realeza', name: 'Realeza', emoji: '👑', items: ['n-coroa', 'n-colete-azul', 'n-gravata-preta'] },
-  { id: 'chef-novo', name: 'Chef de cozinha', emoji: '👩‍🍳', items: ['chef', 'jaleco-chef'] },
-  { id: 'marujo', name: 'Marinheiro', emoji: '🌊', items: ['chapeu-marinheiro', 'marinheiro-roupa'] },
+  { id: 'n-realeza', name: 'Realeza', emoji: '👑', items: ['cartola', 'n-colete-azul', 'n-gravata-preta'] },
+  { id: 'chef-novo', name: 'Chef de cozinha', emoji: '👩‍🍳', items: ['b-bandana-vermelha', 'jaleco-chef'] },
+  { id: 'marujo', name: 'Marinheiro', emoji: '🌊', items: ['b-capitao-branco', 'marinheiro-roupa'] },
   { id: 'rockstar', name: 'Rockstar', emoji: '🎸', items: ['jaqueta-rock', 'oculos-dourados'] },
   { id: 'piquenique', name: 'Piquenique', emoji: '🌼', items: ['chapeu-palha', 'vestido-flores'] },
   { id: 'artista', name: 'Artista', emoji: '🎨', items: ['boina-pintor', 'cardiga-perolas', 'oculos-dourados'] },
-  { id: 'inverno-novo', name: 'Friozinho', emoji: '🧣', items: ['gorro-gatinho', 'sueter-trancas'] },
+  { id: 'inverno-novo', name: 'Friozinho', emoji: '🧣', items: ['b-orelheira-marrom', 'sueter-trancas'] },
   { id: 'praia', name: 'Dia de praia', emoji: '🏖️', items: ['chapeu-sol-amarelo', 'sol', 'florida-azul', 'colar-flores'] },
   { id: 'inverno', name: 'Inverno quentinho', emoji: '❄️', items: ['gorro-branco', 'moletom-roxo'] },
-  { id: 'atleta', name: 'Atleta', emoji: '🏃', items: ['faixa-rosa', 'regata', 'pochete-preto'] },
-  { id: 'abelhinha', name: 'Abelhinha', emoji: '🐝', items: ['antenas', 'abelha', 'fx-flores'] },
+  { id: 'atleta', name: 'Atleta', emoji: '🏃', items: ['b-viseira-rosa', 'regata', 'pochete-preto'] },
+  { id: 'abelhinha', name: 'Abelhinha', emoji: '🐝', items: ['abelha', 'fx-flores'] },
   { id: 'estudante', name: 'Estudante', emoji: '📚', items: ['quadrado-preto', 'listrada-azul', 'mochila'] },
-  { id: 'rock', name: 'Rockstar', emoji: '🎸', items: ['fone-preto', 'sol', 'jaqueta-preto', 'fx-notas'] },
-  { id: 'chef-look', name: 'Chef', emoji: '👩‍🍳', items: ['chef', 'avental', 'lenco-vermelho'] },
+  { id: 'rock', name: 'Rockstar', emoji: '🎸', items: ['b-virado-mostarda', 'sol', 'jaqueta-preto', 'fx-notas'] },
+  { id: 'chef-look', name: 'Chef', emoji: '👩‍🍳', items: ['b-bandana-vermelha', 'avental', 'lenco-vermelho'] },
   { id: 'gala', name: 'Noite de gala', emoji: '🎩', items: ['cartola', 'monoculo', 'smoking', 'gravata'] },
-  { id: 'fada', name: 'Fadinha', emoji: '🧚', items: ['tiara', 'tutu-lilas', 'fx-brilhos'] },
-  { id: 'realeza', name: 'Realeza', emoji: '👑', items: ['coroa-rei', 'capa-roxo', 'colar-perolas', 'fx-aura-dourada'] },
+  { id: 'fada', name: 'Fadinha', emoji: '🧚', items: ['laco-roxo', 'tutu-lilas', 'fx-brilhos'] },
+  { id: 'realeza', name: 'Realeza', emoji: '👑', items: ['cartola', 'capa-roxo', 'colar-perolas', 'fx-aura-dourada'] },
   { id: 'espaco', name: 'Astronauta', emoji: '🚀', items: ['astronauta', 'fx-estrelas'] },
-  { id: 'formando', name: 'Formatura', emoji: '🎓', items: ['formatura', 'smoking', 'medalha'] },
-  { id: 'construtor', name: 'Construtor', emoji: '🪜', items: ['capacete-obra', 'colete-obra'] },
-  { id: 'cozinheiro', name: 'Mestre-cuca', emoji: '🍳', items: ['chef', 'dolma'] },
+  { id: 'formando', name: 'Formatura', emoji: '🎓', items: ['b-palheta-creme', 'smoking', 'medalha'] },
+  { id: 'construtor', name: 'Construtor', emoji: '🪜', items: ['bone-amarelo', 'colete-obra'] },
+  { id: 'cozinheiro', name: 'Mestre-cuca', emoji: '🍳', items: ['b-bandana-vermelha', 'dolma'] },
   { id: 'estilista', name: 'Estilista', emoji: '🧶', items: ['boina-lilas', 'avental-costura'] },
-  { id: 'capitao', name: 'Capitão', emoji: '🗺️', items: ['pirata', 'casaco-capitao'] },
+  { id: 'capitao', name: 'Capitão', emoji: '🗺️', items: ['b-capitao-branco', 'casaco-capitao'] },
 ];
 export const HOUSE_KINDS: ItemKind[] = ['movel', 'decor', 'brinquedo'];
 
@@ -1602,8 +1614,8 @@ export const STYLES: StyleSet[] = [
   { id: 'deco-pessego', name: 'Quarto pêssego', tone: '#FFE2D4', wallpaper: 'p-coracoes-mini', floor: 'f-xadrez-menta', items: planta('deco-pessego') },
   // Quartos temáticos do Lumbi+: móveis desenhados para o tema e a roupinha que combina (já vestida ao comprar).
   { id: 'plus-fundo-mar', name: 'Mundo do fundo do mar', plus: true, tone: '#CDEFFA', wallpaper: 'p-oceano', floor: 'f-areia-dourada', outfit: { roupa: 'n-sereia-turquesa' }, items: planta('plus-fundo-mar') },
-  { id: 'plus-noite', name: 'Noite estrelada', plus: true, tone: '#DCDDF8', wallpaper: 'p-noite', floor: 'f-nuvem', outfit: { roupa: 'n-gala-azul', chapeu: 'chapeu-mago-azul' }, items: planta('plus-noite') },
-  { id: 'plus-jardim', name: 'Jardim encantado', plus: true, tone: '#E2F5D6', wallpaper: 'p-encantado', floor: 'f-relva', outfit: { roupa: 'n-kimono-verde', chapeu: 'coroa-estrelas' }, items: planta('plus-jardim') },
+  { id: 'plus-noite', name: 'Noite estrelada', plus: true, tone: '#DCDDF8', wallpaper: 'p-noite', floor: 'f-nuvem', outfit: { roupa: 'n-gala-azul', chapeu: 'cartola' }, items: planta('plus-noite') },
+  { id: 'plus-jardim', name: 'Jardim encantado', plus: true, tone: '#E2F5D6', wallpaper: 'p-encantado', floor: 'f-relva', outfit: { roupa: 'n-kimono-verde', chapeu: 'b-cloche-lilas' }, items: planta('plus-jardim') },
   { id: 'cantinho-leitura', base: true, name: 'Cantinho de leitura', tone: '#FFF0C2', wallpaper: 'p-girassois', floor: 'f-clara', items: planta('cantinho-leitura') },
 
   {
@@ -1642,7 +1654,7 @@ export const STYLES: StyleSet[] = [
     tone: '#E3F4D6',
     wallpaper: 'p-menta',
     floor: 'f-grama',
-    outfit: { roupa: 'blusa-jardim', chapeu: 'tiara-jardim' },
+    outfit: { roupa: 'blusa-jardim', chapeu: 'chapeu-palha' },
     items: [
       { itemId: 'k-jar-tapete-folha', x: 50, y: 93 },
       { itemId: 'k-jar-cama-cogumelo', x: 30, y: 70 },
@@ -1658,7 +1670,7 @@ export const STYLES: StyleSet[] = [
     tone: '#F6D9E8',
     wallpaper: 'p-assombrado',
     floor: 'f-concreto',
-    outfit: { roupa: 'moletom-assombrado', chapeu: 'bruxinha-rosa' },
+    outfit: { roupa: 'moletom-assombrado', chapeu: 'n-boina-preta' },
     items: [
       { itemId: 'k-ass-tapete', x: 50, y: 93 },
       { itemId: 'k-ass-cama', x: 24, y: 72 },
@@ -1709,7 +1721,7 @@ export const STYLES: StyleSet[] = [
     tone: '#FFE4EF',
     wallpaper: 'p-doce',
     floor: 'f-creme',
-    outfit: { roupa: 'avental-doce', chapeu: 'chef-doce' },
+    outfit: { roupa: 'avental-doce', chapeu: 'b-bandana-vermelha' },
     items: [
       { itemId: 'k-doce-tapete', x: 50, y: 93 },
       { itemId: 'k-doce-cama', x: 26, y: 72 },

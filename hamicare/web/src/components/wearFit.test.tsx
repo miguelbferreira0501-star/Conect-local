@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ITEMS } from '../data/items';
+import { ITEMS, LOOKS, STYLES, itemById } from '../data/items';
+import { DEFAULT_GAME } from '../shared/game/config';
 import { NovaThumb, novaOf } from './novo/roupas';
 import { comPeca, pecaOf, tapaShort } from './novo/atelier';
 import { shortOf } from './novo/shorts';
@@ -21,7 +22,7 @@ describe('coleção nova de roupas (feita do zero)', () => {
     expect(forSale.length).toBeGreaterThan(40);
     for (const it of forSale) if (it.kind === 'roupa') expect(novaOf(it.id), it.id).toBeTruthy();
     // as antigas voltaram junto com as novas
-    for (const id of ['moletom-urso', 'pijama-lua', 'laco', 'cartola', 'redondos', 'chapeu-cogumelo']) expect(forSaleAll.some((i) => i.id === id), id).toBe(true);
+    for (const id of ['moletom-urso', 'pijama-lua', 'laco', 'cartola', 'redondos', 'b-capitao-branco']) expect(forSaleAll.some((i) => i.id === id), id).toBe(true);
     // peças tiradas do jogo
     for (const id of ['chapeu-cogumelo-rosa', 'asas-anjo', 'm-guarda-chuva']) expect(ITEMS.some((i) => i.id === id), id).toBe(false);
   });
@@ -76,6 +77,15 @@ describe('shorts e chapéus novos', () => {
   it('os chapéus antigos usam o desenho novo', () => {
     for (const id of ['bone', 'cowboy', 'cartola', 'boina-preto', 'laco', 'palha', 'gorro']) expect(chapeuOf(id), id).not.toBeNull();
     expect(chapeuOf('viking')).toBeNull();
+  });
+  it('na loja só ficam os chapéus do desenho novo; nenhum look, casa pronta ou coleção usa um antigo', () => {
+    const chapeus = ITEMS.filter((i) => i.kind === 'chapeu');
+    for (const i of chapeus) expect(!!chapeuOf(i.id), i.id).toBe(!i.souvenir || !!i.arena);
+    const antigos = new Set(chapeus.filter((i) => !chapeuOf(i.id)).map((i) => i.id));
+    expect(antigos.size).toBeGreaterThan(50);
+    const usados = [...LOOKS.flatMap((l) => l.items), ...STYLES.map((s) => s.outfit?.chapeu ?? ''), ...DEFAULT_GAME.collections.flatMap((c) => c.items)];
+    expect(usados.filter((id) => antigos.has(id))).toEqual([]);
+    for (const id of usados.filter(Boolean)) expect(itemById(id), id).toBeTruthy();
   });
 });
 

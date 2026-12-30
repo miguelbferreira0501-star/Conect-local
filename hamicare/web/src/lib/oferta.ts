@@ -3,6 +3,9 @@
 import type { StoreDeal, StorePrice, IapPlan } from './iap';
 import type { State } from '../types';
 
+/** O cupom está pronto, mas guardado: só liga quando os preços e as ofertas do Lumbi+ estiverem definidos. */
+export const CUPOM_LIGADO: boolean = false;
+
 const K = 'lumbi:oferta';
 const HORA = 3_600_000;
 export const PRAZO = 48 * HORA;

@@ -8,7 +8,7 @@ import { useId, type ReactNode } from 'react';
 import { mix } from '../room/kit';
 import { itemById, type Item } from '../../data/items';
 import type { Outfit } from '../../types';
-import { CORPO, PERNA_D, PERNA_E } from '../boneco/forma';
+import { CORPO, PERNA_D, PERNA_E, QUADRIL_JUSTO } from '../boneco/forma';
 import { modeloChapeu } from './chapeus';
 import { REPOUSO, alvo, type Quadro } from '../boneco/motor';
 import { DESENHO } from '../boneco/useMotor';
@@ -359,7 +359,7 @@ export function PecaCorpo({ u, uid, senta, curta }: { u: PecaUsada; uid: string;
       </defs>
       {calca && (
         <g>
-          <path d={CORPO} fill={cb} stroke={cb} strokeWidth="1.6" clipPath={`url(#q${uid}b)`} />
+          <path d={QUADRIL_JUSTO} fill={cb} stroke={cb} strokeWidth="1.6" clipPath={`url(#q${uid}b)`} />
           <clipPath id={`q${uid}b`}><path d="M40 142H160V190H40Z" /></clipPath>
           {p.arteBaixo && <g clipPath={`url(#co${uid})`}>{p.arteBaixo(t)}</g>}
         </g>

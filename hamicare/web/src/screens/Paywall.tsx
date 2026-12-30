@@ -22,7 +22,7 @@ import { buyPlayPlan, loadPlayPrices, playService, restorePlayPlans } from '../l
 import { openLegal } from '../components/Legal';
 import { openUi } from '../lib/bus';
 import { ILUSTRA } from '../lib/ilustra';
-import { contasDo, dealAtivo } from '../lib/oferta';
+import { contasDo, CUPOM_LIGADO, dealAtivo } from '../lib/oferta';
 
 export { PLUS_PRICE };
 
@@ -110,7 +110,7 @@ export function Paywall({ onClose, fromOnboarding, fur, name, planos }: { onClos
   const yearPrice = contas.ano;
   const monthPrice = contas.mes;
   // A oferta do cupom, enquanto está no prazo que a pessoa viu.
-  const deal = dealAtivo(deals.anual);
+  const deal = CUPOM_LIGADO ? dealAtivo(deals.anual) : undefined;
 
   if (premium) {
     return (
