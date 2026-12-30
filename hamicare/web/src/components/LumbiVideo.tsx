@@ -1,7 +1,7 @@
 // O Lumbi pulando na frente do fogo, na ofensiva. O pulo veio de um vídeo com o fundo recortado e virou oito
 // tiras de quadros: a tela escolhe o quadro pelo relógio, então o movimento sai liso em qualquer celular, e o
 // pulo começa assim que a primeira tira abre (as outras vão abrindo enquanto ele sobe).
-// Só existe na pelagem Creme; nas outras cores entra o Lumbi desenhado, na cor da pessoa.
+// É sempre este Lumbi, seja qual for a cor que a pessoa escolheu.
 import { useEffect, useId, useRef } from 'react';
 import t1 from '../assets/video/lumbi-pula-1.webp';
 import t2 from '../assets/video/lumbi-pula-2.webp';
@@ -12,8 +12,6 @@ import t6 from '../assets/video/lumbi-pula-6.webp';
 import t7 from '../assets/video/lumbi-pula-7.webp';
 import t8 from '../assets/video/lumbi-pula-8.webp';
 import parado from '../assets/video/lumbi-pula-parado.webp';
-import { furLikeArt } from '../lib/ilustra';
-import { PetAct } from './LivePet';
 
 const TIRAS = [t1, t2, t3, t4, t5, t6, t7, t8];
 /** 72 quadros de 360 x 494, 9 por tira, 48 por segundo. O primeiro pulo já sai no impulso (quadro 4). */
@@ -36,8 +34,8 @@ async function abreTira(src: string): Promise<ImageBitmap | HTMLImageElement> {
 }
 
 /** Vai abrindo as tiras do pulo antes da hora, uma depois da outra, para ele não ficar parado quando a tela aparece. */
-export function preparaPulo(fur: string) {
-  if (tiras || !furLikeArt(fur) || typeof createImageBitmap !== 'function' || still()) return;
+export function preparaPulo() {
+  if (tiras || typeof createImageBitmap !== 'function' || still()) return;
   let fila = Promise.resolve();
   tiras = TIRAS.map((src) => {
     const tira: Tira = { quadros: null, abre: fila };
@@ -52,13 +50,13 @@ function soltaPulo(ts: Tira[]) {
   for (const t of ts) void t.abre.then(() => t.quadros && 'close' in t.quadros && t.quadros.close());
 }
 
-function LumbiPula({ fur }: { fur: string }) {
+function LumbiPula() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current;
     const ctx = still() ? null : cv?.getContext('2d');
     if (!cv || !ctx) return;
-    preparaPulo(fur);
+    preparaPulo();
     const fs = tiras;
     if (!fs) return;
     let raf = 0;
@@ -89,7 +87,7 @@ function LumbiPula({ fur }: { fur: string }) {
       cancelAnimationFrame(raf);
       soltaPulo(fs);
     };
-  }, [fur]);
+  }, []);
   // enquanto a primeira tira abre (ou com menos movimento ligado), fica o primeiro quadro
   return <canvas ref={ref} className="lv-img" width={F.w} height={F.h} style={{ backgroundImage: `url(${parado})` }} />;
 }
@@ -138,7 +136,7 @@ function Fogo() {
 }
 
 /** Ofensiva: o fogo acende atrás e o Lumbi pula na frente dele, com faíscas subindo. */
-export function LumbiNoFogo({ fur }: { fur: string }) {
+export function LumbiNoFogo() {
   return (
     <span className="lf" aria-hidden="true">
       <span className="lf-burst" />
@@ -150,11 +148,7 @@ export function LumbiNoFogo({ fur }: { fur: string }) {
           <i key={i} style={{ ['--i' as string]: i }} />
         ))}
       </span>
-      <span className="lf-pet">{furLikeArt(fur) ? <LumbiPula fur={fur} /> : (
-          <span className="lf-pulo">
-            <PetAct t="comemora" size={180} quiet />
-          </span>
-        )}</span>
+      <span className="lf-pet"><LumbiPula /></span>
     </span>
   );
 }

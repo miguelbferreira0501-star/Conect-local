@@ -1637,14 +1637,6 @@ span.tcal-ico { background: transparent; }
 @keyframes lf-light { 0% { opacity: 0; transform: scale(0.5, 0.2); } 55% { opacity: 1; transform: scale(0.94, 1.14); } 100% { transform: none; } }
 .lf-pet { position: absolute; left: 0; right: 0; bottom: calc(6 * var(--lf)); display: grid; justify-items: center; animation: lf-pet 300ms cubic-bezier(0.23, 1, 0.32, 1) both; }
 .lf-pet .lv-img { height: calc(254 * var(--lf)); width: auto; }
-/* nas outras pelagens o Lumbi desenhado pula: abaixa, sobe esticadinho e amortece na volta */
-.lf-pulo { display: block; transform-origin: 50% 100%; animation: lf-pulo 1.15s linear infinite; }
-@keyframes lf-pulo {
-  0%, 100% { transform: scale(1.06, 0.92); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
-  40% { transform: translateY(-21%) scale(0.97, 1.04); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
-  76% { transform: translateY(0) scale(0.99, 1.02); animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1); }
-  88% { transform: scale(1.07, 0.91); animation-timing-function: ease-in-out; }
-}
 @keyframes lf-pet { from { opacity: 0; transform: translateY(18px) scale(0.92); } to { opacity: 1; transform: none; } }
 .lf-burst { position: absolute; left: 50%; top: 58%; width: calc(250 * var(--lf)); aspect-ratio: 1; margin: calc(-125 * var(--lf)) 0 0 calc(-125 * var(--lf)); border-radius: 50%; border: calc(12 * var(--lf)) solid #ffd76a; opacity: 0; animation: lf-burst 700ms cubic-bezier(0.23, 1, 0.32, 1) 160ms both; }
 @keyframes lf-burst { 0% { opacity: 0.9; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.6); border-width: 0; } }
@@ -1659,4 +1651,4 @@ span.tcal-ico { background: transparent; }
 .sk:has(.streak-hammer) .lf { --lf: clamp(0.5px, calc((var(--sobra) - 480px) / 300), 1px); }
 .fw .lf { --lf: clamp(0.5px, calc((var(--sobra) - 512px) / 300), 1px); }
 .fw .lf-fire g:first-of-type path { stroke: #fff; stroke-width: 12px; stroke-linejoin: round; paint-order: stroke; }
-@media (prefers-reduced-motion: reduce) { .lf-back, .lf-pet, .lf-pulo { animation: none; } .lf-burst, .lf-sparks { display: none; } }
+@media (prefers-reduced-motion: reduce) { .lf-back, .lf-pet { animation: none; } .lf-burst, .lf-sparks { display: none; } }

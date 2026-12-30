@@ -74,8 +74,8 @@ export function DailyWelcome({ onClose }: { onClose: () => void }) {
   const [shown, setShown] = useState(Math.max(0, st.count - 1));
   // enquanto a pessoa lê as boas-vindas, o pulo da próxima tela já vai abrindo
   useEffect(() => {
-    if (st.count > 0) preparaPulo(s.pet.fur);
-  }, [st.count, s.pet.fur]);
+    if (st.count > 0) preparaPulo();
+  }, [st.count]);
   useEffect(() => {
     if (step !== 1) return;
     const t = setTimeout(() => setShown(st.count), 500);
@@ -117,7 +117,7 @@ export function DailyWelcome({ onClose }: { onClose: () => void }) {
             ))}
           </span>
           {st.count > 0 ? (
-            <LumbiNoFogo fur={s.pet.fur} />
+            <LumbiNoFogo />
           ) : (
             <span className="fw-pet">
               <span className="fw-halo" aria-hidden="true" />
@@ -212,7 +212,7 @@ export function StreakScreen({ count, hammer, onClose, onShare }: { count: numbe
               <i key={i} style={{ ['--i' as string]: i }} />
             ))}
           </span>
-          <LumbiNoFogo fur={s.pet.fur} />
+          <LumbiNoFogo />
         </div>
         <p className="sk-num" aria-hidden="true">
           {shown}
