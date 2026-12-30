@@ -1,8 +1,7 @@
 // Perfil do Lumbi: a ficha dele presa na coleira (foto, nome, idade, humano, mania…), o laço de vocês em ossinhos, a
 // personalidade em seis medidores que crescem com o que a pessoa faz de verdade, e o álbum de lugares e achadinhos.
 import { useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Lock, Pencil, X } from 'lucide-react';
+import { Lock, Pencil } from 'lucide-react';
 import { Hamster, LUMBI_HEAD_BOX, LumbiHeadArt } from './Hamster';
 import { Glyph } from './art';
 import { toast } from './ui';
@@ -12,10 +11,12 @@ import { PLACES } from '../data/world';
 import { TRAITS } from '../data/lines';
 import { gameCfg } from '../lib/game';
 import { play } from '../lib/sound';
-import { sinceStart, todayKey, updatePet, useApp } from '../lib/store';
+import { sinceStart, todayKey, todayTasks, updatePet, useApp } from '../lib/store';
 import { streakOf } from '../logic/streak';
 import { careDays, growthOf } from '../logic/growth';
-import { openUi } from '../lib/bus';
+import { bondOf } from '../lib/petState';
+import { addDays } from '../lib/util';
+import { levelOf } from '../logic/progress';
 import type { PetGender, PetMood, State, TraitId } from '../types';
 
 const PRONOUN: Record<PetGender, string> = { menino: 'Ele/dele', menina: 'Ela/dela', outro: 'Do seu jeitinho' };
@@ -80,13 +81,15 @@ function Coleira() {
 }
 const data = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
 
-export function PetProfile({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** A página do Lumbi: é o começo da aba dele. */
+export function PetProfile() {
   const s = useApp();
   const [edit, setEdit] = useState(false);
   const [name, setName] = useState(s.pet.name);
   const [jeito, setJeito] = useState<string>(s.pet.trait);
   const [album, setAlbum] = useState<'lugares' | 'achadinhos'>('lugares');
-  if (!open) return null;
+  const hoje = todayKey();
+  const humor = bondOf(s, hoje, (n) => addDays(hoje, -n), (k) => todayTasks(s, k));
   const age = sinceStart(s) + 1;
   const dias = careDays(s.days);
   const cresce = growthOf(dias);
@@ -98,6 +101,7 @@ export function PetProfile({ open, onClose }: { open: boolean; onClose: () => vo
   const lugares = gameCfg().arenas.filter((a) => CENARIOS[a.id]).map((a) => ({ id: a.id, nivel: a.level, livre: lugarLivre(s, a.id) })).sort((a, b) => Number(b.livre) - Number(a.livre));
   const abertos = lugares.filter((l) => l.livre).length;
   const ficha: [string, string][] = [
+    ['Humor', humor.label],
     ['Idade', `${age} ${age === 1 ? 'dia' : 'dias'}`],
     ['Aniversário', data(s.createdAt)],
     ['Humano', s.profile.name || 'Você'],
@@ -105,18 +109,8 @@ export function PetProfile({ open, onClose }: { open: boolean; onClose: () => vo
     ['Mania', MANIA[s.pet.trait]],
   ];
 
-  return createPortal(
-    <div className="fic" role="dialog" aria-modal="true" aria-label={`Perfil do ${s.pet.name}`}>
-      <div className="fic-in">
-        <div className="fic-top">
-          <button className="fic-ico" onClick={onClose} aria-label="Fechar">
-            <X size={22} strokeWidth={2.6} />
-          </button>
-          <button className="fic-ico" onClick={() => (onClose(), openUi('ajustes'))} aria-label="Ajustes">
-            <Glyph e="⚙️" size={26} />
-          </button>
-        </div>
-
+  return (
+    <div className="fic" aria-label={`Perfil do ${s.pet.name}`} role="region">
         <section className="fic-ficha">
           <Coleira />
           <div className="fic-main">
@@ -153,7 +147,7 @@ export function PetProfile({ open, onClose }: { open: boolean; onClose: () => vo
                     <Pencil size={17} strokeWidth={2.6} />
                   </button>
                   <p className="fic-fase">
-                    {PRONOUN[gender]} <i>{cresce.name}</i>
+                    {PRONOUN[gender]} <i>{cresce.name}</i> <i className="is-nivel">Nível {levelOf(s.xp)}</i>
                   </p>
                 </>
               )}
@@ -239,8 +233,6 @@ export function PetProfile({ open, onClose }: { open: boolean; onClose: () => vo
             </>
           )}
         </section>
-      </div>
-    </div>,
-    document.body,
+    </div>
   );
 }

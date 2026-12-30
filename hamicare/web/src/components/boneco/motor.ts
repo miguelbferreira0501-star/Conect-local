@@ -19,7 +19,7 @@ export interface Quadro {
   pe: number; pd: number;
 }
 export type Canal = keyof Quadro;
-export const REPOUSO: Quadro = { y: 0, lean: 0, sy: 1, cab: 0, cx: 0, cy: 0, rx: 0, ry: 0, oe: 50, oec: -46, od: 50, odc: -46, be: 43, bec: -22, bd: 43, bdc: -22, ra: 96, rac: 34, pe: 0, pd: 0 };
+export const REPOUSO: Quadro = { y: 0, lean: 0, sy: 1, cab: 0, cx: 0, cy: 0, rx: 0, ry: 0, oe: 50, oec: -46, od: 50, odc: -46, be: 38, bec: -5, bd: 38, bdc: -5, ra: 96, rac: 34, pe: 0, pd: 0 };
 
 export type Gesto =
   | 'tchau' | 'festa' | 'pular' | 'danca' | 'comer' | 'segurar' | 'lua' | 'meditar' | 'sentar' | 'dormir'
@@ -37,6 +37,9 @@ const chao = (t: number, hz: number) => {
   const p = (t * hz) % 1;
   return p >= 0.72 ? sin(((p - 0.72) / 0.28) * PI) : 0;
 };
+
+/** O braço que dobra (segurar, abraçar, dar tchau, patinha na bochecha) passa para a frente do corpo e da orelha. */
+export const bracoNaFrente = (curva: number) => curva < -42 || curva > 40;
 
 /** Para onde cada parte quer ir agora, em cada gesto. */
 export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): Quadro {
@@ -57,12 +60,12 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
   switch (g) {
     case 'tchau':
       q.lean += 2.4; q.cab += 7 + o(t, 0.85) * 1.6; q.rx -= 1.4;
-      q.bd = 116 + o(t, 1.7) * 15; q.bdc = 26 + o(t, 1.7, -1) * 30;
-      q.be = 27; q.ra += o(t, 2.4) * 14;
+      q.bd = 104 + o(t, 1.7) * 9; q.bdc = 56 + o(t, 1.7, -0.8) * 15; q.od = 60;
+      q.be = 34; q.ra += o(t, 2.4) * 14;
       break;
     case 'festa':
       q.y = pulo(t, 1.5) * 13 * v; q.sy += (pulo(t, 1.5) * 0.045 - chao(t, 1.5) * 0.075) * v;
-      q.be = 112 + o(t, 1.5) * 15; q.bd = q.be; q.bec = 20 + o(t, 1.5, -1.1) * 26; q.bdc = q.bec;
+      q.be = 106 + o(t, 1.5) * 12; q.bd = q.be; q.bec = 52 + o(t, 1.5, -1.1) * 11; q.bdc = q.bec;
       q.cab += o(t, 0.75) * 6; q.oe = 64 + o(t, 1.5, -1) * 22; q.od = q.oe; q.ra += o(t, 3) * 18;
       break;
     case 'pular':
@@ -72,7 +75,7 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       break;
     case 'danca':
       q.lean += o(t, 0.95) * 6.4; q.cab += o(t, 0.95, -0.8) * 10; q.cx += o(t, 0.95) * 2.4; q.sy += abs(o(t, 0.95)) * 0.026;
-      q.be = 72 + o(t, 0.95) * 44; q.bd = 72 - o(t, 0.95) * 44; q.bec = 24 + o(t, 0.95, -1.2) * 34; q.bdc = 24 - o(t, 0.95, -1.2) * 34;
+      q.be = 72 + o(t, 0.95) * 44; q.bd = 72 - o(t, 0.95) * 44; q.bec = 10 + o(t, 0.95, -1.2) * 24; q.bdc = 10 - o(t, 0.95, -1.2) * 24;
       q.ra += o(t, 1.9) * 16;
       break;
     case 'comer':
@@ -95,7 +98,7 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       break;
     case 'pensa': // patinha na bochecha, cabeça deitada nela
       q.lean -= 2.6; q.cab += 10 + o(t, 0.42) * 2; q.cx += 1.6; q.rx += 1.4; q.ry -= 2.2;
-      q.bd = 146 + o(t, 0.84) * 5; q.bdc = -30 + o(t, 0.84, -1) * 13; q.be = 25; q.bec = -30;
+      q.bd = 62 + o(t, 0.84) * 3; q.bdc = 106 + o(t, 0.84, -1) * 8; q.be = 36; q.bec = -8;
       break;
     case 'olha-e':
       q.lean += 2.2; q.cab -= 3; q.rx -= 5.2; q.cx -= 2.2; q.ry += 0.4;
@@ -111,14 +114,14 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       break;
     case 'espreguica': {
       const s = parado ? 1 : max(0, sin(Math.min(1, t / 2.1) * PI));
-      q.sy += 0.075 * s; q.be = 32 + 92 * s; q.bd = q.be; q.bec = -14 + 50 * s; q.bdc = q.bec; q.cab += 7 * s; q.ry -= 3 * s; q.oe = 50 + 8 * s; q.od = q.oe;
+      q.sy += 0.075 * s; q.be = 32 + 74 * s; q.bd = q.be; q.bec = -5 + 62 * s; q.bdc = q.bec; q.cab += 7 * s; q.ry -= 3 * s; q.oe = 50 + 8 * s; q.od = q.oe;
       break;
     }
     case 'abana':
       q.lean += o(t, 2.3) * 1.9; q.ra = 100 + o(t, 2.3) * 32; q.rac = 34 + o(t, 2.3, -1.1) * 44; q.cy -= 0.8; q.oe += o(t, 2.3, -1) * 5; q.od -= o(t, 2.3, -1) * 5; q.y = abs(o(t, 1.15)) * 1.6;
       break;
     case 'timido':
-      q.be = 160; q.bd = 160; q.bec = -34; q.bdc = -34; q.cab += o(t, 0.7) * 5; q.lean += o(t, 0.7, 0.7) * 2.4; q.cy += 1.8; q.ra += o(t, 2) * 14;
+      q.be = 30; q.bd = 30; q.bec = -196; q.bdc = -196; q.cab += o(t, 0.7) * 5; q.lean += o(t, 0.7, 0.7) * 2.4; q.cy += 1.8; q.ra += o(t, 2) * 14;
       break;
     case 'carinho':
       q.sy -= 0.03 - o(t, 1.4) * 0.014; q.cab += o(t, 0.7) * 6; q.cy += 1.4; q.be = 50 + o(t, 1.4) * 8; q.bd = 50 - o(t, 1.4) * 8; q.oe = 44; q.od = 44; q.ra += o(t, 2.6) * 24;
@@ -130,7 +133,7 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       q.be = 20; q.bd = 20; q.bec = -96; q.bdc = -96; q.lean += o(t, 5) * 0.7; q.cab += o(t, 5, -1) * 0.9; q.sy -= 0.02;
       break;
     case 'dormir':
-      q.cab += 5; q.cy += 2 + r; q.oe = 44; q.od = 44;
+      q.cab += 5; q.cy += 2 + r; q.oe = 46; q.oec = -40; q.od = 30; q.odc = -30;
       break;
     case 'andar': // rebolando, um pé de cada vez, olhando para onde vai
     case 'andar-e':

@@ -37,10 +37,9 @@ export function DogPose({ kind, fur, outfit, width = 160, still, wet, label, fli
   );
 }
 
-/** Corpinho deitado: as costas fazem um morrinho atrás da cabeça e o bumbum fica à direita. */
-const COSTAS = 'M48 118C40 84 62 45 104 37C146 29 184 58 187 96C188 112 180 121 166 121H60C52 121 49 122 48 118Z';
-const COXA = 'M136 121C126 121 122 113 125 103C129 88 143 80 157 83C173 86 184 98 183 110C182 118 176 121 168 121Z';
-const RABO = 'M176 113C186 116 196 110 196 100C196 92 186 91 183 97C181 101 177 101 172 101C164 101 164 110 176 113Z';
+/** Deitadinho de lado: a cabeça apoiada nos braços, o corpinho encolhido atrás e o rabo para cima. */
+const COSTAS = 'M80 121C74 92 88 52 122 46C152 41 174 62 178 92C180 111 172 121 156 121Z';
+const BRACO = 'M75 111C75 103 81.6 99.4 90 99C107 98 121 92 131 84.6C142 77 157 89 154 105C152 116 144 121 134 121H85C78.6 121 75 117 75 111Z';
 
 function Deitado({ fur: furId, outfit = NO_OUTFIT, width, still, label }: Omit<Props, 'kind' | 'flip' | 'wet'> & { width: number }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -62,7 +61,9 @@ function Deitado({ fur: furId, outfit = NO_OUTFIT, width, still, label }: Omit<P
       <defs>
         <clipPath id={`co${uid}`}><path d={COSTAS} /></clipPath>
       </defs>
-      <path d={RABO} fill={pele ?? C.ear} />
+      <ellipse cx="180" cy="82" rx="12.5" ry="25" transform="rotate(12 180 82)" fill={pele ?? C.ear} />
+      <rect x="42" y="100" width="54" height="21" rx="10.5" fill={mix(perna, C.rim ?? perna, 0.34)} />
+      {manga && <path d="M62 100H90V121H62Q67 110.5 62 100Z" fill={shadeHex(manga, 0.05)} />}
       <g data-m="sono" transform={DESENHO.sono(q)}>
         <path d={COSTAS} fill={C.body} />
         {(peca || nova || costume) && (
@@ -72,18 +73,13 @@ function Deitado({ fur: furId, outfit = NO_OUTFIT, width, still, label }: Omit<P
             {peca && <PecaDeitada u={peca} uid={uid} />}
           </g>
         )}
-        <g clipPath={`url(#co${uid})`}><path d="M20 130C10 60 60 40 86 44C132 50 138 100 128 130Z" fill="#2F2740" opacity="0.07" /></g>
       </g>
-      <path d={COXA} fill={pele ? shadeHex(pele, 0.05) : peca?.p.baixo === 'calca' ? shadeHex(peca.p.corBaixo?.(peca.t) ?? peca.t.b, 0.05) : perna} />
-      <rect x="120" y="107" width="38" height="15" rx="7.5" fill={pele ? shadeHex(pele, 0.09) : mix(perna, C.rim ?? perna, 0.25)} />
-      {/* patinhas da frente, embaixo do queixo */}
-      {[34, 84].map((x) => (
-        <g key={x}>
-          <rect x={x} y="101" width="36" height="21" rx="10.5" fill={perna} />
-          {manga && <path d={x < 60 ? `M${x + 12} 101H${x + 25.5}A10.5 10.5 0 0 1 ${x + 25.5} 122H${x + 12}Q${x + 17} 111 ${x + 12} 101Z` : `M${x + 24} 101H${x + 10.5}A10.5 10.5 0 0 0 ${x + 10.5} 122H${x + 24}Q${x + 19} 111 ${x + 24} 101Z`} fill={manga} />}
-        </g>
-      ))}
-      <g transform="translate(77 64) rotate(-5) scale(0.93) translate(-100 -60)">
+      {/* patinha de trás */}
+      <rect x="142" y="105" width="42" height="16" rx="8" fill={pele ? shadeHex(pele, 0.09) : mix(perna, C.rim ?? perna, 0.16)} />
+      {/* o braço da frente, dobrado embaixo do queixo */}
+      <path d={BRACO} fill={perna} />
+      {manga && <path d="M95 98.7C110 97 122 91.2 131 84.6C142 77 157 89 154 105C152 116 144 121 134 121H95Q101 110 95 98.7Z" fill={manga} />}
+      <g transform="translate(92 61) rotate(-12) scale(0.98) translate(-97.7 -60)">
         <g data-m="cab" transform={DESENHO.cab(q)}>
           <Cabeca {...{ C, fur, outfit, uid, q, mood: 'dormindo', costume, nova }} />
         </g>

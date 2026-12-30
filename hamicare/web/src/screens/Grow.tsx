@@ -72,7 +72,7 @@ const QUEST_LOOK: Record<string, { emoji: string; go: (go: Go) => void }> = {
   cuidar2: { emoji: '🐶', go: (go) => go('inicio') },
   humor: { emoji: '🫶', go: (go) => (requestTool('humor'), go('bem-estar')) },
   pote: { emoji: '🫙', go: (go) => (requestTool('pote'), go('bem-estar')) },
-  vibe: { emoji: '💛', go: (go) => go('amigos') },
+  vibe: { emoji: '💛', go: () => openUi('amigos') },
   respirar: { emoji: '🌬️', go: (go) => (requestTool('respirar'), go('bem-estar')) },
 };
 

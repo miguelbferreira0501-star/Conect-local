@@ -2,7 +2,7 @@
 // Escreve direto no desenho (sem refazer a tela), então fica liso até em celular simples.
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { BRACO_D, BRACO_E, ORELHA_D, ORELHA_E, RABO, membro } from './forma';
-import { Corpo, REPOUSO, SOZINHO, alvo, type Gesto, type Quadro } from './motor';
+import { Corpo, REPOUSO, bracoNaFrente, SOZINHO, alvo, type Gesto, type Quadro } from './motor';
 
 const f = (v: number) => Math.round(v * 100) / 100;
 
@@ -12,12 +12,15 @@ const BASE = 176;
 export const DESENHO = {
   tudo: (q: Quadro) => `translate(0 ${f(-q.y)})`,
   corpo: (q: Quadro) => `translate(100 ${BASE}) skewX(${f(-q.lean)}) scale(${f(1 / Math.sqrt(q.sy))} ${f(q.sy)}) translate(-100 ${-BASE})`,
-  cab: (q: Quadro) => `translate(${f(2.3 + q.cx)} ${f(q.cy)}) rotate(${f(q.cab)} 97.7 103)`,
+  cab: (q: Quadro) => `translate(${f(q.cx)} ${f(q.cy)}) rotate(${f(q.cab)} 100 101)`,
   rosto: (q: Quadro) => `translate(${f(q.rx)} ${f(q.ry)})`,
   oe: (q: Quadro) => membro(ORELHA_E, q.oe, q.oec),
   od: (q: Quadro) => membro(ORELHA_D, q.od, q.odc),
   be: (q: Quadro, de = 0, ate = 1, folga = 0) => membro(BRACO_E, q.be, q.bec, de, ate, folga),
   bd: (q: Quadro, de = 0, ate = 1, folga = 0) => membro(BRACO_D, q.bd, q.bdc, de, ate, folga),
+  /** Cópia do braço por cima do corpo: só aparece quando ele dobra para dentro. */
+  fe: (q: Quadro) => (bracoNaFrente(q.bec) ? 'visible' : 'hidden'),
+  fd: (q: Quadro) => (bracoNaFrente(q.bdc) ? 'visible' : 'hidden'),
   ra: (q: Quadro) => membro(RABO, q.ra, q.rac),
   pe: (q: Quadro) => `translate(0 ${f(-q.pe)})`,
   pd: (q: Quadro) => `translate(0 ${f(-q.pd)})`,
@@ -32,7 +35,7 @@ export const DESENHO = {
 export type Pedaco = keyof typeof DESENHO;
 const CAMINHO = new Set<string>(['oe', 'od', 'be', 'bd', 'ra']);
 
-type El = { el: SVGElement; k: Pedaco; d: boolean; de: number; ate: number; folga: number };
+type El = { el: SVGElement; k: Pedaco; attr: string; de: number; ate: number; folga: number };
 interface Motor { passo: (agora: number) => void }
 const vivos = new Set<Motor>();
 let raf = 0;
@@ -68,7 +71,7 @@ export function useMotor(ref: RefObject<SVGSVGElement | null>, { ativo, gesto, v
     if (!ativo || !ref.current) return;
     els.current = Array.from(ref.current.querySelectorAll<SVGElement>('[data-m]')).map((el) => {
       const k = el.dataset.m as Pedaco;
-      return { el, k, d: CAMINHO.has(k), de: +(el.dataset.de ?? 0), ate: +(el.dataset.ate ?? 1), folga: +(el.dataset.folga ?? 0) };
+      return { el, k, attr: CAMINHO.has(k) ? 'd' : k === 'fe' || k === 'fd' ? 'visibility' : 'transform', de: +(el.dataset.de ?? 0), ate: +(el.dataset.ate ?? 1), folga: +(el.dataset.folga ?? 0) };
     });
   });
   useEffect(() => {
@@ -112,8 +115,8 @@ export function useMotor(ref: RefObject<SVGSVGElement | null>, { ativo, gesto, v
           a.rx += olhar[0] * 5.4; a.ry += olhar[1] * 3.6; a.cab += olhar[0] * 5; a.lean += olhar[0] * 1.6;
         }
         c.passo(a, dt);
-        for (const { el, k, d, de, ate, folga } of els.current)
-          el.setAttribute(d ? 'd' : 'transform', (DESENHO[k] as (q: Quadro, a?: number, b?: number, c?: number) => string)(c.q, de, ate, folga));
+        for (const { el, k, attr, de, ate, folga } of els.current)
+          el.setAttribute(attr, (DESENHO[k] as (q: Quadro, a?: number, b?: number, c?: number) => string)(c.q, de, ate, folga));
       },
     };
     let io: IntersectionObserver | null = null;

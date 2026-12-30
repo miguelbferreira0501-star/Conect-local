@@ -26,7 +26,7 @@ import {
 import type { Outfit, PetMood } from "../types";
 import { NovaCapuz, NovaCorpo, NovaRabo, costumeLook, novaOf, novaSleeve } from "./novo/roupas";
 import { PecaAtras, PecaCorpo, PecaManga, PecaPernas, pecaOf, pecaPerna } from "./novo/atelier";
-import { CABECA, CORPO, PERNA_D, PERNA_E, PE_D, PE_E } from "./boneco/forma";
+import { CABECA, CABECA_NO_CORPO, CORPO, PERNA_D, PERNA_E, PE_D, PE_E } from "./boneco/forma";
 import { REPOUSO, alvo, type Gesto, type Quadro } from "./boneco/motor";
 import { DESENHO, useMotor } from "./boneco/useMotor";
 import type { Condition, HamiProp } from "../lib/hamiDay";
@@ -477,11 +477,12 @@ export function Hamster({
   const ownTail = outfit.roupa === "macacao-dino";
   const calca = pecaPerna(peca);
 
-  const braco = (s: "e" | "d") => (
-    <g key={s}>
+  // os braços saem de trás do corpo; a cópia da frente só aparece quando ele dobra o braço para dentro
+  const braco = (s: "e" | "d", frente?: boolean) => (
+    <g key={s} {...(frente ? { "data-m": `f${s}`, visibility: DESENHO[`f${s}`](q) } : null)}>
       {!ghost && <path data-m={`b${s}`} d={DESENHO[`b${s}`](q)} fill={membroC} style={wetStyle} />}
       {pele && <path data-m={`b${s}`} data-ate="0.84" data-folga="0.8" d={DESENHO[`b${s}`](q, 0, 0.84, 0.8)} fill={shadeHex(pele, 0.06)} />}
-      {peca && <PecaManga u={peca} s={s} uid={uid} q={q} />}
+      {peca && <PecaManga u={peca} s={s} uid={frente ? `${uid}f` : uid} q={q} />}
     </g>
   );
 
@@ -509,13 +510,8 @@ export function Hamster({
             <stop offset="100%" stopColor="#FFE07A" stopOpacity="0" />
           </radialGradient>
         )}
-        {/* a sombrinha macia da cabeça no peito */}
-        <linearGradient id={`q${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.35" stopColor={peca || pele ? "#2F2740" : (C.rim ?? C.line)} stopOpacity={peca || pele ? 0.16 : 0.62} />
-          <stop offset="1" stopColor={peca || pele ? "#2F2740" : (C.rim ?? C.line)} stopOpacity="0" />
-        </linearGradient>
       </defs>
-      <g transform={k < 1 ? `translate(100 192) scale(${k}) translate(-100 -192)` : undefined}>
+      <g transform={`translate(100 192) scale(${Math.round(k * 1000) / 1000} ${Math.round(k * 1080) / 1000}) translate(-100 -192)`}>
         {phase >= 3 && <circle cx="100" cy="104" r="96" fill={`url(#g${uid})`} />}
         <EffectBack id={outfit.efeito} geo={BODY_GEO} uid={uid} />
         <g data-m="tudo" transform={DESENHO.tudo(q)}>
@@ -551,6 +547,8 @@ export function Hamster({
               <Cape id={outfit.roupa} geo={BODY_GEO} />
               <AccessoryBack id={outfit.acessorio} geo={BODY_GEO} />
               {peca && <PecaAtras u={peca} />}
+              {braco("e")}
+              {braco("d")}
               {!ghost && <path d={CORPO} fill={C.body} style={wetStyle} />}
               {!ghost && fur.patch && <g clipPath={`url(#cb${uid})`}><BodyPattern fur={fur} /></g>}
               {nova && <g clipPath={`url(#cb${uid})`}><NovaCorpo n={nova} pose="pe" uid={uid} /></g>}
@@ -561,7 +559,14 @@ export function Hamster({
                 </g>
               )}
               {peca && <PecaCorpo u={peca} uid={uid} senta={senta} />}
-              {!ghost && <g clipPath={`url(#cb${uid})`}><rect x="50" y="94" width="100" height="30" fill={`url(#q${uid})`} /></g>}
+              {/* a sombrinha da cabeça no peito, chapada, acompanha a cabeça */}
+              {!ghost && (
+                <g clipPath={`url(#cb${uid})`}>
+                  <g data-m="cab" transform={DESENHO.cab(q)}>
+                    <path d={CABECA} transform={`translate(0 5) ${CABECA_NO_CORPO}`} fill={peca || pele ? "#2F2740" : membroC} opacity={peca || pele ? 0.1 : 0.8} />
+                  </g>
+                </g>
+              )}
               {cond === "terra" && (
                 <g fill="#8A5A3B" opacity="0.4">
                   <ellipse cx="78" cy="156" rx="7" ry="4.5" />
@@ -574,20 +579,20 @@ export function Hamster({
 
               {/* cabeça: rostinho, orelhas, chapéu e óculos acompanham */}
               <g data-m="cab" transform={DESENHO.cab(q)}>
-                <Cabeca {...{ C, fur, outfit, uid, q, mood, young, ghost, wet, cond, faceCond, prop, costume, nova, sick: cond === "gripado" && condFace }} />
+                <g transform={CABECA_NO_CORPO}><Cabeca {...{ C, fur, outfit, uid, q, mood, young, ghost, wet, cond, faceCond, prop, costume, nova, sick: cond === "gripado" && condFace }} /></g>
               </g>
 
               {/* colares no pescoço (atrás do queixo) */}
               {neckItem && (
                 <g clipPath={`url(#n${uid})`}>
-                  <Accessory id={outfit.acessorio} geo={{ top: 93.5, h: 64, w: 44, eyeY: 62 }} paw="none" head={{ cx: 99, cy: 62, rx: 50, ry: 43 }} />
+                  <Accessory id={outfit.acessorio} geo={{ top: 93.5, h: 64, w: 44, eyeY: 62 }} paw="none" head={{ cx: 101, cy: 67.5, rx: 42.5, ry: 33.5 }} />
                 </g>
               )}
-              {braco("e")}
-              {braco("d")}
+              {braco("e", true)}
+              {braco("d", true)}
               {outfit.acessorio && !neckItem && (
                 <g transform={naMao ? "translate(4 1)" : undefined}>
-                  <Accessory id={outfit.acessorio} geo={{ top: 93.5, h: 64, w: 52.6, eyeY: 62 }} paw="none" head={{ cx: 99, cy: 62, rx: 50, ry: 43 }} />
+                  <Accessory id={outfit.acessorio} geo={{ top: 93.5, h: 64, w: 52.6, eyeY: 62 }} paw="none" head={{ cx: 101, cy: 67.5, rx: 42.5, ry: 33.5 }} />
                 </g>
               )}
             </g>

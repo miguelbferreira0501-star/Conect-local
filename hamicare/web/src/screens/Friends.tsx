@@ -15,7 +15,8 @@ import { DuoCard } from '../components/Duo';
 import { postKey, type Feed, type FriendState, type Gift, type GroupChallenge, type Profile, type SocialApi } from '../lib/social/types';
 import { Avatar, Composer, PostCard, type ShareDraft } from './social/Post';
 import { MyHeader, ProfilePage } from './social/Profile';
-import { LumbiTop } from './social/LumbiTop';
+import { LumbiTop, type LumbiSec } from './social/LumbiTop';
+import { PetProfile } from '../components/PetProfile';
 import { GroupsTab } from './social/Groups';
 import { Glyph } from '../components/art';
 import { FriendLadder } from '../components/FriendLadder';
@@ -27,7 +28,25 @@ export type { ShareDraft };
 export type FriendsTab = 'feed' | 'grupos' | 'amigos' | 'desafios' | 'presentes';
 type Tab = FriendsTab;
 
-export function Friends({ share, onShareDone, giftItem, onGiftDone, account, initialTab }: { share: ShareDraft; onShareDone: () => void; giftItem: string | null; onGiftDone: () => void; account: React.ReactNode; initialTab?: Tab }) {
+type Props = { share: ShareDraft; onShareDone: () => void; giftItem: string | null; onGiftDone: () => void; account: React.ReactNode; initialTab?: Tab };
+
+/** A aba do Lumbi: primeiro a página dele; do lado, os amigos. */
+export function LumbiTab({ sec: abre, ...p }: Props & { sec?: LumbiSec }) {
+  const [sec, setSec] = useState<LumbiSec>(() => (abre === 'amigos' || p.initialTab || p.share || p.giftItem || pendingInvite() ? 'amigos' : 'lumbi'));
+  useEffect(() => {
+    const onHash = () => setTimeout(() => pendingInvite() && setSec('amigos'), 0);
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  return (
+    <div className="grid gap-4">
+      <LumbiTop sec={sec} onSec={setSec} />
+      {sec === 'lumbi' ? <PetProfile /> : <Friends {...p} />}
+    </div>
+  );
+}
+
+function Friends({ share, onShareDone, giftItem, onGiftDone, account, initialTab }: Props) {
   const s = useApp();
   const { api, loading } = useSocial();
   const [tab, setTab] = useState<Tab>(initialTab ?? 'feed');
@@ -176,10 +195,7 @@ export function Friends({ share, onShareDone, giftItem, onGiftDone, account, ini
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid gap-4">
-      <LumbiTop />
-      {children}
-    </div>
+    <div className="grid gap-4">{children}</div>
   );
 }
 

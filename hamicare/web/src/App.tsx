@@ -19,7 +19,8 @@ import { Wellbeing } from './screens/Wellbeing';
 import { Grow, GrowHost } from './screens/Grow';
 import { StoreTab } from './screens/StoreTab';
 import { BagTab } from './screens/BagTab';
-import { Friends, type ShareDraft } from './screens/Friends';
+import { LumbiTab, type ShareDraft } from './screens/Friends';
+import type { LumbiSec } from './screens/social/LumbiTop';
 import { Onboarding } from './screens/Onboarding';
 import { SettingsSheet } from './screens/Settings';
 import { Evolution } from './screens/Evolution';
@@ -39,7 +40,6 @@ import { markReminded, pickReminder, reminderDue, showNotification } from './lib
 import { syncProfile } from './lib/social';
 import { captureInvite } from './lib/social/invite';
 import { onUi } from './lib/bus';
-import { PetProfile } from './components/PetProfile';
 import { AreasPage } from './components/Areas';
 import { MenuScreen } from './components/Menu';
 import { IdeasSheet } from './components/Ideas';
@@ -95,7 +95,6 @@ export default function App() {
   // Mural de ideias (pelo menu ou pelo link #ideias dos e-mails).
   const [ideas, setIdeas] = useState(() => location.hash === '#ideias');
   const [mail, setMail] = useState(false);
-  const [petProfile, setPetProfile] = useState(false);
   const [areasOpen, setAreasOpen] = useState(false);
   const [season, setSeason] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
@@ -104,7 +103,10 @@ export default function App() {
   const [share, setShare] = useState<ShareDraft>(null);
   const [gift, setGift] = useState<string | null>(null);
   const [worldTab, setWorldTab] = useState<WorldTab | undefined>();
+  const goRef = useRef<(t: Tab, w?: WorldTab, f?: FriendsTab, sec?: LumbiSec) => void>(() => {});
   const [friendsTab, setFriendsTab] = useState<FriendsTab | undefined>();
+  /** Que lado da aba do Lumbi abrir (a contagem refaz a tela quando o pedido chega com ela já aberta). */
+  const [lumbiSec, setLumbiSec] = useState<{ sec: LumbiSec; n: number }>({ sec: 'lumbi', n: 0 });
   const [queue, setQueue] = useState<Celebration[]>([]);
   const themeSet = useRef(false);
 
@@ -175,12 +177,12 @@ export default function App() {
         else if (t === 'temporada') setSeason(true);
         else if (t === 'evolucao') setEvolution(true);
         else if (t === 'carteira') setWalletOpen(true);
-        else if (t === 'amigos') setTab('amigos');
+        else if (t === 'amigos') goRef.current('amigos', undefined, undefined, 'amigos');
         else if (t === 'planetas') setPlanets(true);
         else if (t === 'missoes') setTab('atividades');
         else if (t === 'bemestar') setTab('bem-estar');
         else if (t === 'mundo') setTab('mundo');
-        else if (t === 'hami') setPetProfile(true);
+        else if (t === 'hami') goRef.current('amigos', undefined, undefined, 'lumbi');
         else if (t === 'areas') setAreasOpen(true);
         else if (t === 'loja') setTab('loja');
         else if (t === 'retrospectiva') setRecap(recapPick(getState(), todayKey()));
@@ -204,7 +206,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  function go(next: Tab, sub?: WorldTab, friendsSub?: FriendsTab) {
+  function go(next: Tab, sub?: WorldTab, friendsSub?: FriendsTab, sec: LumbiSec = 'lumbi') {
     // Loja e armário saíram do Mundo: agora são abas próprias.
     if (next === 'mundo' && sub === 'loja') (next = 'loja'), (sub = undefined);
     // Arrumar a casa também: fica na Bolsa.
@@ -215,6 +217,7 @@ export default function App() {
     setTab(next);
     setWorldTab(sub);
     setFriendsTab(friendsSub);
+    setLumbiSec((v) => ({ sec, n: v.n + 1 }));
     try {
       history.replaceState(null, '', `#${next}`);
     } catch {
@@ -222,6 +225,7 @@ export default function App() {
     }
     window.scrollTo({ top: 0 });
   }
+  goRef.current = go;
 
   // Tamanho do Lumbi: cresce com os dias de cuidado.
   const growth = useMemo(() => growthOf(careDays(s.days)), [s.days]);
@@ -273,7 +277,7 @@ export default function App() {
         {tab === 'bolsa' && <BagTab key={worldTab ?? 'bolsa'} inicio={worldTab === 'casa' ? 'arrumar' : 'roupas'} onStore={() => go('loja')} />}
         {tab === 'mundo' && <World onBack={() => go('inicio')} onPlus={() => setPlus(true)} />}
         {tab === 'bem-estar' && <PetMotion.Provider value={true}><Wellbeing onPlus={() => setPlus(true)} /></PetMotion.Provider>}
-        {tab === 'amigos' && <Friends key={friendsTab ?? 'amigos'} initialTab={friendsTab} share={share} onShareDone={() => setShare(null)} giftItem={gift} onGiftDone={() => setGift(null)} account={account} />}
+        {tab === 'amigos' && <LumbiTab key={lumbiSec.n} sec={lumbiSec.sec} initialTab={friendsTab} share={share} onShareDone={() => setShare(null)} giftItem={gift} onGiftDone={() => setGift(null)} account={account} />}
       </main>
       <nav className="tabbar" aria-label="Seções do app">
         <div className="tabbar-inner" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
@@ -299,7 +303,6 @@ export default function App() {
       <PlanetMap open={planets} onClose={() => setPlanets(false)} />
       <IdeasSheet open={ideas} onClose={() => (setIdeas(false), location.hash === '#ideias' && history.replaceState(null, '', location.pathname + location.search))} />
       <MailScreen open={mail} onClose={() => setMail(false)} />
-      <PetProfile open={petProfile} onClose={() => setPetProfile(false)} />
       <AreasPage open={areasOpen ? 'todas' : null} onClose={() => setAreasOpen(false)} />
       <SeasonPass open={season} onClose={() => setSeason(false)} />
       <WalletSheet open={walletOpen} onClose={() => setWalletOpen(false)} />

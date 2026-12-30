@@ -208,12 +208,9 @@ span.tcal-ico { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .obx-full-pet { animation: none; } }
 
 /* ---------- Perfil do Lumbi: a ficha presa na coleira ---------- */
-.fic { position: fixed; inset: 0; z-index: 47; overflow-y: auto; overflow-x: hidden; background: #cfe6fb; color: #263a5e; animation: fade-in 200ms ease; }
-.fic-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 520px; margin: 0 auto; padding: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px calc(28px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
-.fic-top { display: flex; justify-content: space-between; }
-.fic-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #ffffff; color: #263a5e; transition: transform 140ms ease-out; }
-.fic-ico:active, .fic-nome:active, .fic-salva:active { transform: scale(0.96); }
-.fic-ficha { position: relative; margin-top: 14px; padding: 58px 18px 16px; border-radius: 30px; background: #ffffff; }
+.fic { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; color: #263a5e; }
+.fic-nome:active, .fic-salva:active { transform: scale(0.96); }
+.fic-ficha { position: relative; margin-top: 12px; padding: 58px 18px 16px; border-radius: 30px; background: #ffffff; }
 .fic-coleira { position: absolute; left: 0; right: 0; top: -20px; width: 100%; overflow: hidden; pointer-events: none; }
 .fic-main { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; align-items: center; }
 .fic-foto { display: grid; place-items: end center; height: 142px; overflow: hidden; border-radius: 26px; background: #a9d6fa; }
@@ -224,6 +221,7 @@ span.tcal-ico { background: transparent; }
 .fic-nome svg { flex: none; color: #3f8ceb; }
 .fic-fase { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 15px; font-weight: 700; color: #57698a; }
 .fic-fase i { padding: 3px 11px; border-radius: 99px; background: #ffe9b8; color: #7a5410; font-style: normal; font-weight: 800; }
+.fic-fase i.is-nivel { background: #dcebfb; color: #24508c; }
 .fic-linhas { display: grid; margin-top: 14px; }
 .fic-linhas div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 2px; border-top: 2px dotted #d6e3f2; font-size: 15.5px; line-height: 1.3; }
 .fic-linhas dt { flex: none; font-weight: 700; color: #57698a; }
