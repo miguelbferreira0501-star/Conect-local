@@ -1,49 +1,96 @@
-// O Lumbi pulando na frente do fogo, na ofensiva. O pulo veio de um vídeo com o fundo recortado e virou uma
-// folha de quadros: a tela escolhe o quadro pelo relógio, então o movimento sai liso em qualquer celular.
+// O Lumbi pulando na frente do fogo, na ofensiva. O pulo veio de um vídeo com o fundo recortado e virou oito
+// tiras de quadros: a tela escolhe o quadro pelo relógio, então o movimento sai liso em qualquer celular, e o
+// pulo começa assim que a primeira tira abre (as outras vão abrindo enquanto ele sobe).
 // Só existe na pelagem Creme; nas outras cores entra o Lumbi desenhado, na cor da pessoa.
 import { useEffect, useId, useRef } from 'react';
-import folha from '../assets/video/lumbi-pula.webp';
+import t1 from '../assets/video/lumbi-pula-1.webp';
+import t2 from '../assets/video/lumbi-pula-2.webp';
+import t3 from '../assets/video/lumbi-pula-3.webp';
+import t4 from '../assets/video/lumbi-pula-4.webp';
+import t5 from '../assets/video/lumbi-pula-5.webp';
+import t6 from '../assets/video/lumbi-pula-6.webp';
+import t7 from '../assets/video/lumbi-pula-7.webp';
+import t8 from '../assets/video/lumbi-pula-8.webp';
 import parado from '../assets/video/lumbi-pula-parado.webp';
 import { furLikeArt } from '../lib/ilustra';
 import { PetAct } from './LivePet';
 
-/** Folha de quadros: 72 quadros de 360 x 494, 9 por linha, 48 por segundo. */
-const F = { w: 360, h: 494, cols: 9, n: 72, fps: 48 };
+const TIRAS = [t1, t2, t3, t4, t5, t6, t7, t8];
+/** 72 quadros de 360 x 494, 9 por tira, 48 por segundo. O primeiro pulo já sai no impulso (quadro 4). */
+const F = { w: 360, h: 494, cols: 9, n: 72, fps: 48, de: 4 };
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function LumbiPula() {
+type Tira = { quadros: ImageBitmap | HTMLImageElement | null; abre: Promise<void> };
+let tiras: Tira[] | null = null;
+
+/** Abre uma tira já pronta para desenhar (sem abrir de novo a cada volta, que travava celular lento). */
+async function abreTira(src: string): Promise<ImageBitmap | HTMLImageElement> {
+  try {
+    return await createImageBitmap(await (await fetch(src)).blob());
+  } catch {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    return img;
+  }
+}
+
+/** Vai abrindo as tiras do pulo antes da hora, uma depois da outra, para ele não ficar parado quando a tela aparece. */
+export function preparaPulo(fur: string) {
+  if (tiras || !furLikeArt(fur) || typeof createImageBitmap !== 'function' || still()) return;
+  let fila = Promise.resolve();
+  tiras = TIRAS.map((src) => {
+    const tira: Tira = { quadros: null, abre: fila };
+    fila = tira.abre = fila.then(() => abreTira(src)).then((q) => void (tira.quadros = q), () => {});
+    return tira;
+  });
+}
+
+/** Solta a memória das tiras; na próxima vez elas abrem de novo. */
+function soltaPulo(ts: Tira[]) {
+  if (tiras === ts) tiras = null;
+  for (const t of ts) void t.abre.then(() => t.quadros && 'close' in t.quadros && t.quadros.close());
+}
+
+function LumbiPula({ fur }: { fur: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current;
     const ctx = still() ? null : cv?.getContext('2d');
     if (!cv || !ctx) return;
+    preparaPulo(fur);
+    const fs = tiras;
+    if (!fs) return;
     let raf = 0;
     let live = true;
     let last = -1;
-    const img = new Image();
-    img.src = folha;
-    const start = () => {
-      if (!live) return;
-      const t0 = performance.now();
-      const draw = (t: number) => {
-        const k = Math.floor((Math.max(0, t - t0) / 1000) * F.fps) % F.n;
-        if (k !== last) {
-          last = k;
-          ctx.clearRect(0, 0, F.w, F.h);
-          ctx.drawImage(img, (k % F.cols) * F.w, Math.floor(k / F.cols) * F.h, F.w, F.h, 0, 0, F.w, F.h);
-          cv.style.backgroundImage = 'none';
-        }
-        raf = requestAnimationFrame(draw);
-      };
+    let t0 = 0;
+    const draw = (t: number) => {
       raf = requestAnimationFrame(draw);
+      t0 ||= t - (F.de / F.fps) * 1000;
+      const k = Math.floor(((t - t0) / 1000) * F.fps) % F.n;
+      if (k === last) return;
+      const { quadros } = fs[Math.floor(k / F.cols)];
+      // tira ainda abrindo: segura o quadro atual e o relógio, sem pular pedaço
+      if (!quadros) {
+        t0 = t - ((last + 0.5) / F.fps) * 1000;
+        return;
+      }
+      last = k;
+      ctx.clearRect(0, 0, F.w, F.h);
+      ctx.drawImage(quadros, (k % F.cols) * F.w, 0, F.w, F.h, 0, 0, F.w, F.h);
+      cv.style.backgroundImage = 'none';
     };
-    img.decode().then(start, () => {});
+    void fs[0].abre.then(() => {
+      if (live && fs[0].quadros) raf = requestAnimationFrame(draw);
+    });
     return () => {
       live = false;
       cancelAnimationFrame(raf);
+      soltaPulo(fs);
     };
-  }, []);
-  // enquanto a folha carrega (ou com menos movimento ligado), fica o primeiro quadro
+  }, [fur]);
+  // enquanto a primeira tira abre (ou com menos movimento ligado), fica o primeiro quadro
   return <canvas ref={ref} className="lv-img" width={F.w} height={F.h} style={{ backgroundImage: `url(${parado})` }} />;
 }
 
@@ -103,7 +150,11 @@ export function LumbiNoFogo({ fur }: { fur: string }) {
           <i key={i} style={{ ['--i' as string]: i }} />
         ))}
       </span>
-      <span className="lf-pet">{furLikeArt(fur) ? <LumbiPula /> : <PetAct t="comemora" size={180} quiet />}</span>
+      <span className="lf-pet">{furLikeArt(fur) ? <LumbiPula fur={fur} /> : (
+          <span className="lf-pulo">
+            <PetAct t="comemora" size={180} quiet />
+          </span>
+        )}</span>
     </span>
   );
 }

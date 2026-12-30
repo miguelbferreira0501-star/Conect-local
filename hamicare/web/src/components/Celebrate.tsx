@@ -3,7 +3,7 @@
 import { LumiPile } from './art/lumi';
 import { useEffect, useState } from 'react';
 import { Hamster } from './Hamster';
-import { LumbiNoFogo } from './LumbiVideo';
+import { LumbiNoFogo, preparaPulo } from './LumbiVideo';
 import { Modal } from './ui';
 import { AFFIRMATIONS, JOURNEY_TEXT } from '../data/lines';
 import { PHASES } from '../logic/evolution';
@@ -72,6 +72,10 @@ export function DailyWelcome({ onClose }: { onClose: () => void }) {
   const st = streakOf(s.days, today, s.createdAt);
   const [step, setStep] = useState<0 | 1>(0);
   const [shown, setShown] = useState(Math.max(0, st.count - 1));
+  // enquanto a pessoa lê as boas-vindas, o pulo da próxima tela já vai abrindo
+  useEffect(() => {
+    if (st.count > 0) preparaPulo(s.pet.fur);
+  }, [st.count, s.pet.fur]);
   useEffect(() => {
     if (step !== 1) return;
     const t = setTimeout(() => setShown(st.count), 500);
