@@ -1,6 +1,7 @@
 import { Alive } from '../components/LivePet';
 import { useMemo, useState, type ReactNode } from 'react';
 import { BatteryLow, BedDouble, Briefcase, Check, ChevronLeft, Clock, CloudRain, HeartHandshake, Home as HomeIcon, type LucideIcon, Moon, MoonStar, Plus as PlusIcon, Shuffle, Sparkles, Sun, Sunrise, Timer, Users, Waves, Wind, Zap } from 'lucide-react';
+import { Carta } from '../components/marca/Carta';
 import { Hamster } from '../components/Hamster';
 import { FURS } from '../data/fur';
 import { FurScene } from '../components/FurScene';
@@ -24,7 +25,7 @@ import depoisSol from '../assets/onboarding/depois-sol.webp';
 import { isPreview, useAccount } from '../lib/account';
 import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
-type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'challenges' | 'sleep' | 'routine' | 'when' | 'pet' | 'jeito' | 'name' | 'you' | 'plan' | 'conta' | 'plus';
+type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'challenges' | 'sleep' | 'routine' | 'when' | 'pet' | 'jeito' | 'name' | 'you' | 'plan' | 'conta' | 'plus' | 'carta';
 
 export function Onboarding() {
   const s = useApp();
@@ -57,7 +58,7 @@ export function Onboarding() {
     if (weightJourney) list.push('body-data', 'journey');
     list.push('focus', 'minutes', 'feeling', 'challenges', 'sleep', 'routine', 'when', 'j1', 'j2', 'j3', 'plan');
     if (askAccount) list.push('conta');
-    list.push('plus');
+    list.push('plus', 'carta');
     return list;
   }, [weightJourney, askAccount]);
   const step = steps[Math.min(i, steps.length - 1)];
@@ -77,7 +78,7 @@ export function Onboarding() {
 
   const say = (text: ReactNode) => <h2 className="obx-q">{text}</h2>;
   const section = ['gender', 'name', 'pet', 'jeito'].includes(step) ? 'Sobre mim' : ['j1', 'j2', 'j3', 'plan'].includes(step) ? 'A nossa jornada' : 'Sobre você';
-  const showPet = !['plus', 'focus', 'j1', 'j2', 'j3', 'pet', 'challenges', 'plan'].includes(step);
+  const showPet = !['plus', 'carta', 'focus', 'j1', 'j2', 'j3', 'pet', 'challenges', 'plan'].includes(step);
 
   // "Já tenho conta" (celular novo): entra e traz o Lumbi da nuvem; se a conta ainda não tem Lumbi salvo,
   // continua o começo normalmente (já logado).
@@ -614,7 +615,8 @@ export function Onboarding() {
           </>
         )}
 
-        {step === 'plus' && <Paywall fromOnboarding fur={a.fur} name={petName} onClose={finish} />}
+        {step === 'plus' && <Paywall fromOnboarding fur={a.fur} name={petName} onClose={next} />}
+        {step === 'carta' && <Carta nome={a.userName.trim().split(' ')[0]} pet={petName} fur={a.fur} onClose={finish} />}
       </div>
     </div>
   );

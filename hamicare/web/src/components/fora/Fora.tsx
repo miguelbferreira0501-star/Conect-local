@@ -8,11 +8,12 @@ import { Foto } from './Foto';
 export const OUTDOOR_W = 480;
 
 export function Fora({ arena, time, height, children }: { arena: string; time: SkyTime; height?: number; children?: ReactNode }) {
+  const pe = (CENARIOS[arena] ?? CENARIOS.casinha).pe;
   return (
     <div className="outdoors" style={{ height, background: chaoDeFora(arena, time) }}>
       <Foto c={CENARIOS[arena] ?? CENARIOS.casinha} time={time} />
       {children && (
-        <div className="od-pet">
+        <div className="od-pet" style={pe ? { bottom: `${pe}%` } : undefined}>
           <span className="od-sombra" />
           {children}
         </div>

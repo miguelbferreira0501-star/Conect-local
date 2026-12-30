@@ -1,5 +1,5 @@
 // Jardim Encantado: estufa de vidro com orelhas de folha e uma flor gigante no topo; balanço no arco de rosas.
-import { arvore, c, el, em, flor, frente, g, l, leque, manchas, moita, nuvem, osso, p, porta, praca, r, terreno } from './kit.mjs';
+import { beira, vitoria, arvore, c, el, em, flor, frente, g, l, leque, moita, nuvem, osso, p, porta, praca, r, terreno } from './kit.mjs';
 const F = ['#B4DDB0', '#9FD0A2', '#A79B84'];
 const rosa = (x, y, s, a = '#F58CA8', b = '#DE6C8E') => c(x, y, 6 * s, a) + p(`M${x + 1 * s} ${y - 6 * s}A${6 * s} ${6 * s} 0 0 1 ${x - 3 * s} ${y + 5.2 * s}C${x + 3 * s} ${y + 3 * s} ${x + 4 * s} ${y - 2 * s} ${x + 1 * s} ${y - 6 * s}Z`, b) + l(`M${x - 2.4 * s} ${y}A2.400 2.400 0 1 1 ${x} ${y + 2 * s}`, '#FFD0DC', 1.5 * s);
 const folha = (d, f, veia) => em(d, '#7CC45F', p(f, '#5DA94F'), l(veia, '#4C9445', 2.2));
@@ -26,5 +26,6 @@ export default [
   // regador e carrinho de flores
   el(78, 354, 32, 4, '#6DAE4E'), l('M98 324C116 322 116 344 99 343', '#38A5B0', 5), p('M58 334L38 316L33 320L56 348Z', '#4FC0C9'), p('M30 312L42 314L36 325Z', '#38A5B0'), em('M56 316H100L97 354H59Z', '#4FC0C9', p('M84 312H104V358H82Z', '#38A5B0')), osso(74, 336, 0.62, '#FFF8E6'), leque(78, 317, 0.62, ['#6DB255', '#559A48']), flor(66, 306, 1.3, '#FFB3C8'), flor(79, 300, 1.4, '#FFFFFF'), flor(91, 307, 1.3, '#FFD678', '#F2945C'),
   el(406, 354, 34, 4, '#6DAE4E'), l('M424 334L446 324', '#C98A57', 4), l('M418 338L424 352', '#A96C40', 4), leque(400, 323, 0.72, ['#6DB255', '#559A48']), flor(384, 314, 1.3, '#FFFFFF'), flor(398, 306, 1.4, '#FFB3C8'), flor(413, 313, 1.3, '#FFD678', '#F2945C'), p('M374 322H428L418 342H386Z', '#F2766B'), p('M410 322H428L418 342H404Z', '#D95C54'), c(388, 346, 8, '#7A4D36'), c(388, 346, 3.6, '#E9D3B2'),
-  manchas([[112, 390, 17], [350, 386, 20], [388, 402, 11], [146, 412, 10]], '#97D073'),
+  // água na frente: a página continua nela
+  beira(368, ['#6FAF50', '#E9FBE4', '#A6E6D8', '#7BD3C8', '#57BDB8', '#E2FAF3'], [vitoria(214, 398, 0.8, ['#8CCB68', '#6DB255'], true), vitoria(376, 410, 0.95, ['#9BD67A', '#74B95C'], true) + vitoria(318, 402, 0.5, ['#8CCB68', '#6DB255']), vitoria(140, 424, 0.6, ['#9BD67A', '#74B95C'])]),
 ];

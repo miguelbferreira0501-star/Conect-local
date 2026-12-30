@@ -2,7 +2,7 @@ import { PlusWeeklyCard } from '../components/PlusWeekly';
 import { MoonTeaser } from '../components/MoonTeaser';
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
 import { PetView } from '../components/Hamster';
-import { ChevronDown, ChevronRight, Flame, Mail, Plus } from 'lucide-react';
+import { ChevronDown, ChevronRight, Flame, Mail, MapPin, Plus } from 'lucide-react';
 import { openPede } from '../components/PedePorMim';
 import { StickerChat, StickerGlobe, StickerHouse, StickerLetter, StickerLines, StickerMap, StickerPlanet, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
@@ -11,7 +11,7 @@ import { WidgetTip } from '../components/WidgetTip';
 import { ShareDay } from '../components/ShareDay';
 import { MOON_N } from '../data/arenas';
 import { Fora, OUTDOOR_W } from '../components/fora/Fora';
-import { chaoDeFora } from '../components/fora/cenarios';
+import { chaoDeFora, NOME_CURTO } from '../components/fora/cenarios';
 import { skyOf } from '../components/Scene';
 import { gameCfg } from '../lib/game';
 import { Room, useKindOf, HOME_ROOM_H, HOME_ROOM_W } from '../components/Room';
@@ -32,6 +32,9 @@ import { unreadMail } from '../lib/mail';
 import { SleepingHami } from '../components/SleepingHami';
 import { SitPet } from '../components/SitPet';
 import { WALLPAPER_CSS } from '../components/Furniture';
+import { conseguiu, ConseguiuHost } from '../components/marca/Conseguiu';
+import { Guia } from '../components/marca/Guia';
+import { Lugares, lugarLivre, lugarSalvo, salvaLugar } from '../components/fora/Lugares';
 import { openCheckin } from '../components/MoodCheckin';
 import { WalletSheet } from './Collection';
 import { LigaRailButton } from './social/Liga';
@@ -128,7 +131,10 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
   const floor = s.house.floor;
   const onMoon = homeArenaOf(s) === MOON_N;
   // Lá fora é a paisagem da arena onde ele mora (praia, neve, espaço…); na Lua, a paisagem lunar.
-  const paisagem = onMoon ? 'lua' : gameCfg().arenas.find((a) => a.n === homeArenaOf(s))?.id ?? 'casinha';
+  // A pessoa também pode escolher outra paisagem que já abriu (a praia é de todo mundo).
+  const [lugar, setLugar] = useState(lugarSalvo);
+  const [lugares, setLugares] = useState(false);
+  const paisagem = onMoon ? 'lua' : lugar && lugarLivre(s, lugar) ? lugar : gameCfg().arenas.find((a) => a.n === homeArenaOf(s))?.id ?? 'casinha';
   const sky = skyOf(new Date(now));
   // Enquanto ele anda, o Início mostra o caminho; quando volta, ele aparece em casa com a mala.
   const trekBack = !!s.trek && now >= s.trek.endsAt;
@@ -251,6 +257,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
     const r = toggleTask(t.id);
     if (!r) return;
     donePop.pop(el, r.reward, 0);
+    conseguiu(t.title, r.reward);
     setCheer(Date.now());
     if (petRef.current && !prefersReducedMotion())
       petRef.current.animate(
@@ -405,6 +412,8 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
     <div className="grid gap-4">
       {layer}
       {donePop.layer}
+      <ConseguiuHost />
+      <Guia />
       {/* só aqui, na tela principal, o Lumbi fica de três-quartos; no resto do app ele aparece de frente */}
       <PetView.Provider value="3q">
       <section className={`home-room ${s.trek && trekTheme ? 'is-trek' : outside ? 'is-out' : 'is-in'}`} style={{ ['--hr-top' as string]: WALLPAPER_CSS[s.house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} aria-label={`Casa do ${s.pet.name}`}>
@@ -557,10 +566,16 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
             </button>
           </div>
         )}
-        {!trekTheme && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver lá fora ›' : '‹ arraste para ver a casa ›'}</span>}
+        {!trekTheme && !(outside && !onMoon) && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver lá fora ›' : '‹ arraste para ver a casa ›'}</span>}
+        {!s.trek && outside && !onMoon && (
+          <button className="lg-btn" onClick={() => setLugares(true)}>
+            <MapPin size={15} strokeWidth={2.8} /> {NOME_CURTO[paisagem]}
+          </button>
+        )}
       </section>
       </PetView.Provider>
 
+      <Lugares open={lugares} onClose={() => setLugares(false)} atual={paisagem} onPick={(id) => (salvaLugar(id), setLugar(id), setLugares(false))} />
       <TrekBar now={now} />
 
       {/* Aventura do dia (minimalista): bolinhas que acendem a cada tarefa; completa, o Lumbi sai em viagem. */}

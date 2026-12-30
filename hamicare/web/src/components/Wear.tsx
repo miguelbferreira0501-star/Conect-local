@@ -1224,14 +1224,18 @@ export function Accessory({ id, geo, paw, head }: { id: string | null; geo: Geo;
           <path d={`M${100 + w * 0.3} ${y + 10} L${100 + w * 0.42} ${y + 42} L${100 + w * 0.22} ${y + 44} L${100 + w * 0.14} ${y + 12} Z`} fill={c2 ?? '#B83A4B'} />
         </g>
       );
-    case 'gravata':
+    case 'gravata': {
+      // laço inteiro, logo abaixo do queixo
+      const c = c1 ?? '#3D6FD8';
       return (
-        <g>
-          <path d={`M100 ${y} L86 ${y - 8} L86 ${y + 8} Z`} fill={c1 ?? '#3D6FD8'} />
-          <path d={`M100 ${y} L114 ${y - 8} L114 ${y + 8} Z`} fill={c1 ?? '#3D6FD8'} />
-          <circle cx="100" cy={y} r="4.5" fill={c2 ?? '#2F59B3'} />
+        <g transform={`translate(100 ${y + (neck ? 9 : 0)}) scale(1.12)`}>
+          <path d="M0 0C-6 -9 -16 -11 -19 -8C-21 -5 -21 5 -19 8C-16 11 -6 9 0 0Z" fill={c} />
+          <path d="M0 0C6 -9 16 -11 19 -8C21 -5 21 5 19 8C16 11 6 9 0 0Z" fill={c} />
+          <path d="M-7 0C-12 -1 -16 0 -19 3M7 0C12 -1 16 0 19 3" stroke={c2 ?? '#2F59B3'} strokeWidth="1.8" strokeLinecap="round" fill="none" />
+          <rect x="-5" y="-6" width="10" height="12" rx="4.5" fill={c2 ?? '#2F59B3'} />
         </g>
       );
+    }
     case 'mochila':
       return (
         <g stroke={c1 ?? '#E2894B'} strokeWidth="5" strokeLinecap="round" fill="none">

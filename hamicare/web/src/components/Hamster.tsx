@@ -33,6 +33,7 @@ import {
 } from "./Wear";
 import type { Outfit, PetMood } from "../types";
 import { NovaCapuz, NovaCorpo, NovaRabo, costumeLook, novaOf, novaSleeve, skirtOf } from "./novo/roupas";
+import { PecaAtras, PecaCorpo, PecaManga, pecaOf } from "./novo/atelier";
 import type { Condition, HamiProp } from "../lib/hamiDay";
 
 /** Tinta do rostinho (olhos, focinho e boca), tirada do desenho. */
@@ -180,11 +181,6 @@ const CUFF = {
   l: "M47 125.6 Q57.5 131.6 67.6 132.2",
   r: "M117.6 137.6 Q131 142 144.4 134.8",
 };
-/** Beirada das mangas: o traço de fora e de baixo do bracinho (o de cima, no ombro, fica sem linha). */
-const SLEEVE_EDGE = {
-  l: (DOG_VEC_FRONT.bracoE as { edge?: string }).edge ?? DOG_VEC_FRONT.bracoE.fill,
-  r: (DOG_VEC_FRONT.bracoD as { edge?: string }).edge ?? DOG_VEC_FRONT.bracoD.fill,
-};
 /** Patinhas (pontas dos bracinhos), para coisas seguras na mão. */
 const PAW = { l: [57, 139.5] as const, r: [131.5, 145] as const };
 
@@ -233,12 +229,10 @@ function LotusLegs({ c }: { c: DogColors }) {
 
 /** Contornos das patinhas (mãos e pés), como no desenho do Lumbi: a beirada de baixo e os dedinhos. */
 const PAW_LINE = {
-  l: "M38.8 141.9 C39.6 146.2 43.2 150.6 47.5 152.4 C51.5 153.4 55.4 151.2 58.1 147.0 C59.2 145.4 60 143.6 60.5 141.9 M50.2 152.6 C50.6 151 50.6 149.6 50.2 148.4",
-  r: "M128.4 128.2 C129.5 132.6 131.7 137.6 133.0 142.3 C134.6 146.6 138.2 150.6 141.9 152.7 C146 154 150.6 151.8 153.8 147.3 C155.2 145.6 156.4 144 156.9 142.5 M145.2 152.9 C145.6 151.3 145.6 149.9 145.2 148.7",
+  l: "M50.2 152.6 C50.6 151 50.6 149.6 50.2 148.4",
+  r: "M145.2 152.9 C145.6 151.3 145.6 149.9 145.2 148.7",
   feet: "M63.9 183.3 C64.6 188.6 69 191.3 77 191.8 C83.9 192.3 91.6 191.2 94.4 187.6 C95.6 186 96.1 184.8 96.2 183.6 M103.9 183.6 C104.6 189 109 191.8 117 192.3 C124 192.5 131.5 191.5 134.4 187.7 C135.8 186 136.5 184.8 136.6 183.8 M75.6 191.6 C75.9 190 75.9 188.6 75.5 187.4 M85.6 191.6 C85.9 190 85.9 188.6 85.5 187.4 M115.7 192.1 C116 190.5 116 189.1 115.6 187.9 M125.6 191.9 C125.9 190.3 125.9 188.9 125.5 187.7",
 };
-/** Patinha direita com manga: o traço de dentro do braço começa logo abaixo do punho (antes subia por fora da manga). */
-const PAW_LINE_SLEEVE_R = PAW_LINE.r.replace("M128.4 128.2 C129.5 132.6 131.7 137.6 133.0 142.3", "M131.2 136.4 C131.9 138.4 132.5 140.4 133.0 142.3");
 /** No três-quartos a orelha de lá (atrás da cabeça) ganha uma base escondida embaixo da cabeça, no mesmo
  *  desenho da orelha: quando ela balança, não abre um vão nem aparece corte entre a orelha e a cabeça. */
 const DOG_VEC_3Q: typeof DOG_VEC = {
@@ -540,11 +534,13 @@ export function Hamster({
 
   // toda roupa é desenhada em vetor no corpo dele (veste igual em qualquer pose e animação)
   // roupa da coleção nova (feita do zero): desenhada por NovaCorpo; as antigas continuam como eram
-  const nova = novaOf(outfit.roupa);
+  // roupa do ateliê (todas menos as fantasias de bicho): lisa, com silhueta própria, igual à da loja
+  const peca = pecaOf(outfit.roupa);
+  const nova = peca ? null : novaOf(outfit.roupa);
   const novaCl = costumeLook(nova);
-  const costume = nova ? null : costumeOf(outfit.roupa);
-  const shape = costume || nova ? null : garmentShape(outfit.roupa);
-  const garment = nova
+  const costume = nova || peca ? null : costumeOf(outfit.roupa);
+  const shape = costume || nova || peca ? null : garmentShape(outfit.roupa);
+  const garment = nova || peca
     ? null
     : costume
     ? costume.c1
@@ -557,14 +553,15 @@ export function Hamster({
   const neckItem =
     !!outfit.acessorio &&
     NECK_ITEMS.has(itemById(outfit.acessorio)?.base ?? outfit.acessorio);
-  const sleeve = nova
+  const sleeve = peca
+    ? null
+    : nova
     ? novaSleeve(nova)
     : costume
     ? costume.c1
     : outfit.roupa && !NO_SLEEVE.has(itemById(outfit.roupa)?.base ?? "")
       ? garment
       : null;
-  const seam = garment ? shadeHex(garment, 0.16) : null;
   const dogC = colors ?? DOG_DEFAULT;
   // Corpo, bracinhos, rabo e roupa usam sempre o corpo de frente (as roupas são feitas sob medida para ele).
   // No três-quartos esse corpo inteiro (com a roupa junto) é "virado" de uma vez só (WARP_3Q): a roupa nunca sai do lugar.
@@ -688,37 +685,16 @@ export function Hamster({
               style={pivot(s === "l" ? B.piv.armL : B.piv.armR)}
             >
               {part(s === "l" ? "bracoE" : "bracoD", wetStyle)}
-              {!ghost && <path d={sleeve && s === "r" ? PAW_LINE_SLEEVE_R : PAW_LINE[s]} fill="none" stroke={shadeHex(dogC.ear, 0.08)} strokeWidth="1.15" strokeLinecap="round" opacity="0.9" />}
+              {!ghost && <path d={PAW_LINE[s]} fill="none" stroke={shadeHex(dogC.ear, 0.08)} strokeWidth="1.15" strokeLinecap="round" opacity="0.9" />}
               {sleeve && (
                 <g clipPath={`url(#a${s}${uid})`}>
                   <g clipPath={`url(#sl${s}${uid})`} filter={`url(#t${uid})`}>
-                    <rect x="20" y="90" width="160" height="70" fill={sleeve} />
-                    {/* manga macia: um fio clarinho no braço todo (separa da blusa) e a beirada só por fora e embaixo
-                        (sem "tampa" escura no ombro, que deixava a manga com cara de tubo solto) */}
-                    <path
-                      d={s === "l" ? B.vec.bracoE.fill : B.vec.bracoD.fill}
-                      fill="none"
-                      stroke={shadeHex(sleeve, 0.12)}
-                      strokeWidth="2.4"
-                      opacity="0.55"
-                    />
-                    <path
-                      d={SLEEVE_EDGE[s]}
-                      fill="none"
-                      stroke={shadeHex(sleeve, 0.16)}
-                      strokeWidth="3.4"
-                      strokeLinecap="round"
-                    />
+                    {/* manga lisa: só um tom vizinho separa o bracinho da blusa, sem contorno */}
+                    <rect x="20" y="90" width="160" height="70" fill={shadeHex(sleeve, 0.055)} />
                   </g>
-                  <path
-                    d={B.cuff[s]}
-                    fill="none"
-                    stroke={shadeHex(sleeve, 0.2)}
-                    strokeWidth="3.2"
-                    strokeLinecap="round"
-                  />
                 </g>
               )}
+              {peca && <PecaManga u={peca} s={s} uid={uid} />}
             </g>
   );
   const clothFill = (children: ReactNode) => (
@@ -840,6 +816,7 @@ export function Hamster({
             </g>
           </g>
 
+          {peca && <PecaAtras u={peca} />}
           {/* rabo (atrás do corpo) */}
           {!ownTail && <g className={tailCls} style={pivot(B.piv.tail)}>
             {part("rabo", wetStyle)}
@@ -860,8 +837,9 @@ export function Hamster({
               <NovaCorpo n={nova} pose="pe" uid={uid} />
             </g>
           )}
-          {/* roupa vestindo o corpo, com cara de tecido */}
-          {outfit.roupa && !nova && (
+          {peca && <PecaCorpo u={peca} uid={uid} />}
+          {/* fantasia de bicho vestindo o corpo */}
+          {outfit.roupa && !nova && !peca && (
             <g filter={`url(#t${uid})`}>
               {clothFill(
                 <g>
@@ -901,51 +879,6 @@ export function Hamster({
               )}
             </g>
           )}
-          {outfit.roupa && garment && (
-            <g clipPath={`url(#cb${uid})`}>
-              {/* contorno e bainha da roupa, um tom mais escuro */}
-              <g clipPath={costume ? undefined : `url(#ch${uid})`}>
-                <path
-                  d={B.vec.corpo.fill}
-                  fill="none"
-                  stroke={seam ?? garment}
-                  strokeWidth="4.4"
-                  mask={dress ? `url(#ms${uid})` : undefined}
-                />
-                {dress && (
-                  <path
-                    d={B.skirt}
-                    fill="none"
-                    stroke={seam ?? garment}
-                    strokeWidth="4.4"
-                    mask={`url(#mb${uid})`}
-                  />
-                )}
-              </g>
-              {!costume && (
-                <path
-                  d={
-                    dress
-                      ? "M0 185 C40 186 70 187 100 187 C130 187 160 186 200 185"
-                      : "M0 164 C40 170 70 171.5 100 171.5 C130 171.5 160 170 200 164"
-                  }
-                  fill="none"
-                  stroke={seam ?? garment}
-                  strokeWidth="2.6"
-                />
-              )}
-              {/* sombrinha do queixo na roupa */}
-              <ellipse
-                cx="100"
-                cy="108"
-                rx="34"
-                ry="6"
-                fill="#5A2E14"
-                opacity="0.1"
-              />
-            </g>
-          )}
-
           {cond === "terra" && (
             <g fill="#8A5A3B" opacity="0.4">
               <ellipse cx="78" cy="160" rx="7" ry="4.5" />
@@ -1020,9 +953,9 @@ export function Hamster({
                   cy="70"
                   rx="46"
                   ry="29"
-                  fill="none"
-                  stroke={shadeHex(headCostume.c1, 0.18)}
-                  strokeWidth="3"
+                  fill={ghost ? shadeHex(headCostume.c1, 0.2) : "none"}
+                  stroke={shadeHex(headCostume.c1, 0.08)}
+                  strokeWidth="2.4"
                 />
               </g>
             )}

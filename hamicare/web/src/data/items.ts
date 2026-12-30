@@ -385,6 +385,13 @@ export const NOVA_ROUPA_ITEMS: Item[] = [
   ...vestir('n-pijama', 'Pijama de nuvem', 'roupa', 80, [['azul', 'azul', '#8FB8F0', '#FFFFFF'], ['rosa', 'rosa', '#F7B5C8', '#FFFFFF']]),
   ...vestir('n-jaqueta', 'Jaqueta e calça', 'roupa', 110, [['vermelha', 'vermelha', '#E8606A', '#4D5FA8'], ['verde', 'verde', '#5DAE7C', '#3E3A4A']]),
   ...vestir('n-vestido', 'Vestido de estrela', 'roupa', 95, [['rosa', 'rosa', '#F7A6B8', '#FFFFFF'], ['amarelo', 'amarelo', '#F6C453', '#FFFFFF'], ['azul', 'azul', '#7EB6E8', '#FFFFFF']]),
+  // Ateliê: conjuntos completos
+  ...vestir('a-cardiga-xadrez', 'Cardigã e saia xadrez', 'roupa', 120, [['creme', 'creme', '#F3DDB8', '#C96A6A'], ['rosa', 'rosa', '#F7B5C8', '#8A6FC9'], ['verde', 'verde', '#A9CFA0', '#5E7FB8']]),
+  ...vestir('a-uniforme', 'Conjunto de explorador', 'roupa', 120, [['azul', 'azul', '#8FBBEF', '#4D5FA8'], ['rosa', 'rosa', '#F7B5C8', '#C2648C'], ['verde', 'verde', '#9FD1A6', '#4E8463']]),
+  ...vestir('a-jaqueta-orelhinha', 'Jaqueta do Lumbi', 'roupa', 130, [['azul', 'azul', '#5B7FD0', '#FFF3DC'], ['vermelha', 'vermelha', '#E0606A', '#FFF3DC'], ['verde', 'verde', '#4F9A72', '#FFE9B8']]),
+  ...vestir('a-colete-laco', 'Colete com gravatinha', 'roupa', 125, [['verde', 'verde', '#6FA982', '#8A6A4E'], ['azul', 'azul', '#6E8FD6', '#3F4C86'], ['vinho', 'vinho', '#A8506A', '#4A3B52']]),
+  ...vestir('a-camiseta-lumbi', 'Camiseta do Lumbi', 'roupa', 70, [['azul', 'azul', '#A9D4F5', '#5B8DEF'], ['amarela', 'amarela', '#FFE08A', '#F29A45'], ['rosa', 'rosa', '#FFD0DE', '#EE7FA8']]),
+  ...vestir('a-vestido-jardineira', 'Vestidinho xadrez', 'roupa', 120, [['rosa', 'rosa', '#EE8FAA', '#B9577A'], ['azul', 'azul', '#8FB0EA', '#4D5FA8'], ['amarelo', 'amarelo', '#F4CF6E', '#D9893A']]),
   // Natal
   ...vestir('n-sueter-natal', 'Suéter natalino', 'roupa', 85, [['vermelho', 'vermelho', '#D9474F', '#3E9E6A'], ['verde', 'verde', '#3E9E6A', '#FFFFFF']]),
   ...vestir('n-sueter-floco', 'Suéter de floquinho', 'roupa', 85, [['azul', 'azul', '#4D5FA8', '#FFFFFF'], ['vermelho', 'vermelho', '#D9474F', '#FFFFFF']]),

@@ -20,6 +20,7 @@ import { lugarLivre } from '../data/vaga';
 import { STYLES, stylePrice } from '../data/items';
 import { ITEMS, KIND_LABEL, LOOKS, SEASONS, WEARABLE_KINDS, currentSeason, inSeason, itemById, retired, type Item, type ItemKind } from '../data/items';
 import { periodOf } from '../data/lines';
+import { modeloDe, prateleiraDe, type Prateleira } from '../components/novo/atelier';
 import { levelOf } from '../logic/progress';
 import { hashStr, mulberry32 } from '../lib/util';
 import { applySet, buyStyle, currentSet, owned, spinShop, spinsToday } from '../lib/store';
@@ -37,8 +38,9 @@ const AISLES: Record<'roupas' | 'casa', ItemKind[]> = {
 const forSale = () => ITEMS.filter((i) => !i.souvenir && !i.chestOnly && inSeason(i) && i.price > 0);
 /** As cores do mesmo modelo de roupa (mesmo desenho, cores diferentes), na ordem da loja. */
 export function variantsOf(item: Item): Item[] {
-  if (!item.base || !WEARABLE_KINDS.includes(item.kind)) return [item];
-  const all = ITEMS.filter((i) => i.base === item.base && i.kind === item.kind && !i.souvenir && !i.chestOnly && inSeason(i) && i.price > 0);
+  if (!WEARABLE_KINDS.includes(item.kind)) return [item];
+  const base = item.base ?? item.id;
+  const all = ITEMS.filter((i) => (i.base ?? i.id) === base && i.kind === item.kind && modeloDe(i.id) === modeloDe(item.id) && !i.souvenir && !i.chestOnly && inSeason(i) && i.price > 0);
   return all.length ? all : [item];
 }
 /** Uma vitrine por modelo: cada roupa aparece uma vez só (as cores ficam lá dentro, na hora de escolher). */
@@ -46,7 +48,7 @@ function oneOfEach(items: Item[]): { item: Item; colors: Item[] }[] {
   const seen = new Map<string, { item: Item; colors: Item[] }>();
   const out: { item: Item; colors: Item[] }[] = [];
   for (const it of items) {
-    const key = it.base && WEARABLE_KINDS.includes(it.kind) ? `${it.kind}:${it.base}` : it.id;
+    const key = WEARABLE_KINDS.includes(it.kind) ? `${it.kind}:${modeloDe(it.id) ?? it.base ?? it.id}` : it.id;
     const g = seen.get(key);
     if (g) g.colors.push(it);
     else {
@@ -337,26 +339,81 @@ function VendinhaBody({ onTry, kids, onPlus }: { onTry: (item: Item, list?: Item
   );
 }
 
+type Aba = ItemKind | 'looks' | 'identidade' | 'quartos' | 'tudo' | Prateleira;
+/** Abas do Ateliê: cada uma com uma pecinha de verdade como ícone. */
+const ABAS_ROUPA: [Aba, string, string][] = [
+  ['tudo', 'Tudo', 'i:tudo'],
+  ['blusas', 'Blusas', 'n-sueter-vermelho'],
+  ['conjuntos', 'Conjuntos', 'n-polo-verde'],
+  ['vestidos', 'Vestidos', 'n-vestido-rosa'],
+  ['fantasias', 'Fantasias', 'n-raposa'],
+  ['chapeu', 'Chapéus', 'n-bone-vermelho'],
+  ['oculos', 'Óculos', 'n-redondo-preto'],
+  ['acessorio', 'Acessórios', 'n-gravata-vermelha'],
+  ['looks', 'Looks', 'i:looks'],
+  ['efeito', 'Efeitos', 'i:efeito'],
+  ['identidade', 'Sou assim', 'i:coracao'],
+];
+/** O item entra nesta aba? */
+function naAba(i: Item, aba: Aba): boolean {
+  if (aba === 'tudo') return AISLES.roupas.includes(i.kind) && i.kind !== 'efeito';
+  if (aba === 'identidade') return i.tag === 'identidade';
+  if (aba === 'blusas' || aba === 'conjuntos' || aba === 'vestidos' || aba === 'fantasias') return i.kind === 'roupa' && prateleiraDe(i.id) === aba;
+  return i.kind === aba;
+}
+/** Em "Tudo", as roupas vêm primeiro; depois chapéus, óculos e acessórios (os de "Sou assim" por último). */
+function arruma(items: Item[], aba: Aba): Item[] {
+  if (aba !== 'tudo') return items;
+  const ordem = (i: Item) => (i.tag === 'identidade' ? 9 : ['roupa', 'chapeu', 'oculos', 'acessorio'].indexOf(i.kind));
+  return [...items].sort((a, b) => ordem(a) - ordem(b));
+}
+function TabIcon({ id }: { id: string }) {
+  if (id === 'coracao') return <Heart size={22} fill="#FF8FB4" stroke="#FF8FB4" />;
+  if (id === 'efeito')
+    return (
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="#FFC94D"><path d="M12 2.6c1 5.2 3.2 7.4 8.4 8.4c-5.2 1-7.4 3.2-8.4 8.4c-1-5.2-3.2-7.4-8.4-8.4c5.2-1 7.4-3.2 8.4-8.4z" /><circle cx="20" cy="4.6" r="1.8" /><circle cx="4.4" cy="19.4" r="1.5" /></svg>
+    );
+  if (id === 'looks')
+    return (
+      <svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 9.4c0-1.8 2.6-1.9 2.6-4a2.6 2.6 0 0 0-5.2 0" fill="none" stroke="#7FA6D6" strokeWidth="1.9" strokeLinecap="round" /><path d="M12 9.2 2.8 16.4c-.9.8-.4 2.4.9 2.4h16.6c1.3 0 1.8-1.6.9-2.4z" fill="#F7A6B8" /></svg>
+    );
+  return (
+    <svg viewBox="0 0 24 24" width="25" height="25"><rect x="3" y="3" width="8" height="8" rx="2.6" fill="#F7A6B8" /><rect x="13" y="3" width="8" height="8" rx="2.6" fill="#FFD36B" /><rect x="3" y="13" width="8" height="8" rx="2.6" fill="#8FD3B0" /><rect x="13" y="13" width="8" height="8" rx="2.6" fill="#8FB8F0" /></svg>
+  );
+}
+
 function AisleBody({ kinds, looks, onTry, onPlus }: { kinds: ItemKind[]; looks?: boolean; onTry: (item: Item, list?: Item[]) => void; onPlus: () => void }) {
   const s = useApp();
   const kids = s.profile.ageGroup === 'ate12';
   const rooms = kinds.includes('movel');
-  const [kind, setKind] = useState<ItemKind | 'looks' | 'identidade' | 'quartos'>(looks ? 'looks' : rooms ? 'quartos' : kinds[0]);
+  const [kind, setKind] = useState<Aba>(looks ? 'tudo' : rooms ? 'quartos' : kinds[0]);
   // Para menores de 13 anos, nada do Plus aparece nas prateleiras.
   const items = useMemo(
-    () => (kind === 'looks' || kind === 'quartos' ? [] : shelf(forSale().filter((i) => (kind === 'identidade' ? i.tag === 'identidade' : i.kind === kind) && !(kids && i.plus)), s)),
+    () => (kind === 'looks' || kind === 'quartos' ? [] : arruma(shelf(forSale().filter((i) => naAba(i, kind) && !(kids && i.plus)), s), kind)),
     [kind, s, kids],
   );
   // Roupas: a prateleira "Sou assim" junta os itens de identidade (bandeiras, cordões, bomba de insulina, cadeira de rodas…).
   const wear = kinds.includes('acessorio');
-  const chips: (ItemKind | 'looks' | 'identidade' | 'quartos')[] = [...(looks ? (['looks'] as const) : []), ...(rooms ? (['quartos'] as const) : []), ...kinds, ...(wear ? (['identidade'] as const) : [])];
+  const chips: Aba[] = [...(rooms ? (['quartos'] as const) : []), ...(wear ? [] : kinds)];
   return (
     <>
+      {wear && (
+        <div className="at-tabs" role="tablist" aria-label="Prateleiras">
+          {ABAS_ROUPA.map(([id, nome, amostra]) => (
+            <button key={id} role="tab" aria-selected={kind === id} className={`at-tab ${kind === id ? 'is-on' : ''}`} onClick={() => setKind(id)}>
+              <span className="at-tab-ico" aria-hidden="true">
+                {amostra.startsWith('i:') ? <TabIcon id={amostra.slice(2)} /> : <PieceArt fur="caramelo" kind={itemById(amostra)?.kind ?? 'roupa'} id={amostra} size={34} />}
+              </span>
+              <small>{nome}</small>
+            </button>
+          ))}
+        </div>
+      )}
       {chips.length > 1 && (
         <div className="sm-chips" role="tablist" aria-label="Prateleiras">
           {chips.map((k) => (
             <button key={k} role="tab" aria-selected={kind === k} className={`sm-chip-btn ${kind === k ? 'is-on' : ''}`} onClick={() => setKind(k)}>
-              {k === 'looks' ? 'Looks' : k === 'quartos' ? 'Quartos' : k === 'identidade' ? 'Sou assim' : KIND_LABEL[k]}
+              {k === 'quartos' ? 'Quartos' : KIND_LABEL[k as ItemKind]}
             </button>
           ))}
         </div>
@@ -628,6 +685,33 @@ export function TryOn({ item, list, onPick, onClose, onPlus, onGift }: { item: I
   );
 }
 
+/** O provador do Ateliê: cortina, espelhinho de luz em arco e um palquinho redondo, tudo liso e parado. */
+function PalcoAtelie() {
+  return (
+    <svg className="cz-palco" viewBox="0 0 390 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <rect width="390" height="360" fill="#BFE3FB" />
+      <rect y="292" width="390" height="68" fill="#8CC6F0" />
+      <path d="M72 300 V176 a123 123 0 0 1 246 0 V300 Z" fill="#E4F4FF" />
+      <path d="M88 300 V178 a107 107 0 0 1 214 0 V300 Z" fill="#F7FCFF" />
+      {Array.from({ length: 11 }, (_, i) => {
+        const a = Math.PI + (i / 10) * Math.PI;
+        return <circle key={i} cx={195 + Math.cos(a) * 115} cy={178 + Math.sin(a) * 115} r="5" fill="#FFE08A" />;
+      })}
+      {[-1, 1].map((s) => (
+        <g key={s} transform={s > 0 ? 'translate(390 0) scale(-1 1)' : undefined}>
+          <path d="M0 0 H92 C88 70 62 116 22 138 C34 200 34 260 26 316 H0 Z" fill="#F58FAE" />
+          <path d="M0 0 H24 C24 70 20 110 10 134 C16 200 14 260 10 316 H0 Z M46 0 H68 C64 60 46 104 20 128 C38 90 46 50 46 0Z" fill="#EE7A9E" />
+          <path d="M0 126 Q18 136 34 124 L38 138 Q18 152 0 142Z" fill="#FFD36B" />
+        </g>
+      ))}
+      <path d="M0 0 H390 V20 Q373 40 355.5 20 Q338 40 319.5 20 Q302 40 284 20 Q266 40 248.5 20 Q231 40 213 20 Q195 40 177 20 Q159 40 141.5 20 Q124 40 106 20 Q88 40 70.5 20 Q53 40 35 20 Q18 40 0 20Z" fill="#EE7A9E" />
+      <ellipse cx="195" cy="322" rx="122" ry="25" fill="#E0688F" />
+      <ellipse cx="195" cy="311" rx="122" ry="25" fill="#F9A9C1" />
+      <ellipse cx="195" cy="309" rx="96" ry="17.5" fill="#FFD3DF" />
+    </svg>
+  );
+}
+
 /**
  * Provador de roupa: o Lumbi vestindo a peça num tapetinho redondo e, embaixo, a folha creme com as cores do
  * mesmo modelo ("escolha a cor que você mais gosta"), o botão de comprar e as miniaturas de cada cor.
@@ -656,11 +740,10 @@ function ColorRoom({ item, list, onPick, onClose, onPlus, onGift }: { item: Item
             <Coins value={s.coins} />
           </span>
         </div>
-        <div className="cz-floor" aria-hidden="true" />
-        <span className="cz-rug" aria-hidden="true" />
+        <PalcoAtelie />
         <div key={item.id} className="cz-pet">
           <span className="fit-float">
-            <StillPet fur={s.pet.fur} outfit={outfit} mood="feliz" size={176} label={`${s.pet.name} com ${item.name}`} />
+            <StillPet fur={s.pet.fur} outfit={outfit} mood="feliz" size={196} label={`${s.pet.name} com ${item.name}`} />
           </span>
         </div>
       </div>

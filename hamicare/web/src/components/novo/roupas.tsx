@@ -7,6 +7,7 @@
 import { useId, type ReactNode } from 'react';
 import { mix } from '../room/kit';
 import { itemById } from '../../data/items';
+import { MacacaoThumb, PecaThumb, pecaOf } from './atelier';
 
 const dk = (c: string, t = 0.16) => mix(c, '#2B2140', t);
 const lt = (c: string, t = 0.3) => mix(c, '#FFFFFF', t);
@@ -1031,11 +1032,16 @@ export function NovaPescoco({ base, c1, c2 }: { base: string; c1: string; c2: st
 /** A peça tem miniatura própria (é da coleção nova)? */
 export function hasNovaThumb(id: string): boolean {
   const base = itemById(id)?.base ?? '';
-  return NOVO_CHAPEU.has(base) || NOVO_OCULOS.has(base) || NOVO_PESCOCO.has(base) || !!novaOf(id);
+  return NOVO_CHAPEU.has(base) || NOVO_OCULOS.has(base) || NOVO_PESCOCO.has(base) || !!novaOf(id) || !!pecaOf(id);
 }
 
 /** Miniatura da peça sozinha (vitrine da loja e da Bolsa): a roupa dobradinha de frente, sem o Lumbi. */
 export function NovaThumb({ id }: { id: string }) {
+  const peca = pecaOf(id);
+  if (peca) return <PecaThumb u={peca} />;
+  return <NovaThumbArt id={id} />;
+}
+function NovaThumbArt({ id }: { id: string }) {
   const it = itemById(id);
   const base = it?.base ?? '';
   const c1 = it?.c1 ?? '#7EC8E3';
@@ -1079,6 +1085,20 @@ function GarmentFlat({ n }: { n: NonNullable<ReturnType<typeof novaOf>> }) {
   const bodyD = 'M72 98 Q100 92 128 98 L138 112 Q144 150 136 186 Q100 194 64 186 Q56 150 62 112 Z';
   const hasBottom = !!n.def.bottom && !isSkirt(n.def.bottom) && !cl;
   const skirt = skirtOf(n);
+  // fantasia: macacão de corpo inteiro com a barriguinha e o arquinho de orelhas por cima
+  if (cl)
+    return (
+      <svg viewBox="25 58 150 150" data-fit="fixo" className="block h-full w-full overflow-visible" aria-hidden="true">
+        <NovaRabo n={n} pose="pe" />
+        <g transform="translate(0 6)">
+          <MacacaoThumb cor={cl.body} barriga={cl.belly !== cl.body ? cl.belly : undefined} listras={cl.stripes} />
+          {cl.bow && <Bow x={100} y={114} k={1.1} c={cl.bow} />}
+        </g>
+        <g transform="translate(100 86) scale(0.72) translate(-100 -40)">
+          <NovaCapuz n={n} />
+        </g>
+      </svg>
+    );
   return (
     // o corpo é recortado (clipPath) e a caixa do navegador conta a parte escondida: o quadro já vem certo, sem reenquadrar
     <svg viewBox="40 84 120 112" data-fit="fixo" className="block h-full w-full overflow-visible" aria-hidden="true">

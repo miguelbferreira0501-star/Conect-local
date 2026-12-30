@@ -21,6 +21,8 @@ export interface Cenario {
   img: string;
   /** Cor do chão bem embaixo da imagem: a página continua com ela. */
   chao: string;
+  /** Altura (%) onde o Lumbi fica: com água na frente, ele fica na beirinha, um pouco mais para cima. */
+  pe?: number;
   /** Céu, de cima até o horizonte. */
   ceu: [string, string];
   /** Lugares com céu próprio (fundo do mar, espaço, nuvens): não mudam com o horário. */
@@ -31,20 +33,23 @@ export interface Cenario {
 }
 
 export const CENARIOS: Record<string, Cenario> = {
-  casinha: { img: casinha, chao: '#79BC57', ceu: ['#6FCBF8', '#A5E0FB'], luzes: [[33, 44.7, 17], [43, 44.7, 17]] },
-  jardim: { img: jardim, chao: '#84C25F', ceu: ['#6FCBF8', '#A5E0FB'], luzes: [[38, 58, 24]] },
+  casinha: { img: casinha, chao: '#4DB4D9', pe: 21, ceu: ['#6FCBF8', '#A5E0FB'], luzes: [[33, 44.7, 17], [43, 44.7, 17]] },
+  jardim: { img: jardim, chao: '#57BDB8', pe: 21, ceu: ['#6FCBF8', '#A5E0FB'], luzes: [[38, 58, 24]] },
   vila: { img: vila, chao: '#D6B283', ceu: ['#6FCBF8', '#A5E0FB'], luzes: [[31.5, 57, 24], [71, 43.7, 14]] },
   floresta: { img: floresta, chao: '#7CB062', ceu: ['#A9DDB4', '#C5E8C8'], luzes: [[32, 47.5, 16], [16, 77, 26]] },
-  tropical: { img: tropical, chao: '#DDA764', ceu: ['#6BCBF6', '#A8E3FA'] },
-  neve: { img: neve, chao: '#A9C5EC', ceu: ['#86C6F5', '#BDE0FA'], luzes: [[26.7, 57, 20], [49.2, 57, 20]] },
+  tropical: { img: tropical, chao: '#2FA9DB', pe: 23, ceu: ['#6BCBF6', '#A8E3FA'] },
+  neve: { img: neve, chao: '#9CCBF0', pe: 21, ceu: ['#86C6F5', '#BDE0FA'], luzes: [[26.7, 57, 20], [49.2, 57, 20]] },
   cidade: { img: cidade, chao: '#A7B2CF', ceu: ['#6FCBF8', '#A5E0FB'], luzes: [[30.8, 61, 18], [34.3, 44, 11], [47, 44, 11], [28.8, 49, 11]] },
   mar: { img: mar, chao: '#7DBBBE', ceu: ['#3FA6D3', '#6CC7E0'], fixo: true },
   sonhos: { img: sonhos, chao: '#D9AEE8', ceu: ['#C6A9F2', '#F5D3EE'], fixo: true },
   castelo: { img: castelo, chao: '#8CC264', ceu: ['#6FCBF8', '#A5E0FB'], luzes: [[38, 61, 16]] },
   espaco: { img: espaco, chao: '#A287DC', ceu: ['#33296F', '#4B3D96'], fixo: true, estrelas: true },
-  celeste: { img: celeste, chao: '#F3CF96', ceu: ['#6FCBF8', '#A5E0FB'], luzes: [[38, 60, 18]] },
+  celeste: { img: celeste, chao: '#BFE0F8', pe: 21, ceu: ['#6FCBF8', '#A5E0FB'], luzes: [[38, 60, 18]] },
   lua: { img: lua, chao: '#A6A9C4', ceu: ['#20254A', '#3D4470'], fixo: true, estrelas: true },
 };
+
+/** Nome curto de cada paisagem, para o botão de trocar. */
+export const NOME_CURTO: Record<string, string> = { casinha: 'Casinha', jardim: 'Jardim', vila: 'Vila', floresta: 'Floresta', tropical: 'Praia', neve: 'Neve', cidade: 'Cidade', mar: 'Mar', sonhos: 'Sonhos', castelo: 'Castelo', espaco: 'Espaço', celeste: 'Céu', lua: 'Lua' };
 
 /** Clareira dos amigos (em pé). */
 export const CLAREIRA: Cenario = { img: clareira, chao: '#8CC461', ceu: ['#7CCFF8', '#B9E7FB'], luzes: [[71, 28, 22], [86, 28, 22], [64, 23, 12], [82.5, 23.5, 12]] };

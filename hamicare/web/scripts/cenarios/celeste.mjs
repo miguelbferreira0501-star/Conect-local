@@ -1,5 +1,5 @@
 // Ilha Celestial: templo dourado acima das nuvens e o cachorro de asas.
-import { arvore, c, cao, el, em, estrela, g, l, manchas, nuvem, osso, p, pata, pedestal, praca, r } from './kit.mjs';
+import { beira, arvore, c, cao, el, em, estrela, g, l, nuvem, osso, p, pata, pedestal, praca, r } from './kit.mjs';
 const fofo = (y, pts, f) => p(`M-20 ${y}` + pts.map(([x, q]) => `A${q} ${q * 0.8} 0 0 1 ${x} ${y}`).join('') + 'V430H-20Z', f);
 const ilha = (x, y, s) => g(x, y, s, em('M-34 0C-30 16 -14 22 -4 40C4 24 26 18 34 0Z', '#D9B48A', p('M6 -4H40V44H-4C4 28 10 14 6 -4Z', '#BD946C')), em('M-38 0C-38 -9 38 -9 38 0C38 9 20 6 10 10C2 5 -8 11 -16 6C-26 9 -38 6 -38 0Z', '#A9DC83', p('M10 -10H42V14H14Z', '#8CC96C')), g(-8, -3, 0.62, arvore(0, 0, 60, ['#8FD08A', '#6FB977', '#A97A54', '#B5E3A6'])));
 const col = (x) => r(x - 6, 200, 12, 74, 0, '#FFF9EC') + r(x + 1.5, 200, 4.5, 74, 0, '#EBD6B4') + r(x - 9, 195, 18, 7, 2, '#FFD87A') + r(x - 9, 270, 18, 7, 2, '#FFD87A') + r(x + 2, 195, 7, 7, 2, '#EBB34E') + r(x + 2, 270, 7, 7, 2, '#EBB34E');
@@ -25,5 +25,6 @@ export default [
   // ânfora e nuvem com estrela
   el(76, 355, 26, 4, '#DDB273'), l('M60 322C46 322 48 338 60 338M92 322C106 322 104 338 92 338', '#DB8A5C', 4.5), em('M66 306H86L84 316C98 322 98 344 84 355H68C54 344 54 322 68 316Z', '#F2A476', p('M80 300H102V360H74C90 344 90 324 78 316Z', '#DB8A5C'), r(50, 328, 60, 9, 0, '#FFF6E4')), r(63, 302, 26, 6, 3, '#FFC49C'),
   nuvem(418, 358, 0.72, '#FFFFFF', '#E3EEF8'), estrela(408, 322, 9, '#FFD35C'),
-  manchas([[112, 392, 17], [350, 386, 20], [388, 402, 11], [146, 412, 10]], '#F9DDB0'),
+  // água na frente: a página continua nela
+  beira(370, ['#E4B777', '#FFFFFF', '#F4FAFF', '#DCEEFC', '#BFE0F8', '#FFFFFF'], [nuvem(98, 404, 0.8, '#FFFFFF', '#E3F0FB'), nuvem(378, 412, 1.05, '#FFFFFF', '#E3F0FB'), nuvem(236, 436, 1, '#FFFFFF', '#DCEBFA')]),
 ];

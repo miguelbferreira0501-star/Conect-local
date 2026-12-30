@@ -18,7 +18,7 @@ export function Foto({ c, time, alto }: { c: Cenario; time: SkyTime; /** Tela em
       <img className="foto-img" src={c.img} alt="" draggable={false} />
       {luz && <div className="foto-luz" style={{ background: luz, WebkitMaskImage: `url("${c.img}")`, maskImage: `url("${c.img}")` }} />}
       {night && c.luzes && <div className="foto-quadro">{c.luzes.map(([x, y, w], i) => <b key={i} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%` }} />)}</div>}
-      {!alto && <div className="foto-fim" style={{ background: `linear-gradient(180deg, ${chao}00, ${chao}B0 55%, ${chao} 96%)` }} />}
+      {!alto && !c.pe && <div className="foto-fim" style={{ background: `linear-gradient(180deg, ${chao}00, ${chao}B0 55%, ${chao} 96%)` }} />}
     </div>
   );
 }
