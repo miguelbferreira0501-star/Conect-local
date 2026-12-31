@@ -2,6 +2,7 @@
 // não aparece hoje, e com o tempo tudo passa pela loja. A conta depende só da data, então dá para espiar a de amanhã.
 import { ITEMS, STYLES, WEARABLE_KINDS, inSeason, type Item, type StyleSet } from '../data/items';
 import { modeloDe } from '../components/novo/atelier';
+import { COMUNS } from '../components/novo/comuns';
 import { LUXO } from '../components/novo/luxo';
 import { hashStr, mulberry32 } from './util';
 
@@ -43,8 +44,8 @@ export function vitrine(day: string, giro = 0, kids = false): Vitrine {
     daFila(nome, modelos(venda.filter(quem)), n, d, giro).map((cores) => cores[(((d - giro) % cores.length) + cores.length) % cores.length]);
   const extras = (i: Item) => ['oculos', 'acessorio', 'efeito'].includes(i.kind);
 
-  const v = pega('plus-roupa', 3, (i) => !!i.plus && i.kind === 'roupa' && i.id in LUXO);
-  const f = pega('plus-fantasia', 1, (i) => !!i.plus && i.kind === 'roupa' && !(i.id in LUXO));
+  const v = pega('plus-roupa', 3, (i) => !!i.plus && i.kind === 'roupa' && (i.id in COMUNS || i.id in LUXO));
+  const f = pega('plus-fantasia', 1, (i) => !!i.plus && i.kind === 'roupa' && !(i.id in COMUNS || i.id in LUXO));
   const h = pega('plus-chapeu', 2, (i) => !!i.plus && i.kind === 'chapeu');
   const [c] = pega('plus-calcado', 1, (i) => !!i.plus && i.kind === 'calcado');
   const [m] = pega('plus-mao', 1, (i) => !!i.plus && i.kind === 'mao');

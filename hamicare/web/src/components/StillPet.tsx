@@ -152,7 +152,26 @@ export function PieceArt({ fur, kind, id, size, label }: { fur: string; kind: st
         {(it?.base ?? id) === 'mochila' ? <MochilaThumb a={it?.c1 ?? '#E2894B'} b={it?.c2 ?? '#C46F35'} /> : <CachecolThumb a={it?.c1 ?? '#D1495B'} b={it?.c2 ?? '#B83A4B'} />}
       </span>
     );
+  if (it?.base === 'aura')
+    return (
+      <span className="piece-art" style={{ width: size, height: size }} role={label ? 'img' : undefined} aria-label={label || undefined}>
+        <AuraThumb c={it.c1 ?? '#FFE27A'} />
+      </span>
+    );
   return <WearThumb fur={fur} kind={kind} id={id} size={size} label={label} />;
+}
+
+/** A aura sozinha seria só um borrão: na loja ela vira um anel de luz com brilhinhos. */
+function AuraThumb({ c }: { c: string }) {
+  const brilho = (x: number, y: number, r: number, f: string) => <path key={x} d={`M${x} ${y - r}Q${x + r * 0.16} ${y - r * 0.16} ${x + r} ${y}Q${x + r * 0.16} ${y + r * 0.16} ${x} ${y + r}Q${x - r * 0.16} ${y + r * 0.16} ${x - r} ${y}Q${x - r * 0.16} ${y - r * 0.16} ${x} ${y - r}Z`} fill={f} />;
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="38" fill={c} opacity="0.3" />
+      <circle cx="50" cy="50" r="30" fill="none" stroke={c} strokeWidth="9" />
+      <circle cx="50" cy="50" r="30" fill="none" stroke="#fff" strokeWidth="2.6" opacity="0.8" />
+      {brilho(74, 26, 13, '#fff')}{brilho(24, 68, 10, '#fff')}{brilho(50, 50, 9, c)}{brilho(80, 70, 6, '#fff')}
+    </svg>
+  );
 }
 
 /** No Lumbi só aparecem as alças (ela fica nas costas); na loja, a mochila inteira. */

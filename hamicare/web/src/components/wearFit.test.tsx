@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ITEMS, LOOKS, STYLES, itemById } from '../data/items';
+import { APOSENTADAS, ITEMS, LOOKS, STYLES, itemById } from '../data/items';
 import { DEFAULT_GAME } from '../shared/game/config';
 import { NovaThumb, novaOf } from './novo/roupas';
 import { comPeca, pecaOf, tapaShort } from './novo/atelier';
+import { COMUNS } from './novo/comuns';
+import { forSale as aVenda } from '../lib/vitrine';
 import { shortOf } from './novo/shorts';
 import { chapeuOf } from './novo/chapeus';
 import { casaKey, temCasa } from './casa';
@@ -80,12 +82,23 @@ describe('shorts e chapéus novos', () => {
   });
   it('na loja só ficam os chapéus do desenho novo; nenhum look, casa pronta ou coleção usa um antigo', () => {
     const chapeus = ITEMS.filter((i) => i.kind === 'chapeu');
-    for (const i of chapeus) expect(!!chapeuOf(i.id), i.id).toBe(!i.souvenir || !!i.arena);
+    for (const i of chapeus) if (!APOSENTADAS.has(i.id)) expect(!!chapeuOf(i.id), i.id).toBe(!i.souvenir || !!i.arena);
     const antigos = new Set(chapeus.filter((i) => !chapeuOf(i.id)).map((i) => i.id));
     expect(antigos.size).toBeGreaterThan(50);
     const usados = [...LOOKS.flatMap((l) => l.items), ...STYLES.map((s) => s.outfit?.chapeu ?? ''), ...DEFAULT_GAME.collections.flatMap((c) => c.items)];
     expect(usados.filter((id) => antigos.has(id))).toEqual([]);
     for (const id of usados.filter(Boolean)) expect(itemById(id), id).toBeTruthy();
+  });
+});
+
+describe('roupas que saíram da loja', () => {
+  it('não estão à venda, mas quem já tem continua vestindo; e as novas estão todas à venda', () => {
+    const fora = ITEMS.filter((i) => APOSENTADAS.has(i.base ?? i.id) || APOSENTADAS.has(i.id));
+    expect(fora.length).toBeGreaterThanOrEqual(APOSENTADAS.size);
+    const venda = new Set(aVenda().map((i) => i.id));
+    expect(fora.filter((i) => venda.has(i.id)).map((i) => i.id)).toEqual([]);
+    for (const id of ['v-morango', 'v-galaxia', 'v-campo']) expect(pecaOf(id), id).not.toBeNull();
+    for (const id of Object.keys(COMUNS)) expect(venda.has(id), id).toBe(true);
   });
 });
 
