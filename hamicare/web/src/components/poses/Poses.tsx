@@ -7,6 +7,7 @@ import { costumeOf } from '../Wear';
 import { NovaCorpo, costumeLook, novaOf, novaSleeve } from '../novo/roupas';
 import { PecaDeitada, pecaManga, pecaOf, pecaPerna, tapaShort } from '../novo/atelier';
 import { ShortDeitado, shortOf } from '../novo/shorts';
+import { calcadoOf, corCalcado } from '../novo/calcados';
 import { REPOUSO } from '../boneco/motor';
 import type { Outfit } from '../../types';
 
@@ -43,12 +44,13 @@ export function Largado({ fur: furId = 'caramelo', outfit = NO_OUTFIT, width = 1
   const calca = pecaPerna(peca);
   const perna = pele ?? calca?.c ?? short?.c1 ?? null;
   const pernaAte = pele || (calca && calca.ate > 0.6) ? 74 : 38;
+  const pe = calcadoOf(outfit.calcado);
   const longe = (c: string | null) => c && shadeHex(c, 0.12);
   return (
     <svg viewBox="0 0 250 160" width={width} height={(width * 160) / 250} role="img" aria-label={label ?? 'Mascote'} className={`pz${motion && !still ? '' : ' is-parado'}`}>
       <defs><clipPath id={`lg${uid}`}><path d={COSTAS} /></clipPath></defs>
       <Tubo d="M196 138C214 144 226 142 234 134" c={pele ?? C.ear} w={18} />
-      <g className="pz-pata" style={{ transformOrigin: '182px 116px', animationDelay: '-.8s' }}><Tubo d="M182 118C184 96 188 84 198 74" c={fundo} w={23} veste={longe(perna)} ate={pernaAte} /></g>
+      <g className="pz-pata" style={{ transformOrigin: '182px 116px', animationDelay: '-.8s' }}><Tubo d="M182 118C184 96 188 84 198 74" c={fundo} w={23} veste={longe(perna)} ate={pernaAte} />{pe && <path d="M192 83L198 74" stroke={shadeHex(corCalcado(pe), 0.1)} strokeWidth="25.4" strokeLinecap="round" />}</g>
       <g className="pz-pata" style={{ transformOrigin: '128px 108px', animationDelay: '-1.4s' }}><Tubo d="M130 112C130 92 136 80 150 76" c={fundo} w={18} veste={longe(manga)} /></g>
       <g className="pz-respira" style={{ transformOrigin: '146px 150px' }}>
         <path d={COSTAS} fill={C.body} />
@@ -66,7 +68,8 @@ export function Largado({ fur: furId = 'caramelo', outfit = NO_OUTFIT, width = 1
       </g>
       <g className="pz-pata" style={{ transformOrigin: '196px 124px' }}>
         <Tubo d="M192 130C198 110 208 100 222 96" c={membro} w={24} veste={perna && shadeHex(perna, 0.05)} ate={pernaAte} />
-        <g transform="translate(223 95) rotate(62) scale(1.1)" fill="#F6A98F" opacity=".85"><ellipse cy="2.6" rx="5.6" ry="4.2" /><circle cx="-6.4" cy="-3" r="2.1" /><circle cy="-5.4" r="2.2" /><circle cx="6.4" cy="-3" r="2.1" /></g>
+        {pe && <path d="M212 99L222 96" stroke={corCalcado(pe)} strokeWidth="26.4" strokeLinecap="round" />}
+        {pe ? <ellipse cx="224.6" cy="95.4" rx="6.4" ry="8.6" transform="rotate(-18 224.6 95.4)" fill={pe.m.sola?.(pe.a, pe.b) ?? shadeHex(corCalcado(pe), 0.08)} /> : <g transform="translate(223 95) rotate(62) scale(1.1)" fill="#F6A98F" opacity=".85"><ellipse cy="2.6" rx="5.6" ry="4.2" /><circle cx="-6.4" cy="-3" r="2.1" /><circle cy="-5.4" r="2.2" /><circle cx="6.4" cy="-3" r="2.1" /></g>}
       </g>
       <g className="pz-cabeca" style={{ transformOrigin: '70px 140px' }}>
         <g transform="translate(66 102) rotate(-58) scale(0.86) translate(-97.7 -60)">

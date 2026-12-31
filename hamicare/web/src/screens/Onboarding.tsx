@@ -2,13 +2,15 @@ import { Alive } from '../components/LivePet';
 import { useMemo, useState, type ReactNode } from 'react';
 import { BatteryLow, BedDouble, Briefcase, Check, ChevronLeft, Clock, CloudRain, HeartHandshake, Home as HomeIcon, type LucideIcon, Moon, MoonStar, Plus as PlusIcon, Shuffle, Sparkles, Sun, Sunrise, Timer, Users, Waves, Wind, Zap } from 'lucide-react';
 import { Carta } from '../components/marca/Carta';
+import { TesteGratis, testeDaLoja } from '../components/marca/TesteGratis';
+import { useLoja } from '../lib/iap';
 import { Hamster } from '../components/Hamster';
 import { FURS } from '../data/fur';
 import { FurScene } from '../components/FurScene';
 import { INCENTIVES, LIKES, MOODS, PET_NAME_IDEAS, TRAITS } from '../data/lines';
 import { libById } from '../data/tasks';
 import { JOURNEY_GRAMS, KCAL_PER_KG, REF_KG, checkJourneyGoal, defaultGoalKg, directionOf, isMinor, taskKcal } from '../logic/evolution';
-import { completeOnboarding, getState, starterPlan, useApp, type OnboardingAnswers } from '../lib/store';
+import { completeOnboarding, getState, isPremium, starterPlan, useApp, type OnboardingAnswers } from '../lib/store';
 import { CHALLENGES, habitPlan, type BestTime, type Challenge, type RoutineAns, type SleepAns } from '../logic/habitPlan';
 import type { AgeGroup, Category, Incentive, Mood, PetGender, TraitId } from '../types';
 import { fmtNum } from '../lib/util';
@@ -52,6 +54,11 @@ export function Onboarding() {
   const dir = directionOf(a.goal, minor);
   const weightJourney = dir !== 'manter';
 
+  // Depois da carta, o teste grátis: só quando a loja oferece mesmo (na página de prévia, sempre, para conferir a tela).
+  const loja = useLoja();
+  const [teste, setTeste] = useState(false);
+  const temTeste = a.ageGroup === '18mais' && !isPremium(s) && (isPreview() || (!!acc.user && !!testeDaLoja(loja)));
+
   const steps: StepId[] = useMemo(() => {
     // Por enquanto só há a área de hábitos saudáveis: sem a pergunta de objetivo nem jornada de peso.
     // Primeiro o Lumbi (menino ou menina, nome, jeitinho), depois você, as áreas e a nossa jornada.
@@ -59,9 +66,11 @@ export function Onboarding() {
     if (weightJourney) list.push('body-data', 'journey');
     list.push('focus', 'minutes', 'feeling', 'challenges', 'sleep', 'routine', 'when', 'j1', 'j2', 'j3', 'plan', 'avisos');
     if (askAccount) list.push('conta');
-    list.push('plus', 'carta');
+    // Criança não vê oferta.
+    if (a.ageGroup !== 'ate12') list.push('plus');
+    list.push('carta');
     return list;
-  }, [weightJourney, askAccount]);
+  }, [weightJourney, askAccount, a.ageGroup]);
   const step = steps[Math.min(i, steps.length - 1)];
   const next = () => setI((n) => Math.min(n + 1, steps.length - 1));
   const back = () => setI((n) => Math.max(0, n - 1));
@@ -81,6 +90,7 @@ export function Onboarding() {
   const section = ['gender', 'name', 'pet', 'jeito'].includes(step) ? 'Sobre mim' : ['j1', 'j2', 'j3', 'plan'].includes(step) ? 'A nossa jornada' : 'Sobre você';
   const showPet = !['plus', 'carta', 'focus', 'j1', 'j2', 'j3', 'pet', 'challenges', 'plan', 'avisos'].includes(step);
 
+  if (teste) return <TesteGratis loja={loja} userId={acc.user?.id ?? null} fur={a.fur} onClose={finish} />;
   // "Já tenho conta" (celular novo): entra e traz o Lumbi da nuvem; se a conta ainda não tem Lumbi salvo,
   // continua o começo normalmente (já logado).
   if (loginOpen) return <AccountGate initialMode="entrar" fur={a.fur} petName={petName} gender={a.petGender} name={a.userName} ageGroup={a.ageGroup} onBack={() => setLoginOpen(false)} onDone={() => setLoginOpen(false)} />;
@@ -534,7 +544,7 @@ export function Onboarding() {
           <form className="grid gap-3" onSubmit={(e) => (e.preventDefault(), a.petName.trim() && next())}>
             {say('Me ajuda a escolher um nome que você goste?')}
             <label className="sr-only" htmlFor="ob-pet">
-              Nome do hamster
+              Nome do cachorro
             </label>
             <input id="ob-pet" className="field text-center text-[20px] font-bold" value={a.petName} maxLength={18} autoComplete="off" placeholder="Escreva um nome" onChange={(e) => up({ petName: e.target.value })} />
             <p className="obx-hint">Você pode mudar quando quiser.</p>
@@ -618,7 +628,7 @@ export function Onboarding() {
 
         {step === 'avisos' && <PedeAvisos pet={petName} onDone={next} />}
         {step === 'plus' && <Paywall fromOnboarding fur={a.fur} name={petName} onClose={next} />}
-        {step === 'carta' && <Carta nome={a.userName.trim().split(' ')[0]} pet={petName} fur={a.fur} onClose={finish} />}
+        {step === 'carta' && <Carta nome={a.userName.trim().split(' ')[0]} pet={petName} fur={a.fur} onClose={temTeste ? () => setTeste(true) : finish} />}
       </div>
     </div>
   );

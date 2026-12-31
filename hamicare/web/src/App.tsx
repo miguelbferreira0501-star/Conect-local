@@ -18,6 +18,7 @@ import type { FriendsTab } from './screens/Friends';
 import { Wellbeing } from './screens/Wellbeing';
 import { Grow, GrowHost } from './screens/Grow';
 import { StoreTab } from './screens/StoreTab';
+import { lojaNova } from './lib/vitrine';
 import { BagTab } from './screens/BagTab';
 import { LumbiTab } from './screens/Friends';
 import type { LumbiSec } from './screens/social/LumbiTop';
@@ -282,7 +283,7 @@ export default function App() {
               onClick={() => (id === 'crescer' ? setGrowMenu((v) => !v) : (setGrowMenu(false), go(id)))}
             >
               <TabIcon id={id} />
-              {(id === 'loja' || id === 'bolsa') && tab !== id && isFresh(s, id as Unlockable) && <span className="tab-dot" aria-label="Novidade" />}
+              {(id === 'loja' || id === 'bolsa') && tab !== id && (isFresh(s, id as Unlockable) || (id === 'loja' && lojaNova(todayKey()))) && <span className="tab-dot" aria-label="Novidade" />}
               <span className="tab-label">{label}</span>
             </button>
           ))}

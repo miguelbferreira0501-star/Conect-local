@@ -6,6 +6,7 @@ import { sendDueReminders } from './push';
 import { warnLegalPlaceholders } from './routes/legal';
 import { mailVia } from './lib/mail';
 import { sendLifecycleMail } from './lib/lifecycle';
+import { sendAvisosDoTeste } from './lib/avisoTeste';
 import { purgeBilhetes } from './routes/bilhete';
 
 warnLegalPlaceholders();
@@ -20,5 +21,6 @@ setInterval(() => {
   sendDueReminders().catch((e) => console.error('Lembretes:', e.message));
   // E-mails de acompanhamento (boas-vindas, dicas, saudade) na mesma rodada, para não acordar o banco à toa.
   sendLifecycleMail().catch((e) => console.error('E-mails:', e.message));
+  sendAvisosDoTeste().catch((e) => console.error('Aviso do teste:', e.message));
   purgeBilhetes().catch((e) => console.error('Bilhetes:', e.message));
 }, 30 * 60_000);

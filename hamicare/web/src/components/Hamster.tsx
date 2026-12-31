@@ -27,8 +27,10 @@ import type { Outfit, PetMood } from "../types";
 import { NovaCapuz, NovaCorpo, NovaRabo, costumeLook, novaOf, novaSleeve } from "./novo/roupas";
 import { PecaAtras, PecaCorpo, PecaManga, PecaPernas, pecaOf, pecaPerna, tapaShort } from "./novo/atelier";
 import { ShortCorpo, ShortPernas, shortOf } from "./novo/shorts";
+import { CalcadoSentado, Calcados, calcadoOf } from "./novo/calcados";
+import { NaMao, naMaoOf } from "./novo/namao";
 import { CABECA, CABECA_NO_CORPO, CORPO, PERNA_D, PERNA_E, PE_D, PE_E } from "./boneco/forma";
-import { REPOUSO, alvo, type Gesto, type Quadro } from "./boneco/motor";
+import { REPOUSO, LEVANDO, alvo, type Gesto, type Quadro } from "./boneco/motor";
 import { DESENHO, useMotor } from "./boneco/useMotor";
 import type { Condition, HamiProp } from "../lib/hamiDay";
 
@@ -412,6 +414,8 @@ export function Cabeca({ C, fur, outfit, uid, q, mood, young = 0, ghost, wet, si
   );
 }
 
+/** Gestos em que ele continua segurando a coisinha dele. */
+const GESTO_COM_MAO = new Set<Gesto>(["tchau", "festa", "pular", "danca", "sentar", "triste"]);
 const GESTO_DA_POSE: Record<DogPose, Gesto> = {
   tchau: "tchau", festa: "festa", pular: "pular", rolar: "danca", comer: "comer", segurar: "segurar", lua: "lua", meditar: "meditar", sentar: "sentar",
 };
@@ -466,9 +470,12 @@ export function Hamster({
   const gesto: Gesto | null =
     gestoProp ?? (pose ? GESTO_DA_POSE[pose] : null) ?? (holds ? (prop === "coracao" || prop === "travesseiro" ? "abraca" : "segurar") : null) ??
     (asleep ? "dormir" : mood === "choro" || mood === "manha" ? "triste" : faceCond === "frio" ? "frio" : null);
+  const calcado = calcadoOf(outfit.calcado);
+  /** O que ele segura some quando as patinhas estão ocupadas (comendo, abraçando, dormindo…). */
+  const mao = !holds && !naMao && !asleep && (!gesto || GESTO_COM_MAO.has(gesto)) ? naMaoOf(outfit.mao) : null;
   const ref = useRef<SVGSVGElement>(null);
-  useMotor(ref, { ativo: idle || (motion && !ghost && !!gesto), gesto, vida: idle && !asleep && !gesto && !naMao });
-  const q = gesto ? alvo(gesto, 0.35, REPOUSO, true) : PARADO;
+  useMotor(ref, { leva: !!mao, ativo: idle || (motion && !ghost && !!gesto), gesto, vida: idle && !asleep && !gesto && !naMao });
+  const q = mao ? alvo(gesto, 0.35, LEVANDO, true) : gesto ? alvo(gesto, 0.35, REPOUSO, true) : PARADO;
 
   const C = colorsOf(fur);
   /** Braços e pernas um tom abaixo do corpo: é isso que separa as partes, sem precisar de contorno. */
@@ -545,6 +552,7 @@ export function Hamster({
               )}
               {peca && <PecaPernas u={peca} uid={uid} q={q} />}
               {short && <ShortPernas u={short} uid={uid} q={q} />}
+              {calcado && <Calcados u={calcado} q={q} />}
             </g>
           )}
           <g transform={senta ? "translate(0 9)" : undefined}>
@@ -553,6 +561,7 @@ export function Hamster({
               <AccessoryBack id={outfit.acessorio} geo={BODY_GEO} />
               {peca && <PecaAtras u={peca} />}
               {braco("e")}
+              {mao && <NaMao u={mao} q={q} />}
               {braco("d")}
               {!ghost && <path d={CORPO} fill={C.body} style={wetStyle} />}
               {!ghost && fur.patch && <g clipPath={`url(#cb${uid})`}><BodyPattern fur={fur} /></g>}
@@ -605,8 +614,7 @@ export function Hamster({
           </g>
           {pose === "sentar" && !ghost && (
             <g style={wetStyle}>
-              <Pezinho p={PE_E} c={pele ?? membroC} />
-              <Pezinho p={PE_D} c={pele ?? membroC} />
+              {calcado ? <><CalcadoSentado u={calcado} p={PE_E} /><CalcadoSentado u={calcado} p={PE_D} /></> : <><Pezinho p={PE_E} c={pele ?? membroC} /><Pezinho p={PE_D} c={pele ?? membroC} /></>}
             </g>
           )}
           {shine && (

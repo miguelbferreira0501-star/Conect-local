@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { app, call, newUser, setupDatabase } from './helpers';
+import { outbox } from '../src/lib/mail';
+import { sendAvisosDoTeste } from '../src/lib/avisoTeste';
 import { appleVerify, type AppleTx } from '../src/routes/billing';
 
 setupDatabase();
@@ -9,7 +11,7 @@ const fake = (tx: Partial<AppleTx>) => `jws.${Buffer.from(JSON.stringify(tx)).to
 appleVerify.transaction = async (jws) => (jws.startsWith('jws.') ? (JSON.parse(Buffer.from(jws.split('.')[1], 'base64url').toString()) as AppleTx) : null);
 appleVerify.notification = async (payload) => {
   const n = JSON.parse(payload);
-  return { type: n.type, tx: await appleVerify.transaction(n.jws) };
+  return { type: n.type, subtype: n.subtype, tx: await appleVerify.transaction(n.jws) };
 };
 const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const base = { bundleId: 'com.hamicare.app', productId: 'com.hamicare.app.plus.mensal', environment: 'Sandbox' };
@@ -54,6 +56,27 @@ describe('assinatura pela App Store', () => {
     const v = await newUser('Eli');
     const paid = await call('POST', '/billing/apple', { jws: fake({ ...base, originalTransactionId: 't-eli', expiresDate: Date.now() + 30 * 864e5 }) }, v.cookie);
     expect(paid.body.bonus).toBe(3000);
+  });
+
+  it('teste grátis: avisa por e-mail 2 dias antes do fim, uma vez só, e não avisa quem cancelou', async () => {
+    const fim = Date.now() + 7 * 864e5;
+    const u = await newUser('Lia');
+    const v = await newUser('Mel');
+    for (const [p, id] of [[u, 't-lia'], [v, 't-mel']] as const) await call('POST', '/billing/apple', { jws: fake({ ...base, originalTransactionId: id, expiresDate: fim, trial: true }) }, p.cookie);
+    await app.request('/api/apple-webhook', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ signedPayload: JSON.stringify({ type: 'DID_CHANGE_RENEWAL_STATUS', subtype: 'AUTO_RENEW_DISABLED', jws: fake({ ...base, originalTransactionId: 't-mel', expiresDate: fim, trial: true }) }) }) });
+    const avisos = async (quando: number) => {
+      outbox.length = 0;
+      await sendAvisosDoTeste(new Date(quando));
+      return outbox.filter((m) => m.to === u.email || m.to === v.email);
+    };
+    expect(await avisos(fim - 3 * 864e5)).toEqual([]);
+    const m = await avisos(fim - 2 * 864e5 + 60_000);
+    expect(m.map((x) => x.to)).toEqual([u.email]);
+    expect(m[0].text).toContain('Assinaturas');
+    expect(await avisos(fim - 864e5)).toEqual([]);
+    // restaurar a compra não faz o aviso sair de novo
+    await call('POST', '/billing/apple', { jws: fake({ ...base, originalTransactionId: 't-lia', expiresDate: fim, trial: true }) }, u.cookie);
+    expect(await avisos(fim - 864e5)).toEqual([]);
   });
 
   it('recusa compra falsa, de outro app, de outra conta ou já ligada a outra pessoa', async () => {

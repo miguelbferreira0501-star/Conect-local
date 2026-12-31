@@ -5,6 +5,7 @@ import { planDay } from '../shared/reminders';
 import { isNativeApp } from './native';
 import { dayOf, getState, isDue, todayKey, todayTasks, updateSettings, watchState } from './store';
 import { cicloReminder, getCiclo, watchCiclo } from './ciclo';
+import { horaDoAviso } from './teste';
 import type { State } from '../types';
 
 /** Quantos dias para frente ficam agendados (o app reagenda sempre que abre). */
@@ -36,7 +37,13 @@ async function refreshPermission() {
 export function plannedNotifications(s: State, now = new Date()) {
   const n = s.settings.notif;
   if (!s.onboarded) return [];
-  return [...(n.enabled ? generalNotifications(s, now) : []), ...taskNotifications(s, now), ...cicloNotification(now)];
+  return [...(n.enabled ? generalNotifications(s, now) : []), ...taskNotifications(s, now), ...cicloNotification(now), ...testeNotification(now)];
+}
+
+/** Teste grátis do Lumbi+: lembra 2 dias antes de acabar (é aviso de cobrança, vale com os outros desligados). */
+function testeNotification(now: Date) {
+  const at = horaDoAviso(now.getTime());
+  return at ? [{ id: 9_002, title: 'Seu teste acaba em 2 dias', body: 'Toque e decida com calma', schedule: { at, allowWhileIdle: true } }] : [];
 }
 
 /** "Meu ciclo": um aviso discreto 2 dias antes (só se ela ligou; os dados não saem do aparelho). */

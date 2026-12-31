@@ -628,10 +628,6 @@ span.tcal-ico { background: transparent; }
 
 /* ---------- Loja (aba) ---------- */
 .st { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: -16px; padding-top: 16px; }
-.st-awning { position: absolute; inset: -16px -16px auto; height: 64px; background: repeating-linear-gradient(90deg, #ff7f9e 0 34px, #fff4ea 34px 68px); border-radius: 0 0 26px 26px; mask: radial-gradient(18px at 50% 100%, #0000 98%, #000) 0 0 / 34px 100%; -webkit-mask: radial-gradient(18px at 50% 100%, #0000 98%, #000) 0 0 / 34px 100%; opacity: 0.95; pointer-events: none; }
-.st-head { position: relative; display: flex; align-items: center; justify-content: space-between; margin-top: 46px; }
-.st-head h1 { font-family: var(--font-display, inherit); font-size: 30px; font-weight: 900; color: var(--ink); }
-.st-coins { display: inline-flex; padding: 3px; border-radius: 99px; background: var(--surface); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08); }
 .st-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; border-radius: 20px; background: color-mix(in srgb, #c98a52 18%, var(--surface)); }
 .st-tabs button { min-height: 42px; border: 0; border-radius: 15px; background: transparent; color: var(--muted); font-weight: 900; font-size: 15px; }
 .st-tabs button.is-on { background: #c98a52; color: #fff; box-shadow: 0 3px 0 #9c6332; }
@@ -791,9 +787,6 @@ span.tcal-ico { background: transparent; }
 .gw-answers button:active { background: #eefae8; box-shadow: inset 0 0 0 3px #4fb35f; }
 .gw-small { font-size: 12px !important; color: #8a8298 !important; }
 .st-more { justify-self: center; padding: 8px 18px; border: 0; border-radius: 99px; background: var(--surface); color: #9c6332; font-weight: 900; font-size: 14px; box-shadow: 0 3px 0 rgba(156, 99, 50, 0.2); }
-.st-style { display: grid; gap: 8px; overflow: hidden; border-radius: 18px; background: var(--surface); box-shadow: 0 3px 0 rgba(156, 99, 50, 0.2); }
-.st-style-buy { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; border: 0; border-radius: 99px; background: color-mix(in srgb, #ffd78a 60%, var(--surface)); color: #7a4a1e; font-weight: 900; }
-.st-style-buy:disabled { opacity: 0.6; }
 
 /* Ilustrações das rotinas */
 .rt-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; user-select: none; -webkit-user-drag: none; }
@@ -1234,23 +1227,7 @@ span.tcal-ico { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .dog-zg-ear-l, .dog-zg-ear-r, .dog-zg-arm-l, .dog-zg-arm-r, .dog-zg-tail { animation: none !important; } }
 
 /* Loja: coleções temáticas (quarto do tema + roupinha combinando) */
-.st-themes { display: flex; gap: 12px; overflow-x: auto; margin: 0 -14px; padding: 2px 14px 6px; scroll-snap-type: x mandatory; scroll-padding-inline: 14px; scrollbar-width: none; }
-.st-themes::-webkit-scrollbar { display: none; }
-.st-theme { flex: none; width: min(78vw, 300px); scroll-snap-align: start; display: grid; overflow: hidden; border-radius: 22px; box-shadow: 0 3px 0 rgba(60, 40, 20, 0.12); }
-.st-theme-room { position: relative; height: 200px; overflow: hidden; pointer-events: none; }
-.st-theme-info { display: grid; gap: 8px; padding: 12px 14px 14px; background: #FFFFFF; color: #3a2a20; }
-.st-theme-info b { font-size: 17px; font-weight: 900; line-height: 1.15; }
-.st-theme-info small { margin-top: -4px; font-size: 12.5px; font-weight: 700; opacity: 0.7; }
-.st-theme-info > * { min-width: 0; }
-.st-theme-info small { overflow-wrap: anywhere; }
 /* peças da coleção: quadradinhos iguais, em grade, cada desenho centralizado e inteiro dentro do quadrado */
-.st-theme-pieces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.st-theme-pieces > span { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: 12px; background: #F6F1EA; padding: 5px; }
-.st-theme-pieces > span > * { width: 100% !important; height: 100% !important; max-width: 100%; max-height: 100%; display: grid; place-items: center; overflow: hidden; }
-.st-theme-pieces > span svg, .st-theme-pieces > span img { max-width: 100%; max-height: 100%; width: auto !important; height: auto !important; object-fit: contain; }
-.st-theme-pieces > span.is-own { box-shadow: inset 0 0 0 2px #7CC765; }
-.st-theme-buy { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border-radius: 999px; background: #7CC765; color: #FFFFFF; font-size: 17px; font-weight: 900; box-shadow: 0 4px 0 #5DA549; }
-.st-theme-buy:disabled { background: #D9D4CC; box-shadow: 0 4px 0 #C2BCB2; color: #6b6259; }
 
 
 /* ===== Abertura do dia, cor viva (boas-vindas + sequência) ===== */

@@ -4,7 +4,7 @@ import { useId, type ReactNode } from 'react';
 import { mix } from '../room/kit';
 import { itemById } from '../../data/items';
 import { DESENHO } from '../boneco/useMotor';
-import { REPOUSO, type Quadro } from '../boneco/motor';
+import type { Quadro } from '../boneco/motor';
 import { QUADRIL_JUSTO, PERNA_D, PERNA_E } from '../boneco/forma';
 
 const W = '#FFFFFF';
@@ -58,6 +58,13 @@ const MODELOS: Record<string, Modelo> = {
   's-praia': { fecho: 'cordao', frente: (_, c2) => <>{[[62, 164, 6], [84, 174, 5], [80, 161, 3.4], [118, 165, 6], [139, 175, 5.4], [139, 160, 3.4], [60, 180, 3.4], [106, 177, 3]].map(([x, y, r]) => <Flor key={`${x}${y}`} x={x} y={y} r={r} c={c2} />)}</> },
   's-saia-jeans': { saia: true, fecho: 'botao', passadores: true, frente: (c) => <><Bolsos c={esc(c, 0.12)} p={mix(c, '#FFE3B0', 0.62)} /><path d="M100 156V200" {...ponto(mix(c, '#FFE3B0', 0.62))} /><path d="M36 178Q100 191 164 178" {...ponto(mix(c, '#FFE3B0', 0.62))} /></> },
   's-saia-pregas': { saia: true, fecho: 'botao', frente: (c, c2) => <><path d="M66 150L56 200M83 152L78 200M100 153V200M117 152L122 200M134 150L144 200" stroke={esc(c, 0.16)} strokeWidth="2.2" /><path d="M36 176Q100 189 164 176" fill="none" stroke={c2} strokeWidth="3" /></> },
+  // Plus
+  's-girassol': { fecho: 'botao', passadores: true, frente: (c) => <><Bolsos c={esc(c, 0.12)} p={mix(c, '#FFE3B0', 0.62)} />{[[66, 172, 9], [131, 169, 10], [90, 176, 6], [113, 177, 5]].map(([x, y, r]) => <g key={x} transform={`translate(${x} ${y})`}>{Array.from({ length: 10 }, (_, i) => <ellipse key={i} rx={r * 0.26} ry={r * 0.46} cy={-r * 0.7} transform={`rotate(${i * 36})`} fill="#FFD25A" />)}<circle r={r * 0.46} fill="#8A5530" /></g>)}</> },
+  's-galaxia': { fecho: 'cordao', frente: (c, c2) => <><path d="M30 168Q70 156 100 170T170 162V200H30Z" fill={mix(c, '#B07BE8', 0.42)} /><circle cx="68" cy="166" r="7" fill="#FFB78A" /><path d="M57 168.6Q68 173 79.6 163" fill="none" stroke="#FFE3B0" strokeWidth="2.4" strokeLinecap="round" />{[[88, 162], [118, 174], [138, 164], [98, 176], [56, 180], [128, 180], [110, 162]].map(([x, y], i) => <circle key={x} cx={x} cy={y} r={i % 2 ? 1.6 : 2.4} fill={c2} />)}<path d="M136 170a7 7 0 1 0 6 9a5.6 5.6 0 0 1 -6 -9z" fill="#FFE39A" /></> },
+  's-nuvens': { fecho: 'cordao', frente: () => <>{[[64, 166, 1], [102, 173, 0.8], [136, 165, 1], [82, 180, 0.66], [124, 181, 0.6]].map(([x, y, k]) => <path key={x} transform={`translate(${x} ${y}) scale(${k})`} d="M-11 5Q-17 5 -16 0Q-15 -5 -9 -4Q-6 -11 1 -9Q7 -11 10 -4Q16 -4 15 1Q15 5 10 5Z" fill={W} />)}</> },
+  's-saia-arcoiris': { saia: true, fecho: 'botao', frente: () => <>{['#FF8FA8', '#FFB87A', '#FFE07A', '#8FD9A8', '#84C5F4', '#B79BF2'].map((c, i) => <path key={c} d={`M30 ${157 + i * 5.4}Q100 ${171 + i * 5.4} 170 ${157 + i * 5.4}`} fill="none" stroke={c} strokeWidth="5.8" />)}</> },
+  's-saia-tortinha': { saia: true, fecho: 'botao', frente: (c, c2) => <><path d="M60 146L52 200M76 150L71 200M92 152L90 200M108 152L110 200M124 150L129 200M140 146L148 200" stroke={esc(c, 0.13)} strokeWidth="2.4" /><g fill={c2}><path d="M30 140Q100 160 170 140V160Q100 176 30 160Z" />{[48, 61, 74, 87, 100, 113, 126, 139, 152].map((x) => <circle key={x} cx={x} cy={166.6 - (((x - 100) / 50) ** 2) * 5} r="6.6" />)}</g>{[66, 93, 122].map((x) => <g key={x}><circle cx={x} cy={161 - (((x - 100) / 50) ** 2) * 4} r="4.6" fill="#E2445A" /><circle cx={x - 1.4} cy={159.6 - (((x - 100) / 50) ** 2) * 4} r="1.2" fill="#FF97A5" /></g>)}</> },
+  's-remendos': { cinto: (_, c1) => esc(c1, 0.24), fecho: 'ouro', frente: (c) => <><Bolsos c={esc(c, 0.12)} p={mix(c, '#FFE3B0', 0.62)} />{[[58, 163, '#FFC1D2', -8], [124, 164, '#FFE08A', 8], [84, 170, '#BFE3C4', 5]].map(([x, y, k, r]) => <g key={String(x)} transform={`rotate(${r} ${+x + 7} ${+y + 7})`}><rect x={+x} y={+y} width="15" height="14" rx="3" fill={String(k)} /><rect x={+x + 1.6} y={+y + 1.6} width="11.8" height="10.8" rx="2" {...ponto(W)} /></g>)}<path d={coracao(131.4, 171, 4)} fill="#F2566E" /></> },
 };
 
 export interface ShortUsado { m: Modelo; c1: string; c2: string }
@@ -125,12 +132,20 @@ export function ShortDeitado({ u, uid }: { u: ShortUsado; uid: string }) {
   );
 }
 
+/** Na vitrine ele aparece um pouco mais comprido (no corpo, as perninhas curtas escondem a barra). */
+const PERNINHAS = 'M51 160H149L152.4 192Q152.6 195 149.4 195.6Q126 200 104.4 195.6Q101.6 195 101.4 192L100 178L98.6 192Q98.4 195 95.6 195.6Q74 200 50.6 195.6Q47.4 195 47.6 192Z';
 /** O short sozinho, na vitrine. */
 export function ShortThumb({ u }: { u: ShortUsado }) {
   const uid = `v${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
-    <svg viewBox="38 106 124 124" data-fit="fixo" className="block h-full w-full overflow-visible" aria-hidden="true">
-      <ShortPernas u={u} uid={uid} q={REPOUSO} />
+    <svg viewBox="38 110 124 124" data-fit="fixo" className="block h-full w-full overflow-visible" aria-hidden="true">
+      {!u.m.saia && (
+        <g>
+          <clipPath id={`st${uid}`}><path d={PERNINHAS} /></clipPath>
+          <path d={PERNINHAS} fill={u.c1} />
+          <g clipPath={`url(#st${uid})`}><g transform="translate(0 17)">{u.m.frente(u.c1, u.c2, `t${uid}`)}</g><path d="M48 192.6Q74 199 98.6 193M101.4 193Q126 199 152 192.6" fill="none" stroke={esc(u.c1, 0.14)} strokeWidth="5" /></g>
+        </g>
+      )}
       <ShortCorpo u={u} uid={uid} />
     </svg>
   );

@@ -20,6 +20,8 @@ export interface Quadro {
 }
 export type Canal = keyof Quadro;
 export const REPOUSO: Quadro = { y: 0, lean: 0, sy: 1, cab: 0, cx: 0, cy: 0, rx: 0, ry: 0, oe: 50, oec: -46, od: 50, odc: -46, be: 57, bec: -20, bd: 57, bdc: -20, ra: 96, rac: 34, pe: 0, pd: 0 };
+/** Com alguma coisa na patinha: o braço direito abre um pouco para ela aparecer. */
+export const LEVANDO: Quadro = { ...REPOUSO, bd: 80, bdc: 4 };
 
 export type Gesto =
   | 'tchau' | 'festa' | 'pular' | 'danca' | 'comer' | 'segurar' | 'lua' | 'meditar' | 'sentar' | 'dormir'
@@ -197,3 +199,5 @@ export class Corpo {
 export const SOZINHO: [Gesto, number, number][] = [
   ['olha-e', 2.1, 4], ['olha-d', 2.1, 4], ['inclina', 2.3, 3], ['pensa', 3.4, 3], ['abana', 2, 3], ['cheira', 2.4, 2.4], ['tchau', 2.6, 1.4], ['espreguica', 2.2, 1.4], ['danca', 3.2, 0.9], ['timido', 2.4, 1],
 ];
+/** Os que não mexem no braço direito (para quando ele está segurando alguma coisa). */
+export const SOZINHO_LEVANDO = SOZINHO.filter(([g]) => !['pensa', 'tchau', 'espreguica', 'danca', 'timido'].includes(g));

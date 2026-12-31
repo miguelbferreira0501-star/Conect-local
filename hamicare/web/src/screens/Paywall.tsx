@@ -8,7 +8,8 @@ import { itemById } from '../data/items';
 import { toast } from '../components/ui';
 import { isPremium, useApp } from '../lib/store';
 import { useAccount } from '../lib/account';
-import { ApiError } from '../lib/social/api';
+import { guardaTeste } from '../lib/teste';
+import { useCompra } from '../lib/useCompra';
 import { formatAte } from '../lib/util';
 import { guardiansHere } from '../lib/native';
 import { openGuardian } from '../components/Guardian';
@@ -221,32 +222,21 @@ export function Paywall({ onClose, fromOnboarding, fur, name, planos }: { onClos
 /** Assinar pela loja (App Store no iPhone, Google Play no Android): compra, restaurar e o aviso de renovação automática. */
 function AppStoreBuy({ plan, price, userId, onClose, store = 'apple', trial, deal }: { deal?: StoreDeal; plan: Plan; price: string; userId: string | null; onClose: () => void; store?: 'apple' | 'google'; trial?: StoreTrial }) {
   const google = store === 'google';
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useCompra(onClose);
+  /** Começou o teste grátis: guarda o fim, para o lembrete de 2 dias antes. */
+  const comTeste = async (id: string) => {
+    const ate = await buyPlan(plan, id, deal ?? trial);
+    if (ate && trial && !deal) guardaTeste(trial.days);
+    return ate;
+  };
   const needAccount = () => {
     toast('Entre ou crie sua conta para assinar: assim o Plus vale em qualquer aparelho.');
     onClose();
     openUi('ajustes');
   };
-  async function run(fn: () => Promise<string | null>, none: string) {
-    setBusy(true);
-    try {
-      const until = await fn();
-      if (until === 'pendente') {
-        toast('Compra recebida! O Plus é liberado assim que o pagamento for confirmado pelo Google Play.');
-        onClose();
-      } else if (until) {
-        toast(`Lumbi+ ativo até ${formatAte(until)}!`);
-        onClose();
-      } else if (none) toast(none);
-    } catch (e) {
-      toast(e instanceof ApiError || e instanceof Error ? e.message : 'Não deu certo agora.');
-    } finally {
-      setBusy(false);
-    }
-  }
   return (
     <div className="grid gap-3">
-      <button className="pw-cta" disabled={busy} onClick={() => (userId ? run(() => (google && !iapAvailable() ? buyPlayPlan(plan) : buyPlan(plan, userId, deal ?? trial)), '') : needAccount())}>
+      <button className="pw-cta" disabled={busy} onClick={() => (userId ? run(() => (google && !iapAvailable() ? buyPlayPlan(plan) : comTeste(userId)), '') : needAccount())}>
         {busy ? (google ? 'Falando com o Google Play…' : 'Falando com a App Store…') : trial ? `Começar meus ${trial.days} dias grátis` : deal ? `Assinar por ${deal.price} no 1º ano` : `Assinar por ${price}`}
       </button>
       {trial && (
