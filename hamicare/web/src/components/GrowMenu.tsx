@@ -1,5 +1,5 @@
 // Menu do Crescer: abre ao tocar em "Crescer" na barra de abas, por cima da tela atual.
-// Cartões coloridos como as portas da Loja: borda branca, base alta e o Lumbi vestido para cada assunto; sem emoji.
+// Cartões coloridos como as portas da Loja: borda branca, base alta, o nome e um objeto simples; sem emoji.
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Lock } from 'lucide-react';
@@ -11,7 +11,7 @@ import { play } from '../lib/sound';
 import { CRESCER, CrescerArte, type CrescerId } from './CrescerArte';
 
 type Dest = 'atividades' | 'bem-estar';
-type Item = { id: CrescerId; label: string; desc: string; locked?: boolean; act: () => void };
+type Item = { id: CrescerId; label: string; locked?: boolean; act: () => void };
 
 export function GrowMenu({ open, onClose, onGo }: { open: boolean; onClose: () => void; onGo: (t: Dest) => void }) {
   const s = useApp();
@@ -40,14 +40,14 @@ export function GrowMenu({ open, onClose, onGo }: { open: boolean; onClose: () =
   };
   const kid = !canSeeMove(s);
   const items: Item[] = [
-    { id: 'missoes', label: 'Missões', desc: 'Seus hábitos de hoje', act: () => (onClose(), onGo('atividades')) },
-    { id: 'rotinas', label: 'Rotinas', desc: 'Manhã, noite e pausas', act: open_('rotinas') },
+    { id: 'missoes', label: 'Missões', act: () => (onClose(), onGo('atividades')) },
+    { id: 'rotinas', label: 'Rotinas', act: open_('rotinas') },
     kid
-      ? { id: 'diario', label: 'Diário', desc: 'Como foi o dia', act: () => (onClose(), requestTool('diario'), onGo('bem-estar')) }
-      : { id: 'mexer', label: 'Mexer o corpo', desc: 'Treino leve com a câmera', locked: !moveUnlocked(s), act: open_('mexer') },
-    { id: 'testes', label: 'Testes', desc: 'Como você anda', act: open_('testes') },
-    { id: 'planejar', label: 'Planejar', desc: 'Organize a semana', act: open_('planejar') },
-    { id: 'evolucao', label: 'Evolução', desc: 'Seu progresso', act: () => (onClose(), openUi('evolucao')) },
+      ? { id: 'diario', label: 'Diário', act: () => (onClose(), requestTool('diario'), onGo('bem-estar')) }
+      : { id: 'mexer', label: 'Mexer o corpo', locked: !moveUnlocked(s), act: open_('mexer') },
+    { id: 'testes', label: 'Testes', act: open_('testes') },
+    { id: 'planejar', label: 'Planejar', act: open_('planejar') },
+    { id: 'evolucao', label: 'Evolução', act: () => (onClose(), openUi('evolucao')) },
   ];
 
   return createPortal(
@@ -64,7 +64,7 @@ export function GrowMenu({ open, onClose, onGo }: { open: boolean; onClose: () =
             <button
               key={it.id}
               className="gm-tile"
-              style={{ background: CRESCER[it.id].cor, ['--borda' as string]: CRESCER[it.id].borda, animationDelay: `${30 + i * 25}ms` }}
+              style={{ background: CRESCER[it.id][0], ['--borda' as string]: CRESCER[it.id][1], animationDelay: `${30 + i * 25}ms` }}
               onClick={() => {
                 play('toque');
                 it.act();
@@ -72,14 +72,13 @@ export function GrowMenu({ open, onClose, onGo }: { open: boolean; onClose: () =
             >
               <span className="gm-text">
                 <span className="gm-label">{it.label}</span>
-                <span className="gm-desc">{it.desc}</span>
                 {it.locked && (
                   <span className="gm-plus">
                     <Lock size={9} strokeWidth={3} /> Plus
                   </span>
                 )}
               </span>
-              <CrescerArte id={it.id} fur={s.pet.fur} />
+              <CrescerArte id={it.id} />
             </button>
           ))}
         </div>

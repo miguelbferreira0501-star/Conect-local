@@ -23,8 +23,6 @@ export type SoundId =
   | 'pega' | 'jogar' | 'quica' | 'tique' | 'fim-jogo'
   // Abertura (confete, tempestade)
   | 'estouro' | 'trovao' | 'vento'
-  // Entrada do app (o Lumbi puxa a tela com a cordinha)
-  | 'brisa' | 'passinho' | 'corda' | 'puxao' | 'chegou'
   // Quarto e casa
   | 'interruptor' | 'cortina' | 'coberta' | 'cancao' | 'foto' | 'cozinhar' | 'vestir' | 'colocar'
   // Calma
@@ -267,35 +265,6 @@ const SOUNDS: Record<SoundId, (o: PlayOpts) => void> = {
   vento: () => {
     noise({ f: 400, to: 1400, q: 0.9, d: 1.1, v: 0.07, a: 0.45, wet: 0.3, pan: -0.3 });
     noise({ f: 300, to: 900, q: 0.9, d: 1.2, v: 0.05, a: 0.5, t: 0.15, wet: 0.3, pan: 0.3 });
-  },
-  // Entrada do app: folhinhas no vento, passinhos que sobem a escala, a corda esticando, a tela vindo e o "plim".
-  brisa: () => {
-    noise({ f: 500, to: 1500, q: 0.7, d: 1.1, v: 0.045, a: 0.4, wet: 0.3, pan: 0.3 });
-    tone({ f: N(-9), to: C5, d: 0.5, v: 0.03, a: 0.12, wet: 0.3 });
-  },
-  passinho: ({ step = 0 }) => {
-    const f = [C5, E5, D5, G5, E5, A5, G5, C6][step % 8];
-    const lado = step % 2 ? 0.15 : -0.15;
-    tone({ f, d: 0.16, v: 0.15, a: 0.002, wet: 0.14, pan: lado });
-    tone({ f: f * 3.9, d: 0.045, v: 0.035, a: 0.001, pan: lado });
-    tone({ f: 170, to: 95, d: 0.06, v: 0.1, a: 0.002 });
-  },
-  corda: () => {
-    for (let i = 0; i < 5; i++) noise({ f: 700 + i * 260, q: 5, t: i * 0.028, d: 0.03, v: 0.07 + i * 0.012, a: 0.002 });
-    tone({ f: 210, to: 520, d: 0.17, v: 0.09, a: 0.03, type: 'triangle' });
-    tone({ f: 392, to: 294, slide: 0.32, t: 0.15, d: 0.42, v: 0.15, a: 0.003, type: 'triangle', vib: 26, wet: 0.18 });
-  },
-  puxao: () => {
-    noise({ f: 260, to: 1700, q: 0.8, d: 0.95, v: 0.15, a: 0.34, wet: 0.2, pan: -0.25 });
-    noise({ f: 900, to: 3400, q: 0.9, t: 0.12, d: 0.8, v: 0.05, a: 0.3, wet: 0.3, pan: 0.2 });
-    tone({ f: 165, to: 330, d: 0.8, v: 0.06, a: 0.2 });
-  },
-  chegou: () => {
-    tone({ f: 190, to: 110, d: 0.1, v: 0.1, a: 0.002 });
-    bell(C6, 0, 0.1, 0.45, 0.35, -0.15);
-    bell(E6, 0.08, 0.1, 0.5, 0.35);
-    bell(G6, 0.16, 0.11, 0.9, 0.45, 0.15);
-    sparkles(6, 0.2, 0.45, 0.022);
   },
   // Interface
   // Toques de botão: um "tec" seco e curtinho (estalo + batidinha grave), sem eco e sem nota que escorrega.

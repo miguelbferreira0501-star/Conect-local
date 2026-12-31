@@ -1,6 +1,6 @@
 # Colocar o Lumbi na Google Play e na App Store
 
-O Lumbi já está no ar em `https://hamicare.onrender.com`. Para as lojas, o app vira um pacote
+O Lumbi já está no ar em `https://www.meulumbi.com.br`. Para as lojas, o app vira um pacote
 que abre esse mesmo endereço em tela cheia, sem a barra do navegador. Tudo o que muda no site
 chega no app das lojas na hora, sem precisar mandar versão nova.
 
@@ -15,9 +15,8 @@ Imagens prontas para as lojas ficam em [`docs/lojas/`](lojas): ícone 512×512, 
       e-mail de contato já preenchidos. CPF não vai no texto público; CNPJ entra em `documento` quando houver.
 - [ ] **Plano Starter no Render (US$ 7/mês).** No plano grátis o servidor dorme e leva 1 minuto para abrir.
       Quem avalia o app nas lojas pode recusar um app que demora para abrir.
-- [ ] **Domínio próprio (opcional).** O app das lojas fica preso ao endereço. Se depois trocar
-      `hamicare.onrender.com` por `hamicare.com.br`, é preciso mandar uma versão nova do app.
-      Se for comprar o domínio, compre antes.
+- [x] **Domínio próprio:** `https://www.meulumbi.com.br` (o antigo, `hamicare.onrender.com`, precisa continuar
+      ligado: os apps instalados falam com o servidor por ele, e é nele que o login do celular está guardado).
 - [ ] **Público-alvo.** Decida se o app nas lojas é para 13 anos ou mais (mais simples) ou se inclui
       crianças de até 12 anos. Com crianças, a Google Play aplica a Política para Famílias, que tem mais regras e uma revisão mais longa.
 
@@ -77,13 +76,13 @@ Imagens prontas para as lojas ficam em [`docs/lojas/`](lojas): ícone 512×512, 
 ### 1.6 Conteúdo do app (Política → Conteúdo do app)
 | Formulário | O que responder |
 | --- | --- |
-| Política de Privacidade | `https://hamicare.onrender.com/privacidade` |
+| Política de Privacidade | `https://www.meulumbi.com.br/privacidade` |
 | Acesso ao app | Tudo funciona sem conta. A conta (Ajustes → Conta e nuvem) pode ser criada com qualquer e-mail. |
 | Anúncios | Não tem anúncios |
 | Classificação do conteúdo | Questionário IARC: sem violência, sem conteúdo sexual, sem apostas. **Usuários interagem entre si: sim** (amigos e feed com moderação). Não compartilha localização. **Compras digitais: não** (os baús usam só sementes do app). |
 | Público-alvo | Conforme a decisão do passo 0 (sugestão: 13 anos ou mais) |
 | Apps de saúde | Marque **Controle de peso e nutrição** e **Saúde mental e bem-estar (estresse, sono, meditação)**. O app não é dispositivo médico e não faz diagnóstico. |
-| Exclusão de conta | Sim, pelo app e pelo site: `https://hamicare.onrender.com/excluir-conta` |
+| Exclusão de conta | Sim, pelo app e pelo site: `https://www.meulumbi.com.br/excluir-conta` |
 | Segurança dos dados | Veja a tabela abaixo |
 | Apps governamentais / financeiros | Não |
 
@@ -203,8 +202,8 @@ Não use documento de outra pessoa numa conta que não está no nome dela: foi o
      backup), *identificador do usuário*. Tudo **ligado à conta**, **nada usado para rastreamento**, sem anúncios.
    - **Classificação etária:** responder o questionário com sinceridade (tem conteúdo de usuários com
      moderação, denúncia e bloqueio, e acompanhamento de peso só para maiores de 18).
-   - **URLs:** política de privacidade `https://hamicare.onrender.com/privacidade`, termos
-     `https://hamicare.onrender.com/termos`, suporte e exclusão de conta `https://hamicare.onrender.com/excluir-conta`.
+   - **URLs:** política de privacidade `https://www.meulumbi.com.br/privacidade`, termos
+     `https://www.meulumbi.com.br/termos`, suporte e exclusão de conta `https://www.meulumbi.com.br/excluir-conta`.
    - **Capturas:** as 6 de `docs/lojas/iphone/` (1320 × 2868). Como o app é só para iPhone, não precisa de iPad.
    - **Notas para a revisão:** criar uma conta de teste (e-mail e senha) e informar no campo *Informações
      para revisão*; contar que os amigos precisam de duas contas e que o peso só aparece para maiores de 18.

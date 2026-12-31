@@ -3,7 +3,7 @@ import type { Context } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { createMiddleware } from 'hono/factory';
 import { pool } from './db';
-import { env } from './env';
+import { env, SITE_OFICIAL } from './env';
 import { AppError, unauthorized } from './lib/errors';
 
 export type AppEnv = { Variables: { userId: string | null } };
@@ -31,7 +31,7 @@ export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
 export const NATIVE_ORIGINS = ['capacitor://localhost', 'https://localhost', 'ionic://localhost'];
 
 /** Proteção contra CSRF: cabeçalho obrigatório + origem permitida (o próprio site, as da configuração ou o app da loja). */
-const allowed = new Set([...env.APP_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean), ...NATIVE_ORIGINS]);
+const allowed = new Set([...env.APP_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean), SITE_OFICIAL, ...NATIVE_ORIGINS]);
 export const csrfMiddleware = createMiddleware(async (c, next) => {
   if (['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)) return next();
   if (c.req.header('x-requested-with') !== 'hamicare') throw new AppError(403, 'csrf', 'Requisição bloqueada por segurança. Recarregue e tente de novo.');

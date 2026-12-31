@@ -1,22 +1,17 @@
-// Os cartões do Crescer: o Lumbi vestido para cada assunto, segurando o objeto dele (desenho nosso, chapado e sem
-// contorno, como as portas da Loja). Tudo parado.
-import { memo } from 'react';
-import type { Outfit } from '../types';
-import { Hamster } from './Hamster';
+// Os cartões do Crescer: uma cor e um objeto simples para cada assunto (desenho nosso, chapado e sem contorno).
 import { heart, star } from './art/kit';
 
 export type CrescerId = 'missoes' | 'rotinas' | 'mexer' | 'diario' | 'testes' | 'planejar' | 'evolucao';
 
-const O = (roupa: string, mais: Partial<Outfit> = {}): Outfit => ({ chapeu: null, oculos: null, acessorio: null, efeito: null, ...mais, roupa });
-
-export const CRESCER: Record<CrescerId, { cor: string; borda: string; outfit: Outfit }> = {
-  missoes: { cor: '#45b56b', borda: '#2c8f4e', outfit: O('n-jardineira-jeans') },
-  rotinas: { cor: '#8d6bef', borda: '#6a4bcf', outfit: O('n-pijama-azul') },
-  mexer: { cor: '#ff8a65', borda: '#de6340', outfit: O('n-listrada-azul', { chapeu: 'b-esportivo-azul' }) },
-  diario: { cor: '#ff8a65', borda: '#de6340', outfit: O('n-sueter-coracao-creme') },
-  testes: { cor: '#4a9deb', borda: '#2c79c4', outfit: O('n-colete-marrom', { oculos: 'n-redondo-preto' }) },
-  planejar: { cor: '#17a8bf', borda: '#0e8497', outfit: O('n-polo-amarela', { chapeu: 'b-jornaleiro-caramelo' }) },
-  evolucao: { cor: '#f2679b', borda: '#cc497c', outfit: O('n-moletom-lilas') },
+/** [cor do cartão, cor da base] */
+export const CRESCER: Record<CrescerId, [string, string]> = {
+  missoes: ['#45b56b', '#2c8f4e'],
+  rotinas: ['#8d6bef', '#6a4bcf'],
+  mexer: ['#ff8a65', '#de6340'],
+  diario: ['#ff8a65', '#de6340'],
+  testes: ['#4a9deb', '#2c79c4'],
+  planejar: ['#17a8bf', '#0e8497'],
+  evolucao: ['#f2679b', '#cc497c'],
 };
 
 /** O objeto de cada cartão, num quadro de 64 × 64. */
@@ -127,13 +122,10 @@ function Objeto({ id }: { id: CrescerId }) {
   }
 }
 
-export const CrescerArte = memo(function CrescerArte({ id, fur }: { id: CrescerId; fur: string }) {
+export function CrescerArte({ id }: { id: CrescerId }) {
   return (
-    <span className={`gm-art is-${id}`} aria-hidden="true">
-      <Hamster idle={false} growth={1} fur={fur} outfit={CRESCER[id].outfit} size={84} mood="feliz" label="" />
-      <svg className={`gm-obj is-${id}`} viewBox="0 0 64 64">
-        <Objeto id={id} />
-      </svg>
-    </span>
+    <svg className="gm-obj" viewBox="0 0 64 64" aria-hidden="true">
+      <Objeto id={id} />
+    </svg>
   );
-});
+}

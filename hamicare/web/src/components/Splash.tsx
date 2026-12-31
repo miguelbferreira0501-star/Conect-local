@@ -7,7 +7,6 @@ import { createPortal } from 'react-dom';
 import iconNormal from '../assets/brand/lumbi-icon.webp';
 import iconNatal from '../assets/brand/lumbi-icon-natal.webp';
 import { WalkLumbi } from './WalkLumbi';
-import { play, type SoundId } from '../lib/sound';
 import { getState } from '../lib/store';
 import { prefersReducedMotion } from '../lib/util';
 
@@ -17,8 +16,6 @@ const icon = NATAL ? iconNatal : iconNormal;
 
 let shown = false;
 let gone = false;
-/** Quando a cordinha estica, quando ele começa a puxar e quanto dura o puxão (a coreografia está em macio.css). */
-const TRANCO_MS = 1240;
 const PUXA_MS = 1440;
 const PUXANDO_MS = 1300;
 /** A tela do app só desliza junto quando está no topo e sem janela aberta por cima (sempre assim ao abrir o app).
@@ -101,10 +98,6 @@ function Efeitos() {
   );
 }
 
-/** Sons no compasso do desenho: [quando (ms), som, nota]. Ele dá um passo a cada 225 ms. */
-const SONS_ENTRA: [number, SoundId, number?][] = [[60, 'brisa'], [360, 'passinho', 0], [585, 'passinho', 1], [810, 'passinho', 2], [1035, 'passinho', 3], [TRANCO_MS - 130, 'corda']];
-const SONS_PUXA: [number, SoundId, number?][] = [[40, 'puxao'], [150, 'passinho', 4], [375, 'passinho', 5], [600, 'passinho', 6], [980, 'chegou']];
-
 export function Splash() {
   const [stage, setStage] = useState<'on' | 'out' | 'pula' | 'off'>(() => (shown || !firstLoad ? 'off' : 'on'));
   // voltando ao app depois de muito tempo (sem recarregar): a abertura aparece de novo
@@ -123,9 +116,7 @@ export function Splash() {
     const calm = prefersReducedMotion();
     const t = stage === 'on' ? setTimeout(() => setStage('out'), calm ? 900 : PUXA_MS) : setTimeout(() => setStage('off'), stage === 'out' && !calm ? PUXANDO_MS : 320);
     if (stage === 'on') tiraCarregamento();
-    // tocar na tela pula a abertura e cala o resto dos sons
-    const sons = calm ? [] : (stage === 'on' ? SONS_ENTRA : stage === 'out' ? SONS_PUXA : []).map(([ms, id, step]) => window.setTimeout(() => play(id, { step }), ms));
-    return () => (clearTimeout(t), sons.forEach(clearTimeout));
+    return () => clearTimeout(t);
   }, [stage]);
   useLayoutEffect(() => {
     if (stage !== 'out' || prefersReducedMotion() || !podeDeslizar()) return;
