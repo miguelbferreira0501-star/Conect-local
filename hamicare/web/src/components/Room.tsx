@@ -221,7 +221,7 @@ export function Room({ house, period = 'tarde', height = 260, children, editing,
               <div className="room-item-art" style={slant ? { width: `${100 / KX}%`, transformOrigin: '0 100%', transform: `matrix(${KX},${-KY},0,1,0,0)` } : s.flip && !f.gira ? { transform: 'scaleX(-1)' } : undefined}>
                 {paintedFor(item) ? <img src={paintedFor(item)!} alt="" className="painted" draggable={false} /> : art}
               </div>
-              {use && <div className={`room-use use-${use.kind}`}>{use.node(w)}</div>}
+              {use && <div className={`room-use use-${use.kind} ${s.flip ? 'is-flip' : ''}`}>{use.node(w)}</div>}
               {use?.kind === 'banho' && item.svg && (
                 <div className="room-use-front" aria-hidden="true">
                   {art}

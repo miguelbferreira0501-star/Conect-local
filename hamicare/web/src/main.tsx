@@ -24,6 +24,7 @@ import './quintal.css';
 import './marca.css';
 import './tela.css';
 import './historia.css';
+import './components/poses/poses.css';
 
 installAppSounds();
 installNativeReminders();

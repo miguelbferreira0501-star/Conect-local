@@ -1054,7 +1054,7 @@ span.tcal-ico { background: transparent; }
 
 /* ---------- Lumbi 3D ---------- */
 .sleep-3d { position: relative; display: inline-block; }
-.sleep-3d .sleep-zzz { position: absolute; left: 56%; top: -8%; pointer-events: none; }
+.sleep-3d .sleep-zzz { position: absolute; left: 58%; top: 4%; pointer-events: none; }
 .wk3d { display: inline-block; }
 .use-pet-banho .photo-bubbles i { bottom: 40%; }
 .room-use { line-height: 0; }

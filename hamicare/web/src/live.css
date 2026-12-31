@@ -4350,7 +4350,8 @@
 /* ================= Trilha da temporada (estilo Finch) ================= */
 .sp { position: fixed; inset: 0; z-index: 85; background: #cfdbe6; color: #25232d; overflow-y: auto; animation: ci-up 320ms cubic-bezier(0.2, 0.9, 0.3, 1); }
 .sp-hero { position: relative; height: 290px; padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); background: linear-gradient(170deg, var(--s1), var(--s2)); overflow: hidden; text-align: center; }
-.sp-cena { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sp-cena { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+@media (min-width: 700px) { .sp-cena { object-position: 50% 58%; } }
 .sp-close { position: absolute; left: 14px; top: calc(14px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(60, 60, 70, 0.45); color: #fff; z-index: 3; }
 .sp-kicker { position: relative; margin-top: 22px; font-size: 14px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 0 rgba(20, 20, 40, 0.55), 2px 0 0 rgba(20, 20, 40, 0.4), -2px 0 0 rgba(20, 20, 40, 0.4); z-index: 2; }
 .sp-title { position: relative; padding: 0 56px; font-family: var(--font-display, inherit); font-size: 28px; font-weight: 900; font-style: italic; line-height: 1.1; text-transform: uppercase; color: #fff; text-shadow: 0 3px 0 #1d1d33, 3px 0 0 #1d1d33, -3px 0 0 #1d1d33, 0 -3px 0 #1d1d33, 2px 2px 0 #1d1d33, -2px 2px 0 #1d1d33; z-index: 2; }

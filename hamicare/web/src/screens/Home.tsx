@@ -29,6 +29,7 @@ import { destById } from '../data/destinations';
 import { TrailCard, WeekReportCard } from '../components/Trail';
 import { unreadMail } from '../lib/mail';
 import { SleepingHami } from '../components/SleepingHami';
+import { Pescando } from '../components/poses/Poses';
 import { SitPet } from '../components/SitPet';
 import { WALLPAPER_CSS } from '../components/Furniture';
 import { conseguiu, ConseguiuHost } from '../components/marca/Conseguiu';
@@ -78,7 +79,11 @@ const ROOM_H = HOME_ROOM_H;
 /** Largura do Lumbi sentado (adulto): a cabeça fica do mesmo tamanho de quando ele está em pé (LivePet 140). */
 const SIT_W = 152;
 /** Dormindo deitado: a cabecinha fica do mesmo tamanho da dele em pé (antes ficava bem maior). */
-const SLEEP_W = 98;
+const SLEEP_W = 132;
+/** Pescando na praia: um pouco menor do que em pé, para caber a vara e não tomar a praia toda. */
+const PESCA_W = 160;
+/** Quando a pescaria começa, quanto dura (cada fisgada leva 7 s) e o descanso até a próxima. */
+const PESCA_MS = { chega: 4000, dura: 42_000, pausa: 60_000 };
 
 export function Home({ onGo, onSettings, onEvolution, onPlus, onBag, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onPlus: () => void; onBag?: () => void; onInvite?: () => void }) {
   const [areaOpen, setAreaOpen] = useState(false);
@@ -293,6 +298,18 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onBag, onInvite }:
   // Sentadinho (um toque e ele levanta). Na Lua ele não senta: fica pulando devagarinho, com a gravidade baixa.
   const sittingNow = !awake && !busy && !hardDay && !s.trek && activity === 'sentado' && !onMoon;
   const moonHop = onMoon && !busy && !hardDay && !mood && !s.trek;
+  // Na praia, do nada ele senta e começa a pescar. Um toque e ele levanta; depois de um tempo pesca de novo.
+  const naPraia = outside && paisagem === 'tropical' && !s.trek && !s.pet.sleeping && !napping && !busy;
+  const [pescando, setPescando] = useState(false);
+  const [pescaria, setPescaria] = useState(0);
+  useEffect(() => {
+    if (!naPraia) return setPescando(false);
+    const t = setTimeout(() => {
+      setPescando(!pescando);
+      if (pescando) setPescaria((n) => n + 1);
+    }, pescando ? PESCA_MS.dura : pescaria ? PESCA_MS.pausa : PESCA_MS.chega);
+    return () => clearTimeout(t);
+  }, [naPraia, pescando, pescaria]);
   const cheerFace: PetMood | null = cheer ? 'risada' : null;
   useEffect(() => {
     if (inBed && bed) furniture.useItem(bed.uid, 'deitar', true);
@@ -326,6 +343,10 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onBag, onInvite }:
   ) : napping && !inBed ? (
     <button className="sleep-spot" onClick={wake} aria-label={`${s.pet.name} cochilando. Toque para acordar`} data-sound="none">
       <SleepingHami fur={s.pet.fur} size={SLEEP_W} place="chao" outfit={s.pet.outfit} />
+    </button>
+  ) : naPraia && pescando ? (
+    <button className="sleep-spot pesca-spot" onClick={() => (setPescando(false), setPescaria((n) => n + 1), setAwake(true), play('latido'))} aria-label={`${s.pet.name} pescando. Toque para ele levantar`} data-sound="none">
+      <Pescando fur={s.pet.fur} outfit={s.pet.outfit} width={PESCA_W} label="" />
     </button>
   ) : sittingNow ? (
     <button className="sleep-spot sit-spot" onClick={() => (setAwake(true), play('latido'))} aria-label={`${s.pet.name} sentadinho. Toque para ele levantar`} data-sound="none">
@@ -478,7 +499,7 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onBag, onInvite }:
             </button>
           </div>
         )}
-        {!trekTheme && !(outside && !onMoon) && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver lá fora ›' : '‹ arraste para ver a casa ›'}</span>}
+        {!trekTheme && !napping && !s.pet.sleeping && !(outside && !onMoon) && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver lá fora ›' : '‹ arraste para ver a casa ›'}</span>}
       </section>
 
       <Lugares open={lugares} onClose={() => setLugares(false)} atual={paisagem} onPick={(id) => (salvaLugar(id), setLugar(id), setLugares(false))} />

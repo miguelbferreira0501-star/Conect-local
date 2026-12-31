@@ -23,7 +23,7 @@ const USE_LINE: Record<UseKind, string> = {
 export function UsePet({ kind, w }: { kind: UseKind; w: number }) {
   const s = useApp();
   const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-  if (kind === 'deitar') return <SleepingHami fur={s.pet.fur} size={clamp(w * 0.66, 80, 180)} outfit={s.pet.outfit} />;
+  if (kind === 'deitar') return <SleepingHami fur={s.pet.fur} size={clamp(w * 0.72, 92, 176)} outfit={s.pet.outfit} />;
   // No banho, ele entra na banheira (a frente dela fica por cima) molhadinho e feliz, com bolhinhas subindo.
   if (kind === 'banho')
     return (
