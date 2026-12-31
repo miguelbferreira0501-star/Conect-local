@@ -69,6 +69,12 @@ export function formatDay(key: string, opts: Intl.DateTimeFormatOptions = { week
   return parseKey(key).toLocaleDateString('pt-BR', opts);
 }
 
+/** Data de validade: "18 de dezembro", ou "18 de dezembro de 2027" quando não é deste ano (sem o ano, parece vencida). */
+export function formatAte(key: string, hoje = dayKey(new Date())): string {
+  const outroAno = key.slice(0, 4) !== hoje.slice(0, 4);
+  return formatDay(key, { day: 'numeric', month: 'long', ...(outroAno ? { year: 'numeric' } : {}) });
+}
+
 export function prefersReducedMotion(): boolean {
   try {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;

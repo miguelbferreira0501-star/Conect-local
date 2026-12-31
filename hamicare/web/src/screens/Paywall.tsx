@@ -9,7 +9,7 @@ import { toast } from '../components/ui';
 import { isPremium, useApp } from '../lib/store';
 import { useAccount } from '../lib/account';
 import { ApiError } from '../lib/social/api';
-import { formatDay } from '../lib/util';
+import { formatAte } from '../lib/util';
 import { guardiansHere } from '../lib/native';
 import { openGuardian } from '../components/Guardian';
 import { canBuyHere } from '../lib/guardian';
@@ -117,7 +117,7 @@ export function Paywall({ onClose, fromOnboarding, fur, name, planos }: { onClos
       <div className="pw grid gap-4">
         <img className="pw-hero" src={ILUSTRA.plusHero} alt="" draggable={false} />
         <h2 className="pw-title">O {pet} já é Plus! 💛</h2>
-        <p className="rounded-2xl bg-white/15 p-4 text-center font-bold">Plus ativo até {formatDay(s.premium.until!, { day: 'numeric', month: 'long' })}.</p>
+        <p className="rounded-2xl bg-white/15 p-4 text-center font-bold">Plus ativo até {formatAte(s.premium.until!)}.</p>
         <PlusWeeklyCard always />
         <Compare />
         <GuardianLinks onClose={onClose} />
@@ -236,7 +236,7 @@ function AppStoreBuy({ plan, price, userId, onClose, store = 'apple', trial, dea
         toast('Compra recebida! O Plus é liberado assim que o pagamento for confirmado pelo Google Play.');
         onClose();
       } else if (until) {
-        toast(`Lumbi+ ativo até ${formatDay(until, { day: 'numeric', month: 'long' })}!`);
+        toast(`Lumbi+ ativo até ${formatAte(until)}!`);
         onClose();
       } else if (none) toast(none);
     } catch (e) {

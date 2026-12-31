@@ -6,7 +6,7 @@ import { LegalLinks } from '../components/Legal';
 import { deleteAccount, resendConfirm, isPreview, login, logout, onSyncChoice, register, requestReset, resolveChoice, useAccount, type SyncChoice, type User } from '../lib/account';
 import { ApiError } from '../lib/social/api';
 import { useApp } from '../lib/store';
-import { formatDay } from '../lib/util';
+import { dayKey, formatAte } from '../lib/util';
 import { Group } from './Settings';
 import { Glyph } from '../components/art';
 
@@ -80,7 +80,7 @@ function LoggedIn({ user }: { user: User }) {
         <Cloud className="shrink-0 text-leaf" />
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{user.email}</p>
-          <p className="text-[13px] text-muted">Backup automático ligado{user.premiumUntil ? ` · Plus até ${formatDay(user.premiumUntil, { day: 'numeric', month: 'short' })}` : ''}</p>
+          <p className="text-[13px] text-muted">Backup automático ligado{user.premiumUntil && user.premiumUntil >= dayKey(new Date()) ? ` · Plus até ${formatAte(user.premiumUntil)}` : ''}</p>
         </div>
       </div>
       {user.emailVerified === false && <ConfirmEmail />}

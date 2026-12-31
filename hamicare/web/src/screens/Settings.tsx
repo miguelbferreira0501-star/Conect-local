@@ -12,7 +12,7 @@ import {
 import { askPermission, permission, pickReminder, showNotification } from '../lib/notify';
 import { testNativeNotification } from '../lib/nativeReminders';
 import { isNativeApp } from '../lib/native';
-import { copyText, formatDay } from '../lib/util';
+import { copyText, formatAte, formatDay } from '../lib/util';
 import { syncPush, useAccount } from '../lib/account';
 import { http } from '../lib/social/api';
 import { getState } from '../lib/store';
@@ -262,7 +262,7 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
         <Group title="Lumbi+">
           <button className="opt" onClick={onPlus}>
             <Sparkles size={20} className="text-accent" />
-            <span className="min-w-0 flex-1">{isPremium(s) ? `Plus ativo até ${formatDay(s.premium.until!, { day: 'numeric', month: 'long' })}` : 'Conhecer o Lumbi+'}</span>
+            <span className="min-w-0 flex-1">{isPremium(s) ? `Plus ativo até ${formatAte(s.premium.until!)}` : 'Conhecer o Lumbi+'}</span>
             <ChevronRight size={18} className="text-muted" />
           </button>
           {s.profile.ageGroup !== 'ate12' && guardiansHere() && (
@@ -316,7 +316,7 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
               className="opt"
               onClick={() =>
                 restorePlans()
-                  .then((until) => toast(until ? `Lumbi+ ativo até ${formatDay(until, { day: 'numeric', month: 'long' })}!` : 'Não encontramos uma assinatura ativa nesta conta Apple.'))
+                  .then((until) => toast(until ? `Lumbi+ ativo até ${formatAte(until)}!` : 'Não encontramos uma assinatura ativa nesta conta Apple.'))
                   .catch(() => toast('Entre na sua conta do Lumbi e tente de novo.'))
               }
             >
