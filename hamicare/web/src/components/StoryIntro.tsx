@@ -1,6 +1,7 @@
 // História do começo: o filhotinho da caixa de papelão. À noite, na chuva, embaixo de um poste, ele está sozinho e
 // triste. A pessoa chega perto e faz carinho (toque ou passada de dedo): no primeiro ele fecha os olhinhos e começa a
-// confiar; no segundo levanta as orelhas e fica feliz, e a chuva para. Aí ela leva ele para casa.
+// confiar; no segundo levanta as orelhas e fica feliz. Aí ela leva ele para casa.
+// A chuva (gotas e barulho) é a mesma do começo ao fim e só vai sumindo na hora de ir para casa.
 // São cinco vídeos curtos da mesma cena, com a câmera parada, que emendam um no outro: três que repetem (triste, confia,
 // feliz) e dois de passagem (carinho, alegria). Com "reduzir movimento", são três imagens paradas.
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
@@ -45,7 +46,6 @@ const LINES: Record<Scene, string> = {
   feliz: GOSTOU,
   casa: 'Agora ele tem uma casa. E tem você.',
 };
-const CHUVA: Record<Scene, number> = { rua: 1, caixa: 1, medo: 1, carinho: 0.3, confia: 0.3, alegria: 0, feliz: 0, casa: 0 };
 
 /** Texto que aparece letra por letra. */
 function useTyped(text: string, wait: boolean, speed = 30) {
@@ -143,7 +143,8 @@ export function StoryIntro({ onDone, entrance }: { onDone: () => void; entrance?
   const typed = useTyped(LINES[scene], clouds && !still);
   const more = useRef(false);
 
-  // Chuva de verdade (canvas) com o barulhinho: forte no começo, fraca quando ele confia e para quando ele fica feliz.
+  // Chuva de verdade (canvas) com o barulhinho, sem parar até a tela clarear no fim.
+  const [leaving, setLeaving] = useState(false);
   const rainCv = useRef<HTMLCanvasElement>(null);
   const rainFx = useRef<ReturnType<typeof rain> | null>(null);
   useEffect(() => {
@@ -151,9 +152,11 @@ export function StoryIntro({ onDone, entrance }: { onDone: () => void; entrance?
     rainFx.current = rain(rainCv.current, { ground: 0.86 });
     return () => rainFx.current?.stop();
   }, [still]);
-  useEffect(() => rainFx.current?.setLevel(CHUVA[scene]), [scene]);
-  const raining = CHUVA[scene] > 0;
-  useEffect(() => (raining && !still ? startLoop('chuva') : undefined), [raining, still]);
+  useEffect(() => {
+    if (still) return;
+    if (leaving) rainFx.current?.setLevel(0);
+    else return startLoop('chuva');
+  }, [leaving, still]);
 
   useEffect(() => {
     if (scene !== 'rua' || !typed.done) return;
@@ -219,7 +222,6 @@ export function StoryIntro({ onDone, entrance }: { onDone: () => void; entrance?
   const up = () => (drag.current = null);
 
   // Levar para casa: corações, a tela esquenta e o app continua.
-  const [leaving, setLeaving] = useState(false);
   const done = useRef(onDone);
   done.current = onDone;
   const takeHome = () => {
