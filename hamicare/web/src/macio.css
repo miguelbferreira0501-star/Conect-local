@@ -137,22 +137,46 @@
 .hc-tasks .check3d { width: 40px; height: 40px; }
 
 /* ================= Abertura do app ================= */
-/* começa no verde da tela de carregamento · 0,1s o ícone some e o cenário aparece · 0,15s o Lumbi entra andando com a cordinha ·
+/* começa no verde da tela de carregamento · 0,1s o ícone some e os efeitos aparecem · 0,15s o Lumbi entra andando com a cordinha ·
    1,1s a cordinha estica · 1,24s ele dá o tranco · 1,44s sai puxando a tela do app, que chega junto com ele.
    Quem puxa e quem é puxado andam a mesma distância, com a mesma curva: a cordinha nunca solta. */
 :root { --sp-folga: 26px; --sp-curva: cubic-bezier(0.5, 0, 0.7, 0.92); }
 .splash { --w: min(43.6vmin, 210px); position: fixed; inset: 0; z-index: 9999; overflow: hidden; }
 .splash.is-out { pointer-events: none; }
 .splash.is-pula { opacity: 0; transition: opacity 300ms ease; }
-/* o cenário: a beirada esquerda dele é a beirada da tela do app (com os cantinhos arredondados) */
+/* o verde: a beirada esquerda dele é a beirada da tela do app (com os cantinhos arredondados) */
 .sp-fundo { position: absolute; inset: 0 -40px 0 calc(var(--sp-folga) * -1); background: #c8f299; }
 .sp-fundo::before, .sp-fundo::after { content: ''; position: absolute; right: calc(100% - 0.5px); width: 32px; height: 32px; }
-.sp-quadro { position: absolute; inset: 0; overflow: hidden; background: #86cdf3; animation: sp-cena 260ms ease-out 60ms both; }
-/* 1800 unidades de largura, com o pé do Lumbi bem no meio: 170 unidades = a largura dele */
-.sp-cena { position: absolute; left: calc(50% - 20px + var(--sp-folga) / 2); top: calc(50% + var(--w) * 1.03); width: calc(var(--w) * 10.588); height: calc(var(--w) * 10.588); max-width: none; translate: -50% -50%; }
-@keyframes sp-cena { from { opacity: 0; } }
-.sp-fundo::before { top: 0; background: radial-gradient(circle at 0 100%, transparent 31.5px, #86cdf3 32px); transform-origin: 100% 0; }
-.sp-fundo::after { bottom: 0; background: radial-gradient(circle at 0 0, transparent 31.5px, #549c55 32px); transform-origin: 100% 100%; }
+.sp-quadro { position: absolute; inset: 0; overflow: hidden; }
+/* efeitos em tons do verde (só movem e desbotam, para não pesar) */
+.sp-luz, .sp-pulso { position: absolute; left: calc(50% + var(--sp-folga) / 2 - 20px); top: calc(50% + var(--w) * 0.3); border-radius: 50%; translate: -50% -50%; }
+.sp-luz { width: calc(var(--w) * 3.6); height: calc(var(--w) * 3.6); background: radial-gradient(circle, #effdd9 0%, #e2f9c2 34%, rgba(200, 242, 153, 0) 70%); animation: sp-luz 900ms ease-out 140ms both; }
+@keyframes sp-luz { from { opacity: 0; transform: scale(0.55); } }
+.sp-pulso { width: calc(var(--w) * 1.7); height: calc(var(--w) * 1.7); box-shadow: inset 0 0 0 7px #f1fddd; opacity: 0; animation: sp-pulso 760ms cubic-bezier(0.2, 0.7, 0.3, 1) 1100ms; }
+.sp-pulso.is-2 { animation-delay: 1230ms; }
+@keyframes sp-pulso { 0% { opacity: 0; transform: scale(0.5); } 18% { opacity: 0.95; } 100% { opacity: 0; transform: scale(1.75); } }
+.sp-folha { position: absolute; animation: sp-folha 2300ms linear both; }
+@keyframes sp-folha {
+  0% { opacity: 0; transform: translate(0, -20px) rotate(10deg); }
+  14% { opacity: 1; }
+  50% { transform: translate(-38vw, 26px) rotate(-95deg); }
+  100% { opacity: 1; transform: translate(-82vw, 14px) rotate(-215deg); }
+}
+.sp-ondas { position: absolute; left: 0; bottom: -1px; width: 100%; height: 25%; animation: sp-sobe 640ms cubic-bezier(0.2, 0.8, 0.3, 1) 110ms both; }
+@keyframes sp-sobe { from { transform: translateY(101%); } }
+.sp-ondas path { animation: sp-onda 2900ms linear both; }
+.sp-ondas .is-a { --vai: -36px; }
+.sp-ondas .is-b { --vai: -62px; }
+.sp-ondas .is-c { --vai: -92px; }
+@keyframes sp-onda { to { transform: translateX(var(--vai)); } }
+/* a poeirinha atrás dos pés */
+.sp-poeira { position: absolute; left: 24%; top: calc(var(--w) * 1.36); }
+.sp-poeira i { position: absolute; width: calc(var(--w) * 0.13); height: calc(var(--w) * 0.13); border-radius: 50%; background: #f4fee4; opacity: 0; animation: sp-poeira 540ms ease-out 260ms 5; }
+.sp-poeira i:nth-child(2) { width: calc(var(--w) * 0.09); height: calc(var(--w) * 0.09); animation-delay: 440ms; }
+.sp-poeira i:nth-child(3) { width: calc(var(--w) * 0.07); height: calc(var(--w) * 0.07); animation-delay: 350ms; }
+@keyframes sp-poeira { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 25% { opacity: 0.95; } 100% { opacity: 0; transform: translate(calc(var(--w) * -0.3), calc(var(--w) * -0.1)) scale(1.35); } }
+.sp-fundo::before { top: 0; background: radial-gradient(circle at 0 100%, transparent 31.5px, #c8f299 32px); transform-origin: 100% 0; }
+.sp-fundo::after { bottom: 0; background: radial-gradient(circle at 0 0, transparent 31.5px, #a5d971 32px); transform-origin: 100% 100%; }
 /* ícone no mesmo tamanho e lugar da tela de carregamento: 28% da largura */
 .sp-icon { position: absolute; left: 50%; top: 50%; width: 28vmin; height: 28vmin; max-width: 140px; max-height: 140px; margin: 0; translate: -50% -50%; overflow: hidden; border-radius: 23%; animation: sp-icon 200ms ease-in 90ms both; }
 .sp-icon img { display: block; width: 100%; height: 100%; }
@@ -194,7 +218,7 @@
 @keyframes sp-app { from { transform: translateX(calc(-100vw - var(--sp-folga))); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) {
   .splash *, .splash *::before, .splash *::after { animation: none !important; }
-  .sp-anda { display: none; }
+  .sp-anda, .sp-luz, .sp-pulso, .sp-folha, .sp-ondas { display: none; }
   .splash.is-out { opacity: 0; transition: opacity 300ms ease; }
   .splash.is-out:not(.is-pula) .sp-icon { display: block; }
 }

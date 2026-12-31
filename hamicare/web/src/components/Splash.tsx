@@ -1,12 +1,12 @@
-// Abertura do app: o verde da tela de carregamento do celular abre para uma manhã no campo. O Lumbi (na pelagem da
-// pessoa) vem andando pela estradinha com uma cordinha, ela estica, ele dá um tranco e sai puxando a tela do app.
+// Abertura do app, minimalista e no verde da tela de carregamento do celular. O Lumbi (na pelagem da pessoa) entra
+// andando com uma cordinha, ela estica, ele dá um tranco e sai puxando a tela do app. Os efeitos são só tons do verde:
+// uma luz atrás dele, ondas embaixo, folhinhas no vento, a poeirinha dos passos e um pulso quando a corda estica.
 // Uma vez por abertura; tocar pula. Com "reduzir movimento" do aparelho, só aparece e some.
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import iconNormal from '../assets/brand/lumbi-icon.webp';
 import iconNatal from '../assets/brand/lumbi-icon-natal.webp';
 import { WalkLumbi } from './WalkLumbi';
-import { AberturaCena } from './AberturaCena';
 import { play } from '../lib/sound';
 import { getState } from '../lib/store';
 import { prefersReducedMotion } from '../lib/util';
@@ -22,7 +22,7 @@ const TRANCO_MS = 1240;
 const PUXA_MS = 1440;
 const PUXANDO_MS = 1300;
 /** A tela do app só desliza junto quando está no topo e sem janela aberta por cima (sempre assim ao abrir o app).
- *  Se a pessoa voltou no meio de uma página, ela fica parada e só o cenário sai da frente. */
+ *  Se a pessoa voltou no meio de uma página, ela fica parada e só o verde sai da frente. */
 const podeDeslizar = () =>
   window.scrollY < 1 &&
   ![...document.body.children].some((e) => e.id !== 'root' && !e.classList.contains('splash') && getComputedStyle(e).position === 'fixed');
@@ -78,6 +78,31 @@ export function afterSplash(cb: () => void): () => void {
   return () => (window.removeEventListener('lumbi:splash-out', on), clearTimeout(safety));
 }
 
+/** [esquerda %, altura %, tamanho, começo (ms), tom] de cada folhinha. */
+const FOLHAS: [number, number, number, number, 0 | 1][] = [
+  [78, 14, 22, 160, 0], [104, 25, 15, 420, 1], [58, 31, 13, 700, 1], [112, 41, 20, 80, 0], [92, 60, 14, 560, 1], [70, 73, 19, 300, 0], [120, 70, 16, 900, 1], [36, 19, 16, 1000, 0],
+];
+function Efeitos() {
+  return (
+    <>
+      <span className="sp-luz" />
+      <span className="sp-pulso" />
+      <span className="sp-pulso is-2" />
+      {FOLHAS.map(([x, y, t, d, tom]) => (
+        <svg key={`${x}-${y}`} className="sp-folha" viewBox="0 0 24 24" style={{ left: `${x}%`, top: `${y}%`, width: t, height: t, animationDelay: `${d}ms` }}>
+          <path d="M3 21C1 9 9 2 21 3C23 15 15 23 3 21Z" fill={tom ? '#e4fac4' : '#a9dc74'} />
+          <path d="M5 19Q11 12 17 7" fill="none" stroke="#c8f299" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      ))}
+      <svg className="sp-ondas" viewBox="0 0 800 200" preserveAspectRatio="none">
+        <path className="is-a" d="M-100 62C0 20 100 20 200 62S400 104 500 62S700 20 900 62V210H-100Z" fill="#bcea8b" />
+        <path className="is-b" d="M-100 104C20 134 120 134 220 100S420 66 540 102S760 134 900 98V210H-100Z" fill="#b0e27d" />
+        <path className="is-c" d="M-100 150C0 124 120 122 230 148S460 172 560 146S780 124 900 150V210H-100Z" fill="#a5d971" />
+      </svg>
+    </>
+  );
+}
+
 export function Splash() {
   const [stage, setStage] = useState<'on' | 'out' | 'pula' | 'off'>(() => (shown || !firstLoad ? 'off' : 'on'));
   // voltando ao app depois de muito tempo (sem recarregar): a abertura aparece de novo
@@ -115,7 +140,7 @@ export function Splash() {
     <div className={`splash ${stage === 'on' ? '' : `is-out is-${stage}`}`} onPointerDown={() => setStage((v) => (v === 'on' ? 'pula' : v))} aria-hidden="true">
       <div className="sp-fundo">
         <div className="sp-quadro">
-          <AberturaCena />
+          <Efeitos />
         </div>
       </div>
       <span className="sp-icon">
@@ -126,6 +151,11 @@ export function Splash() {
           <path d="M0 0Q56 100 100 0" />
         </svg>
         <span className="sp-no" />
+        <span className="sp-poeira">
+          <i />
+          <i />
+          <i />
+        </span>
         <div className="sp-cao">
           <WalkLumbi fur={getState().pet.fur} width={170} speed={2} />
         </div>
