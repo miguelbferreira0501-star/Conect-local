@@ -1,6 +1,6 @@
 // Abertura do app, minimalista e no verde da tela de carregamento do celular. O Lumbi (na pelagem da pessoa) entra
 // andando com uma cordinha, ela estica, ele dá um tranco e sai puxando a tela do app. Os efeitos são só tons do verde:
-// uma luz atrás dele, ondas embaixo, folhinhas no vento, a poeirinha dos passos e um pulso quando a corda estica.
+// uma faixa de luz no meio, ondas embaixo e folhinhas no vento (sem círculos atrás dele).
 // Uma vez por abertura; tocar pula. Com "reduzir movimento" do aparelho, só aparece e some.
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -86,8 +86,6 @@ function Efeitos() {
   return (
     <>
       <span className="sp-luz" />
-      <span className="sp-pulso" />
-      <span className="sp-pulso is-2" />
       {FOLHAS.map(([x, y, t, d, tom]) => (
         <svg key={`${x}-${y}`} className="sp-folha" viewBox="0 0 24 24" style={{ left: `${x}%`, top: `${y}%`, width: t, height: t, animationDelay: `${d}ms` }}>
           <path d="M3 21C1 9 9 2 21 3C23 15 15 23 3 21Z" fill={tom ? '#e4fac4' : '#a9dc74'} />
@@ -151,11 +149,6 @@ export function Splash() {
           <path d="M0 0Q56 100 100 0" />
         </svg>
         <span className="sp-no" />
-        <span className="sp-poeira">
-          <i />
-          <i />
-          <i />
-        </span>
         <div className="sp-cao">
           <WalkLumbi fur={getState().pet.fur} width={170} speed={2} />
         </div>
