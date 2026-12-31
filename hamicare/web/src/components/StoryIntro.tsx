@@ -1,232 +1,318 @@
-// História do começo: o filhotinho da caixa de papelão. Numa esquina fria, à noite, embaixo de um
-// poste, alguém deixou uma caixinha com um bilhete "me leva?". Dentro está um filhote bem pequeno,
-// tremendo e triste. A pessoa chega perto, faz carinho devagar (ele tem medo no começo), ele confia,
-// a chuva para e ele fica esperando, com a cabecinha inclinada. Só quando a pessoa leva ele para casa
-// ele explode de alegria. É o mesmo filhote do começo ao fim. Ilustração plana própria; o texto aparece
-// letra por letra.
-import { useEffect, useRef, useState } from 'react';
+// História do começo: o filhotinho da caixa de papelão. À noite, na chuva, embaixo de um poste, ele está sozinho e
+// triste. A pessoa chega perto e faz carinho (toque ou passada de dedo): no primeiro ele fecha os olhinhos e começa a
+// confiar; no segundo levanta as orelhas e fica feliz, e a chuva para. Aí ela leva ele para casa.
+// São cinco vídeos curtos da mesma cena, com a câmera parada, que emendam um no outro: três que repetem (triste, confia,
+// feliz) e dois de passagem (carinho, alegria). Com "reduzir movimento", são três imagens paradas.
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { StoryPup, type PupState } from './StoryPup';
-import { Leaf } from './StoryArt';
 import { play, startLoop } from '../lib/sound';
 import { rain } from '../lib/particles';
 import { StormClouds } from './StormClouds';
 import { prefersReducedMotion } from '../lib/util';
+import triste from '../assets/historia/triste.mp4';
+import carinho from '../assets/historia/carinho.mp4';
+import confia from '../assets/historia/confia.mp4';
+import alegria from '../assets/historia/alegria.mp4';
+import feliz from '../assets/historia/feliz.mp4';
+import tristeImg from '../assets/historia/triste.webp';
+import confiaImg from '../assets/historia/confia.webp';
+import felizImg from '../assets/historia/feliz.webp';
 
-type Scene = 'rua' | 'caixa' | 'medo' | 'confia' | 'espera' | 'casa';
-const PUP: Record<Scene, PupState> = { rua: 'triste', caixa: 'triste', medo: 'medo', confia: 'confia', espera: 'espera', casa: 'feliz' };
+type Clip = 'triste' | 'carinho' | 'confia' | 'alegria' | 'feliz';
+type Scene = 'rua' | 'caixa' | 'medo' | 'carinho' | 'confia' | 'alegria' | 'feliz' | 'casa';
 
-/** Texto que aparece letra por letra. */
-function useTyped(text: string, speed = 34) {
-  const [n, setN] = useState(prefersReducedMotion() ? text.length : 0);
-  useEffect(() => setN(prefersReducedMotion() ? text.length : 0), [text]);
-  useEffect(() => {
-    if (n >= text.length) return;
-    const t = setTimeout(() => setN((v) => v + 1), n === 0 ? 450 : speed);
-    return () => clearTimeout(t);
-  }, [n, text, speed]);
-  return { shown: text.slice(0, n), done: n >= text.length };
-}
+const CLIPS: { id: Clip; src: string; loop: boolean }[] = [
+  { id: 'triste', src: triste, loop: true },
+  { id: 'carinho', src: carinho, loop: false },
+  { id: 'confia', src: confia, loop: true },
+  { id: 'alegria', src: alegria, loop: false },
+  { id: 'feliz', src: feliz, loop: true },
+];
+const CLIP: Record<Scene, Clip> = { rua: 'triste', caixa: 'triste', medo: 'triste', carinho: 'carinho', confia: 'confia', alegria: 'alegria', feliz: 'feliz', casa: 'feliz' };
+const PARADA: Record<Clip, string> = { triste: tristeImg, carinho: confiaImg, confia: confiaImg, alegria: felizImg, feliz: felizImg };
+/** Depois de cada vídeo de passagem vem a próxima cena. O tempo é uma garantia, caso o celular não toque o vídeo. */
+const PASSAGEM: Partial<Record<Scene, { to: Scene; ms: number }>> = { carinho: { to: 'confia', ms: 2700 }, alegria: { to: 'feliz', ms: 1800 } };
 
+const COMECANDO = 'Isso… ele está começando a confiar. Mais um pouquinho?';
+const GOSTOU = 'Olha só! Ele gostou de você. Vamos levar ele para casa?';
 const LINES: Record<Scene, string> = {
   rua: 'Numa esquina fria, alguém deixou uma caixinha de papelão…',
-  caixa: 'Dentro dela, um filhotinho. Sozinho, com frio e com fome. Faz dias que ninguém para.',
+  caixa: 'Dentro dela, um filhotinho sozinho. Faz dias que ninguém para.',
   medo: 'Ele está com medo… Faça carinho bem devagar.',
-  confia: 'Mais um pouquinho…',
-  espera: 'A chuva parou. Ele não tira os olhinhos de você… como quem pergunta: você vai me levar?',
-  casa: 'Vai sim! Agora ele tem uma casa. E tem você.',
+  carinho: COMECANDO,
+  confia: COMECANDO,
+  alegria: GOSTOU,
+  feliz: GOSTOU,
+  casa: 'Agora ele tem uma casa. E tem você.',
 };
+const CHUVA: Record<Scene, number> = { rua: 1, caixa: 1, medo: 1, carinho: 0.3, confia: 0.3, alegria: 0, feliz: 0, casa: 0 };
 
-/** A rua de noite: muro de tijolinho, janelas acesas ao longe, calçada e o poste com a luz amarela. */
-function Street({ lit }: { lit: boolean }) {
+/** Texto que aparece letra por letra. */
+function useTyped(text: string, wait: boolean, speed = 30) {
+  // guarda de qual frase são as letras: quando a frase muda, a conta já recomeça do zero
+  const [st, setSt] = useState({ text, n: 0 });
+  const n = prefersReducedMotion() ? text.length : st.text === text ? st.n : 0;
+  useEffect(() => {
+    if (wait || n >= text.length) return;
+    const t = setTimeout(() => setSt({ text, n: n + 1 }), n === 0 ? 300 : speed);
+    return () => clearTimeout(t);
+  }, [n, text, speed, wait]);
+  return { shown: text.slice(0, n), rest: text.slice(n), done: n >= text.length };
+}
+
+/** Os vídeos empilhados. O novo só aparece quando o primeiro quadro dele já está pronto, então a troca não pisca. */
+function Filme({ clip, onEnd }: { clip: Clip; onEnd: (c: Clip) => void }) {
+  const els = useRef<Partial<Record<Clip, HTMLVideoElement | null>>>({});
+  const [top, setTop] = useState<Clip | null>(null);
+  const [under, setUnder] = useState<Clip | null>(null);
+  const cur = useRef<Clip | null>(null);
+
+  useEffect(() => {
+    const v = els.current[clip];
+    if (!v) return;
+    let off = false;
+    let t = 0;
+    const show = () => {
+      if (off || cur.current === clip) return;
+      const old = cur.current;
+      cur.current = clip;
+      setUnder(old);
+      setTop(clip);
+      t = window.setTimeout(() => {
+        for (const c of CLIPS) if (c.id !== clip) els.current[c.id]?.pause();
+        setUnder(null);
+      }, 260);
+    };
+    v.currentTime = 0;
+    v.play().catch(() => undefined);
+    if ('requestVideoFrameCallback' in v) v.requestVideoFrameCallback(show);
+    else (v as HTMLVideoElement).addEventListener('timeupdate', show, { once: true });
+    return () => {
+      off = true;
+      clearTimeout(t);
+    };
+  }, [clip]);
+
+  // o celular pausa o vídeo sozinho (app em segundo plano, economia de bateria): volta ao abrir de novo ou ao tocar na tela
+  useEffect(() => {
+    const wake = () => {
+      const v = els.current[clip];
+      if (!document.hidden && v?.paused && !v.ended) v.play().catch(() => undefined);
+    };
+    document.addEventListener('visibilitychange', wake);
+    document.addEventListener('pointerdown', wake);
+    return () => {
+      document.removeEventListener('visibilitychange', wake);
+      document.removeEventListener('pointerdown', wake);
+    };
+  }, [clip]);
+
   return (
-    <svg className="sb-street" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="sb-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#141a3a" />
-          <stop offset="1" stopColor="#2a2f5c" />
-        </linearGradient>
-        <radialGradient id="sb-lamp" cx="0.5" cy="0" r="1">
-          <stop offset="0" stopColor="#FFE7A3" stopOpacity="0.55" />
-          <stop offset="0.6" stopColor="#FFE7A3" stopOpacity="0.12" />
-          <stop offset="1" stopColor="#FFE7A3" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect width="390" height="844" fill="url(#sb-sky)" />
-      {[[40, 60], [120, 110], [300, 70], [350, 150], [210, 40], [80, 190]].map(([x, y], i) => (
-        <circle key={i} className="od-star" style={{ animationDelay: `${i * 0.5}s` }} cx={x} cy={y} r="1.6" fill="#FFFFFF" />
+    <>
+      {CLIPS.map((c) => (
+        <video
+          key={c.id}
+          ref={(el) => void (els.current[c.id] = el)}
+          className={`${c.id === top ? 'is-top' : c.id === under ? 'is-under' : ''} ${c.id === 'carinho' ? 'is-soft' : ''}`}
+          src={c.src}
+          loop={c.loop}
+          onEnded={() => onEnd(c.id)}
+          muted
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+        />
       ))}
-      {/* prédios ao longe */}
-      <path d="M0 330 V230 H70 V190 H130 V250 H190 V170 H260 V220 H320 V200 H390 V330Z" fill="#232850" />
-      {[[16, 250], [40, 280], [90, 210], [150, 270], [206, 190], [230, 230], [280, 240], [340, 220], [360, 260]].map(([x, y], i) => (
-        <rect key={i} x={x} y={y} width="12" height="14" rx="2" fill={i % 3 ? '#3A4070' : '#F6D27A'} opacity={i % 3 ? 1 : 0.8} />
-      ))}
-      {/* muro de tijolinho */}
-      <rect x="0" y="330" width="390" height="330" fill="#7A4E4E" />
-      {Array.from({ length: 11 }, (_, r) =>
-        Array.from({ length: 9 }, (_, c) => <rect key={`${r}-${c}`} x={c * 48 - (r % 2 ? 24 : 0)} y={334 + r * 30} width="44" height="26" rx="3" fill={(r + c) % 4 ? '#865858' : '#8F6262'} />),
-      )}
-      <rect x="0" y="640" width="390" height="22" fill="#5E3C40" />
-      {/* calçada */}
-      <rect x="0" y="660" width="390" height="184" fill="#8C8FA8" />
-      <path d="M0 660 H390" stroke="#A9ACC2" strokeWidth="6" />
-      {[70, 190, 310].map((x) => (
-        <path key={x} d={`M${x} 664 L${x - 40} 844`} stroke="#7B7E98" strokeWidth="3" />
-      ))}
-      {/* poste */}
-      <rect x="318" y="250" width="12" height="412" rx="4" fill="#3B3F5E" />
-      <path d="M324 254 Q324 220 280 218 H262" stroke="#3B3F5E" strokeWidth="10" fill="none" strokeLinecap="round" />
-      <path d="M244 214 H282 L276 232 H250Z" fill="#3B3F5E" />
-      <ellipse cx="263" cy="234" rx="12" ry="5" fill={lit ? '#FFE7A3' : '#C9B98A'} />
-      {lit && <path className="sb-cone" d="M250 234 L276 234 L370 700 L150 700Z" fill="url(#sb-lamp)" />}
-      <ellipse cx="263" cy="704" rx="120" ry="20" fill="#FFE7A3" opacity={lit ? 0.18 : 0.06} />
-    </svg>
+    </>
   );
 }
 
-export function StoryIntro({ fur, onDone, onLogin, entrance }: { fur: string; onDone: () => void; onLogin?: () => void; entrance?: boolean }) {
-  const [scene, setScene] = useState<Scene>('rua');
-  const [hearts, setHearts] = useState(0);
-  const typed = useTyped(LINES[scene]);
+interface Mark {
+  id: number;
+  x: number;
+  y: number;
+  heart: boolean;
+}
+const CORES = ['#ff7d95', '#ff9fae', '#ffc2a6'];
+
+export function StoryIntro({ onDone, entrance }: { onDone: () => void; entrance?: boolean }) {
   const still = prefersReducedMotion();
+  const [scene, setScene] = useState<Scene>('rua');
   // Chegando da tela de boas-vindas: as nuvens que fecharam a tela se abrem mostrando a rua.
   const [clouds, setClouds] = useState(!!entrance);
-  // Chuva de verdade (canvas): forte no começo, fraquinha quando ele começa a confiar e para quando ele pula.
+  const typed = useTyped(LINES[scene], clouds && !still);
+  const more = useRef(false);
+
+  // Chuva de verdade (canvas) com o barulhinho: forte no começo, fraca quando ele confia e para quando ele fica feliz.
   const rainCv = useRef<HTMLCanvasElement>(null);
   const rainFx = useRef<ReturnType<typeof rain> | null>(null);
   useEffect(() => {
     if (still || !rainCv.current) return;
-    rainFx.current = rain(rainCv.current, { ground: 0.8 });
-    const stopSound = startLoop('chuva');
-    return () => {
-      rainFx.current?.stop();
-      stopSound();
-    };
+    rainFx.current = rain(rainCv.current, { ground: 0.86 });
+    return () => rainFx.current?.stop();
   }, [still]);
-  useEffect(() => {
-    rainFx.current?.setLevel(scene === 'espera' || scene === 'casa' ? 0 : scene === 'confia' ? 0.35 : 1);
-  }, [scene]);
+  useEffect(() => rainFx.current?.setLevel(CHUVA[scene]), [scene]);
+  const raining = CHUVA[scene] > 0;
+  useEffect(() => (raining && !still ? startLoop('chuva') : undefined), [raining, still]);
 
-  // A rua aparece e a câmera "chega" na caixinha sozinha.
   useEffect(() => {
-    if (scene !== 'rua') return;
-    const t = window.setTimeout(() => setScene('caixa'), still ? 0 : entrance ? 6000 : 4600);
+    if (scene !== 'rua' || !typed.done) return;
+    const t = window.setTimeout(() => setScene('caixa'), 1300);
     return () => clearTimeout(t);
-  }, [scene, still, entrance]);
+  }, [scene, typed.done]);
+  const advance = useCallback(() => {
+    const p = PASSAGEM[scene];
+    if (!p) return;
+    // tocou de novo enquanto ele ainda se aconchegava: já passa para a alegria
+    const skip = p.to === 'confia' && more.current;
+    more.current = false;
+    setScene(skip ? 'alegria' : p.to);
+  }, [scene]);
+  useEffect(() => {
+    const p = PASSAGEM[scene];
+    if (!p) return;
+    const t = window.setTimeout(advance, still ? 500 : p.ms);
+    return () => clearTimeout(t);
+  }, [scene, still, advance]);
 
-  const [petting, setPetting] = useState(0);
-  const tapPup = () => {
-    if (scene === 'medo' || scene === 'confia' || scene === 'espera') setPetting((n) => n + 1);
-    if (scene === 'medo') {
-      play('choro');
-      setScene('confia');
-    } else if (scene === 'confia') {
-      play('coracao');
-      setHearts((h) => h + 1);
-      setScene('espera');
-    } else if (scene === 'espera') {
-      play('coracao');
-      setHearts((h) => h + 1);
-    } else if (scene === 'casa') {
-      play('latido');
-      setHearts((h) => h + 3);
+  // Corações e a luzinha do carinho
+  const [marks, setMarks] = useState<Mark[]>([]);
+  const nextId = useRef(0);
+  const addMarks = useCallback((list: Omit<Mark, 'id'>[]) => {
+    const made = list.map((m) => ({ ...m, id: ++nextId.current }));
+    setMarks((v) => [...v.slice(-24), ...made]);
+  }, []);
+  const drop = (id: number) => setMarks((v) => v.filter((m) => m.id !== id));
+
+  const canPet = scene === 'medo' || !!PASSAGEM[scene] || scene === 'confia' || scene === 'feliz';
+  const pet = (x: number, y: number) => {
+    if (!canPet) return;
+    const n = scene === 'feliz' || scene === 'alegria' ? 3 : 1;
+    addMarks([{ x, y, heart: false }, ...Array.from({ length: n }, () => ({ x: x + Math.random() * 50 - 25, y: y - 14 - Math.random() * 14, heart: true }))]);
+    navigator.vibrate?.(12);
+    play('coracao');
+    if (scene === 'medo') setScene('carinho');
+    else if (scene === 'carinho') more.current = true;
+    else if (scene === 'confia') setScene('alegria');
+  };
+  const drag = useRef<{ x: number; y: number; d: number } | null>(null);
+  const down = (e: PointerEvent<HTMLButtonElement>) => {
+    drag.current = { x: e.clientX, y: e.clientY, d: 0 };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* sem captura: o toque vale do mesmo jeito */
+    }
+    pet(e.clientX, e.clientY);
+  };
+  const move = (e: PointerEvent<HTMLButtonElement>) => {
+    const g = drag.current;
+    if (!g) return;
+    g.d += Math.hypot(e.clientX - g.x, e.clientY - g.y);
+    g.x = e.clientX;
+    g.y = e.clientY;
+    if (g.d > 70) {
+      g.d = 0;
+      pet(g.x, g.y);
     }
   };
+  const up = () => (drag.current = null);
 
-  // Levar para casa: aí sim ele explode de alegria (latidos, chuva de coraçõezinhos) e a tela esquenta.
+  // Levar para casa: corações, a tela esquenta e o app continua.
   const [leaving, setLeaving] = useState(false);
   const done = useRef(onDone);
   done.current = onDone;
   const takeHome = () => {
     play('pulo');
     setScene('casa');
-    setHearts((h) => h + 8);
-    window.setTimeout(() => play('latido'), 350);
-    window.setTimeout(() => play('latido'), 900);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    addMarks(Array.from({ length: 10 }, () => ({ x: w * (0.2 + Math.random() * 0.6), y: h * (0.6 + Math.random() * 0.1), heart: true })));
   };
   useEffect(() => {
     if (scene !== 'casa' || !typed.done) return;
-    const a = window.setTimeout(() => setLeaving(true), still ? 400 : 1700);
-    const b = window.setTimeout(() => done.current(), still ? 500 : 2600);
+    const a = window.setTimeout(() => setLeaving(true), still ? 400 : 1300);
+    const b = window.setTimeout(() => done.current(), still ? 500 : 2200);
     return () => {
       clearTimeout(a);
       clearTimeout(b);
     };
   }, [scene, typed.done, still]);
 
-  const close = scene !== 'rua';
+  const hint = (scene === 'medo' || scene === 'confia') && typed.done;
 
   return createPortal(
-    <div className={`sx sb sb-${scene}`} role="dialog" aria-modal="true" aria-label="Como tudo começou">
-      <div className={`sb-world ${close ? 'is-close' : ''}`} aria-hidden="true">
-        <Street lit />
-      </div>
-      <canvas ref={rainCv} className="sb-rain" aria-hidden="true" />
-      {!still && (
-        <div className="sb-wind" aria-hidden="true">
-          {[46, 62, 52, 70, 58].map((y, i) => (
-            <span key={i} className="sb-leaf" style={{ top: `${y}%`, animationDelay: `${i * 1.4}s` }}>
-              <Leaf size={18 + (i % 2) * 6} color={i % 2 ? '#B9824A' : '#D49A55'} />
-            </span>
-          ))}
+    <div className="cxa" role="dialog" aria-modal="true" aria-label="Como tudo começou">
+      <div className="cxa-cena">
+        <img src={PARADA[CLIP[scene]]} alt="" draggable={false} />
+        {!still && <Filme clip={CLIP[scene]} onEnd={(c) => c === CLIP[scene] && advance()} />}
+        <button
+          className="cxa-toque"
+          disabled={!canPet}
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+          onClick={(e) => {
+            // teclado e leitor de tela (o toque do dedo já valeu no pointerdown)
+            if (e.detail !== 0) return;
+            const r = e.currentTarget.getBoundingClientRect();
+            pet(r.x + r.width * 0.45, r.y + r.height * 0.4);
+          }}
+          aria-label="Fazer carinho no filhotinho"
+        />
+        <div className={`cxa-dica ${hint ? 'is-on' : ''}`} aria-hidden="true">
+          <i />
+          <i />
+          <svg viewBox="0 0 48 56">
+            <path d="M16 30V9a5 5 0 0 1 10 0v15l12 3c4 1 6 4 6 8 0 10-5 18-16 18-9 0-13-5-17-13l-6-10c-2-4 3-7 6-4z" fill="#fff" stroke="#3a2f5c" strokeWidth="3" strokeLinejoin="round" />
+          </svg>
         </div>
-      )}
-
-      <div className={`sb-box ${close ? 'is-close' : ''}`}>
-        {/* o mesmo filhote do começo ao fim, montado em partes e animado */}
-        <StoryPup fur={fur} state={PUP[scene]} petting={petting} />
-        <button className="sb-pup-hit" onClick={tapPup} disabled={scene === 'rua' || scene === 'caixa'} aria-label="Fazer carinho no filhote">
-          {(scene === 'medo' || scene === 'confia') && <span className="sb-tap" aria-hidden="true" />}
-        </button>
-        <div className="sb-hearts" aria-hidden="true">
-          {Array.from({ length: Math.min(hearts, 14) }, (_, i) => {
-            const n = hearts - i;
-            return (
-              <span
-                key={n}
-                className="sb-heart"
-                style={{ left: `${n % 2 ? 2 + ((n * 13) % 22) : 72 + ((n * 11) % 22)}%`, top: `${-28 + ((n * 23) % 36)}%`, fontSize: 18 + ((n * 7) % 16), animationDelay: `${(i % 8) * 0.09}s` }}
-              >
-                ♥
-              </span>
-            );
-          })}
-        </div>
-        {/* tigelinha vazia */}
-        <svg className="sb-bowl" viewBox="0 0 60 26" aria-hidden="true">
-          <path d="M4 8 H56 Q54 24 30 24 Q6 24 4 8Z" fill="#9AA0BE" />
-          <ellipse cx="30" cy="8" rx="26" ry="5" fill="#B8BDD6" />
-          <ellipse cx="30" cy="8" rx="19" ry="3" fill="#7E84A2" />
-        </svg>
+        <p className="cxa-texto">
+          <span aria-hidden="true">
+            {typed.shown}
+            <span className="cxa-resto">{typed.rest}</span>
+          </span>
+          <span className="cxa-ler" aria-live="polite">
+            {LINES[scene]}
+          </span>
+        </p>
       </div>
-
-      <p className="sx-text" aria-live="polite">
-        {typed.shown}
-        <span className="sx-caret" aria-hidden="true" />
-      </p>
-
-      {onLogin && (
-        <button className="sx-login" onClick={onLogin}>
-          Já tenho conta
-        </button>
-      )}
-      <button className="sx-skip" onClick={onDone}>
+      <canvas ref={rainCv} className="cxa-chuva" aria-hidden="true" />
+      <div className={`cxa-calor ${scene === 'casa' ? 'is-on' : ''}`} aria-hidden="true" />
+      <div className="cxa-marcas" aria-hidden="true">
+        {marks.map((m) =>
+          m.heart ? (
+            <svg
+              key={m.id}
+              className="cxa-cor"
+              viewBox="0 0 24 22"
+              style={{ left: m.x, top: m.y, '--x': `${((m.id * 37) % 60) - 30}px`, '--e': 0.7 + ((m.id * 13) % 10) / 16, '--r': `${((m.id * 23) % 40) - 20}deg`, animationDelay: `${(m.id % 4) * 0.07}s` } as CSSProperties}
+              onAnimationEnd={() => drop(m.id)}
+            >
+              <path d="M12 21C5 15 1 11.5 1 7a5.8 5.8 0 0 1 11-2.6A5.8 5.8 0 0 1 23 7c0 4.500-4 8-11 14z" fill={CORES[m.id % 3]} />
+            </svg>
+          ) : (
+            <span key={m.id} className="cxa-luz" style={{ left: m.x, top: m.y }} onAnimationEnd={() => drop(m.id)} />
+          ),
+        )}
+      </div>
+      <button className="cxa-pular" onClick={onDone}>
         Pular
       </button>
-
-      <div className="sx-actions">
+      <div className="cxa-acoes">
         {scene === 'caixa' && typed.done && (
-          <button className="sx-btn" onClick={() => (play('pulo'), setScene('medo'))}>
+          <button className="cxa-botao" onClick={() => (play('toque'), setScene('medo'))}>
             Chegar perto
           </button>
         )}
-        {scene === 'espera' && typed.done && (
-          <button className="sx-btn sb-home-btn" onClick={takeHome}>
+        {scene === 'feliz' && (
+          <button className="cxa-botao" onClick={takeHome}>
             Levar ele para casa
           </button>
         )}
       </div>
-      <div className={`sb-glow ${scene === 'casa' ? 'is-on' : ''} ${leaving ? 'is-full' : ''}`} aria-hidden="true" />
+      <div className={`cxa-fim ${leaving ? 'is-on' : ''}`} aria-hidden="true" />
       {clouds && <StormClouds mode="abrir" onDone={() => setClouds(false)} />}
     </div>,
     document.body,

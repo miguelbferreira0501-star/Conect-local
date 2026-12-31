@@ -1010,8 +1010,6 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .ag { background: radial-gradient(120% 60% at 50% 0%, #2a2235 0%, var(--bg) 62%); } :root:not([data-theme='light']) .ag-halo { background: #3a2f4a; box-shadow: 0 0 0 10px rgba(58, 47, 74, 0.45); } }
 :root[data-theme='dark'] .ag { background: radial-gradient(120% 60% at 50% 0%, #2a2235 0%, var(--bg) 62%); }
 :root[data-theme='dark'] .ag-halo { background: #3a2f4a; box-shadow: 0 0 0 10px rgba(58, 47, 74, 0.45); }
-.sx-login { position: absolute; left: 16px; top: calc(14px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); z-index: 5; padding: 8px 14px; border-radius: 99px; font-size: 14px; font-weight: 800; color: rgba(255, 255, 255, 0.75); }
-.sx.is-home .sx-login { color: rgba(74, 47, 34, 0.55); }
 
 /* Olhar acompanhando o dedo da pessoa (LivePet): o rostinho desliza para o lado do toque e a cabeça vira junto */
 .sit-pet .dogp-face, .sit-pet > svg { transition: transform 0.42s cubic-bezier(0.34, 1.3, 0.64, 1); }
@@ -1047,7 +1045,6 @@
 /* Sem o Lumbi tremendo (frio, medo, chorinho, latido): ele fica parado nessas horas. */
 .fx-shiver, .fx-sob, .lb-act-bark { animation: none !important; }
 .hfx-shiver { display: none !important; }
-.sx-curled.is-shiver { animation: sx-in 900ms ease both !important; }
 
 /* Parado, o Lumbi só pisca: sem respirar, balançar, mexer braço, orelha, cabeça ou rabo sozinho. */
 .ll-on .hami-breathe, .ll-on .dog-wag, .ll-on .dog-ear-l, .ll-on .dog-ear-r, .ll-on .dog-arm-idle-l, .ll-on .dog-arm-idle-r, .ll-on .dog-head-idle, .ll-on .dog-face-turn,

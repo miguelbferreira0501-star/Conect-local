@@ -23,6 +23,7 @@ import './ciclo.css';
 import './quintal.css';
 import './marca.css';
 import './tela.css';
+import './historia.css';
 
 installAppSounds();
 installNativeReminders();
