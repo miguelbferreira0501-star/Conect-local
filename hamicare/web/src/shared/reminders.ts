@@ -37,14 +37,42 @@ export const QUIET = { adulto: { from: '22:30', to: '08:00' }, menor: { from: '2
 /** Quanto a alegria do Lumbi cai por hora (o mesmo do app). */
 export const DECAY_PER_HOUR = { felicidade: 1.5, limpeza: 1, energia: 1.2 };
 
-const MSG: Record<Exclude<ReminderKind, 'amigos'>, string[]> = {
-  agua: ['💧 Hora de um copo d’água! O {pet} já pegou o copinho dele.', 'Um gole de água agora? O {pet} brinda com você 💧', 'Pausa pra hidratar: o {pet} lembrou de você 💧', 'Água fresquinha faz bem. Bora, junto com o {pet}?'],
-  hami: ['O {pet} está com saudade. Que tal um carinho? 🐶', 'O {pet} quer brincar um pouquinho com você.'],
-  tarefas: ['Ainda dá tempo de uma missão leve hoje. O {pet} torce por você!', 'Uma coisinha só e pronto: o {pet} te espera nas missões.', 'Que tal um cuidado pequeno agora? Já conta para o dia.'],
-  pausa: ['Pausa de 1 minuto? Respira junto com o {pet} 🧘', 'Solta os ombros e respira fundo. O {pet} faz junto.', 'Um alongamento rapidinho? O {pet} já começou 🙆'],
-  dormir: ['Hora de desacelerar. O {pet} já está bocejando 🌙', 'Que tal deixar a tela de lado? O {pet} vai dormir também 🌙', 'Uma respiração calma antes de dormir? O {pet} te acompanha.'],
-  aventura: ['O {pet} voltou do passeio e trouxe novidades!', 'O {pet} chegou da aventura. Vem ver o que ele achou!'],
-  missoes: ['Desafios novos da semana chegaram! O {pet} já escolheu o favorito.', 'Semana nova, desafios novos. Bora ver?'],
+/** [título, texto]. O título já diz do que se trata e o texto cabe em uma linha com o celular bloqueado
+ *  (umas 28 letras, com o rosto do Lumbi ao lado). Sem "o/a" antes do nome: o cachorrinho pode ser menino ou menina. */
+const MSG: Record<Exclude<ReminderKind, 'amigos'>, [string, string][]> = {
+  agua: [
+    ['Hora da água', '{pet} já pegou o copinho.'],
+    ['Um golinho agora?', '{pet} brinda com você.'],
+    ['Pausa para a água', '{pet} lembrou de você.'],
+    ['Água fresquinha', 'Um copo junto com {pet}?'],
+  ],
+  hami: [
+    ['Que tal um carinho?', '{pet} está do seu lado.'],
+    ['Um minutinho juntos?', '{pet} quer brincar.'],
+  ],
+  tarefas: [
+    ['Uma missão leve hoje?', '{pet} torce por você.'],
+    ['Só uma coisinha', '{pet} te espera.'],
+    ['Um cuidado pequeno', '{pet} vai junto.'],
+  ],
+  pausa: [
+    ['Pausa de 1 minuto', 'Respira junto com {pet}?'],
+    ['Solta os ombros', '{pet} respira com você.'],
+    ['Um alongamento rapidinho', '{pet} já começou.'],
+  ],
+  dormir: [
+    ['Hora de desacelerar', '{pet} já está bocejando.'],
+    ['Vamos descansar?', '{pet} vai dormir também.'],
+    ['Uma respiração calma', '{pet} te acompanha.'],
+  ],
+  aventura: [
+    ['Alguém voltou do passeio', '{pet} trouxe novidades.'],
+    ['De volta para casa', 'Vem ver o que {pet} achou.'],
+  ],
+  missoes: [
+    ['Desafios novos da semana', '{pet} já escolheu um.'],
+    ['Semana nova', '{pet} tem desafio novo.'],
+  ],
 };
 
 const URL: Record<ReminderKind, string> = {
@@ -82,9 +110,9 @@ const inWindow = (hm: string, at: string) => {
   return d >= 0 && d <= WINDOW_MIN;
 };
 
-export function reminderText(kind: Exclude<ReminderKind, 'amigos'>, pet: string, seed: number): string {
-  const list = MSG[kind];
-  return list[Math.abs(seed) % list.length].replace(/\{pet\}/g, pet || 'Lumbi');
+export function reminderText(kind: Exclude<ReminderKind, 'amigos'>, pet: string, seed: number): { title: string; body: string } {
+  const [title, body] = MSG[kind][Math.abs(seed) % MSG[kind].length];
+  return { title, body: body.replace(/\{pet\}/g, pet || 'Lumbi') };
 }
 
 /** A alegria de agora, pelo estado salvo e o tempo que passou. */
@@ -140,7 +168,7 @@ export function dueReminder(args: { prefs: ReminderPrefs; state: any; sent: Sent
   const seed = Math.floor(now.ms / 86_400_000);
   const done = (key: string, value: string = now.date) => sent[key] === value;
   const pick = (kind: Exclude<ReminderKind, 'amigos'>, key: string, value: string = now.date): { reminder: Reminder; sent: SentLog } => ({
-    reminder: { key, kind, title: 'Lumbi', body: reminderText(kind, pet, seed + key.length), url: URL[kind], tag: `hamicare-${kind}` },
+    reminder: { key, kind, ...reminderText(kind, pet, seed + key.length), url: URL[kind], tag: `hamicare-${kind}` },
     sent: { ...sent, [key]: value, _last: now.ms, _count: Number(sent._count ?? 0) + 1 },
   });
 
@@ -187,6 +215,7 @@ export function dueReminder(args: { prefs: ReminderPrefs; state: any; sent: Sent
 export interface PlannedReminder {
   at: string;
   kind: Exclude<ReminderKind, 'amigos' | 'aventura'>;
+  title: string;
   body: string;
 }
 
@@ -212,5 +241,5 @@ export function planDay(args: { prefs: ReminderPrefs; pet: string; weekday: numb
     if (chosen.some((x) => Math.abs(toMin(x.at) - toMin(c.at)) < MIN_GAP_MS / 60_000)) continue;
     chosen.push(c);
   }
-  return chosen.sort((a, b) => toMin(a.at) - toMin(b.at)).map((c, i) => ({ at: c.at, kind: c.kind, body: reminderText(c.kind, pet, seed + i) }));
+  return chosen.sort((a, b) => toMin(a.at) - toMin(b.at)).map((c, i) => ({ at: c.at, kind: c.kind, ...reminderText(c.kind, pet, seed + i) }));
 }

@@ -1,17 +1,15 @@
 import { PlusWeeklyCard } from '../components/PlusWeekly';
-import { MoonTeaser } from '../components/MoonTeaser';
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
-import { PetView } from '../components/Hamster';
-import { ChevronDown, ChevronRight, Flame, Mail, Plus } from 'lucide-react';
+import { ChevronRight, Flame, Mail, Plus } from 'lucide-react';
 import { openPede } from '../components/PedePorMim';
-import { StickerChat, StickerGlobe, StickerHouse, StickerLetter, StickerLines, StickerMap, StickerPlanet, StickerTree } from '../components/Stickers';
+import { StickerHouse, StickerLetter, StickerLines, StickerMap, StickerPlace, StickerPlanet, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
 import { FriendsBanner } from '../components/FriendsBanner';
 import { WidgetTip } from '../components/WidgetTip';
 import { ShareDay } from '../components/ShareDay';
 import { MOON_N } from '../data/arenas';
 import { Fora, OUTDOOR_W } from '../components/fora/Fora';
-import { chaoDeFora } from '../components/fora/cenarios';
+import { chaoDeFora, NOME_CURTO } from '../components/fora/cenarios';
 import { skyOf } from '../components/Scene';
 import { gameCfg } from '../lib/game';
 import { Room, useKindOf, HOME_ROOM_H, HOME_ROOM_W } from '../components/Room';
@@ -23,7 +21,6 @@ import { TripScene } from '../components/TripScene';
 import { WalkLumbi } from '../components/WalkLumbi';
 import type { TrekResult } from '../lib/store';
 import { introDay, startTrek, trekPlaceOf, trekReady } from '../lib/store';
-import { isUnlocked } from '../lib/unlock';
 import { TrekGo } from '../components/Destinations';
 import { PlanetMap } from '../components/Planets';
 import { destById } from '../data/destinations';
@@ -32,9 +29,11 @@ import { unreadMail } from '../lib/mail';
 import { SleepingHami } from '../components/SleepingHami';
 import { SitPet } from '../components/SitPet';
 import { WALLPAPER_CSS } from '../components/Furniture';
+import { conseguiu, ConseguiuHost } from '../components/marca/Conseguiu';
+import { Guia } from '../components/marca/Guia';
+import { Lugares, lugarLivre, lugarSalvo, salvaLugar } from '../components/fora/Lugares';
 import { openCheckin } from '../components/MoodCheckin';
 import { WalletSheet } from './Collection';
-import { LigaRailButton } from './social/Liga';
 import { JourneyCard, useKcalPop } from '../components/Journey';
 import { TaskRow, useDonePop } from '../components/TaskRow';
 import { TaskFocus } from '../components/TaskFocus';
@@ -62,8 +61,6 @@ import { petMoodOf } from '../lib/petState';
 import { ACTIVITIES, askText, currentVisit, markVisitAwake, conditionNeed, conditionOf, CONDITIONS, cryEvery, type Activity } from '../lib/hamiDay';
 import { seeMemory, setBattery, toggleCeiling, toggleLamp, deleteTask, skipTask, snoozeTask } from '../lib/store';
 import { memoryOf } from '../lib/memory';
-import { autoAskDue } from '../lib/chat';
-import { LumbiChat } from '../components/LumbiChat';
 import { PanRoom } from '../components/PanRoom';
 import { ILUSTRA } from '../lib/ilustra';
 
@@ -84,22 +81,7 @@ const SIT_W = 152;
 /** Dormindo deitado: a cabecinha fica do mesmo tamanho da dele em pé (antes ficava bem maior). */
 const SLEEP_W = 98;
 
-export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, onWorld, onBag, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onArenas: () => void; onPlus: () => void; onTeam?: () => void; onCopa?: () => void; onWorld?: (tab?: 'arenas' | 'casa' | 'mapa') => void; onBag?: () => void; onInvite?: () => void }) {
-  const [railOpen, setRailOpenRaw] = useState(() => {
-    try {
-      return localStorage.getItem('hamicare:trilho') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const setRailOpen = (v: boolean) => {
-    setRailOpenRaw(v);
-    try {
-      localStorage.setItem('hamicare:trilho', v ? '1' : '0');
-    } catch {
-      /* ok */
-    }
-  };
+export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onPlus: () => void; onWorld?: (tab?: 'casa' | 'mapa') => void; onBag?: () => void; onInvite?: () => void }) {
   const [areaOpen, setAreaOpen] = useState(false);
   const [wallet, setWallet] = useState(false);
   const [cal, setCal] = useState(false);
@@ -128,7 +110,10 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
   const floor = s.house.floor;
   const onMoon = homeArenaOf(s) === MOON_N;
   // Lá fora é a paisagem da arena onde ele mora (praia, neve, espaço…); na Lua, a paisagem lunar.
-  const paisagem = onMoon ? 'lua' : gameCfg().arenas.find((a) => a.n === homeArenaOf(s))?.id ?? 'casinha';
+  // A pessoa também pode escolher outra paisagem que já abriu (a praia é de todo mundo).
+  const [lugar, setLugar] = useState(lugarSalvo);
+  const [lugares, setLugares] = useState(false);
+  const paisagem = onMoon ? 'lua' : lugar && lugarLivre(s, lugar) ? lugar : gameCfg().arenas.find((a) => a.n === homeArenaOf(s))?.id ?? 'casinha';
   const sky = skyOf(new Date(now));
   // Enquanto ele anda, o Início mostra o caminho; quando volta, ele aparece em casa com a mala.
   const trekBack = !!s.trek && now >= s.trek.endsAt;
@@ -251,6 +236,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
     const r = toggleTask(t.id);
     if (!r) return;
     donePop.pop(el, r.reward, 0);
+    conseguiu(t.title, r.reward);
     setCheer(Date.now());
     if (petRef.current && !prefersReducedMotion())
       petRef.current.animate(
@@ -327,16 +313,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
   const [memo] = useState(() => memoryOf(s, today));
   const [memoAnswer, setMemoAnswer] = useState<string | null>(null);
   const [memoGone, setMemoGone] = useState(false);
-  // Conversa com o Lumbi: pelo botão de balão ou sozinha à noite ("Como foi o seu dia?"), uma vez.
-  const [chat, setChat] = useState(false);
-  const [chatMood, setChatMood] = useState<PetMood | null>(null);
-  const canChat = !adv && !s.trek && !s.pet.sleeping;
-  const showMemo = !!memo && !memoGone && !chat && !adv && !s.trek && !s.pet.sleeping;
-  useEffect(() => {
-    if (memo || !canChat || !autoAskDue(s, today)) return;
-    const t = setTimeout(() => setChat(true), 2500);
-    return () => clearTimeout(t);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const showMemo = !!memo && !memoGone && !adv && !s.trek && !s.pet.sleeping;
   const closeMemo = (answer?: string) => {
     if (!memo) return;
     seeMemory(memo.id);
@@ -378,7 +355,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
         <MoonFloat on={moonHop}>
         <LivePet
           size={158}
-          mood={cheerFace ?? (moonHop ? 'surpreso' : chat && chatMood ? chatMood : showMemo && memo ? (memoAnswer ? 'risada' : memo.mood) : petMood)}
+          mood={cheerFace ?? (moonHop ? 'surpreso' : showMemo && memo ? (memoAnswer ? 'risada' : memo.mood) : petMood)}
           cond={condOn ? cond : null}
           wear={condOn ? CONDITIONS[cond].wear : undefined}
           prop={undefined}
@@ -405,8 +382,8 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
     <div className="grid gap-4">
       {layer}
       {donePop.layer}
-      {/* só aqui, na tela principal, o Lumbi fica de três-quartos; no resto do app ele aparece de frente */}
-      <PetView.Provider value="3q">
+      <ConseguiuHost />
+      <Guia />
       <section className={`home-room ${s.trek && trekTheme ? 'is-trek' : outside ? 'is-out' : 'is-in'}`} style={{ ['--hr-top' as string]: WALLPAPER_CSS[s.house.wallpaper] ?? WALLPAPER_CSS['p-creme'] }} aria-label={`Casa do ${s.pet.name}`}>
         {s.trek && trekTheme ? (
           <TripScene theme={trekTheme} height={ROOM_H}>
@@ -425,8 +402,7 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
             </Room>
           </PanRoom>
         )}
-        {/* Botões do cenário, em estilo adesivo: o menu (três tracinhos, com as cartas) e, no trilho
-            da direita, conversar com o Lumbi, o Mundo e sair pra fora / voltar pra casa. */}
+        {/* Botões do cenário, em estilo adesivo: na esquerda o menu e os passeios; na direita, sair de casa e trocar a paisagem. */}
         <div className="hr-top">
           <div className="hr-left">
             <button className="stk-btn" onClick={onSettings} aria-label={`Menu${mailN ? `: ${mailN} cartas novas` : ''}`}>
@@ -457,63 +433,27 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
               </button>
             )}
           </div>
-          <div className={`hr-rail ${railOpen ? 'is-open' : 'is-closed'}`}>
-            {/* só o primeiro botão fica à mostra; a setinha embaixo abre (e fecha) os outros */}
-            {[
-            onCopa && <LigaRailButton key="liga" onOpen={onCopa} />,
-            canChat && (
+          {!s.trek && !adv && (
+            <div className="hr-right">
               <button
-                key="chat"
-                className="stk-btn"
-                onClick={() => {
-                  if (memo && !memoGone) seeMemory(memo.id), setMemoGone(true);
-                  setChat(!chat);
-                }}
-                aria-label={chat ? `Fechar a conversa com o ${s.pet.name}` : `Conversar com o ${s.pet.name}`}
-                aria-pressed={chat}
-              >
-                <span className="stk">
-                  <StickerChat size={30} />
-                </span>
-              </button>
-            ),
-            onWorld && isUnlocked(s, 'mundo') && (
-              <button key="mundo" className="stk-btn" onClick={() => onWorld()} aria-label="Mundo: arenas, casa e passeios">
-                <span className="stk">
-                  <StickerGlobe size={30} />
-                </span>
-              </button>
-            ),
-            !s.trek && !adv && (
-              <button
-                key="fora"
                 className="stk-btn"
                 onClick={() => {
                   if (furniture.use) furniture.stop();
                   setOutside(!outside);
                 }}
-                aria-label={outside ? `Levar o ${s.pet.name} para dentro de casa` : `Levar o ${s.pet.name} lá para fora`}
+                aria-label={outside ? `Levar o ${s.pet.name} para casa` : `Levar o ${s.pet.name} lá para fora`}
               >
                 <span className="stk">{outside ? <StickerHouse size={30} /> : <StickerTree size={30} />}</span>
               </button>
-            ),
-            ]
-              .filter(Boolean)
-              .concat(
-                <button
-                  key="setinha"
-                  className="hr-rail-toggle"
-                  onClick={() => {
-                    play(railOpen ? 'fechar' : 'abrir');
-                    setRailOpen(!railOpen);
-                  }}
-                  aria-expanded={railOpen}
-                  aria-label={railOpen ? 'Mostrar menos botões' : 'Mostrar todos os botões'}
-                >
-                  <ChevronDown size={18} strokeWidth={3} />
-                </button>,
+              {outside && !onMoon && (
+                <button className="stk-btn" onClick={() => setLugares(true)} aria-label={`Trocar o lugar (agora: ${NOME_CURTO[paisagem]})`}>
+                  <span className="stk">
+                    <StickerPlace size={30} />
+                  </span>
+                </button>
               )}
-          </div>
+            </div>
+          )}
         </div>
         {trekBack && (
           <>
@@ -542,9 +482,8 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
             )}
           </div>
         )}
-        {chat && canChat && <LumbiChat onClose={() => setChat(false)} onMood={setChatMood} />}
         {/* Sem frases em cima do Lumbi: só o lembrete de quantas tarefas faltam quando ele precisa de cuidado. */}
-        {!adv && !s.trek && !showMemo && !chat && condOn && !furniture.line && !s.pet.sleeping && (
+        {!adv && !s.trek && !showMemo && condOn && !furniture.line && !s.pet.sleeping && (
           <div className="hr-bubble is-need is-pill">
             <button className="hr-need" onClick={scrollToTasks} aria-label={`${askText(cond, need)} ${Math.min(done, need)} de ${need} tarefas feitas. Ver as tarefas`}>
               <span className="hr-need-bar" aria-hidden="true">
@@ -557,10 +496,10 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
             </button>
           </div>
         )}
-        {!trekTheme && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver lá fora ›' : '‹ arraste para ver a casa ›'}</span>}
+        {!trekTheme && !(outside && !onMoon) && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver lá fora ›' : '‹ arraste para ver a casa ›'}</span>}
       </section>
-      </PetView.Provider>
 
+      <Lugares open={lugares} onClose={() => setLugares(false)} atual={paisagem} onPick={(id) => (salvaLugar(id), setLugar(id), setLugares(false))} />
       <TrekBar now={now} />
 
       {/* Aventura do dia (minimalista): bolinhas que acendem a cada tarefa; completa, o Lumbi sai em viagem. */}
@@ -682,7 +621,6 @@ export function Home({ onGo, onSettings, onEvolution, onArenas, onPlus, onCopa, 
           <PlusWeeklyCard />
           <WaterCard />
           <TrailCard />
-          {introDay(s) > 3 && <MoonTeaser onGo={onArenas} />}
           {introDay(s) > 3 && <StreakRepairCard />}
           {introDay(s) > 2 && <WeekReportCard />}
           <MealCard s={s} />

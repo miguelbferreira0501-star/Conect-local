@@ -20,6 +20,7 @@ import './admin.css';
 import './pede.css';
 import './ciclo.css';
 import './quintal.css';
+import './marca.css';
 
 installAppSounds();
 installNativeReminders();

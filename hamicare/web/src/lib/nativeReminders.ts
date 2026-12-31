@@ -59,7 +59,7 @@ function taskNotifications(s: State, now: Date) {
       if (!isDue(t, key) || (t.id in dayOf(s, key).done)) return;
       const [h, m] = t.at!.split(':').map(Number);
       const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m);
-      if (at.getTime() > now.getTime() + 30_000) out.push({ id: 10_000 + d * 100 + i, title: s.pet.name || 'Lumbi', body: `Hora de: ${t.title}`, schedule: { at, allowWhileIdle: true } });
+      if (at.getTime() > now.getTime() + 30_000) out.push({ id: 10_000 + d * 100 + i, title: `Hora de: ${t.title}`, body: `${s.pet.name || 'Lumbi'} vai com você.`, schedule: { at, allowWhileIdle: true } });
     });
   }
   return out;
@@ -78,24 +78,28 @@ function generalNotifications(s: State, now: Date) {
     plan.forEach((p, i) => {
       const [h, m] = p.at.split(':').map(Number);
       const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m);
-      if (at.getTime() > now.getTime() + 30_000) out.push({ id: (d + 1) * 100 + i, title: 'Lumbi', body: p.body, schedule: { at, allowWhileIdle: true } });
+      if (at.getTime() > now.getTime() + 30_000) out.push({ id: (d + 1) * 100 + i, title: p.title, body: p.body, schedule: { at, allowWhileIdle: true } });
     });
   }
   return out;
 }
+
+/** No Android, o rosto do Lumbi aparece ao lado do texto e, abrindo o lembrete, a frase aparece inteira.
+ *  (O símbolo branco da barra é o `smallIcon` do capacitor.config.ts.) O iPhone já mostra o ícone do app. */
+const comRosto = <T extends { body: string }>(n: T) => ({ ...n, largeBody: n.body, largeIcon: 'lembrete_lumbi' });
 
 let last = '';
 export async function scheduleNativeReminders(s: State = getState()) {
   if (!isNativeApp()) return;
   await refreshPermission();
   const list = perm === 'granted' ? plannedNotifications(s) : [];
-  const sig = JSON.stringify(list.map((n) => [n.id, n.schedule.at.getTime(), n.body]));
+  const sig = JSON.stringify(list.map((n) => [n.id, n.schedule.at.getTime(), n.title, n.body]));
   if (sig === last) return;
   last = sig;
   try {
     const pending = await LocalNotifications.getPending();
     if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((x) => ({ id: x.id })) });
-    if (list.length) await LocalNotifications.schedule({ notifications: list });
+    if (list.length) await LocalNotifications.schedule({ notifications: list.map(comRosto) });
   } catch {
     last = '';
   }
@@ -152,7 +156,7 @@ export async function testNativeNotification(name: string): Promise<'ok' | 'bloq
   if (perm !== 'granted') await askNativePermission();
   if (perm !== 'granted') return 'bloqueado';
   try {
-    await LocalNotifications.schedule({ notifications: [{ id: 99_999, title: name || 'Lumbi', body: 'Oi! Assim que vão chegar os meus lembretes 🐾', schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
+    await LocalNotifications.schedule({ notifications: [comRosto({ id: 99_999, title: 'Deu certo!', body: `É assim que ${name || 'Lumbi'} vai te chamar.`, schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } })] });
     return 'ok';
   } catch {
     return 'erro';

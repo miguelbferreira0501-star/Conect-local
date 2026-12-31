@@ -8,6 +8,7 @@ import { Hamster } from '../components/Hamster';
 import { Room, HOME_ROOM_W } from '../components/Room';
 import { PanRoom } from '../components/PanRoom';
 import { ItemIcon } from '../components/ItemIcon';
+import { HouseTab } from './World';
 import { PlaceFurniture } from '../components/PlaceFurniture';
 import { Swatch } from '../components/Swatch';
 import { RoomPreview } from '../components/RoomPreview';
@@ -21,7 +22,14 @@ import { play } from '../lib/sound';
 import type { State, WearSlot } from '../types';
 import { ILUSTRA } from '../lib/ilustra';
 
-type Part = 'roupas' | 'casa';
+/** Ícone de shorts, no traço dos outros ícones. */
+const ShortsIcon = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 4h14l2 15.5h-7.6L12 12l-1.4 7.5H3zM4.7 8h14.6" />
+  </svg>
+);
+
+type Part = 'arrumar' | 'roupas' | 'casa';
 type WearCat = 'tudo' | 'fav' | WearSlot | 'pelagem';
 type HouseCat = 'tudo' | 'fav' | 'conjuntos' | 'movel' | 'decor' | 'brinquedo' | 'parede' | 'piso';
 
@@ -29,6 +37,7 @@ const WEAR_CATS: [WearCat, string, ReactNode][] = [
   ['tudo', 'Tudo', <LayoutGrid key="a" />],
   ['fav', 'Favoritos', <Heart key="b" />],
   ['roupa', 'Roupas', <Shirt key="c" />],
+  ['short', 'Shorts', <ShortsIcon key="s" />],
   ['chapeu', 'Chapéus', <Crown key="d" />],
   ['oculos', 'Óculos', <Glasses key="e" />],
   ['acessorio', 'Acessórios', <Gem key="f" />],
@@ -384,7 +393,7 @@ function SetsView() {
               <RoomPreview st={{ id: st.id, ...st.house }} />
             </span>
             <b>{st.name}</b>
-            <small>{now === st.id ? 'Montado agora' : st.from === 'arena' ? 'Casa da arena' : 'Coleção'}</small>
+            <small>{now === st.id ? 'Montado agora' : st.from === 'arena' ? 'Casa' : 'Coleção'}</small>
             {now === st.id && (
               <span className="bag2-check" aria-hidden="true">
                 <Check size={13} strokeWidth={4} />
@@ -397,17 +406,24 @@ function SetsView() {
   );
 }
 
-export function BagTab({ onStore, onDecorate }: { onStore: () => void; onDecorate: () => void }) {
-  const [part, setPart] = useState<Part>('roupas');
+export function BagTab({ onStore, inicio = 'roupas' }: { onStore: () => void; inicio?: Part }) {
+  const [part, setPart] = useState<Part>(inicio);
   return (
     <div className="bag2">
-      <Closet key={part} part={part} onStore={onStore} onDecorate={onDecorate} />
-      {/* Roupas / Casa, embaixo (como o provador dos apps de pet) */}
+      {part === 'arrumar' ? (
+        <div className="bag2-arrumar">
+          <HouseTab />
+        </div>
+      ) : (
+        <Closet key={part} part={part} onStore={onStore} onDecorate={() => setPart('arrumar')} />
+      )}
+      {/* Roupas / Casa / Arrumar, embaixo (como o provador dos apps de pet) */}
       <nav className="bag2-switch" aria-label="Partes da bolsa">
         {(
           [
             ['roupas', 'Roupas', <Shirt key="r" />],
             ['casa', 'Casa', <Sofa key="c" />],
+            ['arrumar', 'Arrumar', <Blocks key="a" />],
           ] as [Part, string, ReactNode][]
         ).map(([id, label, icon]) => (
           <button key={id} className={part === id ? 'is-on' : ''} aria-pressed={part === id} onClick={() => (setPart(id), play('toque'))}>

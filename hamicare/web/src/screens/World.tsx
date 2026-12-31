@@ -1,32 +1,30 @@
 import { MOON_N } from '../data/arenas';
 import { useEffect, useState } from 'react';
-import { ArrowUpToLine, ChevronLeft, FlipHorizontal2, Frame, LayoutGrid, Lock, PackageOpen, Pencil, RectangleHorizontal, Sofa, Sparkles, Sprout } from 'lucide-react';
+import { ArrowUpToLine, Check, ChevronLeft, FlipHorizontal2, Frame, LayoutGrid, Lock, PackageOpen, Pencil, RectangleHorizontal, Sofa, Sparkles, Sprout } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { ISLAND_AT, MAP_H, MAP_W, TripMapArt } from '../components/TripMap';
 import { Room, HOME_ROOM_H, HOME_ROOM_W } from '../components/Room';
 import { PanRoom } from '../components/PanRoom';
 import { casaKeyOf } from '../data/casa';
 import { Swatch } from '../components/Swatch';
-import { Seed, Seg, Sheet, toast } from '../components/ui';
+import { Seed, Sheet, toast } from '../components/ui';
 import { formaDoItem, HOUSE_KINDS, ITEMS, itemById } from '../data/items';
 import { ALL_FINDS, PLACES, placeById } from '../data/world';
 import { periodOf } from '../data/lines';
-import { levelOf } from '../logic/progress';
 import {
-  bringFront, homeArenaOf, finishAdventure, owned, placeItem, placeLocked, setFloor, setItemSpot, setWallpaper, startAdventure, storeItem, useApp, type AdventureResult,
+  bringFront, currentArena, homeArenaOf, houseOf, moveHome, finishAdventure, owned, placeItem, placeLocked, setFloor, setItemSpot, setWallpaper, startAdventure, storeItem, useApp, type AdventureResult,
 } from '../lib/store';
 import { AdventureModal } from './Home';
 import { PasseioScene } from '../components/lugares/PasseioScene';
 import { Glyph } from '../components/art';
-import { ArenasTab, arenaByN } from './Arenas';
+import { gameCfg } from '../lib/game';
 import { ItemIcon } from '../components/ItemIcon';
+import { RoomPreview } from '../components/RoomPreview';
 
-export type WorldTab = 'arenas' | 'casa' | 'mapa' | 'loja' | 'armario';
-type Tab = WorldTab;
+export type WorldTab = 'casa' | 'mapa' | 'loja' | 'armario';
 
-export function World({ onPlus, initialTab, onBack }: { onPlus: () => void; onGift?: (itemId: string) => void; initialTab?: Tab; onBack?: () => void }) {
-  const s = useApp();
-  const [tab, setTab] = useState<Tab>(initialTab ?? 'casa');
+/** Passeios: o mapa dos lugares para onde o Lumbi pode ir. (Arrumar a casa fica na Bolsa.) */
+export function World({ onPlus, onBack }: { onPlus: () => void; onBack?: () => void }) {
   return (
     <div className="grid gap-4">
       <header className="flex items-end gap-3">
@@ -35,15 +33,9 @@ export function World({ onPlus, initialTab, onBack }: { onPlus: () => void; onGi
             <ChevronLeft size={24} />
           </button>
         )}
-        <div>
-          <p className="eyebrow">Nível {levelOf(s.xp)}</p>
-          <h1 className="font-display text-[30px] font-bold leading-tight">Mundo</h1>
-        </div>
+        <h1 className="font-display text-[30px] font-bold leading-tight">Passeios</h1>
       </header>
-      <Seg value={tab} onChange={setTab} label="Seções do mundo" options={[{ id: 'arenas', label: 'Arenas' }, { id: 'casa', label: 'Casa' }, { id: 'mapa', label: 'Passeios' }]} />
-      {tab === 'arenas' && <ArenasTab onHouse={() => setTab('casa')} />}
-      {tab === 'casa' && <HouseTab onArenas={() => setTab('arenas')} />}
-      {tab === 'mapa' && <MapTab onPlus={onPlus} />}
+      <MapTab onPlus={onPlus} />
     </div>
   );
 }
@@ -72,9 +64,13 @@ function decCatOf(i: { id: string; kind: string; svg?: string }): DecCat {
   return i.kind === 'movel' ? 'moveis' : 'enfeites';
 }
 
-function HouseTab({ onArenas }: { onArenas: () => void }) {
+const casaNome = (n: number) => (n === MOON_N ? 'Lua' : gameCfg().arenas.find((a) => a.n === n)?.name ?? 'Casinha');
+/** Arrumar a casa (na Bolsa): arrastar, virar e guardar os móveis, trocar parede e piso, e mudar de casa. */
+export function HouseTab() {
   const s = useApp();
-  const [editing, setEditing] = useState(false);
+  const [casas, setCasas] = useState(false);
+  const minhas = [...gameCfg().arenas.filter((a) => a.n <= currentArena(s)).map((a) => a.n), ...(s.moon ? [MOON_N] : [])];
+  const [editing, setEditing] = useState(true);
   const [sel, setSel] = useState<string | null>(null);
   const placed = (id: string) => s.house.items.filter((i) => i.itemId === id).length;
   const [cat, setCat] = useState<DecCat>('todos');
@@ -88,12 +84,27 @@ function HouseTab({ onArenas }: { onArenas: () => void }) {
     <div className="grid gap-4">
       <div className="flex items-center gap-2">
         <p className="min-w-0 flex-1 truncate font-bold">
-          Casa em <span className="font-display text-[17px]">{homeArenaOf(s) === MOON_N ? 'Lua' : arenaByN(homeArenaOf(s)).name}</span>
+          Casa em <span className="font-display text-[17px]">{casaNome(homeArenaOf(s))}</span>
         </p>
-        <button className="btn btn-soft btn-sm shrink-0" onClick={onArenas}>
-          Trocar de casa
-        </button>
+        {minhas.length > 1 && (
+          <button className="btn btn-soft btn-sm shrink-0" onClick={() => setCasas(true)}>
+            Trocar de casa
+          </button>
+        )}
       </div>
+      <Sheet open={casas} onClose={() => setCasas(false)} title="Trocar de casa">
+        <div className="lg-grade">
+          {minhas.map((n) => (
+            <button key={n} className={`lg-item ${n === homeArenaOf(s) ? 'is-on' : ''}`} aria-pressed={n === homeArenaOf(s)} onClick={() => (moveHome(n), setCasas(false), toast(`${s.pet.name} se mudou. A outra casa ficou guardada.`))}>
+              <span className="lg-foto is-casa">
+                <RoomPreview st={{ id: `casa${n}`, ...houseOf(s, n) }} />
+                {n === homeArenaOf(s) && <i className="lg-ok"><Check size={16} strokeWidth={3.6} /></i>}
+              </span>
+              <b>{casaNome(n)}</b>
+            </button>
+          ))}
+        </div>
+      </Sheet>
       <div className="dec-room">
       <PanRoom px={HOME_ROOM_W}>
       <Room house={s.house} period={periodOf()} height={HOME_ROOM_H} editing={editing} selected={sel} onSelect={setSel} onMove={setItemSpot} onRemove={(uid) => (storeItem(uid), setSel(null), toast('Guardado nos seus móveis'))} onFront={bringFront}>

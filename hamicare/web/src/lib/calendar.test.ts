@@ -40,7 +40,7 @@ describe('calendário de tarefas', () => {
     addTask({ title: 'Alongar', emoji: '🙆', cat: 'fitness', freq: { kind: 'diaria' }, energy: 1, at: '23:59', remind: true });
     const s = getState();
     const list = plannedNotifications({ ...s, settings: { ...s.settings, notif: { ...s.settings.notif, enabled: false } } }, new Date(`${todayKey()}T08:00:00`));
-    expect(list.some((n) => n.body === 'Hora de: Alongar')).toBe(true);
+    expect(list.some((n) => n.title === 'Hora de: Alongar')).toBe(true);
   });
 });
 

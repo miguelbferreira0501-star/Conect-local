@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { useApp } from '../../lib/store';
 import type { Profile, PublicPet } from '../../lib/social/types';
 import { play } from '../../lib/sound';
-import { GrowthContext, Hamster, PetMotion, PetView } from '../Hamster';
+import { GrowthContext, Hamster, PetMotion } from '../Hamster';
 import type { SkyTime } from '../Scene';
 import { A, ClareiraScene, W } from './ClareiraScene';
 import { lotacao, novoPonto, passeio, vagas, type Ponto } from './passeio';
@@ -69,7 +69,7 @@ export function Palco({ time, bichos: todos, sel = null, onTap, rodape }: { time
   return (
     <div ref={ref} className="lg-mundo">
       <ClareiraScene time={time} />
-      <PetView.Provider value="3q">
+      <>
         <PetMotion.Provider value={true}>
           {bichos.map((b) => {
             const p = pos[b.id];
@@ -80,7 +80,7 @@ export function Palco({ time, bichos: todos, sel = null, onTap, rodape }: { time
             return <Lumbi key={b.id} b={b} p={p} x={dx + p.x * k} y={p.y * k} k={k} tam={tam} nome={nome} on={sel === b.id} dorme={eu && dorme} onTap={() => onTap?.(b)} />;
           })}
         </PetMotion.Provider>
-      </PetView.Provider>
+      </>
     </div>
   );
 }

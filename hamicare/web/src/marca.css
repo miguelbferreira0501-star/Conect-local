@@ -1,0 +1,153 @@
+/* A cara do Lumbi: Ateliê, balão de ajuda, aviso de "você conseguiu", carta e cartão do dia. */
+
+/* ---------- Ateliê (loja de roupas) ---------- */
+.shop-mode.sm-roupas { --sm-bg: #f3faff; --sm-bg2: #4f8fd0; background: #f3faff; }
+.sm-roupas .sm-body { background: #f3faff; }
+.sm-roupas .sm-title h2 { color: #2f4a78; }
+/* quadradinhos: todos do mesmo azul clarinho, com um brilho branco por dentro; a peça lisa no meio e o preço embaixo */
+.shop-mode .sm-tile:has(.is-piece),
+.sm-roupas .sm-tile,
+.sm-roupas .sm-look {
+  aspect-ratio: 1 / 1.2;
+  padding: 8px 6px 9px;
+  border-radius: 22px;
+  background: #cdeaff;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.65), inset 0 0 26px 8px rgba(255, 255, 255, 0.75);
+  color: #2f4a78;
+}
+.shop-mode .sm-tile:has(.is-piece):active,
+.sm-roupas .sm-tile:active,
+.sm-roupas .sm-look:active { transform: scale(0.97); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.65), inset 0 0 26px 8px rgba(255, 255, 255, 0.75); }
+.sm-tile .sm-art.is-piece { padding: 0; overflow: visible; }
+.sm-tile .sm-art.is-piece .still-pet,
+.sm-tile .sm-art.is-piece .piece-art { width: 90% !important; }
+.sm-tile:has(.is-piece) .sm-price,
+.sm-roupas .sm-price { text-shadow: none; font-size: 15.5px; color: #2f4a78; }
+.sm-roupas .sm-price small { background: #ffffff; color: #d3527f; }
+.sm-tile:has(.is-piece).is-owned { opacity: 1; }
+.sm-tile:has(.is-piece).is-owned .sm-price { width: 24px; height: 24px; justify-content: center; border-radius: 50%; background: #5cc48a; color: #ffffff; }
+.sm-tile:has(.is-piece).is-short .sm-price { opacity: 0.6; }
+.sm-tile:has(.is-piece) .sm-dots { top: auto; bottom: 33px; padding: 0; gap: 3px; background: none; }
+.sm-tile:has(.is-piece) .sm-dots i { width: 8px; height: 8px; box-shadow: 0 0 0 1.5px #ffffff; }
+.sm-tile:has(.is-piece) .sm-dots ~ .sm-art { padding-bottom: 10px; }
+.sm-roupas .sm-grid { gap: 11px; }
+/* abas com uma pecinha de verdade */
+.at-tabs { display: flex; gap: 6px; overflow-x: auto; margin: -4px -16px 0; padding: 2px 16px 6px; scrollbar-width: none; }
+.at-tabs::-webkit-scrollbar { display: none; }
+.at-tab { flex: none; display: grid; justify-items: center; gap: 4px; width: 66px; padding: 0; border: 0; background: none; color: #6b83a8; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.at-tab:active { transform: scale(0.96); }
+.at-tab-ico { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 18px; background: #ffffff; box-shadow: inset 0 0 0 2px #dceefc; overflow: hidden; }
+.at-tab-ico .piece-art { width: 40px !important; height: 40px !important; }
+.at-tab small { font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+.at-tab.is-on { color: #2f4a78; }
+.at-tab.is-on .at-tab-ico { background: #cdeaff; box-shadow: inset 0 0 0 3px #4f8fd0; }
+
+/* provador */
+.cz-palco { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cz-pet { bottom: 41px; }
+.fitting.fit-cz, .fit-cz .cz-sheet { background: #f3faff; }
+.fit-cz .cz-sheet { border-radius: 28px 28px 0 0; margin-top: -18px; }
+.fit-cz .cz-sheet::before, .fit-cz .cz-sheet::after { content: none; }
+.fit-cz .cz-title { color: #2f4a78; }
+.fit-cz .cz-sub { color: #6b83a8; }
+.fit-cz .cz-top .sm-back { background: rgba(255, 255, 255, 0.85); color: #2f4a78; }
+.cz-pick { background: #cdeaff; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.65), inset 0 0 22px 6px rgba(255, 255, 255, 0.75); border-radius: 22px; padding: 8px; }
+.cz-pick.is-on { background: #cdeaff; box-shadow: inset 0 0 0 3.5px #f07fa6, inset 0 0 22px 6px rgba(255, 255, 255, 0.75); }
+.cz-thumb svg { max-height: none; }
+.cz-thumb .piece-art, .cz-thumb .still-pet { width: 88% !important; height: auto !important; aspect-ratio: 1; }
+.fit-cz .cz-colors { background: #ffffff; color: #3f6fae; box-shadow: inset 0 0 0 1.5px #cfe5f8; }
+.sm-roupas .sm-tabs { box-shadow: none; }
+
+/* ---------- o balão azul do Lumbi ---------- */
+:root { --lb: #3f8ceb; --lb2: #2a6fd6; --lb-sol: #ffd35c; }
+.bl { position: relative; display: grid; justify-items: center; width: min(340px, calc(100vw - 40px)); }
+.bl-pet { position: relative; z-index: 0; height: 92px; margin-bottom: -2px; overflow: hidden; }
+.bl-fala { position: relative; z-index: 1; width: 100%; padding: 26px 20px 16px; border-radius: 30px; background: linear-gradient(180deg, #57a4f7, var(--lb) 55%, var(--lb2)); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 8px 0 #1f56ab; color: #ffffff; text-align: center; }
+.bl-fala p { font-family: var(--font-display); font-size: 20px; font-weight: 700; line-height: 1.22; text-wrap: balance; }
+.bl-fala em { color: var(--lb-sol); font-style: normal; font-weight: 800; }
+.bl-patas { position: absolute; left: 50%; top: -9px; display: flex; gap: 25px; translate: -50% 0; }
+.bl-patas svg { width: 23px; height: 18px; }
+
+/* ---------- frases de ajuda ---------- */
+.gu { position: fixed; inset: 0; z-index: 90; outline: none; animation: gu-entra 260ms ease-out both; }
+.gu-luz { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gu-pular { position: absolute; right: 14px; top: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: #14264d; color: #ffffff; font-size: 16px; font-weight: 800; }
+.gu-meio { position: absolute; left: 0; right: 0; bottom: 22%; display: grid; justify-items: center; }
+.gu-meio .bl { animation: gu-pula 460ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.gu-pe { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.gu-pontos { display: flex; gap: 6px; padding-left: 4px; }
+.gu-pontos i { width: 8px; height: 8px; border-radius: 9px; background: rgba(255, 255, 255, 0.42); }
+.gu-pontos i.is-on { width: 20px; background: #ffffff; }
+.gu-btn { min-height: 46px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--lb-sol); box-shadow: 0 4px 0 #dba22c; color: #22407a; font-family: var(--font-display); font-size: 17px; font-weight: 800; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.gu-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #dba22c; }
+.gu-seta { position: absolute; left: 50%; top: calc(100% + 12px); width: 56px; height: 48px; margin-left: 40px; overflow: visible; }
+.gu-seta path { fill: none; stroke: var(--lb-sol); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes gu-entra { from { opacity: 0; } }
+@keyframes gu-pula { from { opacity: 0; transform: translateY(18px) scale(0.95); } }
+
+/* ---------- "Você conseguiu!" ---------- */
+.cg { position: fixed; left: 50%; bottom: calc(96px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); z-index: 41; display: flex; align-items: center; gap: 10px; width: min(370px, calc(100vw - 24px)); min-height: 74px; padding: 10px 14px 10px 96px; border-radius: 26px; background: linear-gradient(180deg, #57a4f7, var(--lb) 55%, var(--lb2)); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 6px 0 #1f56ab, 0 14px 26px rgba(20, 38, 77, 0.28); color: #ffffff; translate: -50% 0; pointer-events: none; animation: cg-sobe 480ms cubic-bezier(0.34, 1.45, 0.64, 1) both; }
+.cg.is-sai { animation: cg-desce 220ms ease-out both; }
+.cg-pet { position: absolute; left: 6px; bottom: 0; height: 88px; overflow: hidden; border-bottom-left-radius: 22px; }
+.cg-txt { flex: 1; min-width: 0; display: grid; }
+.cg-txt b { font-family: var(--font-display); font-size: 20px; font-weight: 800; line-height: 1.1; color: var(--lb-sol); }
+.cg-txt span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 14px; font-weight: 700; line-height: 1.25; }
+.cg-lumis { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px 5px 7px; border-radius: 99px; background: #ffffff; color: #22407a; font-family: var(--font-display); font-size: 17px; font-weight: 800; }
+.cg-confete { position: absolute; inset: 0; }
+.cg-confete i { position: absolute; top: 4px; width: 9px; height: 9px; border-radius: 3px; opacity: 0; animation: cg-voa 1100ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.cg-confete i:nth-child(3n) { border-radius: 50%; }
+@keyframes cg-sobe { from { opacity: 0; transform: translateY(60px) scale(0.94); } }
+@keyframes cg-desce { to { opacity: 0; transform: translateY(24px); } }
+@keyframes cg-voa { 0% { opacity: 0; transform: none; } 20% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--g)); } }
+
+/* ---------- a carta ---------- */
+.ct { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(12px, 2.6vh, 24px); padding: calc(14px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 18px calc(16px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); background: radial-gradient(120% 70% at 50% 34%, #bfe3ff, #8cc6fb 60%, #6fb2f4); }
+.ct-cena { position: relative; width: min(352px, 100%); }
+.ct-papel { position: relative; z-index: 1; margin: 0 14px; padding: clamp(18px, 3vh, 26px) 22px clamp(104px, 17vh, 132px); border-radius: 18px 18px 0 0; background: #fffdf7; color: #4b4560; box-shadow: 0 0 0 1px rgba(34, 64, 122, 0.06); animation: ct-sobe 900ms cubic-bezier(0.23, 1, 0.32, 1) 200ms both; }
+.ct-papel h1 { max-width: calc(100% - 92px); margin-bottom: clamp(18px, 3.4vh, 30px); color: #22407a; font-family: var(--font-display); font-size: clamp(20px, 3.1vh, 25px); font-weight: 800; line-height: 1.08; text-wrap: balance; }
+.ct-papel h1 em { color: #ef6f98; font-style: normal; }
+.ct-papel p { margin-top: clamp(7px, 1.3vh, 12px); font-size: clamp(14px, 2vh, 16.5px); font-weight: 600; line-height: 1.38; }
+.ct-papel .ct-oi { color: #22407a; font-size: clamp(16px, 2.3vh, 19px); font-weight: 800; }
+.ct-papel .ct-assina { display: flex; align-items: flex-end; justify-content: space-between; margin-top: clamp(10px, 1.8vh, 16px); }
+.ct-assina b { position: relative; display: block; width: fit-content; color: #ef6f98; font-family: var(--font-display); font-size: 31px; font-weight: 800; line-height: 1; rotate: -4deg; }
+.ct-assina b::after { content: ''; position: absolute; left: 0; right: -14px; bottom: -5px; height: 9px; border-bottom: 3.5px solid #f9b8cc; border-radius: 0 0 60% 40%; }
+.ct-assina svg { width: 44px; height: 40px; rotate: 14deg; }
+.ct-carimbo { position: absolute; right: 10px; top: 12px; width: 98px; height: 98px; rotate: 9deg; }
+.ct-carimbo > svg { width: 100%; height: 100%; }
+.ct-carimbo > span { position: absolute; left: 50%; top: 22px; width: 58px; height: 55px; overflow: hidden; border-radius: 0 0 32px 32px; translate: -50% 0; display: flex; justify-content: center; }
+.ct-carimbo > span > * { flex: none; }
+.ct-envelope { position: absolute; inset: auto 0 0; z-index: 2; height: clamp(108px, 18vh, 140px); }
+.ct-envelope > svg { width: 100%; height: 100%; filter: drop-shadow(0 8px 0 #3278cf); }
+.ct-envelope .bl-patas { display: none; }
+.ct-btn { width: min(352px, 100%); min-height: 56px; border: 0; border-radius: 22px; background: var(--lb-sol); box-shadow: 0 5px 0 #dba22c; color: #22407a; font-family: var(--font-display); font-size: 20px; font-weight: 800; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.ct-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #dba22c; }
+@keyframes ct-sobe { from { transform: translateY(46%); clip-path: inset(0 0 46% 0); } to { transform: none; clip-path: inset(0); } }
+
+/* ---------- o cartão do dia ---------- */
+.cd { position: relative; width: min(330px, 84vw, calc((var(--sobra, 100svh) - 330px) * 0.86)); min-width: 250px; margin: 14px 0 12px; padding: 12px 12px 16px; border-radius: 26px; background: #fffdf7; box-shadow: 0 9px 0 rgba(0, 0, 0, 0.12); color: #22407a; rotate: -1.6deg; animation: fw-card 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.cd-foto { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 17px; background: #bfe3ff; }
+.cd-foto img { width: 100%; height: 100%; object-fit: cover; }
+.cd-foto.is-solta { background: radial-gradient(circle at 50% 42%, #fff6d8, #ffd9a8); }
+.cd-foto.is-solta img { padding: 9%; object-fit: contain; }
+.cd figcaption { padding: 12px 54px 2px 8px; text-align: left; }
+.cd small { color: #ef6f98; font-family: var(--font-display); font-size: 16px; font-weight: 800; }
+.cd figcaption p { min-height: 3.7em; margin-top: 1px; font-size: 16px; font-weight: 700; line-height: 1.24; color: #4b4560; }
+.cd-manda { position: absolute; right: 12px; bottom: 14px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 16px; background: #e4f2ff; color: var(--lb); }
+
+/* ---------- lá fora: trocar a paisagem ---------- */
+.lg-grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 12px; padding: 4px 0 10px; }
+.lg-item { display: grid; justify-items: center; gap: 1px; padding: 0; border: 0; background: none; color: var(--ink, #2f2740); }
+.lg-item b { margin-top: 6px; font-family: var(--font-display); font-size: 16px; font-weight: 800; line-height: 1.1; }
+.lg-item small { font-size: 12.5px; font-weight: 700; color: var(--muted, #6b6478); }
+.lg-foto { position: relative; width: 100%; aspect-ratio: 1.28; overflow: hidden; border-radius: 20px; }
+.lg-foto img { position: absolute; inset: auto 0 0; width: 100%; }
+.lg-foto.is-casa { display: grid; place-items: center; background: var(--surface-2, #f4f2f8); }
+.lg-foto.is-casa .rs-art { width: 100%; scale: 1.6; }
+.lg-item.is-on .lg-foto { box-shadow: 0 0 0 4px var(--lb); }
+.lg-item:disabled { opacity: 1; }
+.lg-item:disabled .lg-foto img { opacity: 0.45; }
+.lg-ok, .lg-cad { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lb); color: #ffffff; }
+.lg-cad { background: rgba(34, 64, 122, 0.75); }
+@media (prefers-reduced-motion: reduce) { .gu, .gu-meio .bl, .cg, .cg.is-sai, .cg-confete i, .ct-papel, .cd { animation: none; } .cg-confete { display: none; } }
+/* balão do Lumbi: as patinhas ficam do lado do corpinho, na mesma altura dos braços dele */
+.bag2-arrumar { padding: 14px 16px 110px; }

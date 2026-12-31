@@ -184,6 +184,20 @@ export function StickerMap({ size = 44 }: P) {
   );
 }
 
+/** Praia com guarda-sol: trocar a paisagem lá fora. */
+export function StickerPlace({ size = 44 }: P) {
+  return (
+    <svg {...box(size)}>
+      <circle cx="49" cy="15" r="7" fill="#FFD34D" />
+      <path d="M8 46C20 36 46 36 56 46C55 52 50 55 44 55H20C14 55 9 52 8 46Z" fill="#F7D08A" />
+      <path d="M10 49C17 45 23 52 32 49S47 45 54 49C52 53 49 55 44 55H20C15 55 11.500 53 10 49Z" fill="#5CC3EE" />
+      <path d="M27 20 34 43" stroke="#9a6440" strokeWidth="3.6" strokeLinecap="round" />
+      <path d="M7 29C7 15 17 7 28 9.500C38 12 44 18 45 23C38 20 32 21 26 23.500C19 26 13 26.500 7 29Z" fill="#FF7A7A" />
+      <path d="M17 26.200C16 17 20 11 25.500 9.200C31 12 34 16 35.500 21.200C32 21.300 29 22.300 26 23.500C23 24.600 20 25.500 17 26.200Z" fill="#FFF3E0" />
+    </svg>
+  );
+}
+
 /** Cartinha com coração: o Lumbi pede ajuda por você ("Pede por mim"). */
 export function StickerLetter({ size = 44 }: P) {
   return (

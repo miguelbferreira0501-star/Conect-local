@@ -31,6 +31,15 @@ describe('ofertas da Google Play', () => {
     expect(o.trials).toEqual({ anual: { days: 7, offerToken: 'teste-anual' }, mensal: { days: 3, offerToken: 'teste-mensal' } });
   });
 
+  it('oferta paga (preço menor no primeiro ano) vem separada do teste grátis', async () => {
+    const boas = { ...base('anual', 'R$ 65,99'), price: 65.99, currencyCode: 'BRL', offerId: 'boas-vindas', offerToken: 'bv', introductoryPrice: { price: 45.99, priceString: 'R$ 45,99', numberOfPeriods: 1, subscriptionPeriod: { numberOfUnits: 1, unitString: 'year' } } };
+    getProducts.mockResolvedValue({ products: [boas, base('anual', 'R$ 65,99')] });
+    const o = await loadStoreOffers();
+    expect(o.prices.anual).toEqual({ price: 'R$ 65,99', valor: 65.99, moeda: 'BRL' });
+    expect(o.deals).toEqual({ anual: { offerId: 'boas-vindas', offerToken: 'bv', price: 'R$ 45,99' } });
+    expect(o.trials).toEqual({});
+  });
+
   it('sem oferta para a conta, vêm só os preços (nenhum teste prometido)', async () => {
     getProducts.mockResolvedValue({ products: [base('anual', 'R$ 65,99'), base('mensal', 'R$ 9,99')] });
     const o = await loadStoreOffers();

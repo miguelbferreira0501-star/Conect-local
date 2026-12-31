@@ -72,7 +72,7 @@ const QUEST_LOOK: Record<string, { emoji: string; go: (go: Go) => void }> = {
   cuidar2: { emoji: '🐶', go: (go) => go('inicio') },
   humor: { emoji: '🫶', go: (go) => (requestTool('humor'), go('bem-estar')) },
   pote: { emoji: '🫙', go: (go) => (requestTool('pote'), go('bem-estar')) },
-  vibe: { emoji: '💛', go: (go) => go('amigos') },
+  vibe: { emoji: '💛', go: () => openUi('amigos') },
   respirar: { emoji: '🌬️', go: (go) => (requestTool('respirar'), go('bem-estar')) },
 };
 
@@ -586,7 +586,7 @@ export function Grow({ onGo, onPlus }: { onGo: Go; onPlus: () => void }) {
     { id: 'diario', label: 'Diário', emoji: '📔', tone: '#FFB3CF', act: () => (requestTool('diario'), onGo('bem-estar')) },
     { id: 'calma', label: 'Bem-estar', emoji: '🌬️', tone: '#A8E6C4', act: () => onGo('bem-estar') },
     { id: 'missoes', label: 'Missões', emoji: '🏁', tone: '#FFC49A', act: () => onGo('atividades') },
-    { id: 'mundo', label: 'Mundo', emoji: '🌍', tone: '#BFE6FF', act: () => onGo('mundo') },
+    { id: 'mundo', label: 'Passeios', emoji: '🌍', tone: '#BFE6FF', act: () => onGo('mundo') },
     { id: 'evolucao', label: 'Evolução', emoji: '📈', tone: '#B8E3A0', act: () => openUi('evolucao') },
   ].filter((f) => f.id !== 'mundo' || isUnlocked(s, 'mundo'));
 

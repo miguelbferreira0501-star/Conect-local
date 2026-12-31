@@ -19,7 +19,8 @@ const config: CapacitorConfig = {
     // Pedidos ao servidor pelo lado nativo: o cookie da sessão funciona como no site (sem bloqueio de terceiros).
     CapacitorHttp: { enabled: true },
     CapacitorCookies: { enabled: true },
-    LocalNotifications: { iconColor: '#FF6F91' },
+    // Android: a carinha do Lumbi (branca, no círculo rosa) no lugar do "i" padrão. Arte: scripts/icone-lembrete.cjs
+    LocalNotifications: { smallIcon: 'ic_stat_lumbi', iconColor: '#FF6F91' },
     SplashScreen: { launchShowDuration: 900, backgroundColor: '#C8F299', showSpinner: false },
     // Android de ponta a ponta: a barra do relógio e a barra de gestos ficam transparentes, por cima do
     // cenário do app (que já respeita as bordas com env(safe-area-inset-*)). Ícones escuros, como no fundo claro.

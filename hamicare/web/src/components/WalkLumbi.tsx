@@ -12,7 +12,7 @@ import orelha from '../assets/walk/orelha.webp';
 import corpo from '../assets/walk/corpo.webp';
 import braco from '../assets/walk/braco.webp';
 import rabo from '../assets/walk/rabo.webp';
-import { FurFilter, dogColors } from './Hamster';
+import { FurFilter, Hamster, PetMotion, dogColors } from './Hamster';
 import { furById } from '../data/fur';
 
 /** [x, y, largura, altura] de cada parte no desenho original. */
@@ -46,7 +46,19 @@ const LEG_B = 'M-68 -10 Q-64 -96 30 -98 Q108 -96 110 -10 L98 20 L96 112 Q132 118
 
 const rot = (a: number, c: { x: number; y: number }) => `rotate(${a.toFixed(2)} ${c.x} ${c.y})`;
 
+/** Andando: de lado, na passada de sempre (viagens e abertura do app). Parado: o boneco de frente, como no resto do app. */
 export function WalkLumbi({ width = 160, walking = true, speed = 1, className = '', fur = 'caramelo' }: { width?: number; walking?: boolean; speed?: number; className?: string; fur?: string }) {
+  if (walking) return <DeLado width={width} speed={speed} className={className} fur={fur} />;
+  return (
+    <span className={`dog-pose ${className}`} style={{ width, height: width * 1.46 }}>
+      <PetMotion.Provider value={true}>
+        <Hamster fur={fur} size={width * 1.52} growth={1} label="Lumbi" />
+      </PetMotion.Provider>
+    </span>
+  );
+}
+
+function DeLado({ width, speed, className, fur }: { width: number; speed: number; className: string; fur: string }) {
   const colors = dogColors(furById(fur));
   const fid = `wf${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const filter = colors ? `url(#${fid})` : undefined;
@@ -72,7 +84,7 @@ export function WalkLumbi({ width = 160, walking = true, speed = 1, className = 
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const t = (now - t0) / 1000;
-      const w = walking && !still ? 1 : 0;
+      const w = still ? 0 : 1;
       const T = 0.9 / speed; // um ciclo = 2 passos
       const u = (t / T) % 1;
       const p = u * Math.PI * 2;
@@ -125,7 +137,7 @@ export function WalkLumbi({ width = 160, walking = true, speed = 1, className = 
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [walking, speed]);
+  }, [speed]);
 
   const img = (k: keyof typeof BOX, src: string) => {
     const [x, y, w, h] = BOX[k];

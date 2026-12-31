@@ -29,7 +29,7 @@ services:
       # Seu e-mail (o mesmo da conta criada no app) para abrir o painel de administração:
       - key: ADMIN_EMAILS
         sync: false
-      # Endereço público do app (ex.: https://hamicare.onrender.com), para a proteção contra CSRF:
+      # Endereço público do app (https://www.meulumbi.com.br,https://hamicare.onrender.com), para a proteção contra CSRF:
       - key: APP_ORIGINS
         sync: false
       # E-mail de "Esqueci minha senha" sem domínio: Brevo (https://brevo.com). A chave começa com xkeysib-

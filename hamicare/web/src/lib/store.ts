@@ -9,6 +9,7 @@ import type { AgeGroup, Battery, BodyStart, CareId, Category, DayLog, DayPart, P
 import { LIBRARY, LIFE_AREAS, libById, rewardFor, type LifeArea } from '../data/tasks';
 import { destById } from '../data/destinations';
 import { ITEMS, LOOKS, RECIPES, STYLES, WEARABLE_KINDS, itemById, REMOVED_WEAR, isOldFurniture, stylePrice, styleIds } from '../data/items';
+import { comPeca } from '../components/novo/atelier';
 import { PLACES, placeById } from '../data/world';
 import { FACTS } from '../data/lines';
 import { FURS } from '../data/fur';
@@ -1417,7 +1418,7 @@ export function buy(itemId: string): BuyResult {
   if (res !== 'ok') return res;
   const item = itemById(itemId)!;
   let next: State = { ...gainItems(spend(state, item.price, `Comprou: ${item.name}`, `loja:${itemId}:${Date.now()}`, itemId), [itemId], 'loja', { stack: true }), wishlist: state.wishlist.filter((w) => w !== itemId) };
-  if (WEARABLE_KINDS.includes(item.kind)) next = { ...next, pet: { ...next.pet, outfit: { ...next.pet.outfit, [item.kind]: itemId } } };
+  if (WEARABLE_KINDS.includes(item.kind)) next = { ...next, pet: { ...next.pet, outfit: comPeca(next.pet.outfit, item) } };
   if (item.kind === 'parede') next = { ...next, house: { ...next.house, wallpaper: itemId } };
   if (item.kind === 'piso') next = { ...next, house: { ...next.house, floor: itemId } };
   commit(next);
@@ -1446,10 +1447,10 @@ export function buyLook(lookId: string): BuyResult {
   if (lp.level > levelOf(state.xp)) return 'nivel';
   if (state.coins < lp.price) return 'sem-sementes';
   const { inventory, itemMeta } = gainItems(state, lp.missing, 'loja');
-  const outfit = { ...state.pet.outfit };
+  let outfit = { ...state.pet.outfit };
   for (const id of look.items) {
     const it = itemById(id);
-    if (it) outfit[it.kind as WearSlot] = id;
+    if (it) outfit = comPeca(outfit, it);
   }
   commit({ ...spend(state, lp.price, `Comprou o look ${look.name}`, `look:${lookId}:${Date.now()}`), inventory, itemMeta, pet: { ...state.pet, outfit }, wishlist: state.wishlist.filter((w) => !look.items.includes(w)) });
   return 'ok';
@@ -1526,7 +1527,7 @@ export function payGift(itemId: string): boolean {
 export function wear(itemId: string) {
   const item = itemById(itemId);
   if (!item || !owned(state, itemId) || !WEARABLE_KINDS.includes(item.kind)) return;
-  commit({ ...state, pet: { ...state.pet, outfit: { ...state.pet.outfit, [item.kind]: itemId } } });
+  commit({ ...state, pet: { ...state.pet, outfit: comPeca(state.pet.outfit, item) } });
 }
 
 /** Veste um look inteiro de uma vez (Provador). Só entram as peças que já são da pessoa. */

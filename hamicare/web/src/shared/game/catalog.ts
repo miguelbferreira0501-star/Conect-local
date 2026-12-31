@@ -4,7 +4,7 @@ import type { Rarity } from './config';
 import type { PoolItem } from './chests';
 
 /** Tipos que podem sair em baú: roupas, móveis, decoração, brinquedos, paredes e pisos. */
-export const CHEST_KINDS: ItemKind[] = ['chapeu', 'oculos', 'roupa', 'acessorio', 'efeito', 'movel', 'decor', 'brinquedo', 'parede', 'piso'];
+export const CHEST_KINDS: ItemKind[] = ['chapeu', 'oculos', 'roupa', 'short', 'acessorio', 'efeito', 'movel', 'decor', 'brinquedo', 'parede', 'piso'];
 
 /** Raridade de um item: a definida no catálogo ou uma estimativa pelo preço e pelo tipo. */
 export function rarityOf(item: Item): Rarity {

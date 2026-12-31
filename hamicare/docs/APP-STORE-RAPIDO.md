@@ -98,11 +98,11 @@ O essencial é sempre grátis e sem anúncios.
 
 O Lumbi é um app de bem-estar e não substitui acompanhamento profissional. Em uma crise, ligue para o CVV (188) ou o SAMU (192).
 
-Termos de Uso: https://hamicare.onrender.com/termos
-Privacidade: https://hamicare.onrender.com/privacidade
+Termos de Uso: https://www.meulumbi.com.br/termos
+Privacidade: https://www.meulumbi.com.br/privacidade
 ```
 
-**URLs:** Suporte `https://hamicare.onrender.com/excluir-conta` · Privacidade `https://hamicare.onrender.com/privacidade`
+**URLs:** Suporte `https://www.meulumbi.com.br/excluir-conta` · Privacidade `https://www.meulumbi.com.br/privacidade`
 
 **Categoria:** Saúde e fitness (secundária: Estilo de vida) · **Direitos autorais:** `2026 Jessika Neusa Borges Gervin`
 

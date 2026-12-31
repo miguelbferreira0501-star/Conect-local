@@ -34,7 +34,7 @@ const schema = z.object({
   SMTP_PASS: z.string().optional().transform((v) => v?.replace(/\s+/g, '')),
   /** Remetente. Em branco: "Lumbi <SMTP_USER>" ou o endereço padrão. */
   MAIL_FROM: z.string().optional(),
-  /** Endereço público do app, usado nos links dos e-mails. No Render, vem sozinho de RENDER_EXTERNAL_URL. */
+  /** Endereço público do app, usado nos links dos e-mails. No Render, vem sozinho (veja enderecoOficial). */
   APP_URL: z.string().url().optional(),
   RENDER_EXTERNAL_URL: z.string().url().optional(),
   /**
@@ -87,10 +87,17 @@ function appUrl(): string {
   return 'postgres://hamicare_app:hamicare_app@localhost:5432/hamicare';
 }
 
+/** Endereço oficial do Lumbi. O antigo (do Render) continua no ar: o app instalado fala com o servidor por ele. */
+export const SITE_OFICIAL = 'https://www.meulumbi.com.br';
+const ENDERECO_ANTIGO = 'hamicare.onrender.com';
+
+/** Troca o endereço antigo pelo oficial; qualquer outro (computador, testes, outra hospedagem) fica como está. */
+export const enderecoOficial = (url: string) => (URL.canParse(url) && new URL(url).host === ENDERECO_ANTIGO ? SITE_OFICIAL : url.replace(/\/+$/, ''));
+
 /** Nunca vem do cabeçalho da requisição: um Host falso não pode desviar o link de troca de senha. */
 function publicUrl(): string {
   const url = parsed.APP_URL ?? parsed.RENDER_EXTERNAL_URL ?? parsed.APP_ORIGINS.split(',')[0]?.trim() ?? 'http://localhost:5173';
-  return url.replace(/\/+$/, '');
+  return enderecoOficial(url);
 }
 
 const mailFrom = parsed.MAIL_FROM ?? (parsed.SMTP_USER && !parsed.RESEND_API_KEY && !parsed.BREVO_API_KEY ? `Lumbi <${parsed.SMTP_USER}>` : 'Lumbi <nao-responda@hamicare.app>');

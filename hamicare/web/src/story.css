@@ -207,48 +207,59 @@ span.tcal-ico { background: transparent; }
 @keyframes obx-cmp-glow { from { filter: brightness(1) saturate(1); } to { filter: brightness(1.06) saturate(1.1); } }
 @media (prefers-reduced-motion: reduce) { .obx-full-pet { animation: none; } }
 
-/* ---------- Perfil do Lumbi ---------- */
-.pp { position: fixed; inset: 0; z-index: 47; overflow-y: auto; background: #e8ebf3; color: #22243a; animation: fade-in 200ms ease; }
-.pp-in { display: grid; gap: 16px; max-width: 520px; margin: 0 auto; padding: calc(14px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px calc(28px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
-.pp-top { display: flex; justify-content: space-between; }
-.pp-ico { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 16px; background: #fff; box-shadow: 0 2px 0 rgba(30, 36, 70, 0.06); color: #22243a; }
-.pp-card { padding: 18px; border-radius: 28px; background: #fff; box-shadow: 0 2px 0 rgba(30, 36, 70, 0.04); }
-.pp-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 99px; background: #eceef5; margin-bottom: 18px; }
-.pp-tabs button { padding: 10px 6px; border-radius: 99px; font-size: 15px; font-weight: 800; color: #8a90a8; }
-.pp-tabs button.is-on { background: #fff; color: #22243a; box-shadow: 0 2px 6px rgba(30, 36, 70, 0.08); }
-.pp-main { display: grid; grid-template-columns: 42% 1fr; gap: 16px; align-items: start; }
-.pp-photo { display: grid; place-items: end center; aspect-ratio: 1 / 1.05; border-radius: 24px; background: #d6dcfa; overflow: hidden; padding-top: 6px; }
-.pp-name { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
-.pp-name b { display: block; font-family: var(--font-display); font-size: 25px; font-weight: 800; line-height: 1.1; }
-.pp-name small { display: block; font-size: 14px; font-weight: 700; color: #8a90a8; }
-.pp-pen { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #eceef5; color: #4a5070; flex: none; }
-.pp-rows { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; margin-top: 14px; font-size: 15px; }
-.pp-rows dt { font-weight: 800; }
-.pp-rows dd { font-weight: 700; color: #8a90a8; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pp-edit { display: grid; gap: 8px; }
-.pp-gender { display: flex; gap: 6px; flex-wrap: wrap; }
-.pp-gender button { padding: 6px 10px; border-radius: 99px; background: #eceef5; font-size: 13px; font-weight: 800; }
-.pp-gender button.is-on { background: #9b8cf2; color: #fff; }
-.pp-save { padding: 10px; border-radius: 14px; background: #3d5ae0; color: #fff; font-weight: 900; }
-.pp-trait { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 8px 0; }
-.pp-trait b { font-family: var(--font-display); font-size: 22px; }
-.pp-trait p { font-size: 15px; font-weight: 700; color: #4a5070; }
-.pp-trait small { font-size: 12px; font-weight: 700; color: #8a90a8; }
-.pp-streak-head { display: flex; justify-content: space-between; width: 100%; align-items: flex-start; }
-.pp-streak h3 { margin-top: 8px; font-family: var(--font-display); font-size: 26px; font-weight: 800; }
-.pp-streak p { margin-top: 2px; font-size: 15px; font-weight: 700; color: #8a90a8; }
-.pp-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 16px; }
-.pp-week span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; border: 2px solid #d9dceb; font-size: 15px; font-weight: 800; color: #b5b9cc; }
-.pp-week span.is-on { border: none; background: #f4934c; color: #fff; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
-.pp-week span.is-today { box-shadow: 0 6px 0 -2px #f4934c; }
-.pp-row-head { display: flex; justify-content: space-between; align-items: baseline; }
-.pp-row-head h3 { font-family: var(--font-display); font-size: 22px; font-weight: 800; }
-.pp-row-head small { font-size: 14px; font-weight: 800; color: #3d5ae0; }
-.pp-finds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
-.pp-find { display: grid; justify-items: center; align-content: center; gap: 4px; aspect-ratio: 0.9; border-radius: 22px; background: #f2f4fa; text-align: center; }
-.pp-find small { font-size: 11px; font-weight: 800; color: #4a5070; padding: 0 4px; }
-.pp-find.is-empty b { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 12px; background: #e3e6f0; color: #fff; font-size: 30px; }
-.pp-hint { margin-top: 10px; font-size: 12px; font-weight: 700; color: #8a90a8; text-align: center; }
+/* ---------- Perfil do Lumbi: a ficha dele ---------- */
+.fic { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; color: #263a5e; }
+.fic-nome:active, .fic-salva:active { transform: scale(0.96); }
+.fic-ficha { padding: 18px 18px 14px; border-radius: 30px; background: #ffffff; }
+.fic-main { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; align-items: center; }
+.fic-foto { display: grid; place-items: end center; height: 142px; overflow: hidden; border-radius: 26px; background: #a9d6fa; }
+.fic-foto > * { margin-bottom: 2px; }
+.fic-info { min-width: 0; }
+.fic-nome { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px; color: #263a5e; text-align: left; transition: transform 140ms ease-out; }
+.fic-nome b { min-width: 0; overflow: hidden; font-family: var(--font-display); font-size: 29px; font-weight: 800; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+.fic-nome svg { flex: none; color: #3f8ceb; }
+.fic-fase { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 15px; font-weight: 700; color: #57698a; }
+.fic-fase i { padding: 3px 11px; border-radius: 99px; background: #ffe9b8; color: #7a5410; font-style: normal; font-weight: 800; }
+.fic-fase i.is-nivel { background: #dcebfb; color: #24508c; }
+.fic-linhas { display: grid; margin-top: 14px; }
+.fic-linhas div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 2px; border-top: 2px dotted #d6e3f2; font-size: 15.5px; line-height: 1.3; }
+.fic-linhas dt { flex: none; font-weight: 700; color: #57698a; }
+.fic-linhas dd { min-width: 0; font-weight: 800; text-align: right; overflow-wrap: anywhere; }
+.fic-edit { display: grid; gap: 8px; }
+.fic-genero { display: flex; flex-wrap: wrap; gap: 6px; }
+.fic-genero button { min-height: 36px; padding: 0 11px; border-radius: 99px; background: #e6eff9; color: #263a5e; font-size: 14px; font-weight: 800; }
+.fic-genero button.is-on { background: #2f72cf; color: #ffffff; }
+.fic-salva { min-height: 44px; border-radius: 99px; background: #ffd35c; color: #22407a; font-size: 16px; font-weight: 800; transition: transform 140ms ease-out; }
+.fic-cartao { padding: 16px 18px 18px; border-radius: 28px; background: #ffffff; }
+.fic-cartao h3 { font-family: var(--font-display); font-size: 21px; font-weight: 800; line-height: 1.2; }
+.fic-ossos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+.fic-osso { width: 100%; height: auto; }
+.fic-laco, .fic-dica { display: grid; gap: 2px; margin-top: 10px; font-size: 15px; font-weight: 600; line-height: 1.35; color: #57698a; }
+.fic-laco b, .fic-dica b { font-size: 16.5px; font-weight: 800; color: #263a5e; }
+.fic-dica { min-height: 64px; margin-top: 14px; padding: 12px 14px; border-radius: 18px; background: #eef5fc; }
+.fic-jeitos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 14px; }
+.fic-jeitos button { display: grid; justify-items: center; gap: 10px; }
+.fic-barra { position: relative; width: 14px; height: 92px; overflow: hidden; border-radius: 99px; background: #e3edf8; }
+.fic-barra i { position: absolute; inset: 0; border-radius: 99px; transform-origin: 50% 100%; }
+.fic-cara { display: grid; place-items: center; width: 100%; max-width: 48px; aspect-ratio: 1; overflow: hidden; border-radius: 16px; }
+.fic-cara svg { width: 86%; overflow: visible; }
+.fic-abas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 99px; background: #e6eff9; }
+.fic-abas button { min-height: 42px; border-radius: 99px; color: #57698a; font-size: 15px; font-weight: 800; }
+.fic-abas button[aria-selected='true'] { background: #ffffff; color: #263a5e; }
+.fic-abas small { margin-left: 3px; font-size: 13px; font-weight: 700; }
+.fic-fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; margin-top: 14px; }
+.fic-fotos figure { display: grid; gap: 6px; }
+.fic-fotos figure > span { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: 18px; }
+.fic-fotos img { position: absolute; left: 50%; bottom: 0; width: 134%; max-width: none; translate: -50% 0; }
+.fic-fotos figcaption { font-size: 14px; font-weight: 800; text-align: center; }
+.fic-fotos .is-falta > span { background: #e6eff9; color: #7d90b0; }
+.fic-fotos .is-falta figcaption { color: #57698a; font-weight: 700; }
+.fic-achados { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.fic-achados span { display: grid; place-items: center; align-content: center; gap: 4px; aspect-ratio: 1; padding: 6px; border-radius: 18px; background: #fff3d8; text-align: center; }
+.fic-achados small { font-size: 12.5px; font-weight: 700; line-height: 1.15; }
+.fic-achados .is-falta { background: #e6eff9; }
+.fic-achados .is-falta b { font-family: var(--font-display); font-size: 26px; color: #7d90b0; }
+.fic-vazio { margin-top: 12px; font-size: 15px; font-weight: 600; line-height: 1.4; color: #57698a; text-align: center; }
 
 /* ---------- Lumbi usando os móveis ---------- */
 .room-item.is-usable { cursor: pointer; }
@@ -1070,7 +1081,7 @@ span.tcal-ico { background: transparent; }
 .bag2-fav.is-on svg { fill: currentColor; }
 .bag2-primary { min-height: 54px; border: 0; border-radius: 18px; background: #8a63d2; color: #fff; font-size: 17px; font-weight: 900; box-shadow: 0 4px 0 #6a45ad; }
 .bag2-primary:disabled { background: #cfc5e6; box-shadow: 0 4px 0 #b3a8cf; }
-.bag2-switch { position: sticky; bottom: calc(86px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); z-index: 20; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 4px -4px 0; padding: 6px; border-radius: 22px; background: color-mix(in srgb, var(--surface) 94%, transparent); box-shadow: 0 6px 18px rgba(60, 40, 90, 0.14); backdrop-filter: blur(6px); }
+.bag2-switch { position: sticky; bottom: calc(86px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); z-index: 20; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px -4px 0; padding: 6px; border-radius: 22px; background: color-mix(in srgb, var(--surface) 94%, transparent); box-shadow: 0 6px 18px rgba(60, 40, 90, 0.14); backdrop-filter: blur(6px); }
 .bag2-switch button { display: grid; justify-items: center; gap: 2px; padding: 7px 0 6px; border: 0; border-radius: 16px; background: none; color: #9a91b4; font-size: 12.5px; font-weight: 900; }
 .bag2-switch button svg { width: 24px; height: 24px; }
 .bag2-switch button.is-on { background: color-mix(in srgb, #8a63d2 14%, var(--surface)); color: #8a63d2; }
@@ -1525,7 +1536,7 @@ span.tcal-ico { background: transparent; }
 /* Dias seguidos (abertura do dia): tudo entra em sequência e fica vivo — o Lumbi sobe com um pulinho e respira,
    a chaminha tremula soltando faíscas (ou a brasinha solta fumaça), o número pula, as letras sobem uma a uma,
    os dias da semana acendem em fila e o botão brilha de vez em quando. */
-.fw-step:has(.fw-num) .fw-rays { animation: fw-spin 40s linear infinite, fw-rays-in 900ms ease-out both; }
+.fw-step:has(.fw-num) .fw-rays { animation: fw-rays-in 900ms ease-out both; }
 @keyframes fw-rays-in { from { opacity: 0; scale: 0.6; } to { opacity: 1; scale: 1; } }
 .fw-motes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .fw-motes i { position: absolute; bottom: -10px; left: calc(6% + var(--i) * 11%); width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); box-shadow: 0 0 10px rgba(255, 255, 255, 0.8); animation: fw-mote calc(7s + var(--i) * 0.7s) linear calc(var(--i) * -1.3s) infinite; }
@@ -1630,16 +1641,26 @@ span.tcal-ico { background: transparent; }
 .obp-care { text-align: center; font-size: 12px; font-weight: 600; line-height: 1.4; color: #a29cb6; }
 
 /* ---------- Ofensiva: o Lumbi pulando na frente do fogo ---------- */
-.lv-img { display: block; max-width: none; background: center / 100% 100% no-repeat; margin: 0 auto; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .lf { --lf: 1px; position: relative; display: block; width: calc(286 * var(--lf)); height: calc(300 * var(--lf)); margin: 0 auto; }
-.lf-back { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; transform-origin: 50% 100%; animation: lf-light 760ms cubic-bezier(0.34, 1.56, 0.64, 1) 420ms both; }
-.lf-fire { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 calc(22 * var(--lf)) rgba(255, 150, 40, 0.55)); }
+.lf-back { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; transform-origin: 50% 100%; animation: lf-light 620ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms both; }
+/* só movimento de figura pronta (transform): nada é redesenhado enquanto o fogo mexe */
+.lf-luz { position: absolute; left: 50%; top: 50%; width: 130%; aspect-ratio: 1; translate: -50% -46%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 110, 0.55), rgba(255, 170, 60, 0) 66%); }
+.lf-fire { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 100%; will-change: transform; animation: lf-chama 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+.lf-fire.is-1 { left: 10%; width: 80%; height: 80%; animation-duration: 1.25s; animation-name: lf-chama2; }
+.lf-fire.is-2 { left: 21%; width: 58%; height: 58%; animation-duration: 0.95s; }
+@keyframes lf-chama { 0% { transform: skewX(-3.5deg) scale(1.02, 0.96); } 50% { transform: skewX(1.5deg) scale(0.98, 1.05); } 100% { transform: skewX(4deg) scale(1.01, 0.98); } }
+@keyframes lf-chama2 { 0% { transform: skewX(5deg) scale(0.98, 1.04); } 50% { transform: skewX(-1deg) scale(1.02, 0.95); } 100% { transform: skewX(-5deg) scale(0.99, 1.03); } }
 @keyframes lf-light { 0% { opacity: 0; transform: scale(0.5, 0.2); } 55% { opacity: 1; transform: scale(0.94, 1.14); } 100% { transform: none; } }
-.lf-pet { position: absolute; left: 0; right: 0; bottom: calc(6 * var(--lf)); display: grid; justify-items: center; animation: lf-pet 620ms cubic-bezier(0.34, 1.56, 0.64, 1) 60ms both; }
+.lf-pet { position: absolute; left: 0; right: 0; bottom: calc(6 * var(--lf)); display: grid; justify-items: center; animation: lf-pet 300ms cubic-bezier(0.23, 1, 0.32, 1) both; }
 .lf-pet .lv-img { height: calc(254 * var(--lf)); width: auto; }
-@keyframes lf-pet { from { opacity: 0; transform: translateY(46px) scale(0.72); } to { opacity: 1; transform: none; } }
-.lf-burst { position: absolute; left: 50%; top: 58%; width: calc(250 * var(--lf)); aspect-ratio: 1; margin: calc(-125 * var(--lf)) 0 0 calc(-125 * var(--lf)); border-radius: 50%; border: calc(12 * var(--lf)) solid #ffd76a; opacity: 0; animation: lf-burst 700ms cubic-bezier(0.23, 1, 0.32, 1) 520ms both; }
-@keyframes lf-burst { 0% { opacity: 0.9; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.6); border-width: 0; } }
+.lv-img { display: block; max-width: none; background: center / 100% 100% no-repeat; margin: 0 auto; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.lf-burst { position: absolute; left: 50%; top: 58%; width: calc(250 * var(--lf)); aspect-ratio: 1; margin: calc(-125 * var(--lf)) 0 0 calc(-125 * var(--lf)); border-radius: 50%; border: calc(12 * var(--lf)) solid #ffd76a; opacity: 0; animation: lf-burst 700ms cubic-bezier(0.23, 1, 0.32, 1) 160ms both; }
+.lv-img.is-pulinho { transform-origin: 50% 100%; animation: lf-pulinho 760ms infinite; }
+@keyframes lf-pulinho { 0%, 100% { transform: scale(1.05, 0.93); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 46% { transform: translateY(-15%) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); } 88% { transform: none; } }
+@keyframes lf-burst { 0% { opacity: 0.9; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes lf-pet { from { opacity: 0; transform: translateY(18px) scale(0.92); } to { opacity: 1; transform: none; } }
+
+
 .lf-sparks { position: absolute; inset: 0; }
 .lf-sparks i { position: absolute; bottom: 34%; left: calc(4% + var(--i) * 8.2%); width: calc(8 * var(--lf)); height: calc(8 * var(--lf)); border-radius: 50%; background: #ffd23f; opacity: 0; animation: lf-spark calc(1.7s + var(--i) * 0.06s) ease-out calc(1s + var(--i) * 0.37s) infinite; }
 .lf-sparks i:nth-child(3n) { background: #ff8a1f; }
@@ -1650,5 +1671,5 @@ span.tcal-ico { background: transparent; }
 .sk .lf { --lf: clamp(0.5px, calc((var(--sobra) - 420px) / 300), 1px); }
 .sk:has(.streak-hammer) .lf { --lf: clamp(0.5px, calc((var(--sobra) - 480px) / 300), 1px); }
 .fw .lf { --lf: clamp(0.5px, calc((var(--sobra) - 512px) / 300), 1px); }
-.fw .lf-fire g:first-of-type path { stroke: #fff; stroke-width: 12px; stroke-linejoin: round; paint-order: stroke; }
-@media (prefers-reduced-motion: reduce) { .lf-back, .lf-pet { animation: none; } .lf-burst, .lf-sparks { display: none; } }
+.fw .lf-fire.is-0 path { stroke: #fff; stroke-width: 12px; stroke-linejoin: round; paint-order: stroke; }
+@media (prefers-reduced-motion: reduce) { .lf-back, .lf-pet, .lf-fire { animation: none; } .lf-burst, .lf-sparks { display: none; } }

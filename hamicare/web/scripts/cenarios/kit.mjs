@@ -89,5 +89,21 @@ export const bandeirinha = (x, y, f, h = 24, m = '#9A6A40') => l(`M${x} ${y}V${y
 export const estrela = (x, y, q, f) => p(Array.from({ length: 10 }, (_, i) => { const a = i * 0.6283 - 1.5708, z = i % 2 ? q * 0.5 : q; return `${i ? 'L' : 'M'}${(x + Math.cos(a) * z).toFixed(1)} ${(y + Math.sin(a) * z).toFixed(1)}`; }).join('') + 'Z', f, `stroke="${f}" stroke-width="${q * 0.3}" stroke-linejoin="round"`);
 export const cratera = (x, y, a, f, b) => el(x, y, a, a * 0.26, b) + el(x, y + a * 0.06, a * 0.86, a * 0.19, f);
 export const cogumelo = (x, y, s, a = '#E8695B', b = '#C94E48') => g(x, y, s, em('M-5 -16C-4 -8 -8 -4 -7 0H7C8 -4 4 -8 5 -16Z', '#FFF3DC', p('M1 -18H10V2H2Z', '#E6D3B4')), em('M-18 -14C-18 -34 18 -34 18 -14C10 -10 -10 -10 -18 -14Z', a, p('M5 -34C10 -24 8 -16 2 -8H22V-34Z', b), c(-8, -21, 3, '#FFF3DC'), c(3, -26, 2.6, '#FFF3DC'), c(10, -18, 2.4, '#FFF3DC')));
+/** Beira-d'água em primeiro plano: a margem molhada, a espuma e três ondas; a última cor é a da página. `entre`: o que boia entre as ondas. */
+const onda = (y, a, n, f, fase = 0) => { const u = 500 / n; let d = `M-10 ${y}`; for (let i = 0; i < n; i++) { const x = -10 + u * i, k = (i + fase) % 2 ? 0.55 : 1; d += `C${x + u * 0.3} ${y - a * k} ${x + u * 0.7} ${y - a * k} ${x + u} ${y + (i % 2 ? 1.5 : -1.5)}`; } return p(`${d}V430H-10Z`, f); };
+export const beira = (y, [molhado, espuma, a, b, d, brilho], entre = ['', '', '']) => [
+  p(`M-10 ${y - 4}C50 ${y - 16} 118 ${y + 2} 182 ${y - 2}C250 ${y - 6} 312 ${y - 14} 372 ${y - 4}C420 ${y + 3} 458 ${y - 8} 490 ${y - 6}V430H-10Z`, molhado),
+  p(`M-10 ${y + 5}C44 ${y - 7} 116 ${y + 11} 182 ${y + 7}C250 ${y + 2} 312 ${y - 5} 372 ${y + 5}C420 ${y + 12} 458 ${y + 1} 490 ${y + 3}V430H-10Z`, espuma),
+  p(`M-10 ${y + 12}C40 ${y + 1} 112 ${y + 19} 182 ${y + 15}C250 ${y + 10} 314 ${y + 3} 372 ${y + 13}C420 ${y + 20} 458 ${y + 9} 490 ${y + 11}V430H-10Z`, a),
+  l(`M52 ${y + 20}h22M80 ${y + 20}h5M214 ${y + 22}h26M392 ${y + 24}h20M418 ${y + 24}h4`, brilho, 2.6), entre[0],
+  onda(y + 32, 9, 6, b), l(`M150 ${y + 38}h24M180 ${y + 38}h5M320 ${y + 36}h18`, brilho, 2.4, 'opacity=".75"'), entre[1],
+  onda(y + 54, 8, 5, d, 1), entre[2],
+].join('');
+/** Garrafinha com um bilhete dentro. */
+export const garrafa = (x, y, s, a = -24) => gira(a, x, y, g(x, y, s, p('M-26 -8C-26 -12 -22 -13 -16 -13H4C10 -13 12 -8 18 -6H27V6H18C12 8 10 13 4 13H-16C-22 13 -26 12 -26 8Z', '#D9F6F4'), r(-19, -6.5, 23, 13, 3, '#FFF3DC'), osso(-7.5, 0, 0.55, '#F2766B'), p('M-24 -8C-20 -11 -10 -11 2 -10C-8 -8 -18 -8 -22 -4Z', '#FFFFFF', 'opacity=".8"'), r(26, -7, 9, 14, 3, '#C98A57')));
+/** Boia de cachorrinho. */
+export const boia = (x, y, s) => g(x, y, s, el(0, 0, 34, 13, '#F2766B'), p('M-34 0A34 13 0 0 0 34 0C34 9 20 17 0 17C-20 17 -34 9 -34 0Z', '#D95C54'), p('M-24 -9.2L-14 -11.8L-9 -4.4L-20 -2.5ZM14 -11.8L24 -9.2L20 -2.5L9 -4.4ZM-22 14L-19 5L-9 7L-11 16ZM22 14L19 5L9 7L11 16Z', '#FFF6EA'), el(0, -1.5, 18, 5.6, '#2E9CC9'));
+export const vitoria = (x, y, s, [v, vs], fl) => g(x, y, s, el(0, 2.5, 30, 8.5, vs), p('M30 0A30 8.5 0 1 1 14 -7.5L3 0Z', v), l('M0 0L-22 -3M0 0L-14 5M0 0L6 7', vs, 1.6), fl ? [-50, -25, 0, 25, 50].map((a) => `<path transform="translate(-6 -2) rotate(${a})" d="M0 0C-6 -5 -5 -14 0 -19C5 -14 6 -5 0 0Z" fill="${Math.abs(a) > 30 ? '#F58CA8' : a ? '#FFAFC4' : '#FFD0DC'}"/>`).join('') + c(-6, -4, 3, '#FFD678') : '');
+export const patinho = (x, y, s) => g(x, y, s, p('M-20 2C-22 -10 -14 -9 -8 -7C-3 -5 0 -6 1 -9C-4 -16 -1 -26 9 -26C19 -26 22 -17 18 -10C21 -5 20 6 8 8H-10C-16 8 -20 6 -20 2Z', '#FFD35C'), p('M-9 -2C-3 -4 5 -3 7 1C3 6 -6 6 -9 -2Z', '#F0B435'), p('M17 -19C22 -21 27 -19 27 -16C25 -13 20 -13 17 -14Z', '#F2945C'), c(10.5, -18.5, 1.9, '#4A3526'));
 export const svgDe = (W, H, ...k) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 2.5}" height="${H * 2.5}">${k.join('')}</svg>`;
 export const svg = (...k) => svgDe(W, H, ...k);

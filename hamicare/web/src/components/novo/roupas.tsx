@@ -7,6 +7,9 @@
 import { useId, type ReactNode } from 'react';
 import { mix } from '../room/kit';
 import { itemById } from '../../data/items';
+import { MacacaoThumb, PecaThumb, pecaOf } from './atelier';
+import { ShortThumb, shortOf } from './shorts';
+import { ChapeuThumb, chapeuOf } from './chapeus';
 
 const dk = (c: string, t = 0.16) => mix(c, '#2B2140', t);
 const lt = (c: string, t = 0.3) => mix(c, '#FFFFFF', t);
@@ -129,7 +132,7 @@ export function novaOf(id: string | null | undefined): { def: NovaDef; base: str
   const it = itemById(id);
   const base = it?.base ?? '';
   const def = NOVA_ROUPA[base];
-  if (!def) return null;
+  if (!def || (it && it.kind !== 'roupa')) return null;
   return { def, base, c1: it?.c1 ?? '#7EC8E3', c2: it?.c2 ?? WHITE };
 }
 
@@ -1031,18 +1034,26 @@ export function NovaPescoco({ base, c1, c2 }: { base: string; c1: string; c2: st
 /** A peça tem miniatura própria (é da coleção nova)? */
 export function hasNovaThumb(id: string): boolean {
   const base = itemById(id)?.base ?? '';
-  return NOVO_CHAPEU.has(base) || NOVO_OCULOS.has(base) || NOVO_PESCOCO.has(base) || !!novaOf(id);
+  return NOVO_CHAPEU.has(base) || NOVO_OCULOS.has(base) || NOVO_PESCOCO.has(base) || !!novaOf(id) || !!pecaOf(id) || !!shortOf(id) || !!chapeuOf(id);
 }
 
 /** Miniatura da peça sozinha (vitrine da loja e da Bolsa): a roupa dobradinha de frente, sem o Lumbi. */
 export function NovaThumb({ id }: { id: string }) {
+  const peca = pecaOf(id);
+  if (peca) return <PecaThumb u={peca} />;
+  const short = shortOf(id);
+  if (short) return <ShortThumb u={short} />;
+  if (chapeuOf(id)) return <ChapeuThumb id={id} />;
+  return <NovaThumbArt id={id} />;
+}
+function NovaThumbArt({ id }: { id: string }) {
   const it = itemById(id);
   const base = it?.base ?? '';
   const c1 = it?.c1 ?? '#7EC8E3';
   const c2 = it?.c2 ?? WHITE;
   if (NOVO_CHAPEU.has(base))
     return (
-      <svg viewBox="50 -2 100 64" className="block h-full w-full overflow-visible" aria-hidden="true">
+      <svg viewBox={base === 'n-laco' ? '100 18 52 44' : '50 -2 100 64'} className="block h-full w-full overflow-visible" aria-hidden="true">
         <NovaHat base={base} c1={c1} c2={c2} />
       </svg>
     );
@@ -1079,6 +1090,20 @@ function GarmentFlat({ n }: { n: NonNullable<ReturnType<typeof novaOf>> }) {
   const bodyD = 'M72 98 Q100 92 128 98 L138 112 Q144 150 136 186 Q100 194 64 186 Q56 150 62 112 Z';
   const hasBottom = !!n.def.bottom && !isSkirt(n.def.bottom) && !cl;
   const skirt = skirtOf(n);
+  // fantasia: macacão de corpo inteiro com a barriguinha e o arquinho de orelhas por cima
+  if (cl)
+    return (
+      <svg viewBox="25 58 150 150" data-fit="fixo" className="block h-full w-full overflow-visible" aria-hidden="true">
+        <NovaRabo n={n} pose="pe" />
+        <g transform="translate(0 6)">
+          <MacacaoThumb cor={cl.body} barriga={cl.belly !== cl.body ? cl.belly : undefined} listras={cl.stripes} />
+          {cl.bow && <Bow x={100} y={114} k={1.1} c={cl.bow} />}
+        </g>
+        <g transform="translate(100 86) scale(0.72) translate(-100 -40)">
+          <NovaCapuz n={n} />
+        </g>
+      </svg>
+    );
   return (
     // o corpo é recortado (clipPath) e a caixa do navegador conta a parte escondida: o quadro já vem certo, sem reenquadrar
     <svg viewBox="40 84 120 112" data-fit="fixo" className="block h-full w-full overflow-visible" aria-hidden="true">
@@ -1154,221 +1179,3 @@ export function NovaGlassesSide({ id }: { id: string | null }) {
   );
 }
 
-/** Peças de pescoço de lado: a volta em torno do pescoço (do queixo até a nuca) e só a parte da frente que se veria. */
-const NECK_SIDE = 'M24 103 Q62 107 101 96';
-export function NovaPescocoSide({ id }: { id: string | null }) {
-  const v = itemColors(id, NOVO_PESCOCO);
-  if (!v) return null;
-  const { base, c1, c2 } = v;
-  switch (base) {
-    case 'n-cachecol':
-      // cachecol: a volta grossa no pescoço (some atrás da orelha) e as duas pontas soltas balançando para trás
-      return (
-        <g>
-          <path d="M97 98 Q108 100 120 97 L122 104 Q110 107 98 105 Z" fill={dk(c1, 0.08)} />
-          <path d="M96 101 Q105 108 116 113 L112 119 Q101 113 93 106 Z" fill={c1} />
-          <path d="M118 97.5 L120 104.5 M113.5 114 L110 118" stroke={c2} strokeWidth="2.4" />
-          <path d={NECK_SIDE} fill="none" stroke={c1} strokeWidth="9" />
-          <path d="M42 102 L43 108 M62 101.5 L61.5 107.5 M81 98.5 L80 104.5" stroke={c2} strokeWidth="3" strokeLinecap="round" />
-        </g>
-      );
-    case 'n-bandana':
-      // lenço: a tira em volta do pescoço e o triângulo na frente do peito, visto de quina
-      return (
-        <g>
-          <path d={NECK_SIDE} fill="none" stroke={c1} strokeWidth="5" />
-          <path d="M23 101 L42 105 L28 120 Z" fill={c1} stroke={c1} strokeWidth="3" strokeLinejoin="round" />
-          <circle cx="31" cy="107.5" r="1.9" fill={c2} />
-          <circle cx="29" cy="114" r="1.6" fill={c2} />
-        </g>
-      );
-    case 'n-gravata':
-      // gravatinha borboleta: a tirinha no pescoço e o laço na garganta, visto de lado
-      return (
-        <g>
-          <path d={NECK_SIDE} fill="none" stroke={dk(c1, 0.14)} strokeWidth="2.4" />
-          <path d="M29 103.5 L41 97.5 Q43.5 103.5 41 109.5 Z" fill={c1} stroke={c1} strokeWidth="2" strokeLinejoin="round" />
-          <path d="M29 103.5 L25 99.5 Q23.8 103.5 25 107.5 Z" fill={dk(c1, 0.1)} stroke={dk(c1, 0.1)} strokeWidth="1.6" strokeLinejoin="round" />
-          <circle cx="29" cy="103.5" r="3.4" fill={dk(c1, 0.16)} />
-        </g>
-      );
-    case 'n-coleira':
-      // coleira: a volta no pescoço e a plaquinha pendurada na frente
-      return (
-        <g>
-          <path d={NECK_SIDE} fill="none" stroke={c1} strokeWidth="6" />
-          <circle cx="27" cy="110" r="4.6" fill={c2} />
-          <circle cx="27" cy="110" r="1.8" fill={dk(c2, 0.25)} />
-        </g>
-      );
-    case 'n-sininho':
-      // coleira de Natal: a volta no pescoço e o sininho dourado pendurado na frente
-      return (
-        <g>
-          <path d={NECK_SIDE} fill="none" stroke={c1} strokeWidth="6" />
-          <path d="M28 106 Q22 107 22 115 L35 115 Q35 107 28 106 Z" fill={c2} />
-          <circle cx="28.5" cy="116" r="1.8" fill={dk(c2, 0.3)} />
-          <path d="M25 110 Q26 108 28 108" stroke={WHITE} strokeWidth="1.2" fill="none" opacity="0.7" />
-        </g>
-      );
-    default:
-      return null;
-  }
-}
-
-/**
- * Chapéus de lado (andando), desenhados no quadro do desenho andando (dogSprites anda). A cabeça de perfil vai da
- * testa (20 44) ao alto (73 7) e à nuca (128 32); a orelha nasce em cima (x 83–107, y 14–20). O chapéu abraça o
- * crânio e a beirada passa por cima da raiz da orelha, que sai por baixo dele, como numa cabeça de verdade.
- */
-export function NovaHatSide({ id }: { id: string | null }) {
-  const v = itemColors(id, NOVO_CHAPEU);
-  if (!v) return null;
-  const { base, c1, c2 } = v;
-  switch (base) {
-    case 'n-gorro':
-      return (
-        <g>
-          <path d="M19 45 C12 -6 128 -14 130 33 Z" fill={c1} />
-          <path d="M13 22 Q70 4 132 14 L132 21 Q70 12 14 30 Z" fill={c2} />
-          <path d="M16 36 Q70 24 131 24 L132 36 Q70 37 18 48 Z" fill={dk(c1, 0.08)} />
-          {[28, 42, 56, 70, 84, 98, 112, 124].map((x, i) => (
-            <path key={i} d={`M${x} ${33.5 - (x - 20) * 0.1} v8`} stroke={dk(c1, 0.18)} strokeWidth="1.6" strokeLinecap="round" />
-          ))}
-          <circle cx="70" cy="-4" r="8" fill={c2} />
-        </g>
-      );
-    case 'n-bone':
-      return (
-        <g>
-          <path d="M21 43 C16 -3 126 -11 127 33 Q74 31 21 43 Z" fill={c1} />
-          <path d="M68 2 Q78 18 76 37" stroke={dk(c1, 0.12)} strokeWidth="2" fill="none" />
-          <circle cx="68" cy="2" r="3.6" fill={dk(c1, 0.12)} />
-          <circle cx="96" cy="20" r="5.5" fill={c2} />
-          <path d="M24 39 Q2 36 -10 46 Q6 51 29 45 Z" fill={dk(c1, 0.16)} />
-        </g>
-      );
-    case 'n-balde':
-      return (
-        <g>
-          <path d="M26 38 C22 2 122 -6 122 30 Z" fill={c1} />
-          <path d="M25 29 Q72 18 122 22 L122 30 Q72 28 26 38 Z" fill={c2} />
-          <path d="M8 44 Q70 30 139 29 Q144 35 137 38 Q72 37 15 51 Q6 49 8 44 Z" fill={dk(c1, 0.1)} />
-        </g>
-      );
-    case 'n-boina':
-      return (
-        <g>
-          <path d="M17 38 C8 6 74 -12 130 6 C148 13 142 33 126 32 Q72 27 17 38 Z" fill={c1} />
-          <path d="M22 38 Q72 27 124 31 L124 37 Q72 34 23 45 Z" fill={dk(c1, 0.14)} />
-          <rect x="62" y="-6" width="5" height="8" rx="2.5" fill={dk(c1, 0.2)} />
-        </g>
-      );
-    case 'n-laco':
-      // laço preso no alto da cabeça, em cima da raiz da orelha
-      return (
-        <g transform="translate(90 15) rotate(8) scale(0.72)">
-          <path d="M0 0 C-10 -14 -28 -16 -28 -2 C-28 12 -10 12 0 0 Z" fill={c1} />
-          <path d="M0 0 C10 -14 28 -16 28 -2 C28 12 10 12 0 0 Z" fill={dk(c1, 0.08)} />
-          <circle r="6.5" fill={dk(c1, 0.14)} />
-        </g>
-      );
-    case 'n-flores': {
-      // coroa de flores em volta da cabeça: da testa até atrás da orelha
-      const pts = [0, 0.16, 0.32, 0.48, 0.64, 0.8, 0.96].map((t) => {
-        const x = (1 - t) * (1 - t) * 22 + 2 * (1 - t) * t * 70 + t * t * 126;
-        const y = (1 - t) * (1 - t) * 40 + 2 * (1 - t) * t * 16 + t * t * 28;
-        return [x, y, 1.1 - t * 0.25] as const;
-      });
-      return (
-        <g>
-          <path d="M22 40 Q70 16 126 28" fill="none" stroke="#7CCB8E" strokeWidth="3" />
-          {pts.map(([x, y, sc], i) => (
-            <g key={i} transform={`translate(${x} ${y}) scale(${sc})`}>
-              {[0, 72, 144, 216, 288].map((a) => (
-                <circle key={a} cx={Math.cos((a * Math.PI) / 180) * 4.4} cy={Math.sin((a * Math.PI) / 180) * 4.4} r="3.9" fill={i % 2 ? c2 : c1} />
-              ))}
-              <circle r="2.8" fill="#FFD66B" />
-            </g>
-          ))}
-        </g>
-      );
-    }
-    case 'n-festa':
-      return (
-        <g transform="rotate(6 72 10)">
-          <path d="M52 14 Q72 6 92 12 L70 -36 Z" fill={c1} stroke={c1} strokeWidth="3" strokeLinejoin="round" />
-          <path d="M61 -9 Q71 -12 80 -10 M56 3 Q72 -2 86 1" stroke={c2} strokeWidth="3.4" fill="none" />
-          <circle cx="70" cy="-38" r="5.5" fill={c2} />
-        </g>
-      );
-    case 'n-mago':
-      // de lado: aba larga por cima da raiz da orelha e o cone tombando para trás
-      return (
-        <g>
-          <path d="M30 36 Q40 0 64 -22 Q82 -38 108 -40 Q92 -26 92 -6 Q96 16 120 32 Z" fill={c1} />
-          <path d="M84 -30 Q96 -38 108 -40 Q92 -26 92 -6 Q96 16 120 32 H106 Q86 10 84 -30 Z" fill={dk(c1, 0.12)} />
-          <path d="M29 28 Q74 18 121 24 L121 32 Q74 27 30 36 Z" fill={c2} />
-          <path d="M2 42 Q60 24 144 26 Q152 31 146 36 Q74 33 10 50 Q0 48 2 42 Z" fill={dk(c1, 0.05)} />
-          <path d={starP(58, 6, 5.5)} fill={c2} />
-          <path d={starP(76, -14, 3.6)} fill={c2} />
-          <circle cx="108" cy="-40" r="4.2" fill={c2} />
-        </g>
-      );
-    case 'n-fedora':
-      // fedora de lado: copa reta em cima, faixa e a aba larga passando por cima da raiz da orelha
-      return (
-        <g>
-          <path d="M28 36 L32 4 Q33 -2 40 -2 H108 Q115 -2 116 4 L122 32 Z" fill={c1} />
-          <path d="M27 26 Q74 16 123 22 L123 31 Q74 26 28 36 Z" fill={c2} />
-          <path d="M4 42 Q60 26 142 28 Q150 32 144 37 Q74 34 12 50 Q2 48 4 42 Z" fill={dk(c1, 0.07)} />
-        </g>
-      );
-    case 'n-tiara':
-      // tiara de lado: o arquinho em volta da cabeça e as pontinhas (a do meio, com a pedrinha, na frente)
-      return (
-        <g>
-          <path d="M40 22 Q74 6 112 14" fill="none" stroke={dk(c1, 0.06)} strokeWidth="5" strokeLinecap="round" />
-          <path d="M44 19 L46 4 L56 12 L64 -4 L74 9 L86 2 L92 14 Q70 10 44 19 Z" fill={c1} stroke={c1} strokeWidth="3.4" strokeLinejoin="round" />
-          <circle cx="64" cy="-5" r="3.2" fill={c1} />
-          <path d="M66 16 C59 12 60 6 63 6.6 C64.2 6.9 65 7.6 65.4 8.6 C65.9 7.7 66.7 7 68 6.9 C71 6.7 72.6 12.3 66 16 Z" fill={c2} />
-        </g>
-      );
-    case 'n-coroa':
-      // coroa: um aro em volta da cabeça na altura da testa, com as pontas para cima
-      return (
-        <g>
-          <path d="M23 30 L26 12 L38 22 L50 4 L60 18 L72 2 L82 16 L96 2 L104 16 L118 6 L124 22 Q72 16 23 30 Z" fill={c1} stroke={c1} strokeWidth="3" strokeLinejoin="round" />
-          <path d="M22 28 Q72 16 125 20 L125 29 Q72 26 23 38 Z" fill={dk(c1, 0.14)} />
-          <circle cx="44" cy="25" r="3.4" fill={c2} />
-          <circle cx="74" cy="19" r="3.4" fill={c2} />
-          <circle cx="104" cy="19" r="3" fill={c2} />
-        </g>
-      );
-    case 'n-noel':
-      // gorro de Papai Noel: abraça a cabeça, a ponta cai para trás e a barra de pelúcia branca passa por cima da orelha
-      return (
-        <g>
-          <path d="M22 42 C16 -2 70 -14 104 -4 C124 2 140 16 148 34 Q140 24 128 24 L126 34 Z" fill={c1} />
-          <circle cx="149" cy="38" r="8" fill={c2} />
-          <path d="M14 36 Q70 22 132 25 Q136 31 132 37 Q70 36 16 50 Q10 43 14 36 Z" fill={c2} />
-        </g>
-      );
-    case 'n-rena':
-      // tiara de rena de lado: o arco passa por cima da cabeça e desce na frente da orelha (visto de quina),
-      // com os dois chifres em pé no alto (o de lá um pouco atrás e mais escuro)
-      return (
-        <g>
-          <g stroke={dk(c1, 0.14)} strokeWidth="5" strokeLinecap="round" fill="none">
-            <path d="M80 7 L86 -20 M84 -10 L96 -16 M85 -16 L80 -27" />
-          </g>
-          <path d="M70 7.5 Q82 12 84 26 Q85 34 83 42" fill="none" stroke={c2} strokeWidth="5" strokeLinecap="round" />
-          <g stroke={c1} strokeWidth="5.5" strokeLinecap="round" fill="none">
-            <path d="M73 8 L66 -20 M68 -10 L55 -17 M67 -15 L72 -28" />
-          </g>
-        </g>
-      );
-    default:
-      return null;
-  }
-}

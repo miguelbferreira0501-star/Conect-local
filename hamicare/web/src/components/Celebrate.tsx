@@ -3,13 +3,14 @@
 import { LumiPile } from './art/lumi';
 import { useEffect, useState } from 'react';
 import { Hamster } from './Hamster';
-import { LumbiNoFogo } from './LumbiVideo';
+import { LumbiNoFogo, preparaPulo } from './LumbiNoFogo';
+import { CartaoDoDia } from './marca/CartaoDoDia';
 import { Modal } from './ui';
-import { AFFIRMATIONS, JOURNEY_TEXT } from '../data/lines';
+import { JOURNEY_TEXT } from '../data/lines';
 import { PHASES } from '../logic/evolution';
 import { streakOf } from '../logic/streak';
 import { minor, sinceStart, todayKey, useApp, type Celebration } from '../lib/store';
-import { addDays, dayDiff, fmtNum, hashStr, weekStart } from '../lib/util';
+import { addDays, dayDiff, fmtNum, weekStart } from '../lib/util';
 import { isActive } from '../logic/evolution';
 import type { Photo } from '../types';
 import { Glyph } from './art';
@@ -19,50 +20,9 @@ const DAY_FULL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', '
 /** Fundo vivo e liso de cada dia da semana. */
 const DAY_BG = ['#EE7BA2', '#4F9FE0', '#4DB46C', '#4A97DB', '#F0A23A', '#EF7E5A', '#2FB0A3'];
 
-/** Cartão ilustrado da afirmação: céu, montanhas, sol nascendo e o pet no alto da pedra. */
-function AffirmationCard({ text, pet }: { text: string; pet: React.ReactNode }) {
-  const words = text.replace(/[.!]$/, '').split(' ');
-  const cut = Math.max(1, Math.ceil(words.length * 0.55));
-  const end = /[.!]$/.test(text) ? text.slice(-1) : '';
-  return (
-    <div className="fw-card">
-      <div className="fw-card-in">
-        <svg className="fw-card-art" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <rect width="300" height="300" fill="#7CC4EE" />
-          <circle cx="232" cy="236" r="96" fill="#A9D3C9" opacity="0.55" />
-          <circle cx="232" cy="236" r="70" fill="#C7D7A6" opacity="0.6" />
-          <circle cx="232" cy="236" r="44" fill="#F5B562" />
-          <g fill="#FFFFFF" opacity="0.9">
-            <ellipse cx="40" cy="180" rx="34" ry="14" />
-            <ellipse cx="62" cy="172" rx="22" ry="14" />
-            <ellipse cx="272" cy="150" rx="24" ry="9" />
-            <ellipse cx="150" cy="196" rx="26" ry="9" />
-          </g>
-          <path d="M60 300 L150 196 L214 262 L250 222 L300 270 V300Z" fill="#C9CED6" />
-          <path d="M150 196 L176 226 L160 222 L148 234 L138 214Z" fill="#FFFFFF" />
-          <path d="M170 300 L232 240 L300 290 V300Z" fill="#B3BAC4" />
-          <g fill="#3E9A4E">
-            <path d="M218 262 l8 -20 l8 20z" />
-            <path d="M244 280 l7 -18 l7 18z" />
-            <path d="M200 282 l6 -15 l6 15z" />
-          </g>
-          <path d="M150 300 Q220 280 300 286 V300Z" fill="#6FCFCB" />
-          <path d="M0 300 V236 Q40 214 96 226 Q132 236 150 262 L160 300Z" fill="#5A5E66" />
-          <path d="M0 250 Q44 230 92 240" stroke="#71757E" strokeWidth="6" fill="none" strokeLinecap="round" />
-        </svg>
-        <p className="fw-card-kicker">Afirmação do dia</p>
-        <p className="fw-card-text">
-          {words.slice(0, cut).join(' ')} <span>{words.slice(cut).join(' ')}{end}</span>
-        </p>
-        <span className="fw-card-pet">{pet}</span>
-      </div>
-    </div>
-  );
-}
-
 /**
- * Abertura do dia em duas telas de cor viva: boas-vindas com a afirmação do dia num cartão
- * ilustrado e, depois, a sequência com raios de sol, a semana e os martelinhos que salvaram dias.
+ * Abertura do dia em duas telas de cor viva: boas-vindas com o cartão do dia
+ * (uma cena e um pensamento do Lumbi) e, depois, a sequência com raios de sol, a semana e os martelinhos que salvaram dias.
  */
 export function DailyWelcome({ onClose }: { onClose: () => void }) {
   const s = useApp();
@@ -72,12 +32,15 @@ export function DailyWelcome({ onClose }: { onClose: () => void }) {
   const st = streakOf(s.days, today, s.createdAt);
   const [step, setStep] = useState<0 | 1>(0);
   const [shown, setShown] = useState(Math.max(0, st.count - 1));
+  // enquanto a pessoa lê as boas-vindas, o pulo da próxima tela já vai abrindo
+  useEffect(() => {
+    if (st.count > 0) preparaPulo();
+  }, [st.count]);
   useEffect(() => {
     if (step !== 1) return;
     const t = setTimeout(() => setShown(st.count), 500);
     return () => clearTimeout(t);
   }, [step, st.count]);
-  const aff = AFFIRMATIONS[hashStr(`${s.seed}:${today}`) % AFFIRMATIONS.length];
   const art = dow === 0 || dow === 6 ? 'ao' : 'à';
   // Semana de seg a dom (como a da imagem), com dias feitos, salvos pelo martelinho e de descanso.
   const start = addDays(today, -((dow + 6) % 7));
@@ -96,9 +59,7 @@ export function DailyWelcome({ onClose }: { onClose: () => void }) {
           <h1 className="fw-title">
             Boas-vindas {art} {DAY_FULL[dow]}!
           </h1>
-          <AffirmationCard text={aff} pet={pet('feliz', 120)} />
-          <Glyph e="⚡" size={46} />
-          <p className="fw-help">Ajude o {s.pet.name} a ganhar toda a energia hoje para sair em aventura e crescer!</p>
+          <CartaoDoDia dia={today} />
           <button className="fw-btn" onClick={() => setStep(1)}>
             Começar hoje
           </button>
@@ -113,7 +74,7 @@ export function DailyWelcome({ onClose }: { onClose: () => void }) {
             ))}
           </span>
           {st.count > 0 ? (
-            <LumbiNoFogo fur={s.pet.fur} />
+            <LumbiNoFogo />
           ) : (
             <span className="fw-pet">
               <span className="fw-halo" aria-hidden="true" />
@@ -208,7 +169,7 @@ export function StreakScreen({ count, hammer, onClose, onShare }: { count: numbe
               <i key={i} style={{ ['--i' as string]: i }} />
             ))}
           </span>
-          <LumbiNoFogo fur={s.pet.fur} />
+          <LumbiNoFogo />
         </div>
         <p className="sk-num" aria-hidden="true">
           {shown}
