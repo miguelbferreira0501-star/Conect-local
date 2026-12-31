@@ -163,6 +163,16 @@ export function Lojinha({ loja, onTroca, onPlus, onGift }: { loja: LojaId; onTro
         </span>
       </div>
       <div className="sm-body">
+        <button className={`sm-spin ${rolling ? 'is-rolling' : ''}`} onClick={spin} disabled={spins >= SPIN_MAX} aria-label={cost ? `Girar a vitrine por ${cost} lumis` : 'Girar a vitrine de graça'}>
+          <span className="sm-spin-wheel" aria-hidden="true">
+            <RefreshCw size={22} strokeWidth={2.6} />
+          </span>
+          <span className="min-w-0 flex-1 text-left">
+            <b>Girar a vitrine</b>
+            <small>{spins >= SPIN_MAX ? 'Volte amanhã' : 'Troca todas as peças'}</small>
+          </span>
+          <span className={`sm-spin-cost ${cost ? '' : 'is-free'}`}>{spins >= SPIN_MAX ? '—' : cost ? <><Seed size={17} /> {cost}</> : 'Grátis'}</span>
+        </button>
         <div key={spins} className={`sm-roll ${rolling ? 'is-out' : ''}`}>
           {!kids && (
             <>
@@ -198,16 +208,6 @@ export function Lojinha({ loja, onTroca, onPlus, onGift }: { loja: LojaId; onTro
             ))}
           </ul>
         </section>
-        <button className={`sm-spin ${rolling ? 'is-rolling' : ''}`} onClick={spin} disabled={spins >= SPIN_MAX} aria-label={cost ? `Girar a vitrine por ${cost} lumis` : 'Girar a vitrine de graça'}>
-          <span className="sm-spin-wheel" aria-hidden="true">
-            <RefreshCw size={22} strokeWidth={2.6} />
-          </span>
-          <span className="min-w-0 flex-1 text-left">
-            <b>Girar a vitrine</b>
-            <small>{spins >= SPIN_MAX ? 'Volte amanhã para girar de novo' : 'Troca tudo de hoje por outras peças'}</small>
-          </span>
-          <span className={`sm-spin-cost ${cost ? '' : 'is-free'}`}>{spins >= SPIN_MAX ? '—' : cost ? <><Seed size={17} /> {cost}</> : 'Grátis'}</span>
-        </button>
         <div className="sm-dupla">
           <button
             className={`sm-gift ${giftReady ? '' : 'is-done'}`}
