@@ -169,8 +169,10 @@ body:has(.shop-mode.is-aba) { background: #8e4c2f; }
 .sm-amanha li .kit-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* ---------- as portas das lojinhas (tocar em Loja na barra) ---------- */
-.lj-dim { position: fixed; inset: 0; z-index: 28; border: 0; padding: 0; background: rgba(30, 16, 10, 0.66); animation: gm-fade 200ms ease-out; }
-.lj { position: fixed; left: 0; right: 0; z-index: 29; max-width: 480px; margin: 0 auto; padding: 39px 34px 40px; border-radius: 26px 26px 0 0; background: #8e4c2f; display: grid; justify-items: center; animation: gm-up 280ms var(--ease-drawer); }
+/* o painel, a barra embaixo dele e a aba acesa: cor que contrasta com a placa amarela */
+:root { --lj: #3f6fd6; --lj-barra: #3159b8; --lj-aba: #4b7adf; }
+.lj-dim { position: fixed; inset: 0; z-index: 28; border: 0; padding: 0; background: rgba(16, 18, 40, 0.62); animation: gm-fade 200ms ease-out; }
+.lj { position: fixed; left: 0; right: 0; z-index: 29; max-width: 480px; margin: 0 auto; padding: 39px 34px 40px; border-radius: 26px 26px 0 0; background: var(--lj); display: grid; justify-items: center; animation: gm-up 280ms var(--ease-drawer); }
 .lj-ico { position: absolute; top: -36px; left: 50%; margin-left: -36px; }
 .lj-ico .tab-ico { width: 72px; height: 72px; filter: none; background: none; border-radius: 0; }
 .lj-ico svg { width: 72px; height: 72px; filter: none; overflow: visible; }
@@ -189,9 +191,9 @@ body:has(.shop-mode.is-aba) { background: #8e4c2f; }
 .lj-fio { fill: none; stroke: #8e4c2f; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .lj-novo { position: absolute; top: -6px; right: 8px; z-index: 1; padding: 2px 8px; border-radius: 99px; background: #ef5d86; color: #ffffff; font-size: 10.5px; font-weight: 900; line-height: 1.3; }
 /* a barra acompanha o painel */
-:root[data-portas] .tabbar { background: #7a3f25; box-shadow: none; border-top-color: transparent; }
+:root[data-portas] .tabbar { background: var(--lj-barra); box-shadow: none; border-top-color: transparent; }
 :root[data-portas] .tabbar .tab, :root[data-portas] .tabbar .tab-label { color: #ffffff !important; }
-:root[data-portas] .tabbar .tab[aria-current='page'] { background: #a45c3c; }
+:root[data-portas] .tabbar .tab[aria-current='page'] { background: var(--lj-aba); }
 @media (prefers-reduced-motion: reduce) { .lj, .lj-dim { animation: none; } }
 
 /* ---------- o teste grátis, no fim do começo ---------- */
