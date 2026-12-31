@@ -1342,20 +1342,22 @@ span.tcal-ico { background: transparent; }
 .sc-flash { position: absolute; inset: 0; background: #eef0ff; opacity: 0; mix-blend-mode: screen; }
 
 /* ---------- Boas-vindas (primeira tela) ---------- */
-.wl { position: fixed; inset: 0; z-index: 60; overflow: hidden; display: grid; grid-template-rows: 1fr auto auto; font-family: var(--font-body); background: #f8efe6; color: #4a3428; user-select: none; -webkit-user-select: none; padding: calc(20px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 20px calc(22px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
-/* o vídeo da manhã ocupa a parte de cima e se desfaz na cor creme onde ficam o título e o botão (o texto nunca fica em cima do Lumbi) */
-.wl-film { position: absolute; left: 0; right: 0; top: 0; height: calc(100% - 214px - var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); overflow: hidden; pointer-events: none; }
-.wl-film video, .wl-film img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
-.wl-film::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 110px; background: linear-gradient(180deg, rgba(248, 239, 230, 0), #f8efe6 88%); }
-.wl-stage { min-height: 0; }
-.wl-title { position: relative; z-index: 6; margin: 0 auto 18px; max-width: 330px; text-align: center; font-family: var(--font-display); font-size: 27px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; color: #4a3428; }
-.wl-word { display: inline-block; white-space: pre; }
-.wl-word.is-name { color: #cf6f80; }
-.wl-actions { position: relative; z-index: 6; display: grid; gap: 12px; width: 100%; max-width: 400px; margin: 0 auto; }
-.wl-start { width: 100%; padding: 17px; border-radius: 18px; background: #d47585; color: #fff; font-family: var(--font-display); font-size: 19px; font-weight: 800; box-shadow: 0 5px 0 #b05a6a, 0 10px 22px rgba(150, 80, 90, 0.22); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
-.wl-start:active { transform: translateY(4px); box-shadow: 0 1px 0 #b05a6a; }
-.wl-login { padding: 6px; font-size: 15px; font-weight: 700; color: #7a6352; }
-.wl-login b { font-weight: 900; color: #b65a6b; text-decoration: underline; text-underline-offset: 3px; }
+.wl { --ceu: #2bb3a3; --ceu-2: #46c9b4; --chao: #148577; --som: #0f6d62; position: fixed; inset: 0; z-index: 60; overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; font-family: var(--font-body); background: var(--chao); color: #fff; user-select: none; -webkit-user-select: none; padding: 0 20px calc(16px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+/* o Lumbi tirando uma foto: o braço sai pela beirada direita (é ele quem segura o celular) e a colina cobre a parte de baixo */
+.wl-foto { position: relative; margin: 0 -20px; overflow: hidden; container-type: size; background: linear-gradient(180deg, var(--ceu), var(--ceu-2)); }
+.wl-lumbi { position: absolute; right: -4cqw; bottom: 0; width: min(107cqw, 104cqh); aspect-ratio: 1080 / 892; transform-origin: 100% 100%; animation: wl-segura 4.6s ease-in-out infinite; }
+.wl-lumbi img { display: block; width: 100%; height: 100%; }
+.wl-foto::after { content: ''; position: absolute; left: -30%; right: -30%; bottom: -1px; height: 52px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: var(--chao); }
+.wl-title { margin: clamp(4px, 1.4svh, 14px) auto clamp(16px, 3svh, 28px); max-width: 350px; text-align: center; font-family: var(--font-display); font-size: clamp(27px, 8.4vw, 34px); font-weight: 800; line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
+.wl-actions { display: grid; justify-items: center; gap: clamp(8px, 1.6svh, 16px); width: 100%; max-width: 400px; margin: 0 auto; }
+.wl-start { width: 100%; padding: 16px; border-radius: 20px; background: #fff; color: #17413b; font-family: var(--font-display); font-size: 20px; font-weight: 800; box-shadow: 0 5px 0 var(--som); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.wl-start:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--som); }
+.wl-login { margin-top: 4px; padding: 6px 10px; font-size: 15.5px; font-weight: 700; color: #d6f3ec; }
+.wl-login b { font-weight: 900; color: #fff; }
+.wl-legal { font-size: 12.5px; font-weight: 600; line-height: 1.5; text-align: center; color: #d6f3ec; }
+.wl-legal button { font: inherit; font-weight: 800; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+@keyframes wl-segura { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(1.3deg) translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .wl-lumbi { animation: none; } }
 /* Lumbi de frente (fora da tela principal): os bracinhos ficam dos dois lados, então os ângulos são espelhados */
 .dog-front .dog-wave { animation-name: dog-wave-f; }
 @keyframes dog-wave-f { 0%, 100% { transform: rotate(52deg); } 50% { transform: rotate(84deg); } }

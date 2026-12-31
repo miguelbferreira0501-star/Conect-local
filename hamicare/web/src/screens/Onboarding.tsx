@@ -86,7 +86,7 @@ export function Onboarding() {
   if (loginOpen) return <AccountGate initialMode="entrar" fur={a.fur} petName={petName} gender={a.petGender} name={a.userName} ageGroup={a.ageGroup} onBack={() => setLoginOpen(false)} onDone={() => setLoginOpen(false)} />;
   // Quem chega pela primeira vez conhece o Lumbi numa pequena história antes das perguntas.
   if (step === 'intro' && !migrated && welcome)
-    return <Welcome fur={a.fur} onStart={() => setWelcome(false)} onLogin={!isPreview() && !acc.user && (!acc.ready || acc.online) ? () => setLoginOpen(true) : undefined} />;
+    return <Welcome onStart={() => setWelcome(false)} onLogin={!isPreview() && !acc.user && (!acc.ready || acc.online) ? () => setLoginOpen(true) : undefined} />;
   if (step === 'intro' && !migrated) return <StoryIntro onDone={next} entrance />;
   if (step === 'conta')
     return (
