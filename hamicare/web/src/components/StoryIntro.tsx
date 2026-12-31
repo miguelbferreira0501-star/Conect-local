@@ -1,9 +1,9 @@
-// História do começo: o filhotinho da caixa de papelão. À noite, na chuva, embaixo de um poste, ele está sozinho e
-// triste. A pessoa chega perto e faz carinho (toque ou passada de dedo): no primeiro ele fecha os olhinhos e começa a
-// confiar; no segundo levanta as orelhas e fica feliz. Aí ela leva ele para casa.
+// História do começo: o filhotinho da caixa de papelão. À noite, na chuva, ele está sozinho e com lágrimas nos olhos.
+// A pessoa chega perto e faz carinho (toque ou passada de dedo): no primeiro as lágrimas somem e ele sorri de olhinho
+// fechado; no segundo levanta as orelhas, balança as patinhas e fica olhando para ela. Aí ela leva ele para casa.
 // A chuva (gotas e barulho) é a mesma do começo ao fim e só vai sumindo na hora de ir para casa.
 // São cinco vídeos curtos da mesma cena, com a câmera parada, que emendam um no outro: três que repetem (triste, confia,
-// feliz) e dois de passagem (carinho, alegria). Com "reduzir movimento", são três imagens paradas.
+// feliz) e dois de passagem (carinho, alegria). Com "reduzir movimento", são imagens paradas.
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { play, startLoop } from '../lib/sound';
@@ -17,6 +17,7 @@ import alegria from '../assets/historia/alegria.mp4';
 import feliz from '../assets/historia/feliz.mp4';
 import tristeImg from '../assets/historia/triste.webp';
 import confiaImg from '../assets/historia/confia.webp';
+import alegriaImg from '../assets/historia/alegria.webp';
 import felizImg from '../assets/historia/feliz.webp';
 
 type Clip = 'triste' | 'carinho' | 'confia' | 'alegria' | 'feliz';
@@ -30,9 +31,9 @@ const CLIPS: { id: Clip; src: string; loop: boolean }[] = [
   { id: 'feliz', src: feliz, loop: true },
 ];
 const CLIP: Record<Scene, Clip> = { rua: 'triste', caixa: 'triste', medo: 'triste', carinho: 'carinho', confia: 'confia', alegria: 'alegria', feliz: 'feliz', casa: 'feliz' };
-const PARADA: Record<Clip, string> = { triste: tristeImg, carinho: confiaImg, confia: confiaImg, alegria: felizImg, feliz: felizImg };
+const PARADA: Record<Clip, string> = { triste: tristeImg, carinho: confiaImg, confia: confiaImg, alegria: alegriaImg, feliz: felizImg };
 /** Depois de cada vídeo de passagem vem a próxima cena. O tempo é uma garantia, caso o celular não toque o vídeo. */
-const PASSAGEM: Partial<Record<Scene, { to: Scene; ms: number }>> = { carinho: { to: 'confia', ms: 2700 }, alegria: { to: 'feliz', ms: 1800 } };
+const PASSAGEM: Partial<Record<Scene, { to: Scene; ms: number }>> = { carinho: { to: 'confia', ms: 2100 }, alegria: { to: 'feliz', ms: 4800 } };
 
 const COMECANDO = 'Isso… ele está começando a confiar. Mais um pouquinho?';
 const GOSTOU = 'Olha só! Ele gostou de você. Vamos levar ele para casa?';
@@ -113,7 +114,7 @@ function Filme({ clip, onEnd }: { clip: Clip; onEnd: (c: Clip) => void }) {
         <video
           key={c.id}
           ref={(el) => void (els.current[c.id] = el)}
-          className={`${c.id === top ? 'is-top' : c.id === under ? 'is-under' : ''} ${c.id === 'carinho' ? 'is-soft' : ''}`}
+          className={`${c.id === top ? 'is-top' : c.id === under ? 'is-under' : ''} ${c.loop ? '' : 'is-soft'}`}
           src={c.src}
           loop={c.loop}
           onEnded={() => onEnd(c.id)}
@@ -174,7 +175,7 @@ export function StoryIntro({ onDone, entrance }: { onDone: () => void; entrance?
   useEffect(() => {
     const p = PASSAGEM[scene];
     if (!p) return;
-    const t = window.setTimeout(advance, still ? 500 : p.ms);
+    const t = window.setTimeout(advance, still ? p.ms / 3 : p.ms);
     return () => clearTimeout(t);
   }, [scene, still, advance]);
 
@@ -196,7 +197,7 @@ export function StoryIntro({ onDone, entrance }: { onDone: () => void; entrance?
     play('coracao');
     if (scene === 'medo') setScene('carinho');
     else if (scene === 'carinho') more.current = true;
-    else if (scene === 'confia') setScene('alegria');
+    else if (scene === 'confia' || scene === 'feliz') setScene('alegria'); // já feliz: comemora de novo
   };
   const drag = useRef<{ x: number; y: number; d: number } | null>(null);
   const down = (e: PointerEvent<HTMLButtonElement>) => {
@@ -229,7 +230,7 @@ export function StoryIntro({ onDone, entrance }: { onDone: () => void; entrance?
     setScene('casa');
     const w = window.innerWidth;
     const h = window.innerHeight;
-    addMarks(Array.from({ length: 10 }, () => ({ x: w * (0.2 + Math.random() * 0.6), y: h * (0.6 + Math.random() * 0.1), heart: true })));
+    addMarks(Array.from({ length: 10 }, () => ({ x: w * (0.15 + Math.random() * 0.7), y: h * (0.38 + Math.random() * 0.06), heart: true })));
   };
   useEffect(() => {
     if (scene !== 'casa' || !typed.done) return;
@@ -308,7 +309,7 @@ export function StoryIntro({ onDone, entrance }: { onDone: () => void; entrance?
             Chegar perto
           </button>
         )}
-        {scene === 'feliz' && (
+        {(scene === 'feliz' || (scene === 'alegria' && typed.done)) && (
           <button className="cxa-botao" onClick={takeHome}>
             Levar ele para casa
           </button>
