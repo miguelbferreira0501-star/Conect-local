@@ -1,0 +1,34 @@
+/* Menu do Crescer (abre pela barra de abas): cartões coloridos como as portas da Loja */
+.gm-dim { position: fixed; inset: 0; z-index: 28; border: 0; padding: 0; background: var(--overlay); animation: gm-fade 200ms ease-out; }
+.gm {
+  position: fixed; left: 0; right: 0; z-index: 29; max-width: 480px; margin: 0 auto;
+  padding: 10px 16px 16px; border-radius: 26px 26px 0 0;
+  background: var(--surface); color: var(--ink);
+  box-shadow: 0 -12px 32px rgba(20, 16, 36, 0.16);
+  animation: gm-up 320ms var(--ease-drawer);
+}
+.gm-grab { display: block; width: 38px; height: 4px; margin: 0 auto 12px; border-radius: 99px; background: var(--line); }
+.gm-head { padding: 0 4px 12px; }
+.gm-head h2 { font-family: var(--font-display); font-size: 22px; font-weight: 800; line-height: 1.1; }
+.gm-head p { margin-top: 2px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.gm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 11px; padding: 2px 2px 8px; }
+.gm-tile {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: clamp(84px, 11.5vh, 98px); padding: 10px 11px 10px 14px; overflow: hidden;
+  border: 3.5px solid #fff; border-radius: 24px; text-align: left; color: #fff;
+  box-shadow: 0 0 0 1.5px var(--borda), 0 6px 0 1.5px var(--borda);
+  animation: gm-pop 320ms var(--ease-out) both;
+  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+}
+.gm-tile::after { content: ''; position: absolute; right: -30px; top: -34px; width: 112px; height: 112px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); pointer-events: none; }
+.gm-tile:active { transform: translateY(5px); box-shadow: 0 0 0 1.5px var(--borda), 0 1px 0 1.5px var(--borda); }
+.gm-text { position: relative; z-index: 2; display: grid; gap: 4px; min-width: 0; }
+.gm-label { font-family: var(--font-display); font-size: 18px; font-weight: 800; line-height: 1.05; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.12); }
+.gm-obj { position: relative; z-index: 1; flex: none; width: 52px; height: 52px; overflow: visible; }
+@keyframes gm-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes gm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gm-pop { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gm, .gm-dim, .gm-tile { animation: none; } }
+
+/* Voltar das Missões para a tela de onde a pessoa veio (quando abriu pelo menu do Crescer). */
+.mx-back { position: absolute; top: 10px; right: 10px; z-index: 2; display: grid; place-items: center; width: 42px; height: 42px; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: 0 3px 0 var(--line); }
+.mx-back:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }

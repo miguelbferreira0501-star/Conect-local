@@ -37,13 +37,9 @@ function meia(l: Membro['larg'], t: number) {
 }
 
 const PASSOS = 10;
-/**
- * O membro como um caminho só. `ang` é o ângulo na raiz (0 = para baixo, 90 = para fora, 180 = para cima) e
- * `curva` é quanto ele vira até a ponta. `de`/`ate` pegam só um pedaço (mangas e punhos) e `folga` engorda um
- * tiquinho (o pano por cima do pelo).
- */
-export function membro(m: Membro, ang: number, curva: number, de = 0, ate = 1, folga = 0): string {
-  const F = 28;
+const F = 28;
+/** O caminho pelo meio do membro: [x, y, ângulo] da raiz até a ponta. */
+function caminho(m: Membro, ang: number, curva: number): [number, number, number][] {
   const pts: [number, number, number][] = [];
   let x = m.x, y = m.y;
   // braço levantado estica um pouco: a cabeça é grande e a mão precisa passar por fora dela
@@ -62,6 +58,20 @@ export function membro(m: Membro, ang: number, curva: number, de = 0, ate = 1, f
     y += Math.cos(a) * ds;
     pts.push([x, y, ca(i / F)]);
   }
+  return pts;
+}
+/** Onde fica a patinha (o centro da ponta do braço). */
+export function ponta(m: Membro, ang: number, curva: number): [number, number] {
+  const p = caminho(m, ang, curva)[F];
+  return [p[0], p[1]];
+}
+/**
+ * O membro como um caminho só. `ang` é o ângulo na raiz (0 = para baixo, 90 = para fora, 180 = para cima) e
+ * `curva` é quanto ele vira até a ponta. `de`/`ate` pegam só um pedaço (mangas e punhos) e `folga` engorda um
+ * tiquinho (o pano por cima do pelo).
+ */
+export function membro(m: Membro, ang: number, curva: number, de = 0, ate = 1, folga = 0): string {
+  const pts = caminho(m, ang, curva);
   const em = (t: number) => {
     const q = t * F;
     const i = Math.min(F - 1, Math.floor(q));

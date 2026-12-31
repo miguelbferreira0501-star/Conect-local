@@ -13,6 +13,7 @@ import { env } from '../env';
 import { AppError, invalid } from '../lib/errors';
 import { type AppEnv, requireAuth } from '../auth';
 import { grantPlusBonus, iapOwner, plusLive } from '../lib/plusBonus';
+import { guardaFimDoTeste } from '../lib/avisoTeste';
 import { IAP_IDS } from '../../../web/src/shared/iap';
 
 export interface AppleTx {
@@ -62,12 +63,12 @@ export const appleVerify = {
     }
     return null;
   },
-  async notification(payload: string): Promise<{ type: string; tx: AppleTx | null } | null> {
+  async notification(payload: string): Promise<{ type: string; subtype?: string; tx: AppleTx | null } | null> {
     for (const v of getVerifiers()) {
       try {
         const n = await v.verifyAndDecodeNotification(payload);
         const signed = n.data?.signedTransactionInfo;
-        return { type: String(n.notificationType ?? ''), tx: signed ? asTx(await v.verifyAndDecodeTransaction(signed)) : null };
+        return { type: String(n.notificationType ?? ''), subtype: String(n.subtype ?? ''), tx: signed ? asTx(await v.verifyAndDecodeTransaction(signed)) : null };
       } catch {
         /* tenta o próximo ambiente */
       }
@@ -111,6 +112,7 @@ billing.post('/apple', requireAuth, async (c) => {
   const premiumUntil = await apply(tx, userId);
   // Assinatura paga valendo: o presente de lumis (só na primeira vez da conta; teste grátis não paga).
   const bonus = !tx.revocationDate && !tx.trial && plusLive(premiumUntil) ? await grantPlusBonus(userId) : 0;
+  if (tx.trial && tx.expiresDate && premiumUntil) await guardaFimDoTeste(userId, 'apple', tx.revocationDate ? null : tx.expiresDate);
   return c.json({ premiumUntil, bonus });
 });
 
@@ -123,6 +125,11 @@ appleWebhook.post('/', async (c) => {
   if (n.tx) {
     const revoked = n.type === 'REFUND' || n.type === 'REVOKE';
     const premiumUntil = await apply(n.tx, null, revoked);
+    if (n.tx.trial && (revoked || n.type === 'DID_CHANGE_RENEWAL_STATUS')) {
+      // Reembolsado ou renovação desligada durante o teste: não há cobrança para avisar (religou: volta a avisar).
+      const owner = await iapOwner('apple', n.tx.originalTransactionId);
+      if (owner) await guardaFimDoTeste(owner, 'apple', !revoked && n.subtype === 'AUTO_RENEW_ENABLED' ? (n.tx.expiresDate ?? null) : null);
+    }
     // Fim do teste grátis com a primeira cobrança (renovação): é aqui que o presente de lumis sai.
     if (!revoked && !n.tx.revocationDate && !n.tx.trial && plusLive(premiumUntil)) {
       const owner = await iapOwner('apple', n.tx.originalTransactionId);

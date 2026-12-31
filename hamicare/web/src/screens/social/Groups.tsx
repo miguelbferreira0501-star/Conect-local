@@ -212,7 +212,7 @@ function GroupPage({ group, profiles, api, myId, friends, onClose, onChanged, on
         )}
         <p className="text-center text-[12px] text-muted">Só quem está no grupo vê o mural. Aqui também só vale gentileza.</p>
       </div>
-      <Composer open={composer} api={api} draft={null} groupId={group.id} groupName={group.name} onClose={() => setComposer(false)} onPosted={load} />
+      <Composer open={composer} api={api} groupId={group.id} groupName={group.name} onClose={() => setComposer(false)} onPosted={load} />
       <Sheet open={invite} onClose={() => setInvite(false)} title="Convidar para o grupo">
         <div className="grid gap-2 pt-1">
           {outside.map((f) => (

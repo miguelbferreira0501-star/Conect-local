@@ -11,7 +11,8 @@ public class HamiWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "HamiWidgetPlugin"
     public let jsName = "HamiWidget"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "update", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "update", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "lockStatus", returnType: CAPPluginReturnPromise)
     ]
 
     static let group = "group.com.hamicare.app"
@@ -33,5 +34,21 @@ public class HamiWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         #endif
         call.resolve(["saved": true])
+    }
+
+    /// Tela de bloqueio: este app veio com o widget? Ele já está na tela de bloqueio?
+    @objc public func lockStatus(_ call: CAPPluginCall) {
+        let appex = Bundle.main.builtInPlugInsURL?.appendingPathComponent("HamiWidget.appex")
+        let widget = appex.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        #if canImport(WidgetKit)
+        if widget, #available(iOS 14.0, *) {
+            WidgetCenter.shared.getCurrentConfigurations { result in
+                let placed = ((try? result.get()) ?? []).contains { $0.kind == "LumbiTela" }
+                call.resolve(["widget": true, "placed": placed])
+            }
+            return
+        }
+        #endif
+        call.resolve(["widget": widget, "placed": false])
     }
 }

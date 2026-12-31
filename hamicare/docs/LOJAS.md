@@ -79,7 +79,7 @@ Imagens prontas para as lojas ficam em [`docs/lojas/`](lojas): ícone 512×512, 
 | Política de Privacidade | `https://www.meulumbi.com.br/privacidade` |
 | Acesso ao app | Tudo funciona sem conta. A conta (Ajustes → Conta e nuvem) pode ser criada com qualquer e-mail. |
 | Anúncios | Não tem anúncios |
-| Classificação do conteúdo | Questionário IARC: sem violência, sem conteúdo sexual, sem apostas. **Usuários interagem entre si: sim** (amigos e feed com moderação). Não compartilha localização. **Compras digitais: não** (os baús usam só sementes do app). |
+| Classificação do conteúdo | Questionário IARC: sem violência, sem conteúdo sexual, sem apostas. **Usuários interagem entre si: sim** (amigos e grupos com moderação). Não compartilha localização. **Compras digitais: não** (os baús usam só sementes do app). |
 | Público-alvo | Conforme a decisão do passo 0 (sugestão: 13 anos ou mais) |
 | Apps de saúde | Marque **Controle de peso e nutrição** e **Saúde mental e bem-estar (estresse, sono, meditação)**. O app não é dispositivo médico e não faz diagnóstico. |
 | Exclusão de conta | Sim, pelo app e pelo site: `https://www.meulumbi.com.br/excluir-conta` |
@@ -91,7 +91,7 @@ Imagens prontas para as lojas ficam em [`docs/lojas/`](lojas): ícone 512×512, 
 - Coletado só para quem cria conta, **não compartilhado** com terceiros, finalidade **funcionalidade do app**:
   - Informações pessoais: **nome** e **endereço de e-mail** (gerenciamento da conta)
   - Saúde e fitness: **informações de saúde** e **de fitness** (peso, calorias e humor, se a pessoa registrar, no backup)
-  - Fotos: **fotos** (só as que a pessoa posta no feed)
+  - Fotos: **fotos** (só as que a pessoa posta nos grupos)
   - Mensagens / conteúdo do usuário: **outros conteúdos gerados pelo usuário** (posts e comentários)
   - Atividade no app: **interações no app** (missões, progresso do jogo)
   - Identificadores: **outros IDs** (inscrição para lembretes)
@@ -237,6 +237,20 @@ Sem o passo 6, o app continua saindo sem widget, igual a antes (nada quebra).
 O widget vem junto com o app Android feito com Capacitor (parte 2.2). Depois de instalar: segure a tela
 inicial → **Widgets** → **Lumbi** → arraste o **Hami** para a tela.
 
+### Na tela de bloqueio (menu → Tela de bloqueio)
+- **Android** (a partir da versão que levar este código): o **cartão do Lumbi** é uma notificação fixa e sem som, com
+  frases de companhia (`src/data/falasTela.ts`) e a arte do momento (`src/data/momentosTela.ts`). Com o celular
+  bloqueado o Android mostra a notificação fechada; o cartão grande e sempre aberto ainda falta (a ideia é desenhá-lo
+  no papel de parede, sobre uma foto que a pessoa escolhe: `LockScreen.java` já sabe trocar o fundo só da tela de bloqueio).
+- **iPhone, cartão grande colorido** (ainda não feito): é uma Atividade ao Vivo, 371×160, no máximo 8 h por vez. Para
+  aparecer sem abrir o app precisa de um aviso do servidor (iOS 17.2+) e da chave de notificações da Apple.
+- As artes: prompts em `docs/arte-ia/PROMPTS-TELA-BLOQUEIO.md`.
+- **iPhone, widget pequeno**: vem junto com o widget (passos 1 a 7 acima, com `HAMI_WIDGET=1`). A pessoa coloca pelo próprio iPhone:
+  segura a tela bloqueada → Personalizar → Tela Bloqueada → espaço embaixo do relógio → Lumbi.
+- Nunca colocar ali nome da pessoa, humor, missões, ciclo, anúncio ou oferta: qualquer um pode ler, e a Google proíbe
+  ganhar dinheiro com a tela bloqueada.
+- Testes do lado Android: `cd hamicare/web/android && ./gradlew :hami-widget:testDebugUnitTest`.
+
 ---
 
 ## 2.2 Android com Capacitor (com widget), no lugar do PWABuilder
@@ -318,7 +332,7 @@ Nada de promessa médica: é bem-estar, não tratamento.
 > **Ninguém fica sem cuidado**
 > • O essencial é sempre grátis e sem anúncios
 > • Não dá para pagar o Lumbi+ agora? Peça de presente a um Guardião do Hami
-> • Amigos e feed só de gentileza, com moderação
+> • Amigos e grupos só de gentileza, com moderação
 >
 > O Lumbi é um app de bem-estar e não substitui acompanhamento profissional.
 > Em uma crise, ligue para o CVV (188) ou o SAMU (192).

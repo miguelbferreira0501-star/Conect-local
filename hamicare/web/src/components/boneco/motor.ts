@@ -20,10 +20,12 @@ export interface Quadro {
 }
 export type Canal = keyof Quadro;
 export const REPOUSO: Quadro = { y: 0, lean: 0, sy: 1, cab: 0, cx: 0, cy: 0, rx: 0, ry: 0, oe: 50, oec: -46, od: 50, odc: -46, be: 57, bec: -20, bd: 57, bdc: -20, ra: 96, rac: 34, pe: 0, pd: 0 };
+/** Com alguma coisa na patinha: o braço direito abre um pouco para ela aparecer. */
+export const LEVANDO: Quadro = { ...REPOUSO, bd: 80, bdc: 4 };
 
 export type Gesto =
   | 'tchau' | 'festa' | 'pular' | 'danca' | 'comer' | 'segurar' | 'lua' | 'meditar' | 'sentar' | 'dormir'
-  | 'pensa' | 'olha-e' | 'olha-d' | 'inclina' | 'cheira' | 'espreguica' | 'abana' | 'timido' | 'carinho' | 'triste' | 'abraca' | 'frio' | 'andar' | 'andar-e' | 'puxar';
+  | 'pensa' | 'olha-e' | 'olha-d' | 'inclina' | 'cheira' | 'espreguica' | 'abana' | 'timido' | 'carinho' | 'triste' | 'abraca' | 'frio' | 'andar' | 'andar-e' | 'puxar' | 'apoiado';
 
 const { sin, PI, abs, max } = Math;
 const TAU = PI * 2;
@@ -150,6 +152,10 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       if (g === 'puxar') { q.be = 20; q.bd = 20; q.bec = -84; q.bdc = -84; q.sy -= 0.03; q.oe += 14; q.od -= 4; }
       break;
     }
+    case 'apoiado': // espiando por cima do balão: as patas estão na borda, então só cabeça, orelhas e olhar se mexem
+      q.lean *= 0.3; q.sy = 1 + r * 0.006; q.be = 16; q.bd = 16; q.bec = 0; q.bdc = 0;
+      q.cab += o(t, 0.21) * 5; q.cx += o(t, 0.21, 0.4) * 1.6; q.rx += o(t, 0.11) * 3.4; q.cy += r * -0.5;
+      break;
     case 'sentar':
       break;
   }
@@ -193,3 +199,5 @@ export class Corpo {
 export const SOZINHO: [Gesto, number, number][] = [
   ['olha-e', 2.1, 4], ['olha-d', 2.1, 4], ['inclina', 2.3, 3], ['pensa', 3.4, 3], ['abana', 2, 3], ['cheira', 2.4, 2.4], ['tchau', 2.6, 1.4], ['espreguica', 2.2, 1.4], ['danca', 3.2, 0.9], ['timido', 2.4, 1],
 ];
+/** Os que não mexem no braço direito (para quando ele está segurando alguma coisa). */
+export const SOZINHO_LEVANDO = SOZINHO.filter(([g]) => !['pensa', 'tchau', 'espreguica', 'danca', 'timido'].includes(g));

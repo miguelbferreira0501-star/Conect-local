@@ -747,7 +747,7 @@ export function startLoop(id: LoopId): () => void {
     stopped = true;
     if (drops) clearInterval(drops);
     const t = now();
-    const fade = id === 'secador' ? 0.45 : id === 'vento' ? 1 : 0.2;
+    const fade = id === 'secador' ? 0.45 : id === 'vento' ? 1 : id === 'chuva' ? 1.6 : 0.2;
     // Some a partir do volume em que estiver (sem pulo: alguns navegadores não informam o valor atual).
     g.gain.cancelScheduledValues(t);
     g.gain.setTargetAtTime(0.0001, t, fade / 4);

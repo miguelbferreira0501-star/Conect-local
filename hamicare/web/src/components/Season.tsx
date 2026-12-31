@@ -1,4 +1,5 @@
 // Temporada do mês: um tema novo todo mês, com meta de dias ativos e prêmio.
+import trilha from '../assets/trilha-temporada.webp';
 import { useEffect, useRef, useState } from 'react';
 import { X, Lock, Check, Zap, Clock, Crown } from 'lucide-react';
 import { claimSeasonPlus, claimSeasonTier, isPremium, seasonDays, seasonPlusClaimed, seasonTierClaimed, useApp, SEASON_PLUS } from '../lib/store';
@@ -26,7 +27,7 @@ export const SEASONS = [
   { name: 'Primavera Florida', emoji: '🌼', c: ['#C6F0A0', '#5FBF5E'] },
   { name: 'Noite das Lanternas', emoji: '🏮', c: ['#FFB08A', '#C8456C'] },
   { name: 'Trilha das Estrelas', emoji: '✨', c: ['#8FA2FF', '#4B3FA8'] },
-  { name: 'Natal Iluminado', emoji: '🎄', c: ['#8FD9A8', '#2E8A5A'] },
+  { name: 'Jardim de Girassóis', emoji: '🌻', c: ['#8FD6F0', '#FFE3A6'] },
 ] as const;
 
 /** Dias ativos no mês: com conta, vale a contagem do servidor. */
@@ -148,8 +149,7 @@ export function SeasonPass({ open, onClose }: { open: boolean; onClose: () => vo
         <button className="sp-close" onClick={onClose} aria-label="Fechar">
           <X size={22} strokeWidth={3.5} />
         </button>
-        <span className="sp-emoji sp-emoji-a" aria-hidden="true"><Glyph e={season.emoji} size={74} /></span>
-        <span className="sp-emoji sp-emoji-b" aria-hidden="true"><Glyph e={season.emoji} size={46} /></span>
+        <img className="sp-cena" src={trilha} alt="" />
         <span className="sp-pet" aria-hidden="true">
           <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={128} idle={false} mood="feliz" label="" />
         </span>

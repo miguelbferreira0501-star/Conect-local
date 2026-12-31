@@ -1,0 +1,68 @@
+/* ---------- Lumbi na tela de bloqueio (TelaBloqueio.tsx) ---------- */
+.tb { position: fixed; inset: 0; z-index: 460; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: #c8f299; color: #2b2240; }
+.tb-topo { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: calc(10px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 14px 4px; }
+.tb-topo h1 { text-align: center; font-family: var(--font-display); font-size: 21px; font-weight: 700; }
+.tb-topo button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, 0.65); color: #2f5d3a; transition: transform 140ms var(--ease-out); }
+.tb-topo button:active { transform: scale(0.95); }
+.tb-palco { display: grid; place-items: center; min-height: 0; padding: 8px 0 18px; container-type: size; }
+/* o celular tem 9:19 e cresce até caber no espaço que sobra */
+.tb-cel { --u: calc(min(100cqh - 26px, 520px) / 100); position: relative; overflow: hidden; height: calc(var(--u) * 100); width: calc(var(--u) * 47.4); border: calc(var(--u) * 1.3) solid #2b2240; border-radius: calc(var(--u) * 6); background: radial-gradient(110% 60% at 15% 78%, #e9b2a0, transparent), linear-gradient(200deg, #8fa5dc, #c98a9c); box-shadow: 0 calc(var(--u) * 1.6) 0 rgba(47, 93, 58, 0.22); background-origin: border-box; color: #fff; text-align: center; padding: 0; display: flex; flex-direction: column; justify-content: flex-start; }
+.tb-cel.is-noite { background: radial-gradient(120% 60% at 80% 85%, #3a4a80, transparent), linear-gradient(170deg, #1c2140, #141829); background-origin: border-box; }
+.tb-data { position: relative; display: block; margin-top: calc(var(--u) * 7.4); font-size: calc(var(--u) * 2.3); font-weight: 700; }
+.tb-hora { position: relative; display: block; font-family: var(--font-display); font-size: calc(var(--u) * 11); font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+/* o cartão: 1200×520; tudo dentro dele cresce junto com a largura */
+.tcard { position: relative; display: block; overflow: hidden; container-type: inline-size; aspect-ratio: 1200 / 520; color: var(--tinta); text-align: left; }
+.tcard img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tcard b, .tcard small { position: relative; display: block; margin-left: 5.7cqw; }
+.tcard b { margin-top: 4.2cqw; font-family: var(--font-display); font-size: 12.6cqw; font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+.tcard small { margin-top: -0.6cqw; max-width: 29cqw; font-size: 4.3cqw; font-weight: 800; line-height: 1.2; }
+.tcard.is-festa b { max-width: 34cqw; margin-top: 5cqw; font-size: 6.9cqw; }
+.tcard.is-festa small { margin-top: 1cqw; }
+.tb-cel .tcard { position: absolute; left: 3.4%; right: 3.4%; bottom: 14.5%; border-radius: calc(var(--u) * 2.9); animation: tcard-entra 260ms var(--ease-out); }
+@keyframes tcard-entra { from { opacity: 0; transform: scale(0.97); } }
+.tb-atalhos { position: absolute; left: 10%; right: 10%; bottom: 5%; display: flex; justify-content: space-between; }
+.tb-atalhos svg { width: calc(var(--u) * 5.8); height: calc(var(--u) * 5.8); padding: calc(var(--u) * 1.5); border-radius: 50%; background: rgba(255, 255, 255, 0.22); }
+.tb-pontos { position: absolute; left: 0; right: 0; bottom: 2%; display: flex; justify-content: center; gap: calc(var(--u) * 0.8); }
+.tb-pontos i { width: calc(var(--u) * 0.9); aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, 0.45); }
+.tb-pontos i.on { background: #fff; }
+.tb-wid i svg { width: 100%; height: auto; }
+.tb-wid span { display: grid; min-width: 0; }
+.tb-wid b { font-size: calc(var(--u) * 2.35); font-weight: 800; line-height: 1.2; }
+.tb-wid small { font-size: calc(var(--u) * 1.95); font-weight: 600; line-height: 1.25; }
+.tb-wid { position: absolute; left: 8%; width: 60%; top: 28%; display: flex; align-items: center; gap: calc(var(--u) * 1.4); color: #fff; text-align: left; }
+.tb-wid i { flex: none; width: calc(var(--u) * 6.4); filter: grayscale(1) brightness(1.25); }
+.tb-folha { display: grid; gap: 10px; width: 100%; max-width: 520px; justify-self: center; padding: 18px 16px calc(14px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); border-radius: 28px 28px 0 0; background: #fffaf0; }
+.tb-folha h2 { font-family: var(--font-display); font-size: 20px; font-weight: 700; text-align: center; }
+.tb-linha { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 16px; border-radius: 20px; background: #fff; box-shadow: 0 3px 0 rgba(43, 34, 64, 0.07); cursor: pointer; }
+.tb-linha > span { display: grid; gap: 1px; min-width: 0; }
+.tb-linha b { font-size: 16px; font-weight: 800; }
+.tb-linha small { font-size: 13px; font-weight: 600; line-height: 1.3; color: #6d6480; }
+.tb-linha .switch:checked { background: #4f9d5b; }
+.tb-nota, .tb-texto { font-size: 13px; font-weight: 600; line-height: 1.35; text-align: center; color: #6d6480; }
+.tb-nota { min-height: 35px; }
+.tb-nota button { display: block; margin: 6px auto 0; padding: 9px 18px; border-radius: 999px; background: #4f9d5b; color: #fff; font-weight: 800; }
+.tb-texto { padding: 14px 10px 20px; font-size: 16px; }
+.tb-passos { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: passo; }
+.tb-passos li { position: relative; padding: 11px 14px 11px 50px; border-radius: 18px; background: #fff; font-size: 14.5px; font-weight: 600; line-height: 1.35; counter-increment: passo; }
+.tb-passos li::before { content: counter(passo); position: absolute; left: 13px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #c8f299; color: #2f5d3a; font-weight: 800; }
+.tb-pronto { min-height: 52px; border-radius: 999px; background: #4f9d5b; color: #fff; font-size: 17px; font-weight: 800; transition: transform 140ms var(--ease-out); }
+.tb-pronto:active { transform: scale(0.97); }
+/* apresentação ao entrar no app (ApresentaTela.tsx): sem barra em cima, o celular e o convite */
+.tb.is-novo { grid-template-rows: minmax(0, 1fr) auto; }
+.tb.is-novo .tb-palco { padding-top: calc(20px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); }
+.tb.is-novo .tb-folha { padding-top: 22px; }
+.tb.is-novo .tb-folha h2 { font-size: 23px; line-height: 1.15; text-wrap: balance; }
+.tb-conta { padding: 0 6px 6px; font-size: 15.5px; font-weight: 600; line-height: 1.4; text-align: center; color: #5d5470; text-wrap: pretty; }
+.tb-depois { min-height: 44px; margin-top: -4px; font-size: 15.5px; font-weight: 800; color: #6d6480; }
+.tb-pronto:disabled, .tb-depois:disabled { opacity: 0.6; }
+[data-theme='dark'] .tb-conta, [data-theme='dark'] .tb-depois { color: #c9c2d8; }
+[data-theme='dark'] .tb { background: #4d6a44; color: #fff; }
+[data-theme='dark'] .tb-folha { background: #262133; }
+[data-theme='dark'] .tb-linha, [data-theme='dark'] .tb-passos li { background: #342d45; }
+[data-theme='dark'] .tb-linha small, [data-theme='dark'] .tb-nota, [data-theme='dark'] .tb-texto { color: #c9c2d8; }
+
+/* dica no Início */
+.wtip .wtip-phone { place-items: end stretch; padding: 0 3px 13px; background: linear-gradient(200deg, #8fa5dc, #c98a9c); }
+.wtip-phone .tcard { border-radius: 6px; }
+.wtip-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.wtip-outro { min-height: 40px; font-size: 14px; font-weight: 800; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }

@@ -3,6 +3,7 @@
 // (mais baixa no meio), então o chapéu veste a cabeça em vez de flutuar em cima dela.
 import { mix } from '../room/kit';
 import { itemById } from '../../data/items';
+import { CHAPEU_PLUS } from './chapeusPlus';
 
 const W = '#FFFFFF';
 const CREME = '#FFF6E6';
@@ -18,7 +19,7 @@ const MESMO: Record<string, string> = {
   palha: 'palha', 'chapeu-sol': 'sol', 'n-balde': 'balde', 'b-virado': 'virado', 'b-jornaleiro': 'jornaleiro',
   'b-bandana': 'bandana', 'b-viseira': 'viseira', 'b-cloche': 'cloche', 'b-palheta': 'palheta', 'b-capitao': 'capitao', 'b-orelheira': 'orelheira', 'b-esportivo': 'esportivo',
 };
-export const modeloChapeu = (base: string | undefined): string | null => (base ? (MESMO[base] ?? null) : null);
+export const modeloChapeu = (base: string | undefined): string | null => (base ? (MESMO[base] ?? (base in CHAPEU_PLUS ? base : null)) : null);
 
 const Fivela = ({ x, y, r = 0, c = OURO, l = 11, h = 9 }: { x: number; y: number; r?: number; c?: string; l?: number; h?: number }) => (
   <rect x={x - l / 2} y={y - h / 2} width={l} height={h} rx="2.2" fill="none" stroke={c} strokeWidth="2.6" transform={`rotate(${r} ${x} ${y})`} />
@@ -30,11 +31,13 @@ const Pesponto = ({ d, c }: { d: string; c: string }) => <path d={d} fill="none"
 /** Tamanho no Lumbi: encolhe em volta da testa, para a barra continuar assentada no mesmo lugar. */
 const TAMANHO: Record<string, number> = { laco: 0.84, festa: 0.76, noel: 0.76, cartola: 0.64, boina: 0.68, capitao: 0.66, jornaleiro: 0.68, fedora: 0.7, sol: 0.7, palha: 0.7, palheta: 0.72 };
 export function ChapeuNoLumbi(p: { modelo: string; c1: string; c2: string }) {
-  const k = TAMANHO[p.modelo] ?? 0.73;
+  const k = TAMANHO[p.modelo] ?? CHAPEU_PLUS[p.modelo]?.tamanho ?? 0.73;
   return <g transform={`translate(100 51) scale(${k}) translate(-100 -51)`}><Chapeu {...p} /></g>;
 }
 
 export function Chapeu({ modelo, c1, c2 }: { modelo: string; c1: string; c2: string }) {
+  const novo = CHAPEU_PLUS[modelo];
+  if (novo) return <>{novo.arte(c1, c2)}</>;
   const e = esc(c1);
   switch (modelo) {
     case 'fedora': {
@@ -267,7 +270,7 @@ export function ChapeuThumb({ id }: { id: string }) {
   const c = chapeuOf(id);
   if (!c) return null;
   return (
-    <svg viewBox={QUADRO[c.modelo] ?? '34 -18 132 96'} className="block h-full w-full overflow-visible" aria-hidden="true">
+    <svg viewBox={QUADRO[c.modelo] ?? CHAPEU_PLUS[c.modelo]?.quadro ?? '34 -18 132 96'} className="block h-full w-full overflow-visible" aria-hidden="true">
       <g transform={c.modelo === 'viseira' ? 'translate(0 -28)' : undefined}><Chapeu {...c} /></g>
     </svg>
   );

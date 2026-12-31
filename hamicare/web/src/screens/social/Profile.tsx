@@ -1,13 +1,13 @@
-// Perfis no estilo rede social: o meu (com bio editável) e o de amigos (grade de posts, casa e ações).
+// Perfis no estilo rede social: o meu (com bio editável) e o de amigos (casa e ações).
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, Flag, Grid3x3, Home as HomeIcon, Lock, Pencil, Share2, ShieldBan, UserPlus } from 'lucide-react';
-import { Modal, Sheet, toast } from '../../components/ui';
+import { ChevronLeft, Flag, Pencil, Share2, ShieldBan, UserPlus } from 'lucide-react';
+import { Sheet, toast } from '../../components/ui';
 import { checkKindness, REASON_TEXT } from '../../shared/moderation';
 import { logEvent, setBio, useApp } from '../../lib/store';
 import { shareInvite } from '../../lib/social/invite';
 import { syncProfile } from '../../lib/social';
-import { postKey, type Feed, type Post, type Profile, type SocialApi, type UserPage } from '../../lib/social/types';
-import { Avatar, PostCard, PostMedia } from './Post';
+import { type Profile, type SocialApi, type UserPage } from '../../lib/social/types';
+import { Avatar } from './Post';
 import { VisitView } from './Ranking';
 import { Glyph } from '../../components/art';
 
@@ -24,7 +24,7 @@ function Counter({ value, label, icon }: { value: number | string; label: string
 }
 
 /** Topo da aba Amigos: o meu perfil, com código, bio e contadores. */
-export function MyHeader({ me, api, onAdd, error, onRetry }: { me: Profile | null; api: SocialApi; postsCount?: number; friendsCount?: number; onAdd: () => void; error?: string | null; onRetry?: () => void }) {
+export function MyHeader({ me, api, onAdd, error, onRetry }: { me: Profile | null; api: SocialApi; friendsCount?: number; onAdd: () => void; error?: string | null; onRetry?: () => void }) {
   const s = useApp();
   const [edit, setEdit] = useState(false);
   const [bio, setBioText] = useState(s.bio);
@@ -103,15 +103,11 @@ export function MyHeader({ me, api, onAdd, error, onRetry }: { me: Profile | nul
 /** Perfil de alguém, em tela cheia. */
 export function ProfilePage({ userId, api, myId, onClose, onChanged }: { userId: string; api: SocialApi; myId: string; onClose: () => void; onChanged?: () => void }) {
   const [page, setPage] = useState<UserPage | null | 'nada'>(null);
-  const [tab, setTab] = useState<'posts' | 'casa'>('posts');
-  const [open, setOpen] = useState<Post | null>(null);
-  const [feed, setFeed] = useState<Feed | null>(null);
   const [menu, setMenu] = useState(false);
   const load = useCallback(async () => {
     try {
       const p = await api.profile(userId);
       setPage(p ?? 'nada');
-      if (p?.isFriend) setFeed(await api.feed());
     } catch {
       setPage('nada');
     }
@@ -143,8 +139,7 @@ export function ProfilePage({ userId, api, myId, onClose, onChanged }: { userId:
             <section className="profile-head">
               <div className="flex items-center gap-4">
                 <Avatar pet={p.pet} id={p.id} size={86} ring label={`Lumbi de ${p.name}`} />
-                <div className="grid flex-1 grid-cols-3 gap-1">
-                  <Counter value={page.isFriend ? page.posts.length : '–'} label="posts" />
+                <div className="grid flex-1 grid-cols-2 gap-1">
                   <Counter value={page.friendsCount} label="amigos" />
                   <Counter value={p.streak ?? 0} icon="🔥" label="ofensiva" />
                 </div>
@@ -158,7 +153,7 @@ export function ProfilePage({ userId, api, myId, onClose, onChanged }: { userId:
               </div>
               {!me &&
                 (page.isFriend ? (
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid">
                     <button
                       className="btn btn-primary btn-sm"
                       onClick={async () => {
@@ -168,9 +163,6 @@ export function ProfilePage({ userId, api, myId, onClose, onChanged }: { userId:
                       }}
                     >
                       <Glyph e="💛" size={20} /> Mandar vibe
-                    </button>
-                    <button className="btn btn-ghost btn-sm" onClick={() => setTab('casa')}>
-                      <HomeIcon size={15} /> Visitar casa
                     </button>
                   </div>
                 ) : (
@@ -186,41 +178,10 @@ export function ProfilePage({ userId, api, myId, onClose, onChanged }: { userId:
                   </button>
                 ))}
             </section>
-            <div className="profile-tabs" role="tablist">
-              <button role="tab" aria-selected={tab === 'posts'} onClick={() => setTab('posts')}>
-                <Grid3x3 size={18} /> Posts
-              </button>
-              <button role="tab" aria-selected={tab === 'casa'} onClick={() => setTab('casa')}>
-                <HomeIcon size={18} /> Casa
-              </button>
-            </div>
-            {tab === 'casa' ? (
-              <VisitView p={p} api={api} canReact={page.isFriend && !me} />
-            ) : !page.isFriend && !me ? (
-              <div className="grid justify-items-center gap-2 rounded-3xl bg-surface2 p-6 text-center">
-                <Lock className="text-muted" />
-                <p className="font-bold">Os posts aparecem para os amigos</p>
-                <p className="text-[14px] text-muted">Peça amizade para ver o que {p.name} compartilha.</p>
-              </div>
-            ) : page.posts.length ? (
-              <div className="grid grid-cols-3 gap-1">
-                {page.posts.map((post) => (
-                  <button key={post.id} className="grid-tile" onClick={() => setOpen(post)} aria-label={post.text || 'Abrir post'}>
-                    <PostMedia post={post} square />
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="rounded-2xl bg-surface2 p-4 text-center text-muted">Nenhum post ainda.</p>
-            )}
+            <VisitView p={p} api={api} canReact={page.isFriend && !me} />
           </>
         )}
       </div>
-      <Modal open={!!open} onClose={() => setOpen(null)} label="Post">
-        {open && feed && (
-          <PostCard post={open} feed={feed.posts.some((x) => postKey(x) === postKey(open)) ? feed : { ...feed, profiles: { ...feed.profiles, ...(p ? { [p.id]: p } : {}) } }} api={api} reload={load} myId={myId} />
-        )}
-      </Modal>
       <Sheet open={menu} onClose={() => setMenu(false)} title="Opções">
         {p && (
           <div className="grid gap-2 pt-1">

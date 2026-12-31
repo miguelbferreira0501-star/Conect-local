@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Gift as GiftIcon, Heart, House, Plus, Share2, Target, UserPlus, Users, X } from 'lucide-react';
+import { Gift as GiftIcon, Heart, Plus, Share2, Target, UserPlus, Users, X } from 'lucide-react';
 import { Hamster } from '../components/Hamster';
 import { Empty, Sheet, toast } from '../components/ui';
 import { itemById } from '../data/items';
@@ -12,8 +12,8 @@ import { isNativeApp } from '../lib/native';
 import { codeKey, isServerKey } from '../shared/friendCode';
 import { VisitsCard } from './social/Ranking';
 import { DuoCard } from '../components/Duo';
-import { postKey, type Feed, type FriendState, type Gift, type GroupChallenge, type Profile, type SocialApi } from '../lib/social/types';
-import { Avatar, Composer, PostCard, type ShareDraft } from './social/Post';
+import { type FriendState, type Gift, type GroupChallenge, type Profile, type SocialApi } from '../lib/social/types';
+import { Avatar } from './social/Post';
 import { MyHeader, ProfilePage } from './social/Profile';
 import { LumbiTop, type LumbiSec } from './social/LumbiTop';
 import { PetProfile } from '../components/PetProfile';
@@ -23,16 +23,14 @@ import { FriendLadder } from '../components/FriendLadder';
 import { AddFriendMenu, FriendTree } from '../components/FriendTree';
 import { ILUSTRA } from '../lib/ilustra';
 
-export type { ShareDraft };
-
-export type FriendsTab = 'feed' | 'grupos' | 'amigos' | 'desafios' | 'presentes';
+export type FriendsTab = 'amigos' | 'grupos' | 'desafios' | 'presentes';
 type Tab = FriendsTab;
 
-type Props = { share: ShareDraft; onShareDone: () => void; giftItem: string | null; onGiftDone: () => void; account: React.ReactNode; initialTab?: Tab };
+type Props = { giftItem: string | null; onGiftDone: () => void; account: React.ReactNode; initialTab?: Tab };
 
 /** A aba do Lumbi: primeiro a página dele; do lado, os amigos. */
 export function LumbiTab({ sec: abre, ...p }: Props & { sec?: LumbiSec }) {
-  const [sec, setSec] = useState<LumbiSec>(() => (abre === 'amigos' || p.initialTab || p.share || p.giftItem || pendingInvite() ? 'amigos' : 'lumbi'));
+  const [sec, setSec] = useState<LumbiSec>(() => (abre === 'amigos' || p.initialTab || p.giftItem || pendingInvite() ? 'amigos' : 'lumbi'));
   useEffect(() => {
     const onHash = () => setTimeout(() => pendingInvite() && setSec('amigos'), 0);
     window.addEventListener('hashchange', onHash);
@@ -46,13 +44,12 @@ export function LumbiTab({ sec: abre, ...p }: Props & { sec?: LumbiSec }) {
   );
 }
 
-function Friends({ share, onShareDone, giftItem, onGiftDone, account, initialTab }: Props) {
+function Friends({ giftItem, onGiftDone, account, initialTab }: Props) {
   const s = useApp();
   const { api, loading } = useSocial();
-  const [tab, setTab] = useState<Tab>(initialTab ?? 'feed');
+  const [tab, setTab] = useState<Tab>(initialTab ?? 'amigos');
   const [me, setMe] = useState<Profile | null>(null);
   const [fs, setFs] = useState<FriendState | null>(null);
-  const [myPosts, setMyPosts] = useState(0);
   const [adding, setAdding] = useState(false);
   const [menu, setMenu] = useState(false);
   const [profile, setProfile] = useState<string | null>(null);
@@ -91,7 +88,6 @@ function Friends({ share, onShareDone, giftItem, onGiftDone, account, initialTab
       setProfileErr(p ? null : err);
       setMe(p);
       setFs(f);
-      if (p) api.profile(p.id).then((pg) => setMyPosts(pg?.posts.length ?? 0)).catch(() => {});
     } catch {
       toast('Não deu pra carregar os amigos agora.');
     }
@@ -100,10 +96,6 @@ function Friends({ share, onShareDone, giftItem, onGiftDone, account, initialTab
   useEffect(() => {
     refreshFriends();
   }, [refreshFriends]);
-
-  useEffect(() => {
-    if (share) setTab('feed');
-  }, [share]);
 
   useEffect(() => {
     if (invite && fs) setAdding(true);
@@ -119,7 +111,7 @@ function Friends({ share, onShareDone, giftItem, onGiftDone, account, initialTab
   if (socialBlocked(s)) {
     return (
       <Shell>
-        <Empty>Para menores de 13 anos, amigos e feed ficam desligados. O resto do Lumbi funciona normalmente.</Empty>
+        <Empty>Para menores de 13 anos, amigos e grupos ficam desligados. O resto do Lumbi funciona normalmente.</Empty>
       </Shell>
     );
   }
@@ -130,7 +122,7 @@ function Friends({ share, onShareDone, giftItem, onGiftDone, account, initialTab
         <div className="card grid justify-items-center gap-3 p-5 text-center">
           <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={120} neutral />
           <p className="font-display text-[20px] font-bold">Entre na sua conta para ter amigos</p>
-          <p className="text-[15px] text-muted">Com conta, você ganha um perfil, um código para adicionar amigos, grupos, visitas, presentes e o feed só de gentileza. Seu progresso também fica salvo na nuvem.</p>
+          <p className="text-[15px] text-muted">Com conta, você ganha um perfil, um código para adicionar amigos, grupos, visitas e presentes. Seu progresso também fica salvo na nuvem.</p>
           <button className="btn btn-primary" onClick={() => document.getElementById('conta')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
             Criar conta ou entrar
           </button>
@@ -144,16 +136,15 @@ function Friends({ share, onShareDone, giftItem, onGiftDone, account, initialTab
   const myId = me?.id ?? '';
   // abas em pílula, com ícone de linha; a selecionada fica escura
   const TABS: { id: Tab; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'feed', icon: <House size={17} strokeWidth={2.2} />, label: 'Feed' },
-    { id: 'grupos', icon: <Users size={17} strokeWidth={2.2} />, label: 'Grupos' },
     { id: 'amigos', icon: <Heart size={17} strokeWidth={2.2} />, label: 'Amigos', badge: fs?.incoming.length },
+    { id: 'grupos', icon: <Users size={17} strokeWidth={2.2} />, label: 'Grupos' },
     { id: 'desafios', icon: <Target size={17} strokeWidth={2.2} />, label: 'Desafios' },
     { id: 'presentes', icon: <GiftIcon size={17} strokeWidth={2.2} />, label: 'Presentes' },
   ];
   return (
     <Shell>
       <DuoCard api={api} friends={fs?.friends ?? []} />
-      <MyHeader me={me} api={api} postsCount={myPosts} friendsCount={fs?.friends.length ?? 0} onAdd={() => setMenu(true)} error={profileErr} onRetry={refreshFriends} />
+      <MyHeader me={me} api={api} friendsCount={fs?.friends.length ?? 0} onAdd={() => setMenu(true)} error={profileErr} onRetry={refreshFriends} />
       <div ref={tabsRef} className="fr-tabs" role="tablist" aria-label="Seções">
         {TABS.map((t) => (
           <button
@@ -169,7 +160,6 @@ function Friends({ share, onShareDone, giftItem, onGiftDone, account, initialTab
           </button>
         ))}
       </div>
-      {tab === 'feed' && <FeedTab api={api} share={share} onShareDone={onShareDone} friends={fs} myId={myId} onOpenProfile={setProfile} onAdd={() => setMenu(true)} />}
       {tab === 'grupos' && <GroupsTab api={api} friends={fs?.friends ?? []} myId={myId} onOpenProfile={setProfile} />}
       {tab === 'amigos' && <FriendsTab api={api} fs={fs} refresh={refreshFriends} onOpenProfile={setProfile} onAdd={() => setMenu(true)} />}
       {tab === 'desafios' && <ChallengesTab api={api} profiles={fs ? Object.fromEntries([...fs.friends, ...(me ? [me] : [])].map((p) => [p.id, p])) : {}} myId={myId} />}
@@ -319,68 +309,6 @@ export function AddFriend({ open, api, me, initialCode, onClose, onAdded, onOpen
         <p className="text-[13px] text-muted">Peça o código para a pessoa (ele aparece no perfil dela, em Amigos) ou mande o seu pelo botão Convidar.</p>
       </div>
     </Sheet>
-  );
-}
-
-// ---------- Feed ----------
-
-function FeedTab({ api, share, onShareDone, friends, myId, onOpenProfile, onAdd }: { api: SocialApi; share: ShareDraft; onShareDone: () => void; friends: FriendState | null; myId: string; onOpenProfile: (id: string) => void; onAdd: () => void }) {
-  const [feed, setFeed] = useState<Feed | null>(null);
-  const [composer, setComposer] = useState(false);
-  const load = useCallback(() => api.feed().then(setFeed).catch(() => toast('Não deu pra carregar o feed.')), [api]);
-  useEffect(() => {
-    load();
-  }, [load]);
-  useEffect(() => {
-    if (share) setComposer(true);
-  }, [share]);
-  const recent = new Set((feed?.posts ?? []).filter((p) => Date.now() - p.createdAt < 24 * 3_600_000).map((p) => p.authorId));
-  const people = [...(friends?.friends ?? [])].sort((a, b) => Number(recent.has(b.id)) - Number(recent.has(a.id)));
-
-  return (
-    <div className="grid gap-3">
-      <div className="stories" aria-label="Amigos">
-        <button className="story" onClick={() => setComposer(true)} aria-label="Compartilhar um momento">
-          <span className="story-add">
-            <Plus size={22} />
-          </span>
-          <span className="story-name">Postar</span>
-        </button>
-        {people.map((p) => (
-          <button key={p.id} className="story" onClick={() => onOpenProfile(p.id)} aria-label={`Perfil de ${p.name}`}>
-            <span className={recent.has(p.id) ? '' : 'opacity-70 grayscale-[0.4]'}>
-              <Avatar pet={p.pet} id={p.id} size={58} ring={recent.has(p.id)} />
-            </span>
-            <span className="story-name">{p.name}</span>
-          </button>
-        ))}
-        {!people.length && (
-          <button className="story" onClick={onAdd} aria-label="Adicionar amigo">
-            <span className="story-add">
-              <UserPlus size={20} />
-            </span>
-            <span className="story-name">Adicionar</span>
-          </button>
-        )}
-      </div>
-      {!feed ? (
-        <p className="text-center text-muted">Carregando…</p>
-      ) : feed.posts.length ? (
-        feed.posts.map((p) => <PostCard key={postKey(p)} post={p} feed={feed} api={api} reload={load} myId={myId} onOpenProfile={onOpenProfile} />)
-      ) : (
-        <Empty>{friends?.friends.length ? 'Ainda não tem posts. Que tal ser a primeira pessoa?' : 'Adicione amigos pelo código para ver o feed deles aqui.'}</Empty>
-      )}
-      <Composer
-        open={composer}
-        api={api}
-        draft={share}
-        onClose={() => {
-          setComposer(false);
-          onShareDone();
-        }}
-        onPosted={load}
-      />
-    </div>
   );
 }
 

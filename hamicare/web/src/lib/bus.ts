@@ -1,5 +1,5 @@
 // Atalhos entre telas: qualquer componente pede para abrir uma tela e o App atende.
-export type UiTarget = 'plus' | 'menu' | 'ajustes' | 'correio' | 'temporada' | 'evolucao' | 'amigos' | 'missoes' | 'carteira' | 'hami' | 'areas' | 'bemestar' | 'mundo' | 'loja' | 'retrospectiva' | 'ideias' | 'planetas';
+export type UiTarget = 'plus' | 'menu' | 'ajustes' | 'correio' | 'temporada' | 'evolucao' | 'amigos' | 'missoes' | 'carteira' | 'hami' | 'areas' | 'bemestar' | 'loja' | 'retrospectiva' | 'ideias' | 'planetas';
 const subs = new Set<(t: UiTarget) => void>();
 export const openUi = (t: UiTarget) => subs.forEach((f) => f(t));
 export function onUi(f: (t: UiTarget) => void) {
@@ -11,7 +11,7 @@ export function onUi(f: (t: UiTarget) => void) {
 
 // Menu do Crescer: pede para abrir uma das telas do Crescer por cima da tela atual. Se quem abre
 // ainda não está pronto, o pedido espera por ele.
-export type GrowAction = 'mexer' | 'rotinas' | 'testes' | 'planejar';
+export type GrowAction = 'rotinas' | 'testes' | 'planejar';
 let pendingGrow: GrowAction | null = null;
 const growSubs = new Set<(a: GrowAction) => void>();
 export function requestGrow(a: GrowAction) {

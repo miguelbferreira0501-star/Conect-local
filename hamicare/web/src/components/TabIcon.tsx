@@ -1,7 +1,7 @@
 // Ícones ilustrados e coloridos da barra de abas (desenho próprio).
 import { LUMBI_HEAD_BOX, LumbiHeadArt } from './Hamster';
 
-export type TabId = 'inicio' | 'crescer' | 'cuidar' | 'loja' | 'bolsa' | 'mundo' | 'atividades' | 'bem-estar' | 'amigos';
+export type TabId = 'inicio' | 'crescer' | 'cuidar' | 'loja' | 'bolsa' | 'atividades' | 'bem-estar' | 'amigos';
 
 export function TabIcon({ id }: { id: TabId }) {
   return (
@@ -73,12 +73,6 @@ function Art({ id, out }: { id: TabId; out?: boolean }) {
             <circle cx="20.5" cy="16" r="1.5" fill="#2B2224" />
             <path d="M14.6 19 h2.8 l-1.4 1.6 Z" fill="#F07A93" />
             <path d="M16 27.5 C11.5 24.5 11 22 13 21 C14.2 20.5 15.4 21.2 16 22.2 C16.6 21.2 17.8 20.5 19 21 C21 22 20.5 24.5 16 27.5 Z" fill="#FF6F91" />
-          </g>
-        )}
-        {id === 'mundo' && (
-          <g>
-            <circle cx="16" cy="16" r="11.5" fill="#6FB7FF" stroke="#3D8BD9" strokeWidth="1.5" />
-            <path d="M9 11 q4 -2 6 1 q1 3 -2 4 q-3 1 -2 4 q-3 -2 -2 -9 Z M18 19 q3 -1 5 1 q-1 4 -4 5 q-2 -3 -1 -6 Z M19 7 q3 0 5 3 q-3 1 -5 -1 Z" fill="#7BD389" />
           </g>
         )}
         {id === 'bem-estar' && (

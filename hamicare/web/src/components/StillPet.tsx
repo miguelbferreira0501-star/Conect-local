@@ -31,11 +31,10 @@ const asData = (href: string) => {
 let queue: Promise<void> = Promise.resolve();
 const idle = () => new Promise<void>((ok) => ((window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 16)))(() => ok(), { timeout: 400 }));
 
-async function snap(svg: SVGSVGElement, size: number, trim = false): Promise<string> {
+/** Desenha o Lumbi da tela num canvas, com a margem em volta (chapéus altos passam do quadro). `escala`: pontos por px. */
+export async function desenhaPet(svg: SVGSVGElement, size: number, escala: number): Promise<HTMLCanvasElement> {
+  const k = escala;
   const clone = svg.cloneNode(true) as SVGSVGElement;
-  // resolução alta: as miniaturas são ampliadas pela tela (até ~1,5×) em celulares de tela 3×
-  // a peça sozinha (recortada) é bem menor que o Lumbi inteiro: desenha bem maior para ela sair nítida
-  const k = trim ? 12 : Math.min(5, Math.max(3, window.devicePixelRatio || 1) * 1.5);
   // margem em volta (chapéus altos e laços passam do quadro do Lumbi): nada fica cortado na foto
   clone.setAttribute('viewBox', `${-PAD_X} ${-PAD_TOP} ${200 + 2 * PAD_X} ${200 + PAD_TOP}`);
   clone.setAttribute('width', String(size * BOX_W * k));
@@ -55,9 +54,16 @@ async function snap(svg: SVGSVGElement, size: number, trim = false): Promise<str
   c.width = size * BOX_W * k;
   c.height = size * BOX_H * k;
   c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+
+async function snap(svg: SVGSVGElement, size: number, trim = false): Promise<string> {
+  // resolução alta: as miniaturas são ampliadas pela tela (até ~1,5×) em celulares de tela 3×
+  // a peça sozinha (recortada) é bem menor que o Lumbi inteiro: desenha bem maior para ela sair nítida
+  const c = await desenhaPet(svg, size, trim ? 12 : Math.min(5, Math.max(3, window.devicePixelRatio || 1) * 1.5));
   const out = trim ? trimmed(c) : c;
   const blob = await new Promise<Blob | null>((ok) => out.toBlob(ok, 'image/png'));
-  return blob ? URL.createObjectURL(blob) : img.src;
+  return blob ? URL.createObjectURL(blob) : out.toDataURL('image/png');
 }
 
 /** Recorta a sobra transparente em volta (vitrine só da peça: a peça enche o quadradinho). Sai quadrado. */
@@ -84,7 +90,7 @@ function trimmed(c: HTMLCanvasElement): HTMLCanvasElement {
 type Props = { fur: string; outfit: Outfit; size: number; mood?: PetMood; label?: string; growth?: number; ghost?: boolean };
 
 export const StillPet = memo(function StillPet({ fur, outfit, size, mood = 'feliz', label = '', growth = 1, ghost = false }: Props) {
-  const key = `v8|${ghost ? 'g|' : ''}${fur}|${outfit.chapeu}|${outfit.oculos}|${outfit.roupa}|${outfit.short ?? ''}|${outfit.acessorio}|${outfit.efeito ?? ''}|${mood}|${size}|${growth}`;
+  const key = `v9|${ghost ? 'g|' : ''}${fur}|${outfit.chapeu}|${outfit.oculos}|${outfit.roupa}|${outfit.short ?? ''}|${outfit.calcado ?? ''}|${outfit.mao ?? ''}|${outfit.acessorio}|${outfit.efeito ?? ''}|${mood}|${size}|${growth}`;
   const [url, setUrl] = useState(() => cache.get(key) ?? null);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {

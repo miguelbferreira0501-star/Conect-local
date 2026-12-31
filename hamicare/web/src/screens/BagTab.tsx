@@ -8,7 +8,7 @@ import { Hamster } from '../components/Hamster';
 import { Room, HOME_ROOM_W } from '../components/Room';
 import { PanRoom } from '../components/PanRoom';
 import { ItemIcon } from '../components/ItemIcon';
-import { HouseTab } from './World';
+import { HouseTab } from './HouseTab';
 import { PlaceFurniture } from '../components/PlaceFurniture';
 import { Swatch } from '../components/Swatch';
 import { RoomPreview } from '../components/RoomPreview';
@@ -29,6 +29,18 @@ const ShortsIcon = () => (
   </svg>
 );
 
+/** Sapatinho e varinha, no mesmo traço. */
+const SapatoIcon = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 6v10.5a1.5 1.5 0 0 0 1.5 1.5h15a1.5 1.5 0 0 0 1.5-1.5c0-2.6-1.6-3.6-4.4-4.2C13.6 11.700 12 9.500 11.400 6.400M3 14.500h18M12.600 10l2-1.300M3 6c2 1.500 6 1.700 8.400.4" />
+  </svg>
+);
+const VarinhaIcon = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 21l8.600-9.200M15 3l1.700 3.300 3.700.5-2.700 2.600.7 3.700L15 11.400l-3.400 1.700.7-3.700-2.700-2.600 3.700-.5z" />
+  </svg>
+);
+
 type Part = 'arrumar' | 'roupas' | 'casa';
 type WearCat = 'tudo' | 'fav' | WearSlot | 'pelagem';
 type HouseCat = 'tudo' | 'fav' | 'conjuntos' | 'movel' | 'decor' | 'brinquedo' | 'parede' | 'piso';
@@ -38,6 +50,8 @@ const WEAR_CATS: [WearCat, string, ReactNode][] = [
   ['fav', 'Favoritos', <Heart key="b" />],
   ['roupa', 'Roupas', <Shirt key="c" />],
   ['short', 'Shorts', <ShortsIcon key="s" />],
+  ['calcado', 'Calçados', <SapatoIcon key="p" />],
+  ['mao', 'Na patinha', <VarinhaIcon key="v" />],
   ['chapeu', 'Chapéus', <Crown key="d" />],
   ['oculos', 'Óculos', <Glasses key="e" />],
   ['acessorio', 'Acessórios', <Gem key="f" />],
@@ -271,7 +285,7 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
         {showRoom ? (
           <PanRoom key="casa" px={HOME_ROOM_W}>
             <Room house={s.house} period={periodOf()} height={300}>
-              {!s.adventure && <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={140} label={s.pet.name} />}
+              <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={140} label={s.pet.name} />
             </Room>
           </PanRoom>
         ) : (
@@ -406,8 +420,8 @@ function SetsView() {
   );
 }
 
-export function BagTab({ onStore, inicio = 'roupas' }: { onStore: () => void; inicio?: Part }) {
-  const [part, setPart] = useState<Part>(inicio);
+export function BagTab({ onStore }: { onStore: () => void }) {
+  const [part, setPart] = useState<Part>('roupas');
   return (
     <div className="bag2">
       {part === 'arrumar' ? (

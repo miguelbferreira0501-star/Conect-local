@@ -1,6 +1,5 @@
 // Crescer: a missão do dia (com contagem até a meia-noite), atalhos "Para você", rotinas prontas por tema,
 // o planejador de missões (nome, área e até 50 tarefas) e testes rápidos para se conhecer (não são diagnóstico).
-import { isUnlocked } from '../lib/unlock';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { mix } from '../components/room/kit';
@@ -13,20 +12,18 @@ import { Glyph } from '../components/art';
 import { RoutineArt, TestArt } from '../components/RoutineArt';
 import { Hamster } from '../components/Hamster';
 import { PlusCard } from '../components/PlusCard';
-import { MoveCounter, MoveCounterTeaser } from '../components/MoveCounter';
 import { toast } from '../components/ui';
 import type { TabId } from '../components/TabIcon';
 import { ROUTINE_CATS, routineById, routinesFor, type Routine, type RoutineCat } from '../data/routines';
 import { ANSWERS, SELF_TESTS, isHeavy, testResult, type SelfTest } from '../data/selftests';
 import { LIFE_AREAS, LIFE_ORDER, libById, type LifeArea } from '../data/tasks';
 import { activeQuests, claimKey, questProgress, questReward, type QuestDef } from '../logic/progress';
-import { addRoutine, claimQuest, createPlan, dayOf, getState, isPremium, PLAN_MAX, removePlan, todayKey, useApp } from '../lib/store';
+import { addRoutine, claimQuest, createPlan, dayOf, isPremium, PLAN_MAX, removePlan, todayKey, useApp } from '../lib/store';
 import { onGrow, openUi } from '../lib/bus';
 import { play } from '../lib/sound';
 import { untilMidnight } from '../lib/util';
 import { requestTool } from './Wellbeing';
 import type { State } from '../types';
-import { claudeRuntime } from '../lib/platform';
 
 type Go = (tab: TabId) => void;
 
@@ -165,14 +162,7 @@ function RoutineCard({ r, fav, onOpen }: { r: Routine; fav?: boolean; onOpen: (r
   );
 }
 
-/** Rotinas de movimento que mostram o contador pela câmera (Lumbi+). */
-const MOVE_ROUTINES = ['movimento-diario', 'movimento', 'fitness'];
-/** O contador aparece para quem tem Plus ou pode ver ofertas (menores de 13 não veem ofertas do Plus). */
-/** Na página de teste publicada no Claude não dá para assinar: lá o contador fica liberado para experimentar. */
-export const moveUnlocked = (s: State) => isPremium(s) || !!claudeRuntime();
-export const canSeeMove = (s: State) => moveUnlocked(s) || !isKid(s);
-
-function RoutineSheet({ r, fav, onFav, onClose, onPlus, onMove }: { r: Routine | null; fav: boolean; onFav: () => void; onClose: () => void; onPlus: () => void; onMove: () => void }) {
+function RoutineSheet({ r, fav, onFav, onClose, onPlus }: { r: Routine | null; fav: boolean; onFav: () => void; onClose: () => void; onPlus: () => void }) {
   const s = useApp();
   if (!r) return null;
   const have = new Set(s.tasks.map((t) => t.id));
@@ -209,7 +199,6 @@ function RoutineSheet({ r, fav, onFav, onClose, onPlus, onMove }: { r: Routine |
               <Phone size={14} /> Se estiver muito difícil, fale com alguém de confiança. O CVV atende de graça, 24 horas, no <a href="tel:188">188</a>.
             </p>
           )}
-          {MOVE_ROUTINES.includes(r.id) && canSeeMove(s) && <MoveCounterTeaser locked={!moveUnlocked(s)} onOpen={onMove} />}
           <ul className="gw-sheet-tasks">
             {tasks.map((t) => (
               <li key={t.id}>
@@ -573,22 +562,17 @@ export function Grow({ onGo, onPlus }: { onGo: Go; onPlus: () => void }) {
   const [page, setPage] = useState<null | 'todas' | 'favoritas' | RoutineCat>(null);
   const [planner, setPlanner] = useState(false);
   const [tests, setTests] = useState(false);
-  const [move, setMove] = useState(false);
   const all = useMemo(() => visibleRoutines(s), [s]);
-  /** Contador de movimentos pela câmera: só no Lumbi+ (sem Plus, abre a oferta). */
-  const openMove = () => (moveUnlocked(getState()) ? setMove(true) : onPlus());
 
   const FOR_YOU: { id: string; label: string; emoji: string; tone: string; act: () => void }[] = [
     { id: 'rotinas', label: 'Rotinas', emoji: '📋', tone: '#FFD36B', act: () => setPage('todas') },
-    ...(canSeeMove(s) ? [{ id: 'mexer', label: 'Mexer o corpo', emoji: '🤸', tone: '#7EE8D6', act: openMove }] : []),
     { id: 'planejar', label: 'Planejar missão', emoji: '🗺️', tone: '#9ED8F5', act: () => setPlanner(true) },
     { id: 'testes', label: 'Testes', emoji: '🧩', tone: '#C7B5FF', act: () => setTests(true) },
     { id: 'diario', label: 'Diário', emoji: '📔', tone: '#FFB3CF', act: () => (requestTool('diario'), onGo('bem-estar')) },
     { id: 'calma', label: 'Bem-estar', emoji: '🌬️', tone: '#A8E6C4', act: () => onGo('bem-estar') },
     { id: 'missoes', label: 'Missões', emoji: '🏁', tone: '#FFC49A', act: () => onGo('atividades') },
-    { id: 'mundo', label: 'Passeios', emoji: '🌍', tone: '#BFE6FF', act: () => onGo('mundo') },
     { id: 'evolucao', label: 'Evolução', emoji: '📈', tone: '#B8E3A0', act: () => openUi('evolucao') },
-  ].filter((f) => f.id !== 'mundo' || isUnlocked(s, 'mundo'));
+  ];
 
   return (
     <div className="gw">
@@ -631,13 +615,12 @@ export function Grow({ onGo, onPlus }: { onGo: Go; onPlus: () => void }) {
         );
       })}
 
-      {!isKid(s) && <PlusCard onOpen={onPlus} title="Rotinas exclusivas" text="Câmera que conta seus movimentos, Plano de academia iniciante e muito mais no Lumbi+." />}
+      {!isKid(s) && <PlusCard onOpen={onPlus} title="Rotinas exclusivas" text="Plano de academia iniciante e muito mais no Lumbi+." />}
 
       <RoutinesPage open={page !== null} start={page ?? 'todas'} onClose={() => setPage(null)} onOpen={setRoutine} fav={fav} />
       <Planner open={planner} onClose={() => setPlanner(false)} />
       <TestsPage open={tests} onClose={() => setTests(false)} onRoutine={setRoutine} />
-      <RoutineSheet r={routine} fav={!!routine && fav.includes(routine.id)} onFav={() => routine && toggle(routine.id)} onClose={() => setRoutine(null)} onPlus={() => (setRoutine(null), onPlus())} onMove={() => (setRoutine(null), openMove())} />
-      <MoveCounter open={move} onClose={() => setMove(false)} />
+      <RoutineSheet r={routine} fav={!!routine && fav.includes(routine.id)} onFav={() => routine && toggle(routine.id)} onClose={() => setRoutine(null)} onPlus={() => (setRoutine(null), onPlus())} />
     </div>
   );
 }
@@ -650,15 +633,12 @@ export function GrowHost({ onPlus }: { onPlus: () => void }) {
   const [routines, setRoutines] = useState(false);
   const [planner, setPlanner] = useState(false);
   const [tests, setTests] = useState(false);
-  const [move, setMove] = useState(false);
   const plus = useRef(onPlus);
   plus.current = onPlus;
-  const openMove = () => (moveUnlocked(getState()) ? setMove(true) : plus.current());
   useEffect(
     () =>
       onGrow((a) => {
-        if (a === 'mexer') openMove();
-        else if (a === 'rotinas') setRoutines(true);
+        if (a === 'rotinas') setRoutines(true);
         else if (a === 'testes') setTests(true);
         else if (a === 'planejar') setPlanner(true);
       }),
@@ -669,8 +649,7 @@ export function GrowHost({ onPlus }: { onPlus: () => void }) {
       <RoutinesPage open={routines} start="todas" onClose={() => setRoutines(false)} onOpen={setRoutine} fav={fav} />
       <Planner open={planner} onClose={() => setPlanner(false)} />
       <TestsPage open={tests} onClose={() => setTests(false)} onRoutine={setRoutine} />
-      <RoutineSheet r={routine} fav={!!routine && fav.includes(routine.id)} onFav={() => routine && toggle(routine.id)} onClose={() => setRoutine(null)} onPlus={() => (setRoutine(null), plus.current())} onMove={() => (setRoutine(null), openMove())} />
-      <MoveCounter open={move} onClose={() => setMove(false)} />
+      <RoutineSheet r={routine} fav={!!routine && fav.includes(routine.id)} onFav={() => routine && toggle(routine.id)} onClose={() => setRoutine(null)} onPlus={() => (setRoutine(null), plus.current())} />
     </>
   );
 }

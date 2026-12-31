@@ -74,7 +74,7 @@ export const PRIVACY: LegalDoc = {
           'Contagem de uso: os dias em que você abriu o app com a conta e, se você chegou por um convite ou divulgação, o código dessa origem. Olhamos isso só em números somados (por exemplo, quantas pessoas voltaram na semana), para saber se o app está ajudando.',
         ],
         'Não coletamos localização, contatos, identificador de publicidade nem o rolo da câmera. Uma foto só sai do aparelho quando você mesmo escolhe postá-la.',
-        'Contador de movimentos (Lumbi+): a câmera é usada só enquanto você conta os movimentos, e tudo acontece no próprio aparelho. A imagem não é gravada, não é guardada e não é enviada para nós nem para ninguém; o app só guarda quantos movimentos você fez.',
+        'Contador de movimentos (só em versões antigas do app; saiu nas novas): a câmera é usada só enquanto você conta os movimentos, e tudo acontece no próprio aparelho. A imagem não é gravada, não é guardada e não é enviada para nós nem para ninguém; o app só guarda quantos movimentos você fez.',
         'Não usamos ferramentas de rastreamento de outras empresas, não gravamos a sua tela, seus toques ou o que você digita, e não carregamos fontes nem scripts de terceiros: até as letras do app vêm do nosso próprio servidor. A única exceção fica fora do app: a página de download dos nossos anúncios (/baixar), explicada no item 10.',
       ],
     },
@@ -84,7 +84,7 @@ export const PRIVACY: LegalDoc = {
         [
           'Criar e manter sua conta, fazer o backup e recuperar seu progresso: execução do contrato com você (LGPD, art. 7º, V).',
           'Dados de saúde (peso, calorias, humor, diário, sono): seu consentimento específico e destacado (art. 11, I), dado quando você cria a conta e quando escolhe registrar esses dados. Você pode retirar o consentimento quando quiser: é só apagar os registros, desligar o acompanhamento de peso ou excluir a conta.',
-          'Amigos, grupos e feed: execução do contrato, para mostrar o que você compartilha com quem você escolheu.',
+          'Amigos e grupos: execução do contrato, para mostrar o que você compartilha com quem você escolheu.',
           'Moderação, segurança e proteção de crianças e adolescentes: legítimo interesse (art. 7º, IX) e proteção da sua segurança e da dos outros usuários.',
           'Lembretes: seu consentimento, dado ao ligar as notificações no app e no aparelho.',
           'E-mails de acompanhamento (boas-vindas, algumas dicas nos primeiros 14 dias e um aviso se você ficar uma semana sem abrir o app): legítimo interesse, para ajudar você a aproveitar o app. Só para maiores de 18, no máximo um por dia, e você para quando quiser em Ajustes ou pelo link do próprio e-mail.',
@@ -136,7 +136,7 @@ export const PRIVACY: LegalDoc = {
       body: [
         'O Lumbi foi pensado para ser seguro para todas as idades, seguindo o Estatuto da Criança e do Adolescente, o art. 14 da LGPD e o Estatuto Digital da Criança e do Adolescente (Lei nº 15.211/2025), sempre no melhor interesse da criança e do adolescente.',
         [
-          'Menores de 13 anos só criam conta com a autorização de um responsável, e não têm acesso à parte social (amigos, feed e grupos).',
+          'Menores de 13 anos só criam conta com a autorização de um responsável, e não têm acesso à parte social (amigos e grupos).',
           'Para menores de 18 anos, o app não mostra números de peso nem de calorias e não incentiva dietas: a jornada é de hábitos.',
           'Não há anúncios, nem perfil para publicidade, nem caixas de recompensa aleatórias pagas.',
           'Comentários passam por um filtro de gentileza e qualquer post pode ser denunciado.',
@@ -251,7 +251,7 @@ export const TERMS: LegalDoc = {
     {
       h: '5. Regras da comunidade',
       body: [
-        'Amigos, grupos e feed existem para apoio e carinho. Não é permitido:',
+        'Amigos e grupos existem para apoio e carinho. Não é permitido:',
         [
           'Ofender, humilhar, ameaçar ou fazer bullying, inclusive sobre corpo e peso.',
           'Publicar conteúdo sexual, violento, de ódio ou discriminatório.',

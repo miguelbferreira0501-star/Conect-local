@@ -1,11 +1,13 @@
 import { PlusWeeklyCard } from '../components/PlusWeekly';
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react';
-import { ChevronRight, Flame, Mail, Plus } from 'lucide-react';
+import { ChevronRight, Flame, Plus } from 'lucide-react';
 import { openPede } from '../components/PedePorMim';
-import { StickerHouse, StickerLetter, StickerLines, StickerMap, StickerPlace, StickerPlanet, StickerTree } from '../components/Stickers';
+import { StickerHouse, StickerLetter, StickerLines, StickerTela, StickerPlace, StickerPlanet, StickerTree } from '../components/Stickers';
 import { PlusBanner } from '../components/PlusBanner';
 import { FriendsBanner } from '../components/FriendsBanner';
 import { WidgetTip } from '../components/WidgetTip';
+import { TelaBloqueio } from '../components/TelaBloqueio';
+import { useTemTela } from '../components/ApresentaTela';
 import { ShareDay } from '../components/ShareDay';
 import { MOON_N } from '../data/arenas';
 import { Fora, OUTDOOR_W } from '../components/fora/Fora';
@@ -27,6 +29,7 @@ import { destById } from '../data/destinations';
 import { TrailCard, WeekReportCard } from '../components/Trail';
 import { unreadMail } from '../lib/mail';
 import { SleepingHami } from '../components/SleepingHami';
+import { Pescando } from '../components/poses/Poses';
 import { SitPet } from '../components/SitPet';
 import { WALLPAPER_CSS } from '../components/Furniture';
 import { conseguiu, ConseguiuHost } from '../components/marca/Conseguiu';
@@ -39,16 +42,13 @@ import { TaskRow, useDonePop } from '../components/TaskRow';
 import { TaskFocus } from '../components/TaskFocus';
 import { TaskSheet } from './Activities';
 import { MealCard } from '../components/MealPlan';
-import { Modal, Sheet, toast } from '../components/ui';
+import { Sheet, toast } from '../components/ui';
 import { MOODS, periodOf } from '../data/lines';
-import { placeById } from '../data/world';
 import { streakOf } from '../logic/streak';
-import { moveTask, homeArenaOf, dayGoalOf, setDayGoal, dayOf, finishAdventure, kcalOf, care as doCare, todayKey, todayTasks, toggleTask, useApp, type AdventureResult } from '../lib/store';
+import { moveTask, homeArenaOf, dayGoalOf, setDayGoal, dayOf, kcalOf, care as doCare, todayKey, todayTasks, toggleTask, useApp } from '../lib/store';
 import { prefersReducedMotion } from '../lib/util';
 import type { PetMood, Task } from '../types';
 import { Glyph } from '../components/art';
-import { LumiBag } from '../components/art/lumi';
-import { PasseioScene } from '../components/lugares/PasseioScene';
 import { WaterCard } from '../components/WaterCard';
 import { StreakRepairCard } from '../components/StreakRepair';
 import { requestTool } from './Wellbeing';
@@ -79,9 +79,13 @@ const ROOM_H = HOME_ROOM_H;
 /** Largura do Lumbi sentado (adulto): a cabeça fica do mesmo tamanho de quando ele está em pé (LivePet 140). */
 const SIT_W = 152;
 /** Dormindo deitado: a cabecinha fica do mesmo tamanho da dele em pé (antes ficava bem maior). */
-const SLEEP_W = 98;
+const SLEEP_W = 132;
+/** Pescando na praia: um pouco menor do que em pé, para caber a vara e não tomar a praia toda. */
+const PESCA_W = 160;
+/** Quando a pescaria começa, quanto dura (cada fisgada leva 7 s) e o descanso até a próxima. */
+const PESCA_MS = { chega: 4000, dura: 42_000, pausa: 60_000 };
 
-export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onPlus: () => void; onWorld?: (tab?: 'casa' | 'mapa') => void; onBag?: () => void; onInvite?: () => void }) {
+export function Home({ onGo, onSettings, onEvolution, onPlus, onBag, onInvite }: { onGo: (tab: 'atividades' | 'cuidar' | 'bem-estar') => void; onSettings: () => void; onEvolution: () => void; onPlus: () => void; onBag?: () => void; onInvite?: () => void }) {
   const [areaOpen, setAreaOpen] = useState(false);
   const [wallet, setWallet] = useState(false);
   const [cal, setCal] = useState(false);
@@ -104,7 +108,7 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
   };
   const s = useApp();
   const now = useNow(20_000);
-  const furniture = useFurniturePlay(!!(s.adventure || s.trek));
+  const furniture = useFurniturePlay(!!s.trek);
   const today = todayKey();
   // O Início continua o chão da casa: o degradê, a página e os cartões seguem a cor do piso.
   const floor = s.house.floor;
@@ -154,7 +158,8 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
   const tripN = Object.values(s.trekCards ?? {}).reduce((a, b) => a + b, 0) + 1;
   const period = periodOf(new Date(now));
   const streak = streakOf(s.days, today, s.createdAt);
-  const [result, setResult] = useState<AdventureResult | null>(null);
+  const [telaOpen, setTelaOpen] = useState(false);
+  const temTela = useTemTela();
   const petRef = useRef<HTMLDivElement>(null);
   const mood: PetMood | null = null;
   const [addOpen, setAddOpen] = useState(false);
@@ -218,10 +223,6 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
   }, [snoozedNext]);
   const { layer } = useKcalPop();
   const dir = s.journey.dir;
-
-  const adv = s.adventure;
-  const advPlace = adv ? placeById(adv.placeId) : null;
-  const advLeft = adv ? Math.max(0, Math.ceil((adv.endsAt - now) / 60_000)) : 0;
 
   const donePop = useDonePop();
   // Ele comemora (pulinho e risada) por um instante quando uma tarefa é concluída.
@@ -291,12 +292,24 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
   const [awake, setAwakeRaw] = useState(() => !!visit.awake);
   // acordou/levantou: continua assim ao voltar para o Início, até a próxima mudança
   const setAwake = (v: boolean) => (v && markVisitAwake(), setAwakeRaw(v));
-  const napping = !awake && !busy && !hardDay && !adv && !s.trek && (activity === 'soneca' || activity === 'cama');
+  const napping = !awake && !busy && !hardDay && !s.trek && (activity === 'soneca' || activity === 'cama');
   const bed = s.house.items.find((h) => useKindOf(h.itemId, itemById(h.itemId)?.svg) === 'deitar');
   const inBed = napping && activity === 'cama' && !!bed && !outside;
   // Sentadinho (um toque e ele levanta). Na Lua ele não senta: fica pulando devagarinho, com a gravidade baixa.
-  const sittingNow = !awake && !busy && !hardDay && !adv && !s.trek && activity === 'sentado' && !onMoon;
+  const sittingNow = !awake && !busy && !hardDay && !s.trek && activity === 'sentado' && !onMoon;
   const moonHop = onMoon && !busy && !hardDay && !mood && !s.trek;
+  // Na praia, do nada ele senta e começa a pescar. Um toque e ele levanta; depois de um tempo pesca de novo.
+  const naPraia = outside && paisagem === 'tropical' && !s.trek && !s.pet.sleeping && !napping && !busy;
+  const [pescando, setPescando] = useState(false);
+  const [pescaria, setPescaria] = useState(0);
+  useEffect(() => {
+    if (!naPraia) return setPescando(false);
+    const t = setTimeout(() => {
+      setPescando(!pescando);
+      if (pescando) setPescaria((n) => n + 1);
+    }, pescando ? PESCA_MS.dura : pescaria ? PESCA_MS.pausa : PESCA_MS.chega);
+    return () => clearTimeout(t);
+  }, [naPraia, pescando, pescaria]);
   const cheerFace: PetMood | null = cheer ? 'risada' : null;
   useEffect(() => {
     if (inBed && bed) furniture.useItem(bed.uid, 'deitar', true);
@@ -313,7 +326,7 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
   const [memo] = useState(() => memoryOf(s, today));
   const [memoAnswer, setMemoAnswer] = useState<string | null>(null);
   const [memoGone, setMemoGone] = useState(false);
-  const showMemo = !!memo && !memoGone && !adv && !s.trek && !s.pet.sleeping;
+  const showMemo = !!memo && !memoGone && !s.trek && !s.pet.sleeping;
   const closeMemo = (answer?: string) => {
     if (!memo) return;
     seeMemory(memo.id);
@@ -323,27 +336,17 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
     setTimeout(() => setMemoGone(true), 6000);
   };
 
-  const hami = adv ? (
-    <div className="mb-6 grid justify-items-center gap-1 rounded-3xl bg-surface/95 px-4 py-3 text-center shadow-[var(--shadow)]">
-      <Glyph e={advPlace?.emoji} size={40} />
-      <p className="font-display text-[17px] font-bold leading-tight">
-        {s.pet.name} foi para {advPlace?.name}
-      </p>
-      {advLeft > 0 ? (
-        <p className="text-[13px] text-muted">Volta em ~{advLeft} min. Cada missão traz ele 5 min mais cedo.</p>
-      ) : (
-        <button className="btn btn-primary btn-sm" data-sound="conquista" onClick={() => setResult(finishAdventure())}>
-          <Mail size={16} /> Ver o que ele trouxe
-        </button>
-      )}
-    </div>
-  ) : s.pet.sleeping ? (
+  const hami = s.pet.sleeping ? (
     <button className="sleep-spot" onClick={() => toast(`${s.pet.name} está dormindo. Shhh…`)} aria-label={`${s.pet.name} dormindo`} data-sound="none">
       <SleepingHami fur={s.pet.fur} size={SLEEP_W} place="chao" outfit={s.pet.outfit} />
     </button>
   ) : napping && !inBed ? (
     <button className="sleep-spot" onClick={wake} aria-label={`${s.pet.name} cochilando. Toque para acordar`} data-sound="none">
       <SleepingHami fur={s.pet.fur} size={SLEEP_W} place="chao" outfit={s.pet.outfit} />
+    </button>
+  ) : naPraia && pescando ? (
+    <button className="sleep-spot pesca-spot" onClick={() => (setPescando(false), setPescaria((n) => n + 1), setAwake(true), play('latido'))} aria-label={`${s.pet.name} pescando. Toque para ele levantar`} data-sound="none">
+      <Pescando fur={s.pet.fur} outfit={s.pet.outfit} width={PESCA_W} label="" />
     </button>
   ) : sittingNow ? (
     <button className="sleep-spot sit-spot" onClick={() => (setAwake(true), play('latido'))} aria-label={`${s.pet.name} sentadinho. Toque para ele levantar`} data-sound="none">
@@ -402,7 +405,7 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
             </Room>
           </PanRoom>
         )}
-        {/* Botões do cenário, em estilo adesivo: na esquerda o menu e os passeios; na direita, sair de casa e trocar a paisagem. */}
+        {/* Botões do cenário, em estilo adesivo: na esquerda o menu e os atalhos; na direita, sair de casa e trocar a paisagem. */}
         <div className="hr-top">
           <div className="hr-left">
             <button className="stk-btn" onClick={onSettings} aria-label={`Menu${mailN ? `: ${mailN} cartas novas` : ''}`}>
@@ -411,16 +414,16 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
               </span>
               {mailN > 0 && <span className="stk-badge">{mailN}</span>}
             </button>
-            {/* mundos e passeios sempre à mostra, logo abaixo do menu */}
+            {/* planetas e tela de bloqueio sempre à mostra, logo abaixo do menu */}
             <button className="stk-btn hr-explore" onClick={() => setDestOpen(true)} aria-label={`Planetas: escolher para onde o ${s.pet.name} vai explorar`}>
               <span className="stk">
                 <StickerPlanet size={30} />
               </span>
             </button>
-            {onWorld && (
-              <button className="stk-btn hr-explore" onClick={() => onWorld('mapa')} aria-label="Passeios: lugares para viajar">
+            {temTela && (
+              <button className="stk-btn hr-explore" onClick={() => setTelaOpen(true)} aria-label={`Colocar o ${s.pet.name} na tela de bloqueio do celular`}>
                 <span className="stk">
-                  <StickerMap size={30} />
+                  <StickerTela size={30} />
                 </span>
               </button>
             )}
@@ -433,7 +436,7 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
               </button>
             )}
           </div>
-          {!s.trek && !adv && (
+          {!s.trek && (
             <div className="hr-right">
               <button
                 className="stk-btn"
@@ -483,7 +486,7 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
           </div>
         )}
         {/* Sem frases em cima do Lumbi: só o lembrete de quantas tarefas faltam quando ele precisa de cuidado. */}
-        {!adv && !s.trek && !showMemo && condOn && !furniture.line && !s.pet.sleeping && (
+        {!s.trek && !showMemo && condOn && !furniture.line && !s.pet.sleeping && (
           <div className="hr-bubble is-need is-pill">
             <button className="hr-need" onClick={scrollToTasks} aria-label={`${askText(cond, need)} ${Math.min(done, need)} de ${need} tarefas feitas. Ver as tarefas`}>
               <span className="hr-need-bar" aria-hidden="true">
@@ -496,7 +499,7 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
             </button>
           </div>
         )}
-        {!trekTheme && !(outside && !onMoon) && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver lá fora ›' : '‹ arraste para ver a casa ›'}</span>}
+        {!trekTheme && !napping && !s.pet.sleeping && !(outside && !onMoon) && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver lá fora ›' : '‹ arraste para ver a casa ›'}</span>}
       </section>
 
       <Lugares open={lugares} onClose={() => setLugares(false)} atual={paisagem} onPick={(id) => (salvaLugar(id), setLugar(id), setLugares(false))} />
@@ -629,7 +632,7 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onWorld, onBag, on
       </details>
       <TaskCalendar open={cal} onClose={() => setCal(false)} />
 
-      <AdventureModal result={result} onClose={() => setResult(null)} />
+      <TelaBloqueio open={telaOpen} onClose={() => setTelaOpen(false)} />
       <TrekStart open={trekStart} onClose={() => setTrekStart(false)} />
       <TrekUnpack result={trekResult} onClose={() => setTrekResult(null)} />
     </div>
@@ -657,45 +660,6 @@ function DayGoalSheet({ open, onClose, total }: { open: boolean; onClose: () => 
         <p className="text-[12px] text-muted">Você tem {total} missões hoje. Dá para adicionar ou tirar missões na aba Missões.</p>
       </div>
     </Sheet>
-  );
-}
-
-export function AdventureModal({ result, onClose }: { result: AdventureResult | null; onClose: () => void }) {
-  const s = useApp();
-  const place = result ? placeById(result.placeId) : null;
-  const find = place?.finds.find((f) => f.id === result?.find);
-  return (
-    <Modal open={!!result} onClose={onClose} label="Volta da aventura">
-      {result && place && (
-        <div>
-          <PasseioScene place={place.id} height={190} className="rounded-t-[28px]" />
-          <div className="grid gap-3 p-5 pt-4">
-            <p className="font-display text-[26px] font-bold leading-tight">{place.name}</p>
-            <p className="text-[17px] leading-relaxed">
-              {s.profile.name ? `${s.profile.name}, ${result.story[0].toLowerCase()}${result.story.slice(1)}` : result.story}
-            </p>
-            <p className="font-display text-[18px] font-semibold text-muted">Com carinho, {s.pet.name}</p>
-            <div className="flex flex-wrap gap-2">
-              <span className="chip chip-gem">+{result.coins} lumis</span>
-              {result.bag > 0 && (
-                <span className="chip chip-gold">
-                  <LumiBag size={20} /> Achou um saquinho: +{result.bag} lumis
-                </span>
-              )}
-              <span className="chip chip-plain">+{result.xp} XP</span>
-              {find && (
-                <span className="chip chip-leaf">
-                  <Glyph e={find.emoji} size={18} /> Achadinho novo: {find.name}
-                </span>
-              )}
-            </div>
-            <button className="btn btn-primary" onClick={onClose}>
-              Que aventura!
-            </button>
-          </div>
-        </div>
-      )}
-    </Modal>
   );
 }
 

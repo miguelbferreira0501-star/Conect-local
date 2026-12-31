@@ -13,7 +13,7 @@ export type Incentive = 'carinho' | 'conquistas' | 'desafios' | 'calma';
 export type TraitId = 'curioso' | 'carinhoso' | 'brincalhao' | 'sonhador' | 'corajoso';
 export type ThemePref = 'auto' | 'claro' | 'escuro';
 export type CareId = 'carinho' | 'comida' | 'banho' | 'brincar' | 'escovar' | 'dormir' | 'conversar' | 'foto';
-export type WearSlot = 'chapeu' | 'oculos' | 'roupa' | 'short' | 'acessorio' | 'efeito';
+export type WearSlot = 'chapeu' | 'oculos' | 'roupa' | 'short' | 'calcado' | 'mao' | 'acessorio' | 'efeito';
 
 export type DayPart = 'manha' | 'tarde' | 'noite';
 export type Freq = { kind: 'diaria' } | { kind: 'dias'; days: number[] } | { kind: 'hoje'; date: string };
@@ -97,6 +97,10 @@ export interface Outfit {
   roupa: string | null;
   /** Short ou saia, por baixo da blusa. */
   short?: string | null;
+  /** Meia, tênis, bota ou pantufa. */
+  calcado?: string | null;
+  /** O que ele segura na patinha. */
+  mao?: string | null;
   acessorio: string | null;
   /** Brilhos, corações, aura… em volta do Lumbi. */
   efeito?: string | null;

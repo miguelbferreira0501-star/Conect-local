@@ -5,14 +5,14 @@ import { useEffect, useState } from 'react';
 import { Hamster } from './Hamster';
 import { LumbiNoFogo, preparaPulo } from './LumbiNoFogo';
 import { CartaoDoDia } from './marca/CartaoDoDia';
-import { Modal } from './ui';
+import { Modal, toast } from './ui';
+import { refLink, shareOut } from '../lib/shareOut';
 import { JOURNEY_TEXT } from '../data/lines';
 import { PHASES } from '../logic/evolution';
 import { streakOf } from '../logic/streak';
 import { minor, sinceStart, todayKey, useApp, type Celebration } from '../lib/store';
 import { addDays, dayDiff, fmtNum, weekStart } from '../lib/util';
 import { isActive } from '../logic/evolution';
-import type { Photo } from '../types';
 import { Glyph } from './art';
 import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
@@ -141,7 +141,7 @@ const SHORT_DAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
  * Ofensiva (dias seguidos): fundo com raios girando devagar, o fogo acende e o Lumbi pula na frente, o número grande sobe,
  * a semana com a trilha preenchida nos dias feitos (o de hoje acende por último) e o recadinho.
  */
-export function StreakScreen({ count, hammer, onClose, onShare }: { count: number; hammer?: boolean; onClose: () => void; onShare: (p: Photo) => void }) {
+export function StreakScreen({ count, hammer, onClose }: { count: number; hammer?: boolean; onClose: () => void }) {
   const s = useApp();
   const today = todayKey();
   const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart(today), i));
@@ -156,8 +156,12 @@ export function StreakScreen({ count, hammer, onClose, onShare }: { count: numbe
     if (last && last[1] === i - 1) last[1] = i;
     else runs.push([i, i]);
   });
-  const share = () =>
-    onShare({ id: `ofensiva-${today}`, date: today, caption: `🔥 ${count} ${count === 1 ? 'dia' : 'dias'} seguidos com o ${s.pet.name}!`, scene: 'ofensiva', snap: { fur: s.pet.fur, grams: s.pet.grams, phase: s.pet.phase, outfit: s.pet.outfit, mood: 'animado' } });
+  /** Leva a conquista para fora do app (WhatsApp, stories). Menores de 13 não veem o botão. */
+  const share = async () => {
+    const dias = `${count} ${count === 1 ? 'dia' : 'dias'}`;
+    const msg = await shareOut({ title: 'Minha ofensiva no Lumbi', text: `🔥 ${dias} cuidando de mim com o ${s.pet.name}, meu cachorrinho virtual! Vem cuidar de você também:`, url: refLink('compartilhar') });
+    if (msg) toast(msg);
+  };
   return (
     <div className="sk" role="dialog" aria-modal="true" aria-label={`Ofensiva de ${count} dias`}>
       <div className="sk-rays" aria-hidden="true" />
@@ -205,9 +209,11 @@ export function StreakScreen({ count, hammer, onClose, onShare }: { count: numbe
           <button className="sk-btn" onClick={onClose}>
             Vamos lá!
           </button>
-          <button className="sk-btn is-ghost" onClick={share}>
-            Compartilhar
-          </button>
+          {s.profile.ageGroup !== 'ate12' && (
+            <button className="sk-btn is-ghost" onClick={share}>
+              Compartilhar
+            </button>
+          )}
         </div>
       </div>
     </div>

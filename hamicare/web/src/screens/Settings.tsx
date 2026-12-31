@@ -12,7 +12,7 @@ import {
 import { askPermission, permission, pickReminder, showNotification } from '../lib/notify';
 import { testNativeNotification } from '../lib/nativeReminders';
 import { isNativeApp } from '../lib/native';
-import { copyText, formatDay } from '../lib/util';
+import { copyText, formatAte, formatDay } from '../lib/util';
 import { syncPush, useAccount } from '../lib/account';
 import { http } from '../lib/social/api';
 import { getState } from '../lib/store';
@@ -26,13 +26,12 @@ import { ILUSTRA } from '../lib/ilustra';
 import { FurScene } from '../components/FurScene';
 import { Admin } from './Admin';
 
-const NOTIF_LABEL: Record<NotifKind, [string, string]> = {
+const NOTIF_LABEL: Record<Exclude<NotifKind, 'aventura'>, [string, string]> = {
   agua: ['Beber água', 'Nos horários do plano de água'],
   hami: ['Quando o Lumbi precisar de você', 'Com fome ou com saudade, uma vez por dia'],
   tarefas: ['Missões do dia', 'No horário escolhido, se ainda faltar alguma'],
   pausa: ['Pausa da tarde', 'Respirar ou alongar às 15h30'],
   dormir: ['Hora de dormir', 'Para desacelerar antes de deitar'],
-  aventura: ['Volta dos passeios', 'Quando o Lumbi chega da aventura'],
   missoes: ['Desafios novos da semana', 'Segunda de manhã'],
   amigos: ['Amigos', 'Visitas, presentes e pedidos de amizade'],
 };
@@ -171,7 +170,7 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
           />
           {s.settings.notif.enabled && (
             <>
-              {(Object.keys(NOTIF_LABEL) as NotifKind[]).map((k) => (
+              {(Object.keys(NOTIF_LABEL) as (keyof typeof NOTIF_LABEL)[]).map((k) => (
                 <Toggle
                   key={k}
                   id={`set-n-${k}`}
@@ -225,9 +224,9 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
 
         <Group title="Privacidade">
           <Toggle id="set-req" checked={s.privacy.requests === 'todos'} onChange={(on) => updatePrivacy({ requests: on ? 'todos' : 'ninguem' })} label="Aceitar pedidos de amizade pelo código" sub="Só quem tem o seu código consegue pedir." />
-          <Toggle id="set-photos" checked={s.privacy.sharePhotos} onChange={(on) => updatePrivacy({ sharePhotos: on })} label="Permitir que eu compartilhe fotos no feed" />
+          <Toggle id="set-photos" checked={s.privacy.sharePhotos} onChange={(on) => updatePrivacy({ sharePhotos: on })} label="Permitir que eu poste fotos nos grupos" />
           <Toggle id="set-rank" checked={s.privacy.ranking !== false} onChange={(on) => updatePrivacy({ ranking: on })} label="Aparecer no ranking dos amigos" sub="Só entre amigos: dias ativos, missões, conquistas, coleções e arenas. Peso nunca aparece. Desligado, você também não vê o ranking." />
-          <p className="text-[13px] text-muted">Peso, diário e humor nunca vão para o feed nem para amigos. No feed e nas visitas, o Lumbi de todo mundo aparece no formato padrão: ninguém compara corpo.</p>
+          <p className="text-[13px] text-muted">Peso, diário e humor nunca vão para os grupos nem para amigos. Nos grupos e nas visitas, o Lumbi de todo mundo aparece no formato padrão: ninguém compara corpo.</p>
         </Group>
 
         {!isMinor && (
@@ -262,7 +261,7 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
         <Group title="Lumbi+">
           <button className="opt" onClick={onPlus}>
             <Sparkles size={20} className="text-accent" />
-            <span className="min-w-0 flex-1">{isPremium(s) ? `Plus ativo até ${formatDay(s.premium.until!, { day: 'numeric', month: 'long' })}` : 'Conhecer o Lumbi+'}</span>
+            <span className="min-w-0 flex-1">{isPremium(s) ? `Plus ativo até ${formatAte(s.premium.until!)}` : 'Conhecer o Lumbi+'}</span>
             <ChevronRight size={18} className="text-muted" />
           </button>
           {s.profile.ageGroup !== 'ate12' && guardiansHere() && (
@@ -316,7 +315,7 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
               className="opt"
               onClick={() =>
                 restorePlans()
-                  .then((until) => toast(until ? `Lumbi+ ativo até ${formatDay(until, { day: 'numeric', month: 'long' })}!` : 'Não encontramos uma assinatura ativa nesta conta Apple.'))
+                  .then((until) => toast(until ? `Lumbi+ ativo até ${formatAte(until)}!` : 'Não encontramos uma assinatura ativa nesta conta Apple.'))
                   .catch(() => toast('Entre na sua conta do Lumbi e tente de novo.'))
               }
             >

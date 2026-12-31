@@ -498,7 +498,7 @@ export function TrekCard({ onStarted }: { onStarted: () => void }) {
   if (s.trek) return null;
   const missing = trekMissing(s);
   const ready = trekReady(s);
-  if (!ready && (missing <= 0 || s.pet.sleeping || s.adventure)) return null;
+  if (!ready && (missing <= 0 || s.pet.sleeping)) return null;
   return (
     <section className={`trek-card ${ready ? 'is-ready' : ''}`} aria-label="Viagem do dia">
       <span className="trek-card-pet" aria-hidden="true">
@@ -583,7 +583,7 @@ export function Suitcase({ size = 90 }: { size?: number }) {
 }
 
 const PLACE_NAME: Record<string, string> = { lua: 'Lua' };
-const placeName = (id: string) => PLACE_NAME[id] ?? gameCfg().arenas.find((a) => a.id === id)?.name ?? 'Passeio';
+const placeName = (id: string) => PLACE_NAME[id] ?? gameCfg().arenas.find((a) => a.id === id)?.name ?? 'Viagem';
 
 function Confetti() {
   const colors = ['#F5B82E', '#E0554F', '#6CB84F', '#5B8BD6', '#F29BB2', '#8E7BE0'];

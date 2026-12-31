@@ -70,7 +70,7 @@ describe('efeitos sonoros', () => {
     const el = (attrs: Record<string, string>, text = '', cls = '') =>
       ({ getAttribute: (k: string) => attrs[k] ?? null, textContent: text, classList: { contains: (c: string) => cls.split(' ').includes(c) }, closest: (sel: string) => (sel === '[data-sound]' && attrs['data-sound'] ? { getAttribute: () => attrs['data-sound'] } : null) }) as unknown as Element;
     expect(soundForClick(el({}, 'Salvar'))).toBe('toque');
-    expect(soundForClick(el({ role: 'tab' }, 'Feed'))).toBe('aba');
+    expect(soundForClick(el({ role: 'tab' }, 'Amigos'))).toBe('aba');
     expect(soundForClick(el({}, 'Início', 'tab'))).toBe('aba');
     expect(soundForClick(el({ 'data-sound': 'none' }, 'Shampoo'))).toBeNull();
     expect(soundForClick(el({ 'data-sound': 'conquista' }, 'Abrir'))).toBe('conquista');

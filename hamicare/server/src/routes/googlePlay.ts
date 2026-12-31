@@ -13,6 +13,7 @@ import { AppError, invalid } from '../lib/errors';
 import { type AppEnv, requireAuth } from '../auth';
 import { IAP_IDS } from '../../../web/src/shared/iap';
 import { grantPlusBonus, iapOwner, plusLive } from '../lib/plusBonus';
+import { guardaFimDoTeste } from '../lib/avisoTeste';
 
 export interface GoogleSub {
   productId: string;
@@ -121,6 +122,7 @@ googleBilling.post('/', requireAuth, async (c) => {
   if (!sub.acknowledged && sub.state !== 'PENDING') await googleVerify.acknowledge(sub.productId, purchaseToken);
   // Assinatura paga valendo: o presente de lumis (só na primeira vez da conta; teste grátis não paga).
   const bonus = sub.state !== 'PENDING' && !sub.trial && plusLive(premiumUntil) ? await grantPlusBonus(userId) : 0;
+  if (sub.trial && premiumUntil) await guardaFimDoTeste(userId, 'google', sub.state === 'ACTIVE' ? (sub.expiresAt ?? null) : null);
   return c.json({ premiumUntil, pending: sub.state === 'PENDING', bonus });
 });
 
@@ -154,6 +156,11 @@ googleWebhook.post('/:token', async (c) => {
   const sub = await googleVerify.subscription(token);
   if (!sub) return c.json({ ok: true });
   const premiumUntil = await apply(token, sub, null, revoked);
+  if (sub.trial) {
+    // Cancelou no meio do teste: não há cobrança para avisar.
+    const owner = await iapOwner('google', token);
+    if (owner) await guardaFimDoTeste(owner, 'google', !revoked && sub.state === 'ACTIVE' ? (sub.expiresAt ?? null) : null);
+  }
   // Fim do teste grátis com a primeira cobrança (renovação): é aqui que o presente de lumis sai.
   if (!revoked && LIVE.has(sub.state) && !sub.trial && plusLive(premiumUntil)) {
     const owner = await iapOwner('google', token);

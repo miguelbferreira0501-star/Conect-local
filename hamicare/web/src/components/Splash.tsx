@@ -4,15 +4,10 @@
 // Uma vez por abertura; tocar pula. Com "reduzir movimento" do aparelho, só aparece e some.
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import iconNormal from '../assets/brand/lumbi-icon.webp';
-import iconNatal from '../assets/brand/lumbi-icon-natal.webp';
+import icon from '../assets/brand/lumbi-icon.webp';
 import { WalkLumbi } from './WalkLumbi';
 import { getState } from '../lib/store';
 import { prefersReducedMotion } from '../lib/util';
-
-// Em dezembro a abertura usa a logo de Natal; a partir de 1º de janeiro volta sozinha ao normal.
-const NATAL = new Date().getMonth() === 11;
-const icon = NATAL ? iconNatal : iconNormal;
 
 let shown = false;
 let gone = false;

@@ -1,8 +1,8 @@
 // Liga o movimento a um Lumbi da tela: um relógio só para todos, e cada um para sozinho quando sai de vista.
 // Escreve direto no desenho (sem refazer a tela), então fica liso até em celular simples.
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
-import { BRACO_D, BRACO_E, CORPO, ORELHA_D, ORELHA_E, RABO, membro } from './forma';
-import { Corpo, REPOUSO, bracoLevantado, bracoNaFrente, SOZINHO, alvo, type Gesto, type Quadro } from './motor';
+import { BRACO_D, BRACO_E, CORPO, ORELHA_D, ORELHA_E, RABO, membro, ponta } from './forma';
+import { Corpo, REPOUSO, bracoLevantado, bracoNaFrente, SOZINHO, alvo, type Gesto, type Quadro, LEVANDO, SOZINHO_LEVANDO } from './motor';
 
 // casas de sobra: arredondar demais faz a respiração andar aos soquinhos (parece que ele treme)
 const f = (v: number) => Math.round(v * 1e4) / 1e4;
@@ -35,6 +35,11 @@ export const DESENHO = {
   /** Estampa da manga: gira junto com o braço. */
   ge: (q: Quadro) => `rotate(${f(q.be + q.bec * 0.4)} ${BRACO_E.x} ${BRACO_E.y})`,
   gd: (q: Quadro) => `rotate(${f(-q.bd - q.bdc * 0.4)} ${BRACO_D.x} ${BRACO_D.y})`,
+  /** O que ele segura: vai junto com a patinha e inclina um pouco quando o braço sobe. */
+  md: (q: Quadro) => {
+    const [x, y] = ponta(BRACO_D, q.bd, q.bdc);
+    return `translate(${f(x)} ${f(y)}) rotate(${f(26 + Math.max(-26, Math.min(16, (LEVANDO.bd + LEVANDO.bdc - q.bd - q.bdc) * 0.24)))})`;
+  },
   /** Rabo das fantasias. */
   gr: (q: Quadro) => `rotate(${f((REPOUSO.ra - q.ra) * 0.8)} ${RABO.x} ${RABO.y})`,
 } as const;
@@ -67,10 +72,11 @@ if (typeof window !== 'undefined') {
   window.addEventListener('pointermove', v, { passive: true });
 }
 
-export function useMotor(ref: RefObject<SVGSVGElement | null>, { ativo, gesto, vida }: { ativo: boolean; gesto: Gesto | null; vida: boolean }) {
-  const pedir = useRef({ gesto, vida, desde: 0 });
-  if (pedir.current.gesto !== gesto) pedir.current = { gesto, vida, desde: typeof performance === 'undefined' ? 0 : performance.now() };
+export function useMotor(ref: RefObject<SVGSVGElement | null>, { ativo, gesto, vida, leva = false }: { ativo: boolean; gesto: Gesto | null; vida: boolean; leva?: boolean }) {
+  const pedir = useRef({ gesto, vida, leva, desde: 0 });
+  if (pedir.current.gesto !== gesto) pedir.current = { gesto, vida, leva, desde: typeof performance === 'undefined' ? 0 : performance.now() };
   pedir.current.vida = vida;
+  pedir.current.leva = leva;
   const els = useRef<El[]>([]);
   // a roupa muda as peças: refaz a lista depois de cada desenho
   useLayoutEffect(() => {
@@ -84,7 +90,7 @@ export function useMotor(ref: RefObject<SVGSVGElement | null>, { ativo, gesto, v
     const svg = ref.current;
     if (!ativo || !svg) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const c = new Corpo(alvo(pedir.current.gesto, 0.35, REPOUSO, true));
+    const c = new Corpo(alvo(pedir.current.gesto, 0.35, leva ? LEVANDO : REPOUSO, true));
     let antes = 0;
     const t0 = performance.now() - Math.random() * 4000;
     let livre: { g: Gesto; de: number; ate: number } | null = null;
@@ -96,20 +102,21 @@ export function useMotor(ref: RefObject<SVGSVGElement | null>, { ativo, gesto, v
       passo(agora) {
         const dt = Math.min(0.045, Math.max(0.001, (agora - (antes || agora - 16)) / 1000));
         antes = agora;
-        const { gesto: g, vida: viva, desde } = pedir.current;
+        const { gesto: g, vida: viva, desde, leva: cheia } = pedir.current;
+        const lista = cheia ? SOZINHO_LEVANDO : SOZINHO;
         if (viva && !g) {
           if (livre && agora > livre.ate) (livre = null), (proximo = agora + 1500 + Math.random() * 2600);
           if (!livre && agora > proximo) {
-            let r = Math.random() * SOZINHO.reduce((n, x) => n + x[2], 0);
-            let e = SOZINHO[0];
-            for (const x of SOZINHO) if ((r -= x[2]) <= 0) { e = x; break; }
-            if (e[0] === ultimo) e = SOZINHO[(SOZINHO.indexOf(e) + 1) % SOZINHO.length];
+            let r = Math.random() * lista.reduce((n, x) => n + x[2], 0);
+            let e = lista[0];
+            for (const x of lista) if ((r -= x[2]) <= 0) { e = x; break; }
+            if (e[0] === ultimo) e = lista[(lista.indexOf(e) + 1) % lista.length];
             ultimo = e[0];
             livre = { g: e[0], de: agora, ate: agora + e[1] * 1000 };
           }
         } else livre = null;
         const agoraG = g ?? livre?.g ?? null;
-        const a = alvo(agoraG, agoraG ? (agora - (g ? desde : livre!.de)) / 1000 : (agora - t0) / 1000, REPOUSO);
+        const a = alvo(agoraG, agoraG ? (agora - (g ? desde : livre!.de)) / 1000 : (agora - t0) / 1000, cheia ? LEVANDO : REPOUSO);
         // olhando para o dedo
         if (viva && agora - toque.t < 1700) {
           if (visto !== toque.t) {
