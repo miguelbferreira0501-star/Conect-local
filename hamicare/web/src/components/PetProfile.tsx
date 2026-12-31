@@ -1,9 +1,10 @@
 // Perfil do Lumbi: a ficha dele (foto, nome, idade, humano, mania…), o laço de vocês em ossinhos, a
 // personalidade em seis medidores que crescem com o que a pessoa faz de verdade, e o álbum de lugares e achadinhos.
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Lock, Pencil } from 'lucide-react';
 import { Hamster, LUMBI_HEAD_BOX, LumbiHeadArt } from './Hamster';
 import { Glyph } from './art';
+import quintal from '../assets/cenarios/quintal.svg';
 import { toast } from './ui';
 import { CENARIOS, NOME_CURTO } from './fora/cenarios';
 import { lugarLivre } from './fora/Lugares';
@@ -73,6 +74,11 @@ const data = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateS
 /** A página do Lumbi: é o começo da aba dele. */
 export function PetProfile() {
   const s = useApp();
+  // a página inteira (e a barra de baixo) continua na cor do gramado
+  useLayoutEffect(() => {
+    document.documentElement.setAttribute('data-quintal', '');
+    return () => document.documentElement.removeAttribute('data-quintal');
+  }, []);
   const [edit, setEdit] = useState(false);
   const [name, setName] = useState(s.pet.name);
   const [jeito, setJeito] = useState<string>(s.pet.trait);
@@ -100,6 +106,9 @@ export function PetProfile() {
 
   return (
     <div className="fic" aria-label={`Perfil do ${s.pet.name}`} role="region">
+        <div className="fic-quintal" aria-hidden="true">
+          <img src={quintal} alt="" draggable={false} />
+        </div>
         <section className="fic-ficha">
           <div className="fic-main">
             <div className="fic-foto">
