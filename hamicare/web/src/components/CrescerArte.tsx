@@ -1,13 +1,12 @@
 // Os cartões do Crescer: uma cor e um objeto simples para cada assunto (desenho nosso, chapado e sem contorno).
 import { heart, star } from './art/kit';
 
-export type CrescerId = 'missoes' | 'rotinas' | 'mexer' | 'diario' | 'testes' | 'planejar' | 'evolucao';
+export type CrescerId = 'missoes' | 'rotinas' | 'diario' | 'testes' | 'planejar' | 'evolucao';
 
 /** [cor do cartão, cor da base] */
 export const CRESCER: Record<CrescerId, [string, string]> = {
   missoes: ['#45b56b', '#2c8f4e'],
   rotinas: ['#8d6bef', '#6a4bcf'],
-  mexer: ['#ff8a65', '#de6340'],
   diario: ['#ff8a65', '#de6340'],
   testes: ['#4a9deb', '#2c79c4'],
   planejar: ['#17a8bf', '#0e8497'],
@@ -50,22 +49,6 @@ function Objeto({ id }: { id: CrescerId }) {
           </g>
           <path d="M32 37V27.5M32 37l7 4.5" stroke="#5a4a7e" strokeWidth="3.4" strokeLinecap="round" />
           <circle cx="32" cy="37" r="2.8" fill="#ff7fa6" />
-        </g>
-      );
-    case 'mexer':
-      // um peso de academia em forma de osso
-      return (
-        <g transform="rotate(-10 32 36)">
-          <path d="M15 34h34v9H15Z" fill="#fff3dc" />
-          <g fill="#fff3dc">
-            <circle cx="11" cy="31" r="8.6" />
-            <circle cx="11" cy="46" r="8.6" />
-            <circle cx="53" cy="31" r="8.6" />
-            <circle cx="53" cy="46" r="8.6" />
-          </g>
-          <path d="M3.4 49.8a8.6 8.6 0 0 0 16-1.8c.2-1.8.3-3 .6-5h24c.3 2 .4 3.2.6 5a8.6 8.6 0 0 0 16 1.8 8.6 8.6 0 0 1-15.2 1.2c-1.4-2.6-1.8-4.6-3.4-4.6H22c-1.6 0-2 2-3.4 4.6A8.6 8.6 0 0 1 3.4 49.8Z" fill="#ecd3a8" />
-          <rect x="24" y="31.5" width="16" height="14" rx="5" fill="#6a4bcf" />
-          <path d="M28.5 34.5v8M32 34.5v8M35.5 34.5v8" stroke="#9c82ee" strokeWidth="1.7" strokeLinecap="round" />
         </g>
       );
     case 'diario':

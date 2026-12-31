@@ -15,7 +15,7 @@ import { GOALS, JOURNEY_TEXT } from '../data/lines';
 import type { Photo } from '../types';
 import { Glyph } from '../components/art';
 
-export function Evolution({ onClose, onShare, onPlus }: { onClose: () => void; onShare: (p: Photo) => void; onPlus: () => void }) {
+export function Evolution({ onClose, onPlus }: { onClose: () => void; onPlus: () => void }) {
   const s = useApp();
   const today = todayKey();
   const cond = conditioning(s.days, today);
@@ -328,8 +328,8 @@ export function Evolution({ onClose, onShare, onPlus }: { onClose: () => void; o
             <p className="font-display text-[20px] font-bold">{photo.caption || s.pet.name}</p>
             <p className="text-[13px] text-muted">{formatDay(photo.date)}</p>
             <div className="flex w-full gap-2">
-              <button className="btn btn-primary flex-1" onClick={() => (onShare(photo), setPhoto(null))}>
-                Compartilhar
+              <button className="btn btn-primary flex-1" onClick={() => setPhoto(null)}>
+                Fechar
               </button>
               <button className="icon-btn !h-12 !w-12" aria-label="Apagar foto" onClick={() => (deletePhoto(photo.id), setPhoto(null))}>
                 <Trash2 size={18} />

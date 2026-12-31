@@ -30,7 +30,7 @@ async function asMe<T>(c: { get: (k: 'userId') => string | null }, fn: (db: pg.P
   return withUser(c.get('userId'), async (db) => {
     const u = (await db.query('SELECT id, age_group FROM users WHERE id = app.current_user_id()')).rows[0];
     if (!u) throw forbidden();
-    if (u.age_group === 'ate12') throw forbidden('Amigos e feed ficam desligados para menores de 13 anos.');
+    if (u.age_group === 'ate12') throw forbidden('Amigos e grupos ficam desligados para menores de 13 anos.');
     return fn(db, { id: u.id, ageGroup: u.age_group });
   });
 }

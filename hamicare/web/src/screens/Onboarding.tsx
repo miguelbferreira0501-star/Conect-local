@@ -223,7 +223,7 @@ export function Onboarding() {
             {ageSet && a.ageGroup === 'ate12' && (
               <label className="flex items-start gap-3 rounded-2xl bg-gold-soft p-4 text-[15px]" htmlFor="guardian">
                 <input id="guardian" type="checkbox" className="mt-1 h-5 w-5 accent-[var(--accent)]" checked={guardianOk} onChange={(e) => setGuardianOk(e.target.checked)} />
-                <span>Sou o adulto responsável, li como o app funciona e autorizo o uso. (Para menores de 13, amigos e feed ficam desligados.)</span>
+                <span>Sou o adulto responsável, li como o app funciona e autorizo o uso. (Para menores de 13, amigos e grupos ficam desligados.)</span>
               </label>
             )}
             {ageSet && minor && <p className="text-[14px] text-muted">Para quem tem menos de 18, o Lumbi não muda de peso e não tem contagem de calorias: a jornada é de hábitos e movimento.</p>}

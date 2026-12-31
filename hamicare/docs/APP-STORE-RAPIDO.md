@@ -127,7 +127,7 @@ O Lumbi é um app de autocuidado com um bichinho virtual. As missões são hábi
 O Lumbi+ é vendido só pela compra da Apple (Plus → Ver planos → Assinar; "Restaurar compras" também fica em Ajustes).
 O teste grátis (7 dias no anual, 3 no mensal) é a oferta introdutória da própria assinatura da Apple.
 Os baús são prêmios do jogo comprados só com sementes ganhas no app; as chances aparecem antes de abrir. Para menores de 18 anos o conteúdo do baú é mostrado antes.
-Amigos e feed precisam de duas contas; comentários passam por filtro e há denúncia e bloqueio.
+Amigos e grupos precisam de duas contas; comentários passam por filtro e há denúncia e bloqueio.
 Excluir conta: Ajustes → Conta e nuvem → Excluir conta.
 ```
 Crie essa conta de teste no app de verdade antes (com idade 18+) e troque o e-mail e a senha acima.

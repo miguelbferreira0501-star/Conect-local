@@ -38,7 +38,7 @@ UM CANTINHO SÓ SEU
 • Widget na tela inicial: veja o Lumbi sem abrir o app
 
 JUNTO COM QUEM VOCÊ GOSTA
-• Amigos, visitas e presentes, com um feed só de gentileza e moderação
+• Amigos, visitas, presentes e grupos só de gentileza, com moderação
 • Copa dos Lumbis: uma liga semanal só entre amigos
 • Mural de ideias: vote no que o Lumbi deve ganhar
 

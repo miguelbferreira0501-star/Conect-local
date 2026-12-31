@@ -22,7 +22,7 @@ import { ILUSTRA } from '../lib/ilustra';
 
 const PERIOD_LABEL: Record<Period, string> = { dia: 'de hoje', semana: 'da semana', mes: 'do mês' };
 
-export function Activities({ onShareTask, onHome, onBack }: { onShareTask: (task: Task) => void; onPlus?: () => void; onHome?: () => void; onBack?: () => void }) {
+export function Activities({ onHome, onBack }: { onPlus?: () => void; onHome?: () => void; onBack?: () => void }) {
   const s = useApp();
   const today = todayKey();
   const day = dayOf(s, today);
@@ -30,7 +30,6 @@ export function Activities({ onShareTask, onHome, onBack }: { onShareTask: (task
   const done = tasks.filter((t) => t.id in day.done).length;
   const streak = streakOf(s.days, today, s.createdAt);
   const [editing, setEditing] = useState<Task | 'new' | null>(null);
-  const [justDone, setJustDone] = useState<{ task: Task; kcal: number } | null>(null);
   const quests = activeQuests(s.seed, today);
   const dir = s.journey.dir;
   const jt = JOURNEY_TEXT[dir];
@@ -174,32 +173,6 @@ export function Activities({ onShareTask, onHome, onBack }: { onShareTask: (task
       </Sheet>
 
       <TaskSheet task={editing} onClose={() => setEditing(null)} />
-      <Sheet open={!!justDone} onClose={() => setJustDone(null)} title="Mandou bem!">
-        {justDone && (
-          <div className="grid gap-3 pt-1">
-            {showKcal && justDone.kcal > 0 && dir !== 'manter' && (
-              <p className="rounded-2xl bg-accent-soft p-3 text-[16px] font-bold">
-                <Glyph e={jt.emoji} size={22} className="gi" /> Você e o {s.pet.name} {jt.verb} {fmtNum(justDone.kcal, 0)} kcal juntos!
-              </p>
-            )}
-            <p className="text-[16px]">
-              Você concluiu <b>{justDone.task.title}</b>. Quer mostrar pros amigos? Dá pra tirar uma foto e compartilhar no feed (só aparecem comentários gentis).
-            </p>
-            <button
-              className="btn btn-primary"
-              onClick={() => {
-                onShareTask(justDone.task);
-                setJustDone(null);
-              }}
-            >
-              <Glyph e="📸" size={22} /> Compartilhar com amigos
-            </button>
-            <button className="btn btn-ghost" onClick={() => setJustDone(null)}>
-              Agora não
-            </button>
-          </div>
-        )}
-      </Sheet>
     </div>
   );
 }

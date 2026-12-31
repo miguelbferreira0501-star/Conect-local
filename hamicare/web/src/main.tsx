@@ -13,7 +13,7 @@ import './wellbeing.css';
 import './arcade.css';
 import './story.css';
 import './lumbi.css';
-import './move.css';
+import './crescer.css';
 import './macio.css';
 import './ajustes.css';
 import './admin.css';

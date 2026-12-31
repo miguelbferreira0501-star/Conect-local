@@ -172,7 +172,7 @@ export function siteHtml(): string {
       <div class="grid">
         <div class="feat"><img src="/site/st-rotina.webp" alt=""><b>Rotina leve</b><p>Missões curtas de autocuidado, sem cobrança.</p></div>
         <div class="feat"><img src="/site/st-sono.webp" alt=""><b>Calma</b><p>Respiração, pausas e um cantinho para dias difíceis.</p></div>
-        <div class="feat"><img src="/site/st-amor.webp" alt=""><b>Gentileza</b><p>Amigos, presentes e um feed só de coisas boas.</p></div>
+        <div class="feat"><img src="/site/st-amor.webp" alt=""><b>Gentileza</b><p>Amigos, presentes e grupos só de coisas boas.</p></div>
         <div class="feat"><img src="/site/st-treino.webp" alt=""><b>Aventuras</b><p>Casinhas, roupinhas e lugares novos para explorar.</p></div>
       </div>
     </div>

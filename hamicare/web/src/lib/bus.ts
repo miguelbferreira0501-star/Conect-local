@@ -11,7 +11,7 @@ export function onUi(f: (t: UiTarget) => void) {
 
 // Menu do Crescer: pede para abrir uma das telas do Crescer por cima da tela atual. Se quem abre
 // ainda não está pronto, o pedido espera por ele.
-export type GrowAction = 'mexer' | 'rotinas' | 'testes' | 'planejar';
+export type GrowAction = 'rotinas' | 'testes' | 'planejar';
 let pendingGrow: GrowAction | null = null;
 const growSubs = new Set<(a: GrowAction) => void>();
 export function requestGrow(a: GrowAction) {

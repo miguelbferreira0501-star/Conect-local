@@ -1601,9 +1601,6 @@
 .pf-btn { min-height: 44px; padding: 10px 6px; border: 1px solid rgba(43, 34, 64, 0.12); border-radius: 99px; background: var(--surface, #fff); color: var(--ink, #2b2240); font-size: 14px; font-weight: 750; box-shadow: 0 1px 2px rgba(43, 34, 64, 0.06); transition: transform 140ms ease-out; }
 .pf-btn.is-main { border-color: transparent; background: var(--ink, #2b2240); color: #fff; box-shadow: 0 4px 12px -4px rgba(43, 34, 64, 0.45); }
 .pf-btn:active { transform: scale(0.97); }
-.story-add { border: 1.5px dashed rgba(43, 34, 64, 0.22); color: var(--ink, #2b2240); transition: transform 140ms ease-out; }
-.story:active .story-add { transform: scale(0.95); }
-.story-name { font-weight: 700; }
 .place-pet { position: absolute; left: 50%; bottom: 8%; z-index: 3; transform: translateX(-50%) scale(var(--pk, 0.68)); transform-origin: 50% 100%; }
 /* passeando pela praça: vai até um lado, vira e volta */
 .place-pet.is-stroll { animation: place-stroll 22s linear infinite; }

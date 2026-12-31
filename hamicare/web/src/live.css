@@ -1321,41 +1321,6 @@
   scrollbar-width: none;
 }
 .tabs-scroll::-webkit-scrollbar,
-.stories::-webkit-scrollbar {
-  display: none;
-}
-.stories {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  padding: 2px 2px 4px;
-  scrollbar-width: none;
-}
-.story {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-  width: 68px;
-}
-.story-add {
-  display: grid;
-  place-items: center;
-  width: 66px;
-  height: 66px;
-  border-radius: 999px;
-  border: 2.5px dashed var(--line);
-  background: var(--surface);
-  color: var(--accent);
-}
-.story-name {
-  max-width: 68px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  font-weight: 800;
-}
 .post {
   overflow: hidden;
   border-radius: 26px;
@@ -1434,35 +1399,6 @@
   border-radius: 26px;
   background: var(--surface);
   box-shadow: 0 4px 0 var(--line), var(--shadow);
-}
-.profile-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-bottom: 2px solid var(--line);
-}
-.profile-tabs button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px 0;
-  font-weight: 800;
-  color: var(--muted);
-  border-bottom: 3px solid transparent;
-  margin-bottom: -2px;
-}
-.profile-tabs button[aria-selected='true'] {
-  color: var(--ink);
-  border-bottom-color: var(--ink);
-}
-.grid-tile {
-  overflow: hidden;
-  border-radius: 10px;
-  aspect-ratio: 1;
-  background: var(--surface-2);
-}
-.grid-tile > * {
-  height: 100%;
 }
 .group-card {
   display: flex;

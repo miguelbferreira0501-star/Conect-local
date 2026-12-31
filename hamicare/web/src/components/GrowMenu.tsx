@@ -2,19 +2,15 @@
 // Cartões coloridos como as portas da Loja: borda branca, base alta, o nome e um objeto simples; sem emoji.
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Lock } from 'lucide-react';
-import { useApp } from '../lib/store';
 import { openUi, requestGrow, type GrowAction } from '../lib/bus';
-import { canSeeMove, moveUnlocked } from '../screens/Grow';
 import { requestTool } from '../screens/Wellbeing';
 import { play } from '../lib/sound';
 import { CRESCER, CrescerArte, type CrescerId } from './CrescerArte';
 
 type Dest = 'atividades' | 'bem-estar';
-type Item = { id: CrescerId; label: string; locked?: boolean; act: () => void };
+type Item = { id: CrescerId; label: string; act: () => void };
 
 export function GrowMenu({ open, onClose, onGo }: { open: boolean; onClose: () => void; onGo: (t: Dest) => void }) {
-  const s = useApp();
   const [bar, setBar] = useState(72);
 
   // O painel fica logo acima da barra de abas, que continua visível.
@@ -38,13 +34,10 @@ export function GrowMenu({ open, onClose, onGo }: { open: boolean; onClose: () =
     onClose();
     requestGrow(a);
   };
-  const kid = !canSeeMove(s);
   const items: Item[] = [
     { id: 'missoes', label: 'Missões', act: () => (onClose(), onGo('atividades')) },
     { id: 'rotinas', label: 'Rotinas', act: open_('rotinas') },
-    kid
-      ? { id: 'diario', label: 'Diário', act: () => (onClose(), requestTool('diario'), onGo('bem-estar')) }
-      : { id: 'mexer', label: 'Mexer o corpo', locked: !moveUnlocked(s), act: open_('mexer') },
+    { id: 'diario', label: 'Diário', act: () => (onClose(), requestTool('diario'), onGo('bem-estar')) },
     { id: 'testes', label: 'Testes', act: open_('testes') },
     { id: 'planejar', label: 'Planejar', act: open_('planejar') },
     { id: 'evolucao', label: 'Evolução', act: () => (onClose(), openUi('evolucao')) },
@@ -72,11 +65,6 @@ export function GrowMenu({ open, onClose, onGo }: { open: boolean; onClose: () =
             >
               <span className="gm-text">
                 <span className="gm-label">{it.label}</span>
-                {it.locked && (
-                  <span className="gm-plus">
-                    <Lock size={9} strokeWidth={3} /> Plus
-                  </span>
-                )}
               </span>
               <CrescerArte id={it.id} />
             </button>

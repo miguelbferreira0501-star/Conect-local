@@ -65,7 +65,7 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>O Lumbi usa a câmera quando você tira uma foto e no contador de movimentos. A imagem fica no seu celular.</string>
+	<string>O Lumbi usa a câmera quando você tira uma foto ou lê o código de um amigo. A foto só sai do celular se você escolher postar.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Para escolher uma foto da galeria para o seu álbum do Lumbi.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

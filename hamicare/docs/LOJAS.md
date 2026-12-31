@@ -79,7 +79,7 @@ Imagens prontas para as lojas ficam em [`docs/lojas/`](lojas): ícone 512×512, 
 | Política de Privacidade | `https://www.meulumbi.com.br/privacidade` |
 | Acesso ao app | Tudo funciona sem conta. A conta (Ajustes → Conta e nuvem) pode ser criada com qualquer e-mail. |
 | Anúncios | Não tem anúncios |
-| Classificação do conteúdo | Questionário IARC: sem violência, sem conteúdo sexual, sem apostas. **Usuários interagem entre si: sim** (amigos e feed com moderação). Não compartilha localização. **Compras digitais: não** (os baús usam só sementes do app). |
+| Classificação do conteúdo | Questionário IARC: sem violência, sem conteúdo sexual, sem apostas. **Usuários interagem entre si: sim** (amigos e grupos com moderação). Não compartilha localização. **Compras digitais: não** (os baús usam só sementes do app). |
 | Público-alvo | Conforme a decisão do passo 0 (sugestão: 13 anos ou mais) |
 | Apps de saúde | Marque **Controle de peso e nutrição** e **Saúde mental e bem-estar (estresse, sono, meditação)**. O app não é dispositivo médico e não faz diagnóstico. |
 | Exclusão de conta | Sim, pelo app e pelo site: `https://www.meulumbi.com.br/excluir-conta` |
@@ -91,7 +91,7 @@ Imagens prontas para as lojas ficam em [`docs/lojas/`](lojas): ícone 512×512, 
 - Coletado só para quem cria conta, **não compartilhado** com terceiros, finalidade **funcionalidade do app**:
   - Informações pessoais: **nome** e **endereço de e-mail** (gerenciamento da conta)
   - Saúde e fitness: **informações de saúde** e **de fitness** (peso, calorias e humor, se a pessoa registrar, no backup)
-  - Fotos: **fotos** (só as que a pessoa posta no feed)
+  - Fotos: **fotos** (só as que a pessoa posta nos grupos)
   - Mensagens / conteúdo do usuário: **outros conteúdos gerados pelo usuário** (posts e comentários)
   - Atividade no app: **interações no app** (missões, progresso do jogo)
   - Identificadores: **outros IDs** (inscrição para lembretes)
@@ -318,7 +318,7 @@ Nada de promessa médica: é bem-estar, não tratamento.
 > **Ninguém fica sem cuidado**
 > • O essencial é sempre grátis e sem anúncios
 > • Não dá para pagar o Lumbi+ agora? Peça de presente a um Guardião do Hami
-> • Amigos e feed só de gentileza, com moderação
+> • Amigos e grupos só de gentileza, com moderação
 >
 > O Lumbi é um app de bem-estar e não substitui acompanhamento profissional.
 > Em uma crise, ligue para o CVV (188) ou o SAMU (192).

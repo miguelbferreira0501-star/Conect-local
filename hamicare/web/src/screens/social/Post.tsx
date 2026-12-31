@@ -1,4 +1,4 @@
-// Peças do feed: avatar com anel, post estilo rede social (toque duplo = carinho) e o compositor.
+// Peças do mural dos grupos: avatar com anel, post (toque duplo = carinho) e o compositor.
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Flag, Home as HomeIcon, MessageCircle, MoreHorizontal, Send, ShieldBan, Trash2, X } from 'lucide-react';
 import { Hamster } from '../../components/Hamster';
@@ -11,11 +11,8 @@ import { logEvent, useApp } from '../../lib/store';
 import { hashStr, prefersReducedMotion } from '../../lib/util';
 import { publicProfileOf, teenMode } from '../../lib/social';
 import { postKey, type Feed, type Post, type PublicPet, type SocialApi } from '../../lib/social/types';
-import type { Photo, Task } from '../../types';
 import { Glyph } from '../../components/art';
 import { CameraSheet } from '../../components/Camera';
-
-export type ShareDraft = { kind: 'foto'; photo: Photo } | { kind: 'atividade'; task: Task } | null;
 
 const PASTEL = ['#FFD6E4', '#D9ECFF', '#DFF5D2', '#EBDDFF', '#FFE9C2', '#D4F3EE'];
 export const pastelOf = (id: string) => PASTEL[hashStr(id) % PASTEL.length];
@@ -26,7 +23,7 @@ export function Avatar({ pet, id, size = 48, ring = false, label }: { pet: Publi
   return (
     <span className={`avatar ${ring ? 'avatar-ring' : ''}`} style={{ width: size + (ring ? 8 : 0), height: size + (ring ? 8 : 0) }} role="img" aria-label={label ?? pet.name}>
       <span className="avatar-in" style={{ width: size, height: size, background: pastelOf(id) }}>
-        <span className="absolute" style={{ left: size / 2 - (k * size) / 2, top: size / 2 - 0.66 * k * size }}>
+        <span className="absolute" style={{ left: size / 2 - (k * size) / 2, top: size / 2 - 0.4 * k * size }}>
           <Hamster fur={pet.fur} phase={pet.phase} outfit={pet.outfit} size={k * size} idle={false} neutral label="" />
         </span>
       </span>
@@ -229,7 +226,7 @@ export function PostCard({ post, feed, api, reload, myId, onOpenProfile }: { pos
   );
 }
 
-export function Composer({ open, api, draft, onClose, onPosted, groupId, groupName }: { open: boolean; api: SocialApi; draft: ShareDraft; onClose: () => void; onPosted: () => void; groupId?: string; groupName?: string }) {
+export function Composer({ open, api, onClose, onPosted, groupId, groupName }: { open: boolean; api: SocialApi; onClose: () => void; onPosted: () => void; groupId: string; groupName: string }) {
   const s = useApp();
   const teen = teenMode(s);
   const [text, setText] = useState('');
@@ -240,20 +237,20 @@ export function Composer({ open, api, draft, onClose, onPosted, groupId, groupNa
 
   useEffect(() => {
     if (!open) return;
-    setText(draft?.kind === 'atividade' ? `Concluí: ${draft.task.title}` : draft?.kind === 'foto' ? draft.photo.caption : '');
+    setText('');
     setImage(null);
     setWithHouse(false);
-  }, [open, draft]);
+  }, [open]);
 
-  const pet = draft?.kind === 'foto' ? { name: s.pet.name, fur: draft.photo.snap.fur, phase: draft.photo.snap.phase, outfit: draft.photo.snap.outfit, mood: draft.photo.snap.mood } : { ...publicProfileOf(s).pet, mood: 'animado' as const };
+  const pet = { ...publicProfileOf(s).pet, mood: 'animado' as const };
   const check = text.trim() ? checkKindness(text) : ({ ok: true } as const);
 
   async function publish() {
     if (!check.ok) return toast(REASON_TEXT[check.reason]);
     setBusy(true);
     try {
-      await api.post({ kind: draft?.kind === 'atividade' ? 'atividade' : image ? 'momento' : withHouse ? 'decoracao' : 'foto', text: text.trim(), pet, house: withHouse ? s.house : undefined, image: image ?? undefined, groupId });
-      toast(groupName ? `Postado no grupo ${groupName}!` : 'Compartilhado com seus amigos!');
+      await api.post({ kind: image ? 'momento' : withHouse ? 'decoracao' : 'foto', text: text.trim(), pet, house: withHouse ? s.house : undefined, image: image ?? undefined, groupId });
+      toast(`Postado no grupo ${groupName}!`);
       onPosted();
       onClose();
     } catch {
@@ -264,7 +261,7 @@ export function Composer({ open, api, draft, onClose, onPosted, groupId, groupNa
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title={groupName ? `Postar em ${groupName}` : 'Compartilhar'}>
+    <Sheet open={open} onClose={onClose} title={`Postar em ${groupName}`}>
       <div className="grid gap-3 pt-1">
         {image ? (
           <div className="relative">
@@ -297,8 +294,8 @@ export function Composer({ open, api, draft, onClose, onPosted, groupId, groupNa
             </button>
           )}
         </div>
-        {teen && <p className="text-[12px] text-muted">Para menores de 18, o feed mostra só o Lumbi e a casa, sem fotos reais.</p>}
-        <p className="text-[12px] text-muted">{groupName ? 'Só quem está no grupo vê.' : 'Só seus amigos veem.'} Peso, calorias, diário e humor nunca são compartilhados.</p>
+        {teen && <p className="text-[12px] text-muted">Para menores de 18, o mural mostra só o Lumbi e a casa, sem fotos reais.</p>}
+        <p className="text-[12px] text-muted">Só quem está no grupo vê. Peso, calorias, diário e humor nunca são compartilhados.</p>
         <button className="btn btn-primary" disabled={busy || !check.ok} onClick={publish}>
           Publicar
         </button>

@@ -1,4 +1,4 @@
-// Câmera dentro do app para a "foto real" do feed: ver, tirar, refazer e usar.
+// Câmera dentro do app para a "foto real" do mural do grupo: ver, tirar, refazer e usar.
 // Também deixa escolher da galeria. Alguns visualizadores (como a página de teste
 // dentro do app do Claude) bloqueiam câmera e galeria: aí o app explica em vez de ficar parado.
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';

@@ -19,7 +19,7 @@ import { Wellbeing } from './screens/Wellbeing';
 import { Grow, GrowHost } from './screens/Grow';
 import { StoreTab } from './screens/StoreTab';
 import { BagTab } from './screens/BagTab';
-import { LumbiTab, type ShareDraft } from './screens/Friends';
+import { LumbiTab } from './screens/Friends';
 import type { LumbiSec } from './screens/social/LumbiTop';
 import { Onboarding } from './screens/Onboarding';
 import { SettingsSheet } from './screens/Settings';
@@ -105,7 +105,6 @@ export default function App() {
   const [planos, setPlanos] = useState(false);
   const fechaPlus = () => (setPlus(false), setPlanos(false));
   const [evolution, setEvolution] = useState(false);
-  const [share, setShare] = useState<ShareDraft>(null);
   const [gift, setGift] = useState<string | null>(null);
   const [worldTab, setWorldTab] = useState<WorldTab | undefined>();
   const goRef = useRef<(t: Tab, w?: WorldTab, f?: FriendsTab, sec?: LumbiSec) => void>(() => {});
@@ -262,11 +261,6 @@ export default function App() {
     );
   }
 
-  const shareTo = (draft: ShareDraft) => {
-    setShare(draft);
-    setEvolution(false);
-    go('amigos');
-  };
   // Primeiro dia simples: Loja e Bolsa aparecem na barra a partir do 2º dia (ver lib/unlock).
   const tabs = TABS.filter(({ id }) => !(id === 'loja' || id === 'bolsa') || isUnlocked(s, id));
   const current = queue[0];
@@ -276,13 +270,13 @@ export default function App() {
     <GrowthContext.Provider value={growth.scale}>
       <main className="shell">
         {tab === 'inicio' && <PetMotion.Provider value={true}><Home onGo={go} onSettings={() => setMenu(true)} onEvolution={() => setEvolution(true)} onPlus={() => setPlus(true)} onWorld={(sub) => go('mundo', sub)} onBag={() => go('bolsa')} onInvite={abrirClareira} /></PetMotion.Provider>}
-        {tab === 'atividades' && <Activities onShareTask={(task) => shareTo({ kind: 'atividade', task })} onPlus={() => setPlus(true)} onHome={() => go('inicio')} onBack={missionsFrom ? () => go(missionsFrom) : undefined} />}
+        {tab === 'atividades' && <Activities onPlus={() => setPlus(true)} onHome={() => go('inicio')} onBack={missionsFrom ? () => go(missionsFrom) : undefined} />}
         {tab === 'crescer' && <Grow onGo={(t) => go(t)} onPlus={() => setPlus(true)} />}
         {tab === 'loja' && <StoreTab onPlus={() => setPlus(true)} onGift={(id) => (setGift(id), go('amigos'))} />}
         {tab === 'bolsa' && <BagTab key={worldTab ?? 'bolsa'} inicio={worldTab === 'casa' ? 'arrumar' : 'roupas'} onStore={() => go('loja')} />}
         {tab === 'mundo' && <World onBack={() => go('inicio')} onPlus={() => setPlus(true)} />}
         {tab === 'bem-estar' && <PetMotion.Provider value={true}><Wellbeing onPlus={() => setPlus(true)} /></PetMotion.Provider>}
-        {tab === 'amigos' && <LumbiTab key={lumbiSec.n} sec={lumbiSec.sec} initialTab={friendsTab} share={share} onShareDone={() => setShare(null)} giftItem={gift} onGiftDone={() => setGift(null)} account={account} />}
+        {tab === 'amigos' && <LumbiTab key={lumbiSec.n} sec={lumbiSec.sec} initialTab={friendsTab} giftItem={gift} onGiftDone={() => setGift(null)} account={account} />}
       </main>
       <nav className="tabbar" aria-label="Seções do app">
         <div className="tabbar-inner" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
@@ -301,7 +295,7 @@ export default function App() {
           ))}
         </div>
       </nav>
-      {evolution && <Evolution onClose={() => setEvolution(false)} onShare={(photo) => shareTo({ kind: 'foto', photo })} onPlus={() => setPlus(true)} />}
+      {evolution && <Evolution onClose={() => setEvolution(false)} onPlus={() => setPlus(true)} />}
       <GrowMenu open={growMenu} onClose={() => setGrowMenu(false)} onGo={(t) => (setMissionsFrom(t === 'atividades' && tab !== 'atividades' ? tab : null), go(t))} />
       <GrowHost onPlus={() => setPlus(true)} />
       <MenuScreen open={menu} onClose={() => setMenu(false)} />
@@ -316,7 +310,7 @@ export default function App() {
         <Paywall key={planos ? 'planos' : 'intro'} planos={planos} onClose={fechaPlus} />
       </Sheet>
       {current?.type === 'level' ? <LevelUpScreen c={current} onClose={() => setQueue((q) => q.slice(1))} /> : <CelebrationModal c={current} onClose={() => setQueue((q) => q.slice(1))} />}
-      {current?.type === 'streak' && <StreakScreen count={current.count} hammer={current.hammer} onClose={() => setQueue((q) => q.slice(1))} onShare={(photo) => (setQueue((q) => q.slice(1)), shareTo({ kind: 'foto', photo }))} />}
+      {current?.type === 'streak' && <StreakScreen count={current.count} hammer={current.hammer} onClose={() => setQueue((q) => q.slice(1))} />}
       {showWelcome && !needAccount && <DailyWelcome onClose={markWelcomed} />}
       {needAccount && <AccountGate onSkip={() => setSkipAccount(true)} />}
       <ResetPassword />

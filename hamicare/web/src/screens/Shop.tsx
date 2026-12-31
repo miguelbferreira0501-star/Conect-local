@@ -332,20 +332,20 @@ function VendinhaBody({ onTry, kids, onPlus }: { onTry: (item: Item, list?: Item
 }
 
 type Aba = ItemKind | 'looks' | 'identidade' | 'quartos' | 'tudo' | Prateleira;
-/** Abas do Ateliê: cada uma com uma pecinha de verdade como ícone. */
-const ABAS_ROUPA: [Aba, string, string][] = [
-  ['tudo', 'Tudo', 'i:tudo'],
-  ['blusas', 'Blusas', 'n-sueter-vermelho'],
-  ['conjuntos', 'Conjuntos', 'n-polo-verde'],
-  ['short', 'Shorts', 's-jeans-claro'],
-  ['vestidos', 'Vestidos', 'n-vestido-rosa'],
-  ['fantasias', 'Fantasias', 'n-raposa'],
-  ['chapeu', 'Chapéus', 'b-virado-mostarda'],
-  ['oculos', 'Óculos', 'n-redondo-preto'],
-  ['acessorio', 'Acessórios', 'n-gravata-vermelha'],
-  ['looks', 'Looks', 'i:looks'],
-  ['efeito', 'Efeitos', 'i:efeito'],
-  ['identidade', 'Sou assim', 'i:coracao'],
+/** Prateleiras do Ateliê, na mesma fileira de pílulas da Marcenaria. */
+const ABAS_ROUPA: [Aba, string][] = [
+  ['tudo', 'Tudo'],
+  ['blusas', 'Blusas'],
+  ['conjuntos', 'Conjuntos'],
+  ['short', 'Shorts'],
+  ['vestidos', 'Vestidos'],
+  ['fantasias', 'Fantasias'],
+  ['chapeu', 'Chapéus'],
+  ['oculos', 'Óculos'],
+  ['acessorio', 'Acessórios'],
+  ['looks', 'Looks'],
+  ['efeito', 'Efeitos'],
+  ['identidade', 'Sou assim'],
 ];
 /** O item entra nesta aba? */
 function naAba(i: Item, aba: Aba): boolean {
@@ -360,21 +360,6 @@ function arruma(items: Item[], aba: Aba): Item[] {
   const ordem = (i: Item) => (i.tag === 'identidade' ? 9 : ['roupa', 'short', 'chapeu', 'oculos', 'acessorio'].indexOf(i.kind));
   return [...items].sort((a, b) => ordem(a) - ordem(b));
 }
-function TabIcon({ id }: { id: string }) {
-  if (id === 'coracao') return <Heart size={22} fill="#FF8FB4" stroke="#FF8FB4" />;
-  if (id === 'efeito')
-    return (
-      <svg viewBox="0 0 24 24" width="26" height="26" fill="#FFC94D"><path d="M12 2.6c1 5.2 3.2 7.4 8.4 8.4c-5.2 1-7.4 3.2-8.4 8.4c-1-5.2-3.2-7.4-8.4-8.4c5.2-1 7.4-3.2 8.4-8.4z" /><circle cx="20" cy="4.6" r="1.8" /><circle cx="4.4" cy="19.4" r="1.5" /></svg>
-    );
-  if (id === 'looks')
-    return (
-      <svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 9.4c0-1.8 2.6-1.9 2.6-4a2.6 2.6 0 0 0-5.2 0" fill="none" stroke="#7FA6D6" strokeWidth="1.9" strokeLinecap="round" /><path d="M12 9.2 2.8 16.4c-.9.8-.4 2.4.9 2.4h16.6c1.3 0 1.8-1.6.9-2.4z" fill="#F7A6B8" /></svg>
-    );
-  return (
-    <svg viewBox="0 0 24 24" width="25" height="25"><rect x="3" y="3" width="8" height="8" rx="2.6" fill="#F7A6B8" /><rect x="13" y="3" width="8" height="8" rx="2.6" fill="#FFD36B" /><rect x="3" y="13" width="8" height="8" rx="2.6" fill="#8FD3B0" /><rect x="13" y="13" width="8" height="8" rx="2.6" fill="#8FB8F0" /></svg>
-  );
-}
-
 function AisleBody({ kinds, looks, onTry, onPlus }: { kinds: ItemKind[]; looks?: boolean; onTry: (item: Item, list?: Item[]) => void; onPlus: () => void }) {
   const s = useApp();
   const kids = s.profile.ageGroup === 'ate12';
@@ -387,26 +372,14 @@ function AisleBody({ kinds, looks, onTry, onPlus }: { kinds: ItemKind[]; looks?:
   );
   // Roupas: a prateleira "Sou assim" junta os itens de identidade (bandeiras, cordões, bomba de insulina, cadeira de rodas…).
   const wear = kinds.includes('acessorio');
-  const chips: Aba[] = [...(rooms ? (['quartos'] as const) : []), ...(wear ? [] : kinds)];
+  const chips: [Aba, string][] = wear ? ABAS_ROUPA : [...(rooms ? ([['quartos', 'Quartos']] as [Aba, string][]) : []), ...kinds.map((k): [Aba, string] => [k, KIND_LABEL[k]])];
   return (
     <>
-      {wear && (
-        <div className="at-tabs" role="tablist" aria-label="Prateleiras">
-          {ABAS_ROUPA.map(([id, nome, amostra]) => (
-            <button key={id} role="tab" aria-selected={kind === id} className={`at-tab ${kind === id ? 'is-on' : ''}`} onClick={() => setKind(id)}>
-              <span className="at-tab-ico" aria-hidden="true">
-                {amostra.startsWith('i:') ? <TabIcon id={amostra.slice(2)} /> : <PieceArt fur="caramelo" kind={itemById(amostra)?.kind ?? 'roupa'} id={amostra} size={34} />}
-              </span>
-              <small>{nome}</small>
-            </button>
-          ))}
-        </div>
-      )}
       {chips.length > 1 && (
         <div className="sm-chips" role="tablist" aria-label="Prateleiras">
-          {chips.map((k) => (
+          {chips.map(([k, nome]) => (
             <button key={k} role="tab" aria-selected={kind === k} className={`sm-chip-btn ${kind === k ? 'is-on' : ''}`} onClick={() => setKind(k)}>
-              {k === 'quartos' ? 'Quartos' : KIND_LABEL[k as ItemKind]}
+              {nome}
             </button>
           ))}
         </div>

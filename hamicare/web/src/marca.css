@@ -1,62 +1,43 @@
 /* A cara do Lumbi: Ateliê, balão de ajuda, aviso de "você conseguiu", carta e cartão do dia. */
 
 /* ---------- Ateliê (loja de roupas) ---------- */
-.shop-mode.sm-roupas { --sm-bg: #f3faff; --sm-bg2: #4f8fd0; background: #f3faff; }
-.sm-roupas .sm-body { background: #f3faff; }
-.sm-roupas .sm-title h2 { color: #2f4a78; }
-/* quadradinhos: todos do mesmo azul clarinho, com um brilho branco por dentro; a peça lisa no meio e o preço embaixo */
+/* mesma base das outras lojinhas (fundo, pílulas, quadradinho com volume); só o quadradinho é clarinho, para a peça aparecer */
 .shop-mode .sm-tile:has(.is-piece),
 .sm-roupas .sm-tile,
 .sm-roupas .sm-look {
-  aspect-ratio: 1 / 1.2;
-  padding: 8px 6px 9px;
-  border-radius: 22px;
-  background: #cdeaff;
-  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.65), inset 0 0 26px 8px rgba(255, 255, 255, 0.75);
-  color: #2f4a78;
+  background: #ffe3ec;
+  box-shadow: inset 0 0 0 3px #ffffff, 0 4px 0 #f0a3bd;
+  color: #8a2f55;
 }
 .shop-mode .sm-tile:has(.is-piece):active,
 .sm-roupas .sm-tile:active,
-.sm-roupas .sm-look:active { transform: scale(0.97); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.65), inset 0 0 26px 8px rgba(255, 255, 255, 0.75); }
+.sm-roupas .sm-look:active { box-shadow: inset 0 0 0 3px #ffffff, 0 1px 0 #f0a3bd; }
+.sm-vendinha .sm-tile:has(.is-piece) { background: #ffeadf; box-shadow: inset 0 0 0 3px #ffffff, 0 4px 0 #eda98c; color: #8a4226; }
+.sm-vendinha .sm-tile:has(.is-piece):active { box-shadow: inset 0 0 0 3px #ffffff, 0 1px 0 #eda98c; }
+/* a base colorida do quadradinho aparece inteira (a prateleira corta o que passa do item) */
+.shop-mode .sm-grid > li, .shop-mode .sm-looks > li { padding-bottom: 4px; }
 .sm-tile .sm-art.is-piece { padding: 0; overflow: visible; }
 .sm-tile .sm-art.is-piece .still-pet,
-.sm-tile .sm-art.is-piece .piece-art { width: 90% !important; }
+.sm-tile .sm-art.is-piece .piece-art { width: 88% !important; }
 .sm-tile:has(.is-piece) .sm-price,
-.sm-roupas .sm-price { text-shadow: none; font-size: 15.5px; color: #2f4a78; }
+.sm-roupas .sm-price { text-shadow: none; }
 .sm-roupas .sm-price small { background: #ffffff; color: #d3527f; }
 .sm-tile:has(.is-piece).is-owned { opacity: 1; }
 .sm-tile:has(.is-piece).is-owned .sm-price { width: 24px; height: 24px; justify-content: center; border-radius: 50%; background: #5cc48a; color: #ffffff; }
-.sm-tile:has(.is-piece).is-short .sm-price { opacity: 0.6; }
-.sm-tile:has(.is-piece) .sm-dots { top: auto; bottom: 33px; padding: 0; gap: 3px; background: none; }
-.sm-tile:has(.is-piece) .sm-dots i { width: 8px; height: 8px; box-shadow: 0 0 0 1.5px #ffffff; }
-.sm-tile:has(.is-piece) .sm-dots ~ .sm-art { padding-bottom: 10px; }
-.sm-roupas .sm-grid { gap: 11px; }
-/* abas com uma pecinha de verdade */
-.at-tabs { display: flex; gap: 6px; overflow-x: auto; margin: -4px -16px 0; padding: 2px 16px 6px; scrollbar-width: none; }
-.at-tabs::-webkit-scrollbar { display: none; }
-.at-tab { flex: none; display: grid; justify-items: center; gap: 4px; width: 66px; padding: 0; border: 0; background: none; color: #6b83a8; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
-.at-tab:active { transform: scale(0.96); }
-.at-tab-ico { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 18px; background: #ffffff; box-shadow: inset 0 0 0 2px #dceefc; overflow: hidden; }
-.at-tab-ico .piece-art { width: 40px !important; height: 40px !important; }
-.at-tab small { font-size: 11.5px; font-weight: 800; white-space: nowrap; }
-.at-tab.is-on { color: #2f4a78; }
-.at-tab.is-on .at-tab-ico { background: #cdeaff; box-shadow: inset 0 0 0 3px #4f8fd0; }
 
 /* provador */
 .cz-palco { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cz-pet { bottom: 41px; }
-.fitting.fit-cz, .fit-cz .cz-sheet { background: #f3faff; }
+/* a folha creme é a mesma de quando se experimenta um móvel */
+.fitting.fit-cz, .fit-cz .cz-sheet { background: #fff8ec; }
 .fit-cz .cz-sheet { border-radius: 28px 28px 0 0; margin-top: -18px; }
 .fit-cz .cz-sheet::before, .fit-cz .cz-sheet::after { content: none; }
-.fit-cz .cz-title { color: #2f4a78; }
-.fit-cz .cz-sub { color: #6b83a8; }
-.fit-cz .cz-top .sm-back { background: rgba(255, 255, 255, 0.85); color: #2f4a78; }
-.cz-pick { background: #cdeaff; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.65), inset 0 0 22px 6px rgba(255, 255, 255, 0.75); border-radius: 22px; padding: 8px; }
-.cz-pick.is-on { background: #cdeaff; box-shadow: inset 0 0 0 3.5px #f07fa6, inset 0 0 22px 6px rgba(255, 255, 255, 0.75); }
+.fit-cz .cz-top .sm-back { background: rgba(255, 255, 255, 0.85); color: #4a3a33; }
+.cz-pick { background: #ffe3ec; box-shadow: inset 0 0 0 3px #ffffff, 0 3px 0 #f0a3bd; border-radius: 22px; padding: 8px; }
+.cz-pick.is-on { background: #ffe3ec; box-shadow: inset 0 0 0 3.5px #f07fa6, 0 3px 0 #f0a3bd; }
 .cz-thumb svg { max-height: none; }
 .cz-thumb .piece-art, .cz-thumb .still-pet { width: 88% !important; height: auto !important; aspect-ratio: 1; }
-.fit-cz .cz-colors { background: #ffffff; color: #3f6fae; box-shadow: inset 0 0 0 1.5px #cfe5f8; }
-.sm-roupas .sm-tabs { box-shadow: none; }
+.fit-cz .cz-colors { background: #ffffff; color: #b04a74; box-shadow: inset 0 0 0 1.5px #f6cfdc; }
 
 /* ---------- o balão azul do Lumbi ---------- */
 :root { --lb: #3f8ceb; --lb2: #2a6fd6; --lb-sol: #ffd35c; }
