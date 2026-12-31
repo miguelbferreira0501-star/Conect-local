@@ -238,10 +238,14 @@ O widget vem junto com o app Android feito com Capacitor (parte 2.2). Depois de 
 inicial → **Widgets** → **Lumbi** → arraste o **Hami** para a tela.
 
 ### Na tela de bloqueio (menu → Tela de bloqueio)
-- **Android** (a partir da versão que levar este código): dois botões. O **cartãozinho** é uma notificação fixa e sem
-  som, com frases de companhia (`src/data/falasTela.ts`). O **papel de parede** põe o Lumbi da pessoa, com a roupa dele,
-  só na tela de bloqueio, e troca de dia para noite às 18 h. Se a pessoa escolher outra foto, o app não mexe mais nela.
-- **iPhone**: vem junto com o widget (passos 1 a 7 acima, com `HAMI_WIDGET=1`). A pessoa coloca pelo próprio iPhone:
+- **Android** (a partir da versão que levar este código): o **cartão do Lumbi** é uma notificação fixa e sem som, com
+  frases de companhia (`src/data/falasTela.ts`) e a arte do momento (`src/data/momentosTela.ts`). Com o celular
+  bloqueado o Android mostra a notificação fechada; o cartão grande e sempre aberto ainda falta (a ideia é desenhá-lo
+  no papel de parede, sobre uma foto que a pessoa escolhe: `LockScreen.java` já sabe trocar o fundo só da tela de bloqueio).
+- **iPhone, cartão grande colorido** (ainda não feito): é uma Atividade ao Vivo, 371×160, no máximo 8 h por vez. Para
+  aparecer sem abrir o app precisa de um aviso do servidor (iOS 17.2+) e da chave de notificações da Apple.
+- As artes: prompts em `docs/arte-ia/PROMPTS-TELA-BLOQUEIO.md`.
+- **iPhone, widget pequeno**: vem junto com o widget (passos 1 a 7 acima, com `HAMI_WIDGET=1`). A pessoa coloca pelo próprio iPhone:
   segura a tela bloqueada → Personalizar → Tela Bloqueada → espaço embaixo do relógio → Lumbi.
 - Nunca colocar ali nome da pessoa, humor, missões, ciclo, anúncio ou oferta: qualquer um pode ler, e a Google proíbe
   ganhar dinheiro com a tela bloqueada.

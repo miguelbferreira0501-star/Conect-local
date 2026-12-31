@@ -3,10 +3,10 @@
 // Some para sempre quando a pessoa fecha no X, coloca um widget ou liga a tela de bloqueio.
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { Hamster } from './Hamster';
+import { CartaoTela } from './CartaoTela';
 import { WidgetGallery } from './WidgetGallery';
 import { TelaBloqueio } from './TelaBloqueio';
-import cena from '../assets/cenarios/bloqueio-dia.svg';
+import { momentoDaTela } from '../data/momentosTela';
 import { telaStatus } from '../lib/telaBloqueio';
 import { introDay, useApp } from '../lib/store';
 import { isNativeApp, nativePlatform } from '../lib/native';
@@ -47,8 +47,8 @@ export function WidgetTip({ force = false }: { force?: boolean }) {
         <X size={18} strokeWidth={3.2} />
       </button>
       <span className="wtip-pet" aria-hidden="true">
-        <span className="wtip-phone" style={{ backgroundImage: `url("${cena}")` }}>
-          <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={56} idle={false} label="" />
+        <span className="wtip-phone">
+          <CartaoTela m={momentoDaTela()} />
         </span>
       </span>
       <div className="wtip-text">

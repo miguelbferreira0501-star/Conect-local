@@ -1,52 +1,61 @@
-// "Lumbi na tela de bloqueio": a prévia de um celular bloqueado com o Lumbi da pessoa e, embaixo, as escolhas.
-// Android: o cartão fixo (sem som) e o papel de parede. iPhone: o passo a passo do widget da tela de bloqueio.
-// No navegador, os botões só mudam a prévia. O desenho e o envio para o celular ficam em src/lib/telaBloqueio.tsx.
+// "Lumbi na tela de bloqueio": a prévia de um celular bloqueado com o cartão do Lumbi e, embaixo, como ligar.
+// Android: o cartão fixo (sem som). iPhone: o passo a passo do widget da tela de bloqueio.
+// No navegador, o botão só muda a prévia. O desenho e o envio para o celular ficam em src/lib/telaBloqueio.tsx.
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft } from 'lucide-react';
-import dia from '../assets/cenarios/bloqueio-dia.svg';
-import noite from '../assets/cenarios/bloqueio-noite.svg';
-import { falaDaTela, horaDaTela } from '../data/falasTela';
+import { Camera, ChevronLeft, Flashlight } from 'lucide-react';
+import { falaDaTela } from '../data/falasTela';
+import { MOMENTOS, momentoDaTela } from '../data/momentosTela';
 import { burstConfetti } from '../lib/confetti';
 import { isNativeApp, nativePlatform } from '../lib/native';
 import { play } from '../lib/sound';
 import { useApp } from '../lib/store';
-import { ligaCartao, ligaParede, telaStatus, type TelaStatus } from '../lib/telaBloqueio';
+import { ligaCartao, telaStatus, type TelaStatus } from '../lib/telaBloqueio';
 import { openWidgetPermissions } from '../lib/widget';
+import { CartaoTela } from './CartaoTela';
 import { LumbiHead } from './Hamster';
-import { StillPet } from './StillPet';
 import { toast } from './ui';
 import { closeWidgetTip } from './WidgetTip';
 
-/** O celular da prévia. */
-function Previa({ card, wall, iphone, agora }: { card: boolean; wall: boolean; iphone: boolean; agora: Date }) {
+/** O celular da prévia: a foto da pessoa fica no fundo e o cartão do Lumbi embaixo. Tocar passa pelos momentos do dia. */
+function Previa({ iphone, agora }: { iphone: boolean; agora: Date }) {
   const s = useApp();
-  const deNoite = horaDaTela(agora) === 'noite';
   const nome = s.pet.name || 'Lumbi';
-  const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const [i, setI] = useState(() => MOMENTOS.indexOf(momentoDaTela(new Date())));
+  const m = MOMENTOS[i];
+  const deNoite = m.id === 'sofa' || m.id === 'dormir';
   const data = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  return (
-    <div className={`tb-cel ${wall ? '' : 'sem-parede'} ${deNoite ? 'is-noite' : ''}`} aria-hidden="true">
-      {wall && <img className="tb-cena" src={deNoite ? noite : dia} alt="" draggable={false} />}
-      {wall && (
-        <span className="tb-pet">
-          <StillPet fur={s.pet.fur} outfit={s.pet.outfit} size={200} mood={deNoite ? 'sono' : 'feliz'} />
-        </span>
-      )}
-      <span className="tb-data">{data}</span>
-      <b className="tb-hora">{hora}</b>
-      {card && (
-        <span className={iphone ? 'tb-wid' : 'tb-card'}>
+  if (iphone)
+    return (
+      <div className="tb-cel" aria-hidden="true">
+        <span className="tb-data">{data}</span>
+        <b className="tb-hora">{agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</b>
+        <span className="tb-wid">
           <i>
-            <LumbiHead fur={s.pet.fur} mood="feliz" size={iphone ? 26 : 25} />
+            <LumbiHead fur={s.pet.fur} mood="feliz" size={26} />
           </i>
           <span>
             <b>{nome}</b>
             <small>{falaDaTela(agora)}</small>
           </span>
         </span>
-      )}
-    </div>
+      </div>
+    );
+  return (
+    <button className={`tb-cel ${deNoite ? 'is-noite' : ''}`} onClick={() => setI((i + 1) % MOMENTOS.length)} aria-label={`${m.hora ?? 'Dia completo'}: ${m.frase} Tocar para ver o próximo momento.`}>
+      <span className="tb-data">{data}</span>
+      <b className="tb-hora">{m.hora ?? '18:30'}</b>
+      <CartaoTela key={m.id} m={m} />
+      <span className="tb-atalhos">
+        <Flashlight strokeWidth={2.4} />
+        <Camera strokeWidth={2.4} />
+      </span>
+      <span className="tb-pontos">
+        {MOMENTOS.map((x, n) => (
+          <i key={x.id} className={n === i ? 'on' : ''} />
+        ))}
+      </span>
+    </button>
   );
 }
 
@@ -57,9 +66,8 @@ export function TelaBloqueio({ open, onClose }: { open: boolean; onClose: () => 
   const iphone = nativePlatform() === 'ios';
   const [agora, setAgora] = useState(() => new Date());
   const [st, setSt] = useState<TelaStatus | null>(null);
-  // no navegador a prévia começa com tudo ligado
-  const [demo, setDemo] = useState({ card: true, wall: true });
-  const [ocupado, setOcupado] = useState<'card' | 'wall' | null>(null);
+  const [demo, setDemo] = useState(true);
+  const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState('');
 
   useEffect(() => {
@@ -76,26 +84,19 @@ export function TelaBloqueio({ open, onClose }: { open: boolean; onClose: () => 
   }, [open]);
 
   if (!open) return null;
-  const on = app ? { card: !!st?.card && !st.blocked, wall: !!st?.wall } : demo;
+  const on = app ? !!st?.card && !st.blocked : demo;
 
-  // antes de ligar qualquer um, a prévia mostra como vai ficar
-  const mostra = on.card || on.wall ? on : { card: true, wall: true };
-
-  const troca = async (qual: 'card' | 'wall') => {
+  const troca = async () => {
     if (ocupado) return;
-    const quer = !on[qual];
-    if (!app) {
-      setDemo({ ...demo, [qual]: quer });
-      return;
-    }
+    if (!app) return setDemo(!on);
     setAviso('');
-    setOcupado(qual);
-    const r = await (qual === 'card' ? ligaCartao(quer) : ligaParede(quer));
+    setOcupado(true);
+    const r = await ligaCartao(!on);
     setSt(await telaStatus());
-    setOcupado(null);
+    setOcupado(false);
     if (r === 'bloqueado') return setAviso(`As notificações do ${nome} estão bloqueadas. Libere em Permissões e tente de novo.`);
-    if (r === 'erro') return setAviso(qual === 'wall' ? 'Este celular não deixou trocar o papel de parede. O cartãozinho funciona do mesmo jeito.' : 'Não deu certo agora. Tente de novo daqui a pouco.');
-    if (quer) {
+    if (r === 'erro') return setAviso('Não deu certo agora. Tente de novo daqui a pouco.');
+    if (!on) {
       closeWidgetTip();
       play('conquista');
       burstConfetti(document.querySelector('.tb-cel'), 26);
@@ -113,7 +114,7 @@ export function TelaBloqueio({ open, onClose }: { open: boolean; onClose: () => 
         <span />
       </header>
       <div className="tb-palco">
-        <Previa card={iphone || mostra.card} wall={!iphone && mostra.wall} iphone={iphone} agora={agora} />
+        <Previa iphone={iphone} agora={agora} />
       </div>
       <div className="tb-folha">
         {iphone ? (
@@ -142,17 +143,10 @@ export function TelaBloqueio({ open, onClose }: { open: boolean; onClose: () => 
           <>
             <label className="tb-linha">
               <span>
-                <b>Cartãozinho do {nome}</b>
-                <small>Um recadinho que muda ao longo do dia, sem som.</small>
+                <b>Cartão do {nome}</b>
+                <small>Um convite a cada parte do dia, sem som. Toque na prévia para ver todos.</small>
               </span>
-              <input type="checkbox" role="switch" className="switch" checked={on.card} disabled={!!ocupado} onChange={() => void troca('card')} />
-            </label>
-            <label className="tb-linha">
-              <span>
-                <b>Papel de parede</b>
-                <small>{on.wall ? 'De noite, o quintal escurece junto com o dia.' : 'Entra no lugar da foto que está na sua tela de bloqueio.'}</small>
-              </span>
-              <input type="checkbox" role="switch" className="switch" checked={on.wall} disabled={!!ocupado} onChange={() => void troca('wall')} />
+              <input type="checkbox" role="switch" className="switch" checked={on} disabled={ocupado} onChange={() => void troca()} />
             </label>
             <p className="tb-nota" role="status">
               {ocupado ? `Arrumando o ${nome}…` : aviso || (app ? 'Só frases de companhia aparecem ali. Nada do que você escreve.' : 'Esta é uma prévia. No app instalado, ele vai para a tela do celular.')}
