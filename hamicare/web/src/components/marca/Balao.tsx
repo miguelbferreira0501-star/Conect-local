@@ -24,7 +24,7 @@ export function Balao({ children, mood = 'feliz', className = '' }: { children: 
   return (
     <div className={`bl ${className}`}>
       <span className="bl-pet" aria-hidden="true">
-        <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood={mood} size={124} label="" />
+        <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood={mood} gesto="apoiado" size={124} label="" />
       </span>
       <div className="bl-fala">
         <Patinhas fur={s.pet.fur} />

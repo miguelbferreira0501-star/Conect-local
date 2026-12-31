@@ -23,7 +23,7 @@ export const REPOUSO: Quadro = { y: 0, lean: 0, sy: 1, cab: 0, cx: 0, cy: 0, rx:
 
 export type Gesto =
   | 'tchau' | 'festa' | 'pular' | 'danca' | 'comer' | 'segurar' | 'lua' | 'meditar' | 'sentar' | 'dormir'
-  | 'pensa' | 'olha-e' | 'olha-d' | 'inclina' | 'cheira' | 'espreguica' | 'abana' | 'timido' | 'carinho' | 'triste' | 'abraca' | 'frio' | 'andar' | 'andar-e' | 'puxar';
+  | 'pensa' | 'olha-e' | 'olha-d' | 'inclina' | 'cheira' | 'espreguica' | 'abana' | 'timido' | 'carinho' | 'triste' | 'abraca' | 'frio' | 'andar' | 'andar-e' | 'puxar' | 'apoiado';
 
 const { sin, PI, abs, max } = Math;
 const TAU = PI * 2;
@@ -150,6 +150,10 @@ export function alvo(g: Gesto | null, t: number, base: Quadro, parado = false): 
       if (g === 'puxar') { q.be = 20; q.bd = 20; q.bec = -84; q.bdc = -84; q.sy -= 0.03; q.oe += 14; q.od -= 4; }
       break;
     }
+    case 'apoiado': // espiando por cima do balão: as patas estão na borda, então só cabeça, orelhas e olhar se mexem
+      q.lean *= 0.3; q.sy = 1 + r * 0.006; q.be = 16; q.bd = 16; q.bec = 0; q.bdc = 0;
+      q.cab += o(t, 0.21) * 5; q.cx += o(t, 0.21, 0.4) * 1.6; q.rx += o(t, 0.11) * 3.4; q.cy += r * -0.5;
+      break;
     case 'sentar':
       break;
   }
