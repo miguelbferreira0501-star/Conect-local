@@ -26,7 +26,7 @@ export const SEASONS = [
   { name: 'Primavera Florida', emoji: '🌼', c: ['#C6F0A0', '#5FBF5E'] },
   { name: 'Noite das Lanternas', emoji: '🏮', c: ['#FFB08A', '#C8456C'] },
   { name: 'Trilha das Estrelas', emoji: '✨', c: ['#8FA2FF', '#4B3FA8'] },
-  { name: 'Natal Iluminado', emoji: '🎄', c: ['#8FD9A8', '#2E8A5A'] },
+  { name: 'Jardim de Girassóis', emoji: '🌻', c: ['#8FD6F0', '#FFE3A6'] },
 ] as const;
 
 /** Dias ativos no mês: com conta, vale a contagem do servidor. */
@@ -124,6 +124,20 @@ function tierText(t: SeasonTier): string {
   return parts.join(' e ') || 'Prêmio';
 }
 
+/** O caminho pelas colinas, atrás do Lumbi no topo da trilha (o céu leva as cores do mês). */
+function Trilha() {
+  return (
+    <svg className="sp-cena" viewBox="0 0 390 290" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="316" cy="146" r="40" fill="#FFF6CF" opacity="0.4" />
+      <circle cx="316" cy="146" r="29" fill="#FFF3BE" />
+      <path d="M-80 176Q20 128 130 168T330 158T480 170V290H-80Z" fill="#8CCFA6" />
+      <path d="M-80 206Q60 156 190 192T480 182V290H-80Z" fill="#62B88B" />
+      <path d="M262 187C238 194 268 199 240 206C196 216 120 214 96 236C74 256 118 276 128 300H300C282 270 196 262 208 242C218 226 292 222 294 208C295 198 268 198 276 188Z" fill="#F6DDA8" />
+      <path d="M-80 246Q10 214 92 240Q112 262 124 300H-80Z M470 226Q340 212 216 244Q216 262 306 300H470Z" fill="#3F9E78" />
+    </svg>
+  );
+}
+
 /** Trilha da temporada em tela cheia (estilo Finch): Grátis de um lado, Plus do outro, um dia por linha. */
 export function SeasonPass({ open, onClose }: { open: boolean; onClose: () => void }) {
   const s = useApp();
@@ -148,8 +162,7 @@ export function SeasonPass({ open, onClose }: { open: boolean; onClose: () => vo
         <button className="sp-close" onClick={onClose} aria-label="Fechar">
           <X size={22} strokeWidth={3.5} />
         </button>
-        <span className="sp-emoji sp-emoji-a" aria-hidden="true"><Glyph e={season.emoji} size={74} /></span>
-        <span className="sp-emoji sp-emoji-b" aria-hidden="true"><Glyph e={season.emoji} size={46} /></span>
+        <Trilha />
         <span className="sp-pet" aria-hidden="true">
           <Hamster fur={s.pet.fur} phase={s.pet.phase} outfit={s.pet.outfit} size={128} idle={false} mood="feliz" label="" />
         </span>

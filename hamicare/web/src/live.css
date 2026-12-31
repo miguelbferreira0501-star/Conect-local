@@ -4350,14 +4350,11 @@
 /* ================= Trilha da temporada (estilo Finch) ================= */
 .sp { position: fixed; inset: 0; z-index: 85; background: #cfdbe6; color: #25232d; overflow-y: auto; animation: ci-up 320ms cubic-bezier(0.2, 0.9, 0.3, 1); }
 .sp-hero { position: relative; height: 290px; padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); background: linear-gradient(170deg, var(--s1), var(--s2)); overflow: hidden; text-align: center; }
-.sp-hero::after { content: ''; position: absolute; left: -10%; right: -10%; bottom: -70px; height: 150px; border-radius: 50%; background: rgba(255, 255, 255, 0.28); }
+.sp-cena { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sp-close { position: absolute; left: 14px; top: calc(14px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(60, 60, 70, 0.45); color: #fff; z-index: 3; }
 .sp-kicker { position: relative; margin-top: 22px; font-size: 14px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 0 rgba(20, 20, 40, 0.55), 2px 0 0 rgba(20, 20, 40, 0.4), -2px 0 0 rgba(20, 20, 40, 0.4); z-index: 2; }
 .sp-title { position: relative; padding: 0 56px; font-family: var(--font-display, inherit); font-size: 28px; font-weight: 900; font-style: italic; line-height: 1.1; text-transform: uppercase; color: #fff; text-shadow: 0 3px 0 #1d1d33, 3px 0 0 #1d1d33, -3px 0 0 #1d1d33, 0 -3px 0 #1d1d33, 2px 2px 0 #1d1d33, -2px 2px 0 #1d1d33; z-index: 2; }
 .sp-pet { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); z-index: 1; }
-.sp-emoji { position: absolute; z-index: 1; }
-.sp-emoji-a { left: 18px; bottom: 76px; transform: rotate(-12deg); }
-.sp-emoji-b { right: 26px; bottom: 120px; transform: rotate(14deg); }
 .sp-ends { position: absolute; left: 14px; bottom: 12px; display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 16px; background: rgba(110, 130, 150, 0.85); color: #fff; text-align: left; z-index: 3; }
 .sp-ends small { display: block; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.9; }
 .sp-ends b { display: block; font-size: 18px; font-weight: 900; line-height: 1; }

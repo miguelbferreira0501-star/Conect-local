@@ -163,7 +163,11 @@ export function AuthForm({ name, ageGroup, initialMode = 'criar', gate, onDone, 
       }}
     >
       {!gate && <p className="text-[14px] text-muted">Com conta, seu progresso é salvo na nuvem automaticamente e você pode adicionar amigos. Sem conta, tudo fica só neste aparelho.</p>}
-      <Seg value={mode} onChange={setMode} label="Conta" options={[{ id: 'criar', label: 'Criar conta' }, { id: 'entrar', label: 'Já tenho conta' }]} />
+      {gate ? (
+        <h1 id="ag-title" className="ag-t">{mode === 'criar' ? 'Criar conta' : 'Que bom te ver de novo!'}</h1>
+      ) : (
+        <Seg value={mode} onChange={setMode} label="Conta" options={[{ id: 'criar', label: 'Criar conta' }, { id: 'entrar', label: 'Já tenho conta' }]} />
+      )}
       <label className="grid gap-1" htmlFor="acc-email">
         <span className="text-[14px] font-extrabold">E-mail</span>
         <input id="acc-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" className="field" placeholder="voce@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -200,6 +204,11 @@ export function AuthForm({ name, ageGroup, initialMode = 'criar', gate, onDone, 
       {mode === 'entrar' && (
         <button type="button" className="justify-self-center text-[14px] font-extrabold text-muted underline underline-offset-4" onClick={() => setForgot(true)}>
           Esqueci minha senha
+        </button>
+      )}
+      {gate && (
+        <button type="button" className="ag-troca" onClick={() => setMode(mode === 'criar' ? 'entrar' : 'criar')}>
+          {mode === 'criar' ? 'Já tem uma conta?' : 'Ainda não tem conta?'} <b>{mode === 'criar' ? 'Entrar' : 'Criar conta'}</b>
         </button>
       )}
     </form>

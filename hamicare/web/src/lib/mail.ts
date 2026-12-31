@@ -17,7 +17,7 @@ export interface Letter {
   action?: { label: string; go: UiTarget | 'guardioes' };
 }
 
-const SEASON_NAMES = ['Verão das Ondas', 'Carnaval de Cores', 'Outono das Folhas', 'Bosque dos Cogumelos', 'Festa das Flores', 'Arraial do Lumbi', 'Inverno Quentinho', 'Ventania de Pipas', 'Primavera Florida', 'Noite das Lanternas', 'Trilha das Estrelas', 'Natal Iluminado'];
+const SEASON_NAMES = ['Verão das Ondas', 'Carnaval de Cores', 'Outono das Folhas', 'Bosque dos Cogumelos', 'Festa das Flores', 'Arraial do Lumbi', 'Inverno Quentinho', 'Ventania de Pipas', 'Primavera Florida', 'Noite das Lanternas', 'Trilha das Estrelas', 'Jardim de Girassóis'];
 
 export function lettersOf(s: State, today = todayKey()): Letter[] {
   const month = today.slice(0, 7);
