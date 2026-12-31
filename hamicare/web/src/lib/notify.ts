@@ -18,7 +18,10 @@ export function pickReminder(s: State, now = Date.now()): { kind: NotifKind; tex
   if (k.aventura && s.adventure && s.adventure.endsAt <= now) return { kind: 'aventura', text: pick(NOTIFS.aventura) };
   if (k.hami && s.pet.stats.felicidade < 30) return { kind: 'hami', text: pick(NOTIFS.hami) };
   if (k.tarefas && pending > 0) return { kind: 'tarefas', text: pick(NOTIFS.tarefas) };
-  if (k.agua) return { kind: 'agua', text: reminderText('agua', s.pet.name, Math.floor(now / 3_600_000)) };
+  if (k.agua) {
+    const r = reminderText('agua', s.pet.name, Math.floor(now / 3_600_000));
+    return { kind: 'agua', text: `${r.title}${/[?!]$/.test(r.title) ? '' : '.'} ${r.body}` };
+  }
   if (k.missoes) return { kind: 'missoes', text: pick(NOTIFS.missoes) };
   return null;
 }
@@ -47,7 +50,7 @@ export async function showNotification(text: string, fallback: (t: string) => vo
   try {
     if (permission() === 'granted') {
       const reg = await navigator.serviceWorker?.getRegistration?.();
-      if (reg) await reg.showNotification('Lumbi', { body: text, icon: 'hami-icon-192.png', tag: 'hamicare' });
+      if (reg) await reg.showNotification('Lumbi', { body: text, icon: 'hami-icon-192.png', badge: 'lembrete-lumbi.png', tag: 'hamicare' });
       else new Notification('Lumbi', { body: text });
       return;
     }

@@ -12,6 +12,8 @@ describe('lembretes no app da loja', () => {
     expect(list.every((n) => n.schedule.at.getTime() > now.getTime())).toBe(true);
     expect(new Set(list.map((n) => n.id)).size).toBe(list.length);
     expect(list.some((n) => n.body.includes('Pudim'))).toBe(true);
+    // com o celular bloqueado aparece uma linha só: título próprio e frase curta, sem marcador sobrando
+    expect(list.every((n) => n.title.length <= 26 && n.title !== 'Lumbi' && n.body.length <= 28 && !n.body.includes('{'))).toBe(true);
   });
   it('lembretes desligados: nada agendado', () => {
     expect(plannedNotifications({ ...fresh(), onboarded: true })).toEqual([]);

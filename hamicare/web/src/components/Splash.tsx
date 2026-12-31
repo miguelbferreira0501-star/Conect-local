@@ -1,11 +1,12 @@
-// Abertura do app, minimalista e num verde só (o mesmo da tela de carregamento do celular). O Lumbi (na pelagem
-// da pessoa) entra andando com uma cordinha, a cordinha estica, ele dá um tranco e sai puxando a tela do app.
+// Abertura do app: o verde da tela de carregamento do celular abre para uma manhã no campo. O Lumbi (na pelagem da
+// pessoa) vem andando pela estradinha com uma cordinha, ela estica, ele dá um tranco e sai puxando a tela do app.
 // Uma vez por abertura; tocar pula. Com "reduzir movimento" do aparelho, só aparece e some.
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import iconNormal from '../assets/brand/lumbi-icon.webp';
 import iconNatal from '../assets/brand/lumbi-icon-natal.webp';
 import { WalkLumbi } from './WalkLumbi';
+import { AberturaCena } from './AberturaCena';
 import { play } from '../lib/sound';
 import { getState } from '../lib/store';
 import { prefersReducedMotion } from '../lib/util';
@@ -21,7 +22,7 @@ const TRANCO_MS = 1240;
 const PUXA_MS = 1440;
 const PUXANDO_MS = 1300;
 /** A tela do app só desliza junto quando está no topo e sem janela aberta por cima (sempre assim ao abrir o app).
- *  Se a pessoa voltou no meio de uma página, ela fica parada e só o verde sai da frente. */
+ *  Se a pessoa voltou no meio de uma página, ela fica parada e só o cenário sai da frente. */
 const podeDeslizar = () =>
   window.scrollY < 1 &&
   ![...document.body.children].some((e) => e.id !== 'root' && !e.classList.contains('splash') && getComputedStyle(e).position === 'fixed');
@@ -112,7 +113,11 @@ export function Splash() {
   if (stage === 'off') return null;
   return createPortal(
     <div className={`splash ${stage === 'on' ? '' : `is-out is-${stage}`}`} onPointerDown={() => setStage((v) => (v === 'on' ? 'pula' : v))} aria-hidden="true">
-      <div className="sp-fundo" />
+      <div className="sp-fundo">
+        <div className="sp-quadro">
+          <AberturaCena />
+        </div>
+      </div>
       <span className="sp-icon">
         <img src={icon} alt="" draggable={false} />
       </span>
