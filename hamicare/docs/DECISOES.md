@@ -191,3 +191,8 @@ Pedido do dono do produto: no começo, escolher a área (só perder ou ganhar pe
 - Avisos (se a pessoa quiser os de amigos): quando entra numa turma, quando a turma completa o dia e um "falta só você" quando todos os outros já fizeram (uma vez por dia, sem culpa).
 - Quem criou pode chamar e tirar pessoas e mudar as missões; quem sai sai sozinho; se quem criou sai, a turma acaba.
 - Também foi corrigido: ao abrir o app já logado, o backup e a carteira do servidor só ligavam quando a pessoa abria Missões, Amigos ou Ajustes. Agora ligam na hora.
+
+## Passeios fora, tela de bloqueio na entrada (31/12/2026)
+
+- **Passeios saíram do app** (o mapa dos lugares, as missões de lá e o álbum). A viagem do dia e os Planetas continuam. Quem tinha achadinhos guardados ainda vê a coleção no perfil do Lumbi. O servidor segue aceitando o prêmio dos passeios das versões antigas instaladas.
+- **A tela de bloqueio é a primeira coisa que a pessoa vê ao entrar** (`web/src/components/ApresentaTela.tsx`), uma vez só, para quem é novo e para quem atualizou. No Início, o botão do celular fica no lugar do mapinha.

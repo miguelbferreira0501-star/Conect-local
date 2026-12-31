@@ -318,7 +318,6 @@ function Missoes({ cfg, mexer }: P) {
           <Campo label="XP no dia" value={cfg.caps.day.xp} onChange={(v) => mexer((c) => (c.caps.day.xp = v))} />
           <Campo label="Lumis no dia" moeda value={cfg.caps.day.coins} onChange={(v) => mexer((c) => (c.caps.day.coins = v))} />
           <Campo label="Missões que contam" value={cfg.caps.tasks} onChange={(v) => mexer((c) => (c.caps.tasks = v))} />
-          <Campo label="XP de passeios" value={cfg.caps.adventureXp} onChange={(v) => mexer((c) => (c.caps.adventureXp = v))} />
           {(Object.keys(cfg.caps.category) as TaskCat[]).map((k) => (
             <Campo key={k} label={`XP de ${CAT[k] ?? k}`} value={cfg.caps.category[k]} onChange={(v) => mexer((c) => (c.caps.category[k] = v))} />
           ))}
@@ -334,7 +333,6 @@ function Missoes({ cfg, mexer }: P) {
               <Campo key={`${k}${i}`} label={`${FAIXAS[k]}: ${i ? 'maior' : 'menor'}`} moeda value={cfg.extra[k][i]} onChange={(v) => mexer((c) => (c.extra[k][i] = v))} />
             )),
           )}
-          <Campo label="Saquinho do passeio" moeda value={cfg.extra.bag} onChange={(v) => mexer((c) => (c.extra.bag = v))} />
         </div>
       </Cartao>
       <Cartao title="Desafios completos">

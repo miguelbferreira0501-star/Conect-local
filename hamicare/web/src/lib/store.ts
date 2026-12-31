@@ -10,7 +10,6 @@ import { LIBRARY, LIFE_AREAS, libById, rewardFor, type LifeArea } from '../data/
 import { destById } from '../data/destinations';
 import { ITEMS, LOOKS, RECIPES, STYLES, WEARABLE_KINDS, itemById, REMOVED_WEAR, isOldFurniture, stylePrice, styleIds } from '../data/items';
 import { comPeca } from '../components/novo/atelier';
-import { PLACES, placeById } from '../data/world';
 import { FACTS } from '../data/lines';
 import { FURS } from '../data/fur';
 import { presetByName } from '../data/foods';
@@ -22,7 +21,7 @@ import {
 } from '../logic/evolution';
 import { HAMMER_MAX, repairPlan, streakOf, type RepairPlan } from '../logic/streak';
 import { activeQuests, claimKey, levelOf, newAchievements, periodStart, questProgress, QUESTS } from '../logic/progress';
-import { START_COINS, START_GIFT, trekCoins, adventureBag, addUsage, arenaItemsOf, arenaOf, baseGrant, canCraft, capGrant, chestPool, collectionProgress, emptyPity, emptyUsage, FRIEND_LADDER, HAMMER_PRICE, JOGO, SPIN_MAX, spinPrice, PLUS_GAMES, PLUS_WEEKLY, gameCoins, type GameId, SEASON_PLUS, TREK, levelUps, migrateXp, openChest, reflectionCoins, xpAt, type ChestId, type DayUsage, type Pity, type QuickId, type Rarity, type Source } from '../shared/game';
+import { START_COINS, START_GIFT, trekCoins, addUsage, arenaItemsOf, arenaOf, baseGrant, canCraft, capGrant, chestPool, collectionProgress, emptyPity, emptyUsage, FRIEND_LADDER, HAMMER_PRICE, JOGO, SPIN_MAX, spinPrice, PLUS_GAMES, PLUS_WEEKLY, gameCoins, type GameId, SEASON_PLUS, TREK, levelUps, migrateXp, openChest, reflectionCoins, xpAt, type ChestId, type DayUsage, type Pity, type QuickId, type Rarity, type Source } from '../shared/game';
 import { arenaHouse, isWheel, MOON_ITEMS, MOON_N, MOON_PRICE, upgradeHouse } from '../data/arenas';
 import { companionById, eggWarmth, HATCH_DAYS, withEggs } from '../data/companions';
 import { casaNaPlantaNova, lugarLivre } from '../data/vaga';
@@ -212,6 +211,8 @@ function normalizeRest(s: State, raw: State): State {
   if (s.pet.name === 'Hami') s.pet = { ...s.pet, name: 'Lumbi' };
   // Só 4 pelagens agora: quem tinha outra volta para a primeira.
   if (!FURS.some((f) => f.id === s.pet.fur)) s.pet = { ...s.pet, fur: FURS[0].id };
+  // Os passeios do mapa saíram: quem estava no meio de um volta para casa.
+  s.adventure = null;
   // Lembretes novos (água, pausa, hora de dormir): quem já tinha lembretes ganha os padrões.
   const n = s.settings.notif;
   s.settings = { ...s.settings, notif: { ...n, kinds: { ...REMINDER_DEFAULTS, ...n.kinds }, water: n.water ?? 'normal', bedtime: n.bedtime ?? '22:00' } };
@@ -1001,8 +1002,6 @@ export function toggleTask(id: string): ToggleResult | null {
   let next = withDay(state, key, { ...d, done: { ...d.done, [id]: task.cat }, kcal: kcal > 0 ? { ...(d.kcal ?? {}), [id]: kcal } : d.kcal });
   next = grant(next, { kind: 'tarefa', id, energy: task.energy, cat: task.cat, date: key });
   const got = next.game.paid[`tarefa:${key}:${id}`]?.coins ?? 0;
-  // Durante uma aventura, cada atividade traz o Lumbi 5 minutos mais cedo.
-  if (next.adventure) next = { ...next, adventure: { ...next.adventure, endsAt: next.adventure.endsAt - 5 * 60_000 } };
   // Na viagem do dia, cada missão traz ele 15 minutos mais cedo.
   if (next.trek) next = { ...next, trek: { ...next.trek, endsAt: next.trek.endsAt - TREK.perTaskMin * 60_000 } };
   const firstToday = Object.keys(d.done).length === 0;
@@ -1735,64 +1734,6 @@ export function storeItem(itemUid: string) {
   commit({ ...state, house: { ...state.house, items: state.house.items.filter((i) => i.uid !== itemUid) } });
 }
 
-// ---------- Mundo e aventuras ----------
-
-export function placeLocked(s: State, placeId: string): 'nivel' | 'plus' | null {
-  const p = placeById(placeId);
-  if (!p) return 'nivel';
-  if (p.level > levelOf(s.xp)) return 'nivel';
-  if (p.plus && !isPremium(s)) return 'plus';
-  return null;
-}
-
-export function startAdventure(placeId: string, missionId: string): 'ok' | 'bloqueado' | 'cansado' | 'ocupado' | 'dormindo' {
-  const s = decayStats(state);
-  if (s.adventure) return 'ocupado';
-  if (s.pet.sleeping) return 'dormindo';
-  if (placeLocked(s, placeId)) return 'bloqueado';
-  const mission = placeById(placeId)?.missions.find((m) => m.id === missionId);
-  if (!mission) return 'bloqueado';
-  if (s.pet.stats.energia < mission.energy) return 'cansado';
-  const now = Date.now();
-  commit({ ...s, adventure: { placeId, missionId, startedAt: now, endsAt: now + mission.minutes * 60_000 }, pet: { ...s.pet, stats: { ...s.pet.stats, energia: s.pet.stats.energia - mission.energy } } });
-  return 'ok';
-}
-
-export interface AdventureResult {
-  placeId: string;
-  story: string;
-  coins: number;
-  /** Lumis do saquinho achado no caminho (0 = desta vez não). */
-  bag: number;
-  xp: number;
-  find: string | null;
-}
-
-export function finishAdventure(now = Date.now()): AdventureResult | null {
-  const adv = state.adventure;
-  if (!adv || now < adv.endsAt) return null;
-  const place = placeById(adv.placeId);
-  const mission = place?.missions.find((m) => m.id === adv.missionId);
-  if (!place || !mission) {
-    commit({ ...state, adventure: null });
-    return null;
-  }
-  // Achadinho: o primeiro que falta neste lugar; garantido na missão longa, 50% nas outras.
-  const missing = place.finds.filter((f) => !state.finds.includes(f.id));
-  const lucky = mission.minutes >= 120 || hashStr(`${state.seed}:${adv.startedAt}`) % 2 === 0;
-  const find = missing.length && lucky ? missing[0].id : null;
-  let next: State = {
-    ...state,
-    adventure: null,
-    finds: find ? [...state.finds, find] : state.finds,
-    placesDone: { ...state.placesDone, [place.id]: (state.placesDone[place.id] ?? 0) + 1 },
-  };
-  const advN = (dayOf(next, todayKey()).events ?? []).filter((e) => e === 'aventura').length + 1;
-  next = logEventIn(grant(next, { kind: 'aventura', place: place.id, xp: mission.xp, coins: mission.coins, date: todayKey(), n: advN }), 'aventura');
-  commit(next);
-  return { placeId: place.id, story: mission.story, coins: mission.coins, bag: adventureBag(todayKey(), place.id, advN, gameCfg()), xp: mission.xp, find };
-}
-
 // ---------- Viagem do dia (o Lumbi sai andando e volta com um presente) ----------
 
 export { TREK, SEASON_PLUS };
@@ -1800,7 +1741,7 @@ const doneToday = (s: State, today = todayKey()) => Object.keys(dayOf(s, today).
 /** Pronto para viajar? Algumas missões feitas hoje, sem viagem hoje, acordado e em casa. */
 /** A viagem sai quando a Meta do dia fica completa. */
 export const trekNeeds = (s: State, today = todayKey()) => dayGoalOf(s, todayTasks(s, today).length);
-export const trekReady = (s: State, today = todayKey()) => !s.trek && s.trekDay !== today && !s.adventure && !s.pet.sleeping && doneToday(s, today) >= trekNeeds(s, today);
+export const trekReady = (s: State, today = todayKey()) => !s.trek && s.trekDay !== today && !s.pet.sleeping && doneToday(s, today) >= trekNeeds(s, today);
 /** Quantas missões faltam para a viagem de hoje (0 = pronto ou já foi). */
 export const trekMissing = (s: State, today = todayKey()) => (s.trek || s.trekDay === today ? 0 : Math.max(0, trekNeeds(s, today) - doneToday(s, today)));
 
@@ -2018,10 +1959,6 @@ export function mailRead(id: string) {
 export function mailClear(ids: string[]) {
   const m = state.mail ?? { read: [], gone: [] };
   commit({ ...state, mail: { read: m.read, gone: [...new Set([...m.gone, ...ids])].slice(-80) } });
-}
-
-export function unlockedPlaces(s: State) {
-  return PLACES.filter((p) => !placeLocked(s, p.id));
 }
 
 // ---------- Desafios ----------

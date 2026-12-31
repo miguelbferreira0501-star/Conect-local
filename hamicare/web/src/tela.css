@@ -47,6 +47,15 @@
 .tb-passos li::before { content: counter(passo); position: absolute; left: 13px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #c8f299; color: #2f5d3a; font-weight: 800; }
 .tb-pronto { min-height: 52px; border-radius: 999px; background: #4f9d5b; color: #fff; font-size: 17px; font-weight: 800; transition: transform 140ms var(--ease-out); }
 .tb-pronto:active { transform: scale(0.97); }
+/* apresentação ao entrar no app (ApresentaTela.tsx): sem barra em cima, o celular e o convite */
+.tb.is-novo { grid-template-rows: minmax(0, 1fr) auto; }
+.tb.is-novo .tb-palco { padding-top: calc(20px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); }
+.tb.is-novo .tb-folha { padding-top: 22px; }
+.tb.is-novo .tb-folha h2 { font-size: 23px; line-height: 1.15; text-wrap: balance; }
+.tb-conta { padding: 0 6px 6px; font-size: 15.5px; font-weight: 600; line-height: 1.4; text-align: center; color: #5d5470; text-wrap: pretty; }
+.tb-depois { min-height: 44px; margin-top: -4px; font-size: 15.5px; font-weight: 800; color: #6d6480; }
+.tb-pronto:disabled, .tb-depois:disabled { opacity: 0.6; }
+[data-theme='dark'] .tb-conta, [data-theme='dark'] .tb-depois { color: #c9c2d8; }
 [data-theme='dark'] .tb { background: #4d6a44; color: #fff; }
 [data-theme='dark'] .tb-folha { background: #262133; }
 [data-theme='dark'] .tb-linha, [data-theme='dark'] .tb-passos li { background: #342d45; }

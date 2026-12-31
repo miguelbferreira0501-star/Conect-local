@@ -3,7 +3,7 @@
 // linhas cinza com o quadradinho de feito ao lado, os números do bem-estar em blocos e os atalhos.
 // Cores próprias: fundo cinza-lavanda, cartão ameixa e detalhes rosa.
 import { useEffect, useState } from 'react';
-import { type LucideIcon, CalendarHeart, Check, ChevronRight, Clapperboard, Coins, Copy, Crown, FileText, Flame, Lightbulb, Lock, LockKeyhole, Mail, Map, Orbit, Pencil, Plus, Rainbow, Settings, ShieldCheck, Smartphone, Target, TrendingUp, UserPlus, Wind, X } from 'lucide-react';
+import { type LucideIcon, CalendarHeart, Check, ChevronRight, Clapperboard, Coins, Copy, Crown, FileText, Flame, Lightbulb, Lock, LockKeyhole, Mail, Orbit, Pencil, Plus, Rainbow, Settings, ShieldCheck, Smartphone, Target, TrendingUp, UserPlus, Wind, X } from 'lucide-react';
 import { Hamster } from './Hamster';
 import { WidgetGallery } from './WidgetGallery';
 import { TelaBloqueio } from './TelaBloqueio';
@@ -67,7 +67,6 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
   ];
   const more: { icon: Ico; label: string; on: () => void }[] = [
     { icon: Orbit, label: 'Planetas', on: () => go('planetas') },
-    { icon: Map, label: 'Passeios', on: () => go('mundo') },
     { icon: Wind, label: 'Bem-estar', on: () => go('bemestar') },
     { icon: Rainbow, label: 'Áreas da vida', on: () => go('areas') },
     { icon: CalendarHeart, label: 'Temporada', on: () => go('temporada') },

@@ -8,7 +8,7 @@ import { Hamster } from '../components/Hamster';
 import { Room, HOME_ROOM_W } from '../components/Room';
 import { PanRoom } from '../components/PanRoom';
 import { ItemIcon } from '../components/ItemIcon';
-import { HouseTab } from './World';
+import { HouseTab } from './HouseTab';
 import { PlaceFurniture } from '../components/PlaceFurniture';
 import { Swatch } from '../components/Swatch';
 import { RoomPreview } from '../components/RoomPreview';
@@ -271,7 +271,7 @@ function Closet({ part, onStore, onDecorate }: { part: 'roupas' | 'casa'; onStor
         {showRoom ? (
           <PanRoom key="casa" px={HOME_ROOM_W}>
             <Room house={s.house} period={periodOf()} height={300}>
-              {!s.adventure && <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={140} label={s.pet.name} />}
+              <Hamster fur={s.pet.fur} grams={s.pet.grams} phase={s.pet.phase} outfit={s.pet.outfit} mood="feliz" size={140} label={s.pet.name} />
             </Room>
           </PanRoom>
         ) : (
@@ -406,8 +406,8 @@ function SetsView() {
   );
 }
 
-export function BagTab({ onStore, inicio = 'roupas' }: { onStore: () => void; inicio?: Part }) {
-  const [part, setPart] = useState<Part>(inicio);
+export function BagTab({ onStore }: { onStore: () => void }) {
+  const [part, setPart] = useState<Part>('roupas');
   return (
     <div className="bag2">
       {part === 'arrumar' ? (

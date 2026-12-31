@@ -15,14 +15,11 @@ describe('primeiro dia simples', () => {
   beforeEach(() => localStorage.clear());
   const s = { createdAt: '2026-12-08' };
 
-  it('no 1º dia o essencial, a Loja e a Bolsa; Mundo no 3º', () => {
+  it('no 1º dia já tem a Loja e a Bolsa', () => {
     expect(isUnlocked(s, 'bolsa', '2026-12-08')).toBe(true);
     expect(isUnlocked(s, 'loja', '2026-12-08')).toBe(true);
-    expect(isUnlocked(s, 'mundo', '2026-12-08')).toBe(false);
     expect(isUnlocked(s, 'loja', '2026-12-09')).toBe(true);
     expect(isUnlocked(s, 'bolsa', '2026-12-09')).toBe(true);
-    expect(isUnlocked(s, 'mundo', '2026-12-09')).toBe(false);
-    expect(isUnlocked(s, 'mundo', '2026-12-10')).toBe(true);
   });
 
   it('quem já usa há tempo vê tudo e sem bolinha', () => {
@@ -31,8 +28,8 @@ describe('primeiro dia simples', () => {
   });
 
   it('a bolinha de novidade some depois da visita', () => {
-    expect(isFresh(s, 'mundo', '2026-12-10')).toBe(true);
-    markSeen('mundo');
-    expect(isFresh(s, 'mundo', '2026-12-10')).toBe(false);
+    expect(isFresh(s, 'loja', '2026-12-10')).toBe(true);
+    markSeen('loja');
+    expect(isFresh(s, 'loja', '2026-12-10')).toBe(false);
   });
 });

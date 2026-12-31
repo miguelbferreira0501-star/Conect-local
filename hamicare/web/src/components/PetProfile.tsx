@@ -8,7 +8,7 @@ import quintal from '../assets/cenarios/quintal.svg';
 import { toast } from './ui';
 import { CENARIOS, NOME_CURTO } from './fora/cenarios';
 import { lugarLivre } from './fora/Lugares';
-import { PLACES } from '../data/world';
+import { ACHADINHOS } from '../data/world';
 import { TRAITS } from '../data/lines';
 import { gameCfg } from '../lib/game';
 import { play } from '../lib/sound';
@@ -22,7 +22,6 @@ import type { PetGender, PetMood, State, TraitId } from '../types';
 
 const PRONOUN: Record<PetGender, string> = { menino: 'Ele/dele', menina: 'Ela/dela', outro: 'Do seu jeitinho' };
 const MANIA: Record<TraitId, string> = { curioso: 'Cheirar tudo duas vezes', carinhoso: 'Dormir no seu pé', brincalhao: 'Esconder meias', sonhador: 'Abanar o rabo dormindo', corajoso: 'Encarar o aspirador' };
-const ALL_FINDS = PLACES.flatMap((p) => p.finds.map((f) => ({ ...f, place: p.name })));
 
 /** O laço: dias de cuidado para encher cada ossinho. */
 const LACO: [number, string][] = [[0, 'Acabaram de se conhecer'], [3, 'Colegas de sofá'], [10, 'Amigos de passeio'], [25, 'Parceiros de todo dia'], [50, 'Melhores amigos'], [100, 'Unha e carne']];
@@ -36,7 +35,7 @@ type Jeito = { id: string; label: string; mood: PetMood; cor: string; como: stri
 const JEITOS: Jeito[] = [
   { id: 'carinhoso', label: 'Carinhoso', mood: 'amor', cor: '#F2799A', como: 'Cresce com o carinho que você faz nele.' },
   { id: 'brincalhao', label: 'Brincalhão', mood: 'risada', cor: '#F6A33B', como: 'Cresce quando você mexe o corpo.' },
-  { id: 'curioso', label: 'Curioso', mood: 'surpreso', cor: '#35B5A2', como: 'Cresce com cada viagem e passeio.' },
+  { id: 'curioso', label: 'Curioso', mood: 'surpreso', cor: '#35B5A2', como: 'Cresce com cada viagem que ele faz.' },
   { id: 'sonhador', label: 'Sonhador', mood: 'sono', cor: '#8E7BE8', como: 'Cresce quando você descansa e cuida do que sente.' },
   { id: 'corajoso', label: 'Corajoso', mood: 'animado', cor: '#E8604F', como: 'Cresce com os dias seguidos de vocês.' },
   { id: 'caprichoso', label: 'Caprichoso', mood: 'feliz', cor: '#3F8CEB', como: 'Cresce com os seus hábitos do dia a dia.' },
@@ -91,7 +90,7 @@ export function PetProfile() {
   const laco = lacoDe(dias);
   const valor = jeitosDe(s);
   const j = JEITOS.find((x) => x.id === jeito) ?? JEITOS[0];
-  const finds = s.finds.map((id) => ALL_FINDS.find((f) => f.id === id)).filter(Boolean) as typeof ALL_FINDS;
+  const finds = ACHADINHOS.filter((f) => s.finds.includes(f.id));
   const gender = s.pet.gender ?? 'menino';
   const lugares = gameCfg().arenas.filter((a) => CENARIOS[a.id]).map((a) => ({ id: a.id, nivel: a.level, livre: lugarLivre(s, a.id) })).sort((a, b) => Number(b.livre) - Number(a.livre));
   const abertos = lugares.filter((l) => l.livre).length;
@@ -197,14 +196,17 @@ export function PetProfile() {
 
         <section className="fic-cartao">
           <h3>Álbum do {s.pet.name}</h3>
-          <div className="fic-abas" role="tablist">
-            <button role="tab" aria-selected={album === 'lugares'} onClick={() => setAlbum('lugares')}>
-              Lugares <small>{abertos}/{lugares.length}</small>
-            </button>
-            <button role="tab" aria-selected={album === 'achadinhos'} onClick={() => setAlbum('achadinhos')}>
-              Achadinhos <small>{finds.length}/{ALL_FINDS.length}</small>
-            </button>
-          </div>
+          {/* os achadinhos vinham dos antigos passeios: só aparecem para quem já tinha guardado algum */}
+          {finds.length > 0 && (
+            <div className="fic-abas" role="tablist">
+              <button role="tab" aria-selected={album === 'lugares'} onClick={() => setAlbum('lugares')}>
+                Lugares <small>{abertos}/{lugares.length}</small>
+              </button>
+              <button role="tab" aria-selected={album === 'achadinhos'} onClick={() => setAlbum('achadinhos')}>
+                Achadinhos <small>{finds.length}</small>
+              </button>
+            </div>
+          )}
           {album === 'lugares' ? (
             <div className="fic-fotos">
               {lugares.map(({ id, nivel, livre }) => (
@@ -217,17 +219,14 @@ export function PetProfile() {
               ))}
             </div>
           ) : (
-            <>
-              <div className="fic-achados">
-                {(finds.length ? finds : [null, null, null]).map((f, i) => (
-                  <span key={i} className={f ? '' : 'is-falta'} title={f ? `${f.name} (${f.place})` : 'Ainda não achou'}>
-                    {f ? <Glyph e={f.emoji} size={42} /> : <b>?</b>}
-                    {f && <small>{f.name}</small>}
-                  </span>
-                ))}
-              </div>
-              {!finds.length && <p className="fic-vazio">Leve o {s.pet.name} para um passeio: ele sempre volta com alguma coisa na boca.</p>}
-            </>
+            <div className="fic-achados">
+              {finds.map((f) => (
+                <span key={f.id} title={`${f.name} (${f.place})`}>
+                  <Glyph e={f.emoji} size={42} />
+                  <small>{f.name}</small>
+                </span>
+              ))}
+            </div>
           )}
         </section>
     </div>

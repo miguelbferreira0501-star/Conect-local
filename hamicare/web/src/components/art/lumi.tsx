@@ -28,7 +28,7 @@ export function LumiIcon({ size = 64, className }: { size?: number; className?: 
   );
 }
 
-/** Saquinho cheio de lumis, amarrado com um laço (tesouro da viagem e achado dos passeios). */
+/** Saquinho cheio de lumis, amarrado com um laço (tesouro da viagem). */
 export function LumiBag({ size = 64, className }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className={className} style={{ overflow: 'visible' }}>

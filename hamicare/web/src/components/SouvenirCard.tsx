@@ -12,7 +12,7 @@ import { ILUSTRA } from '../lib/ilustra';
 
 const NAMES: Record<string, string> = { lua: 'Lua' };
 const DESCS: Record<string, string> = { lua: 'Crateras, estrelinhas e a Terra pertinho.' };
-export const souvenirName = (id: string) => NAMES[id] ?? gameCfg().arenas.find((a) => a.id === id)?.name ?? 'Passeio';
+export const souvenirName = (id: string) => NAMES[id] ?? gameCfg().arenas.find((a) => a.id === id)?.name ?? 'Viagem';
 const descOf = (id: string) => DESCS[id] ?? gameCfg().arenas.find((a) => a.id === id)?.desc ?? '';
 /** Raridade do cartão (quanto mais longe a arena, mais estrelas). */
 const starsOf = (id: string) => {

@@ -1,4 +1,4 @@
-// Lembretes ao longo do dia: água, cuidar do Lumbi, missões, pausa, hora de dormir e a volta dos passeios.
+// Lembretes ao longo do dia: água, cuidar do Lumbi, missões, pausa, hora de dormir e a volta dos passeios (só as versões antigas do app têm passeios).
 // O servidor usa este planejador a cada poucos minutos. Regras de gentileza:
 // - no máximo 5 por dia, com pelo menos 1 hora entre um e outro;
 // - nunca de madrugada (silêncio das 22h30 às 8h; para menores, das 21h30 às 8h);
@@ -81,7 +81,7 @@ const URL: Record<ReminderKind, string> = {
   tarefas: '/#atividades',
   pausa: '/#bem-estar',
   dormir: '/#bem-estar',
-  aventura: '/#mundo',
+  aventura: '/#inicio',
   missoes: '/#atividades',
   amigos: '/#amigos',
 };

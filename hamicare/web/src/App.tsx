@@ -13,7 +13,7 @@ import { Home } from './screens/Home';
 import { GrowthContext, PetMotion } from './components/Hamster';
 import { careDays, growthOf } from './logic/growth';
 import { Activities } from './screens/Activities';
-import { World, type WorldTab } from './screens/World';
+import { ApresentaTela, useApresentaTela } from './components/ApresentaTela';
 import type { FriendsTab } from './screens/Friends';
 import { Wellbeing } from './screens/Wellbeing';
 import { Grow, GrowHost } from './screens/Grow';
@@ -63,9 +63,9 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'amigos', label: 'Lumbi' },
 ];
 /** Telas que não ficam na barra (abrem pelo Início, pelo Crescer, pelo menu ou por atalhos). */
-const HIDDEN: Tab[] = ['atividades', 'mundo'];
+const HIDDEN: Tab[] = ['atividades'];
 /** Qual aba fica acesa na barra quando a tela é uma das escondidas. */
-const LIT: Partial<Record<Tab, Tab>> = { atividades: 'crescer', mundo: 'inicio' };
+const LIT: Partial<Record<Tab, Tab>> = { atividades: 'crescer' };
 
 captureRef();
 
@@ -106,8 +106,7 @@ export default function App() {
   const fechaPlus = () => (setPlus(false), setPlanos(false));
   const [evolution, setEvolution] = useState(false);
   const [gift, setGift] = useState<string | null>(null);
-  const [worldTab, setWorldTab] = useState<WorldTab | undefined>();
-  const goRef = useRef<(t: Tab, w?: WorldTab, f?: FriendsTab, sec?: LumbiSec) => void>(() => {});
+  const goRef = useRef<(t: Tab, f?: FriendsTab, sec?: LumbiSec) => void>(() => {});
   const [friendsTab, setFriendsTab] = useState<FriendsTab | undefined>();
   /** Que lado da aba do Lumbi abrir (a contagem refaz a tela quando o pedido chega com ela já aberta). */
   const [lumbiSec, setLumbiSec] = useState<{ sec: LumbiSec; n: number }>({ sec: 'lumbi', n: 0 });
@@ -181,12 +180,11 @@ export default function App() {
         else if (t === 'temporada') setSeason(true);
         else if (t === 'evolucao') setEvolution(true);
         else if (t === 'carteira') setWalletOpen(true);
-        else if (t === 'amigos') goRef.current('amigos', undefined, undefined, 'amigos');
+        else if (t === 'amigos') goRef.current('amigos', undefined, 'amigos');
         else if (t === 'planetas') setPlanets(true);
         else if (t === 'missoes') setTab('atividades');
         else if (t === 'bemestar') setTab('bem-estar');
-        else if (t === 'mundo') setTab('mundo');
-        else if (t === 'hami') goRef.current('amigos', undefined, undefined, 'lumbi');
+        else if (t === 'hami') goRef.current('amigos', undefined, 'lumbi');
         else if (t === 'areas') setAreasOpen(true);
         else if (t === 'loja') setTab('loja');
         else if (t === 'retrospectiva') setRecap(recapPick(getState(), todayKey()));
@@ -210,16 +208,10 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  function go(next: Tab, sub?: WorldTab, friendsSub?: FriendsTab, sec: LumbiSec = 'lumbi') {
-    // Loja e armário saíram do Mundo: agora são abas próprias.
-    if (next === 'mundo' && sub === 'loja') (next = 'loja'), (sub = undefined);
-    // Arrumar a casa também: fica na Bolsa.
-    if (next === 'mundo' && sub === 'casa') next = 'bolsa';
-    if (next === 'mundo' && sub === 'armario') (next = 'bolsa'), (sub = undefined);
-    if (next === 'loja' || next === 'bolsa' || next === 'mundo') markSeen(next);
+  function go(next: Tab, friendsSub?: FriendsTab, sec: LumbiSec = 'lumbi') {
+    if (next === 'loja' || next === 'bolsa') markSeen(next);
     if (next !== 'atividades') setMissionsFrom(null);
     setTab(next);
-    setWorldTab(sub);
     setFriendsTab(friendsSub);
     setLumbiSec((v) => ({ sec, n: v.n + 1 }));
     try {
@@ -241,7 +233,9 @@ export default function App() {
     const ids: Record<Celebration['type'], SoundId> = { level: 'nivel', achievement: 'conquista', phase: 'magia', weigh: 'aviso', goal: 'conquista', streak: 'ofensiva', grow: 'magia', plus: 'conquista' };
     play(ids[head.type]);
   }, [head]); // eslint-disable-line react-hooks/exhaustive-deps
-  const welcomeNow = s.onboarded && s.welcomed !== todayKey() && !head;
+  // A novidade da tela de bloqueio vem antes de tudo, uma vez só; o resto espera ela fechar.
+  const apresenta = useApresentaTela(s.onboarded && !needAccount && !head);
+  const welcomeNow = s.onboarded && s.welcomed !== todayKey() && !head && !apresenta.espera;
   useEffect(() => {
     if (welcomeNow) play('bomdia');
   }, [welcomeNow]);
@@ -264,17 +258,16 @@ export default function App() {
   // Primeiro dia simples: Loja e Bolsa aparecem na barra a partir do 2º dia (ver lib/unlock).
   const tabs = TABS.filter(({ id }) => !(id === 'loja' || id === 'bolsa') || isUnlocked(s, id));
   const current = queue[0];
-  const showWelcome = s.welcomed !== todayKey() && !current;
+  const showWelcome = s.welcomed !== todayKey() && !current && !apresenta.espera;
 
   return (
     <GrowthContext.Provider value={growth.scale}>
       <main className="shell">
-        {tab === 'inicio' && <PetMotion.Provider value={true}><Home onGo={go} onSettings={() => setMenu(true)} onEvolution={() => setEvolution(true)} onPlus={() => setPlus(true)} onWorld={(sub) => go('mundo', sub)} onBag={() => go('bolsa')} onInvite={abrirClareira} /></PetMotion.Provider>}
+        {tab === 'inicio' && <PetMotion.Provider value={true}><Home onGo={go} onSettings={() => setMenu(true)} onEvolution={() => setEvolution(true)} onPlus={() => setPlus(true)} onBag={() => go('bolsa')} onInvite={abrirClareira} /></PetMotion.Provider>}
         {tab === 'atividades' && <Activities onPlus={() => setPlus(true)} onHome={() => go('inicio')} onBack={missionsFrom ? () => go(missionsFrom) : undefined} />}
         {tab === 'crescer' && <Grow onGo={(t) => go(t)} onPlus={() => setPlus(true)} />}
         {tab === 'loja' && <StoreTab onPlus={() => setPlus(true)} onGift={(id) => (setGift(id), go('amigos'))} />}
-        {tab === 'bolsa' && <BagTab key={worldTab ?? 'bolsa'} inicio={worldTab === 'casa' ? 'arrumar' : 'roupas'} onStore={() => go('loja')} />}
-        {tab === 'mundo' && <World onBack={() => go('inicio')} onPlus={() => setPlus(true)} />}
+        {tab === 'bolsa' && <BagTab onStore={() => go('loja')} />}
         {tab === 'bem-estar' && <PetMotion.Provider value={true}><Wellbeing onPlus={() => setPlus(true)} /></PetMotion.Provider>}
         {tab === 'amigos' && <LumbiTab key={lumbiSec.n} sec={lumbiSec.sec} initialTab={friendsTab} giftItem={gift} onGiftDone={() => setGift(null)} account={account} />}
       </main>
@@ -311,6 +304,7 @@ export default function App() {
       </Sheet>
       {current?.type === 'level' ? <LevelUpScreen c={current} onClose={() => setQueue((q) => q.slice(1))} /> : <CelebrationModal c={current} onClose={() => setQueue((q) => q.slice(1))} />}
       {current?.type === 'streak' && <StreakScreen count={current.count} hammer={current.hammer} onClose={() => setQueue((q) => q.slice(1))} />}
+      {apresenta.aberta && <ApresentaTela onClose={apresenta.fecha} />}
       {showWelcome && !needAccount && <DailyWelcome onClose={markWelcomed} />}
       {needAccount && <AccountGate onSkip={() => setSkipAccount(true)} />}
       <ResetPassword />
@@ -319,15 +313,15 @@ export default function App() {
         <SyncChoiceModal />
       </div>
       <LegalHost />
-      {!showWelcome && !needAccount && <MoodCheckinHost />}
+      {!showWelcome && !needAccount && !apresenta.espera && <MoodCheckinHost />}
       <GuardianHost />
-      <ClareiraHost onAmigos={() => go('amigos', undefined, 'amigos')} />
-      <PedeHost quiet={showWelcome || needAccount || !!current} />
+      <ClareiraHost onAmigos={() => go('amigos', 'amigos')} />
+      <PedeHost quiet={apresenta.espera || showWelcome || needAccount || !!current} />
       <DuoSync />
       <BackButton atHome={tab === 'inicio'} goHome={() => go(tab === 'atividades' && missionsFrom ? missionsFrom : 'inicio')} />
       {recap && <RecapScreen month={recap} onClose={() => setRecap(null)} />}
-      {CUPOM_LIGADO && <OfertaHost planos={plus && !planos} noInicio={tab === 'inicio' && !plus} quieto={showWelcome || needAccount || !!current || !!recap} onVer={() => (setPlanos(true), setPlus(true))} />}
-      <UpdateNotice blocked={showWelcome || needAccount || !!current || !!recap} />
+      {CUPOM_LIGADO && <OfertaHost planos={plus && !planos} noInicio={tab === 'inicio' && !plus} quieto={apresenta.espera || showWelcome || needAccount || !!current || !!recap} onVer={() => (setPlanos(true), setPlus(true))} />}
+      <UpdateNotice blocked={apresenta.espera || showWelcome || needAccount || !!current || !!recap} />
       <Toaster />
     </GrowthContext.Provider>
   );

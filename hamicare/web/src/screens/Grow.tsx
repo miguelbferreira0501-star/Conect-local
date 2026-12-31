@@ -1,6 +1,5 @@
 // Crescer: a missão do dia (com contagem até a meia-noite), atalhos "Para você", rotinas prontas por tema,
 // o planejador de missões (nome, área e até 50 tarefas) e testes rápidos para se conhecer (não são diagnóstico).
-import { isUnlocked } from '../lib/unlock';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { mix } from '../components/room/kit';
@@ -572,9 +571,8 @@ export function Grow({ onGo, onPlus }: { onGo: Go; onPlus: () => void }) {
     { id: 'diario', label: 'Diário', emoji: '📔', tone: '#FFB3CF', act: () => (requestTool('diario'), onGo('bem-estar')) },
     { id: 'calma', label: 'Bem-estar', emoji: '🌬️', tone: '#A8E6C4', act: () => onGo('bem-estar') },
     { id: 'missoes', label: 'Missões', emoji: '🏁', tone: '#FFC49A', act: () => onGo('atividades') },
-    { id: 'mundo', label: 'Passeios', emoji: '🌍', tone: '#BFE6FF', act: () => onGo('mundo') },
     { id: 'evolucao', label: 'Evolução', emoji: '📈', tone: '#B8E3A0', act: () => openUi('evolucao') },
-  ].filter((f) => f.id !== 'mundo' || isUnlocked(s, 'mundo'));
+  ];
 
   return (
     <div className="gw">

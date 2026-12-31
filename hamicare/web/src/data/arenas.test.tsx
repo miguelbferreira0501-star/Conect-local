@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ARENA_HOME, arenaHouse, isWheel, upgradeHouse } from './arenas';
 import { ITEMS, itemById } from './items';
-import { PLACES } from './world';
 import { WALLPAPER_CSS, FLOOR_CSS } from '../components/Furniture';
 import { ArenaScene, ARENA_SCENE_IDS } from '../components/ArenaScene';
 import { Chest } from '../components/Chest';
@@ -57,15 +56,6 @@ describe('as 12 arenas', () => {
         if (item!.arena) expect(gifts, `${it.itemId} (arena ${a.n})`).toContain(it.itemId);
         else expect(item!.price, it.itemId).toBeGreaterThan(0);
       }
-    }
-  });
-
-  it('passeios nunca exigem o Plus e abrem até o nível da arena ligada', () => {
-    for (const p of PLACES) expect(p.plus, p.id).toBeFalsy();
-    for (const a of G.arenas.filter((x) => x.place)) {
-      const place = PLACES.find((p) => p.id === a.place);
-      expect(place, a.place).toBeTruthy();
-      expect(place!.level, a.place).toBeLessThanOrEqual(a.level);
     }
   });
 

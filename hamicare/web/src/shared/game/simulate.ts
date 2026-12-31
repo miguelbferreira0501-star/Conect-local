@@ -22,7 +22,6 @@ export interface Persona {
   dailyQuests: number;
   weekly: number;
   monthly: number;
-  adventuresPerWeek: number;
   /** Conquistas: uma a cada tantos dias ativos. */
   achievementEvery: number;
   /** Só fica os primeiros dias (pessoa nova). */
@@ -30,10 +29,10 @@ export interface Persona {
 }
 
 export const PERSONAS: Persona[] = [
-  { id: 'novo', label: 'Novo (2 semanas animado)', activeChance: 0.85, tasks: 5, energyMix: [0.45, 0.45, 0.1], care: 3, mood: 0.8, journal: 0.4, jar: 0.3, tool: 0.4, dailyQuests: 2, weekly: 0.6, monthly: 0.2, adventuresPerWeek: 3, achievementEvery: 2, stopAfter: 14 },
-  { id: 'casual', label: 'Casual (3 dias por semana)', activeChance: 0.43, tasks: 3, energyMix: [0.6, 0.35, 0.05], care: 1, mood: 0.4, journal: 0.1, jar: 0.1, tool: 0.2, dailyQuests: 1, weekly: 0.3, monthly: 0.1, adventuresPerWeek: 1, achievementEvery: 10 },
-  { id: 'frequente', label: 'Frequente (quase todo dia)', activeChance: 0.85, tasks: 6, energyMix: [0.4, 0.45, 0.15], care: 3, mood: 0.8, journal: 0.4, jar: 0.4, tool: 0.5, dailyQuests: 2, weekly: 0.7, monthly: 0.5, adventuresPerWeek: 3, achievementEvery: 5 },
-  { id: 'muito-ativo', label: 'Muito ativo (todo dia, tudo)', activeChance: 1, tasks: 14, energyMix: [0.3, 0.4, 0.3], care: 5, mood: 1, journal: 1, jar: 1, tool: 1, dailyQuests: 3, weekly: 1, monthly: 1, adventuresPerWeek: 7, achievementEvery: 3 },
+  { id: 'novo', label: 'Novo (2 semanas animado)', activeChance: 0.85, tasks: 5, energyMix: [0.45, 0.45, 0.1], care: 3, mood: 0.8, journal: 0.4, jar: 0.3, tool: 0.4, dailyQuests: 2, weekly: 0.6, monthly: 0.2, achievementEvery: 2, stopAfter: 14 },
+  { id: 'casual', label: 'Casual (3 dias por semana)', activeChance: 0.43, tasks: 3, energyMix: [0.6, 0.35, 0.05], care: 1, mood: 0.4, journal: 0.1, jar: 0.1, tool: 0.2, dailyQuests: 1, weekly: 0.3, monthly: 0.1, achievementEvery: 10 },
+  { id: 'frequente', label: 'Frequente (quase todo dia)', activeChance: 0.85, tasks: 6, energyMix: [0.4, 0.45, 0.15], care: 3, mood: 0.8, journal: 0.4, jar: 0.4, tool: 0.5, dailyQuests: 2, weekly: 0.7, monthly: 0.5, achievementEvery: 5 },
+  { id: 'muito-ativo', label: 'Muito ativo (todo dia, tudo)', activeChance: 1, tasks: 14, energyMix: [0.3, 0.4, 0.3], care: 5, mood: 1, journal: 1, jar: 1, tool: 1, dailyQuests: 3, weekly: 1, monthly: 1, achievementEvery: 3 },
 ];
 
 export interface SimResult {
@@ -131,7 +130,6 @@ export function simulate(p: Persona, cfg: GameConfig, pool: PoolItem[], days = 3
     for (let q = 0; q < p.dailyQuests; q++) u = pay({ kind: 'desafio', period: 'dia', id: `q${q}`, key: date }, u, day);
     if (day % 7 === 0) for (let q = 0; q < 2; q++) if (rng() < p.weekly) u = pay({ kind: 'desafio', period: 'semana', id: `w${q}`, key: date }, u, day);
     if (day % 30 === 0 && rng() < p.monthly) u = pay({ kind: 'desafio', period: 'mes', id: 'm', key: date }, u, day);
-    if (rng() < p.adventuresPerWeek / 7) u = pay({ kind: 'aventura', place: 'x', xp: 6, coins: 40, date, n: 1 }, u, day);
     // A viagem sai quando a meta do dia fica completa: quem faz poucas missões consegue em alguns dias só.
     if (rng() < (p.tasks >= 5 ? 0.85 : 0.4)) u = pay({ kind: 'viagem', date }, u, day);
     u = pay({ kind: 'presente', coins: Math.round((cfg.extra.gift[0] + cfg.extra.gift[1]) / 2), date }, u, day);

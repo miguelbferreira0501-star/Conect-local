@@ -18,9 +18,10 @@ import { ITEMS, LOOKS, STYLES, itemById, stylePrice, styleIds } from '../../../w
 import { FURS } from '../../../web/src/data/fur';
 import { DESTINATIONS } from '../../../web/src/data/destinations';
 import { LIBRARY } from '../../../web/src/data/tasks';
-import { PLACES } from '../../../web/src/data/world';
 import { MOON_ITEMS, MOON_PRICE } from '../../../web/src/data/arenas';
 import { ACHIEVEMENTS, QUESTS, periodStart } from '../../../web/src/logic/progress';
+
+const PASSEIOS_ANTIGOS = new Set(['jardim', 'parque', 'praia', 'floresta', 'cafeteria', 'cidade', 'montanhas', 'vila-inverno', 'castelo', 'espaco']);
 
 export const game = new Hono<AppEnv>();
 game.use('*', requireAuth);
@@ -189,10 +190,9 @@ async function trusted(db: pg.PoolClient, userId: string, src: Source, cfg: Game
       return a ? { ...src, coins: a.coins } : null;
     }
     case 'aventura': {
-      // Nunca mais do que a missão que mais rende naquele lugar (o saquinho é o servidor que sorteia).
-      const p = PLACES.find((x) => x.id === src.place);
-      if (!p) return null;
-      return { ...src, coins: Math.min(src.coins, Math.max(...p.missions.map((m) => m.coins))), xp: Math.min(src.xp, Math.max(...p.missions.map((m) => m.xp))) };
+      // Os passeios saíram do app; só as versões antigas instaladas ainda mandam isto (a missão que mais rendia: 70 lumis e 10 XP).
+      if (!PASSEIOS_ANTIGOS.has(src.place)) return null;
+      return { ...src, coins: Math.min(src.coins, 70), xp: Math.min(src.xp, 10) };
     }
     case 'temporada':
       return src.month === utcDay(0).slice(0, 7) || src.month === utcDay(-1).slice(0, 7) ? { ...src, xp: 30, coins: 120 } : null;

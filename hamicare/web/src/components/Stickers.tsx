@@ -170,16 +170,21 @@ export function StickerPlanet({ size = 44 }: P) {
   );
 }
 
-/** Mapinho dobrado com a trilha e o X (botão Passeios do Início). */
-export function StickerMap({ size = 44 }: P) {
+/** Celular bloqueado com o relógio e o cartãozinho do Lumbi (botão Tela de bloqueio do Início). */
+export function StickerTela({ size = 44 }: P) {
   return (
     <svg {...box(size)}>
-      <path d="M8 16l15-5 18 5 15-5v38l-15 5-18-5-15 5Z" fill="#FFF1D6" />
-      <path d="M23 11v38M41 16v38" stroke="#E8D3AE" strokeWidth="2.4" />
-      <path d="M8 16l15-5v38L8 54Z" fill="#F6E1BB" />
-      <path d="M14 44c4-6 10-2 14-8s8-2 12-7" fill="none" stroke="#E8606A" strokeWidth="2.8" strokeDasharray="4 3.4" strokeLinecap="round" />
-      <path d="M43 23l6 6M49 23l-6 6" stroke="#E8606A" strokeWidth="3.4" strokeLinecap="round" />
-      <circle cx="14" cy="45" r="3.2" fill="#7BD36B" />
+      <rect x="15" y="4" width="34" height="56" rx="8" fill="#3B3560" />
+      <rect x="18.500" y="7.500" width="27" height="49" rx="5" fill="#8FB4F2" />
+      <path d="M18.500 38h27v13.500a5 5 0 0 1-5 5h-17a5 5 0 0 1-5-5Z" fill="#F6B3CB" />
+      <path d="M26 15.500h12" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M23.500 22.500h17" stroke="#fff" strokeWidth="5.4" strokeLinecap="round" />
+      <rect x="21" y="34" width="22" height="15" rx="4.500" fill="#FFF6DE" />
+      <circle cx="34.500" cy="41.500" r="5" fill="#F2A65A" />
+      <path d="M30.600 38.300c-2.200.4-2.800 4.700-1.400 6.200 1.700-.5 2.300-3.600 1.400-6.200ZM38.400 38.300c2.200.4 2.800 4.700 1.400 6.200-1.700-.5-2.300-3.600-1.400-6.200Z" fill="#B96A2C" />
+      <circle cx="32.900" cy="41" r=".9" fill="#3a2418" />
+      <circle cx="36.100" cy="41" r=".9" fill="#3a2418" />
+      <ellipse cx="34.500" cy="43.300" rx="1.300" ry=".9" fill="#3a2418" />
     </svg>
   );
 }

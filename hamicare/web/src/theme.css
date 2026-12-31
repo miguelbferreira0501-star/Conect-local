@@ -13,7 +13,6 @@
 :root[data-screen='inicio'] { --page: #82d2bf; --tab-active: rgba(255, 255, 255, 0.45); }
 :root[data-screen='atividades'] { --page: #c6e0f1; }
 :root[data-screen='cuidar'] { --page: #ffe6a1; }
-:root[data-screen='mundo'] { --page: #ffd6a6; }
 :root[data-screen='bem-estar'] { --page: #f9c8d7; }
 :root[data-screen='amigos'] { --page: #d2c5f6; }
 :root[data-screen='onboarding'] { --page: #ffdfc5; }
@@ -23,7 +22,6 @@
   :root:not([data-theme='light'])[data-screen='inicio'] { --page: #1d4741; }
   :root:not([data-theme='light'])[data-screen='atividades'] { --page: #1c3346; }
   :root:not([data-theme='light'])[data-screen='cuidar'] { --page: #463a17; }
-  :root:not([data-theme='light'])[data-screen='mundo'] { --page: #47321f; }
   :root:not([data-theme='light'])[data-screen='bem-estar'] { --page: #482536; }
   :root:not([data-theme='light'])[data-screen='amigos'] { --page: #2f2757; }
   :root:not([data-theme='light'])[data-screen='onboarding'] { --page: #3d2b25; }
@@ -32,7 +30,6 @@
 :root[data-theme='dark'][data-screen='inicio'] { --page: #1d4741; }
 :root[data-theme='dark'][data-screen='atividades'] { --page: #1c3346; }
 :root[data-theme='dark'][data-screen='cuidar'] { --page: #463a17; }
-:root[data-theme='dark'][data-screen='mundo'] { --page: #47321f; }
 :root[data-theme='dark'][data-screen='bem-estar'] { --page: #482536; }
 :root[data-theme='dark'][data-screen='amigos'] { --page: #2f2757; }
 :root[data-theme='dark'][data-screen='onboarding'] { --page: #3d2b25; }
@@ -529,7 +526,6 @@ body {
 .profile-head,
 .group-banner,
 .shop-hero,
-.album,
 .welcome-card {
   grid-template-columns: minmax(0, 1fr);
 }

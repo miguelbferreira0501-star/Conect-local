@@ -78,7 +78,7 @@ const SECTIONS: { title: string; items: Def[] }[] = [
       { kind: 'dias_m', label: 'Dias juntos', size: 'm', preview: (d) => <b className="wg-heart-m"><big>{d.together}</big>dias juntos</b> },
       { kind: 'dias_p', label: 'Dias juntos', size: 'p', preview: (d) => <b className="wg-heart-p"><big>{d.together}</big>dias juntos</b> },
       { kind: 'amigo_g', label: 'Melhor amigo', size: 'g', plus: true, preview: (d) => <span className="wg-love"><b>{d.name} · seu melhor amigo ♥</b><i style={{ width: `${d.love}%` }} /></span> },
-      { kind: 'passeio_g', label: 'Passeio', size: 'g', plus: true, preview: (d) => <b className="wg-bubble">{d.line}</b> },
+      { kind: 'passeio_g', label: 'Lumbi na praça', size: 'g', plus: true, preview: (d) => <b className="wg-bubble">{d.line}</b> },
     ],
   },
   {

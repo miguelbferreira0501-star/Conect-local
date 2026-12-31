@@ -78,7 +78,7 @@ export function isTreasureDay(date: string): boolean {
 export function trekCoins(date: string, cfg: GameConfig): { base: number; treasure: number } {
   return { base: between(cfg.extra.trek, `viagem:${date}`), treasure: isTreasureDay(date) ? between(cfg.extra.treasure, `bau:${date}`) : 0 };
 }
-/** Saquinho de lumis achado num passeio (mais ou menos 1 a cada 4). */
+/** Saquinho de lumis achado num passeio (mais ou menos 1 a cada 4). Os passeios saíram do app; fica para as versões antigas instaladas. */
 export const adventureBag = (date: string, place: string, n: number, cfg: GameConfig) => (roll(`passeio:${date}:${place}:${n}`) % 4 === 0 ? cfg.extra.bag : 0);
 /** Trilha Plus da temporada: um prêmio grande em cada degrau (mesmos dias da trilha grátis). */
 export interface SeasonPlusTier {

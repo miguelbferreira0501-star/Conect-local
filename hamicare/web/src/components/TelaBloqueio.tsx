@@ -9,6 +9,7 @@ import { MOMENTOS, momentoDaTela } from '../data/momentosTela';
 import { burstConfetti } from '../lib/confetti';
 import { isNativeApp, nativePlatform } from '../lib/native';
 import { play } from '../lib/sound';
+import { prefersReducedMotion } from '../lib/util';
 import { useApp } from '../lib/store';
 import { ligaCartao, telaStatus, type TelaStatus } from '../lib/telaBloqueio';
 import { openWidgetPermissions } from '../lib/widget';
@@ -17,11 +18,19 @@ import { LumbiHead } from './Hamster';
 import { toast } from './ui';
 import { closeWidgetTip } from './WidgetTip';
 
-/** O celular da prévia: a foto da pessoa fica no fundo e o cartão do Lumbi embaixo. Tocar passa pelos momentos do dia. */
-function Previa({ iphone, agora }: { iphone: boolean; agora: Date }) {
+const PASSEIA = ['manha', 'agua', 'missao', 'conseguiu', 'dormir'].map((id) => MOMENTOS.findIndex((m) => m.id === id));
+/** O celular da prévia: a foto da pessoa fica no fundo e o cartão do Lumbi embaixo. Tocar passa pelos momentos do dia.
+ *  `sozinha`: o dia passa sozinho, do bom dia ao boa noite (na apresentação), até a pessoa tocar. */
+export function Previa({ iphone, agora, sozinha }: { iphone: boolean; agora: Date; sozinha?: boolean }) {
   const s = useApp();
   const nome = s.pet.name || 'Lumbi';
-  const [i, setI] = useState(() => MOMENTOS.indexOf(momentoDaTela(new Date())));
+  const [i, setI] = useState(() => (sozinha ? 0 : MOMENTOS.indexOf(momentoDaTela(new Date()))));
+  const [passa, setPassa] = useState(!!sozinha && !iphone && !prefersReducedMotion());
+  useEffect(() => {
+    if (!passa) return;
+    const t = setInterval(() => setI((n) => PASSEIA[(PASSEIA.indexOf(n) + 1) % PASSEIA.length]), 2600);
+    return () => clearInterval(t);
+  }, [passa]);
   const m = MOMENTOS[i];
   const deNoite = m.id === 'sofa' || m.id === 'dormir';
   const data = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -42,7 +51,7 @@ function Previa({ iphone, agora }: { iphone: boolean; agora: Date }) {
       </div>
     );
   return (
-    <button className={`tb-cel ${deNoite ? 'is-noite' : ''}`} onClick={() => setI((i + 1) % MOMENTOS.length)} aria-label={`${m.hora ?? 'Dia completo'}: ${m.frase} Tocar para ver o próximo momento.`}>
+    <button className={`tb-cel ${deNoite ? 'is-noite' : ''}`} onClick={() => (setPassa(false), setI((i + 1) % MOMENTOS.length))} aria-label={`${m.hora ?? 'Dia completo'}: ${m.frase} Tocar para ver o próximo momento.`}>
       <span className="tb-data">{data}</span>
       <b className="tb-hora">{m.hora ?? '18:30'}</b>
       <CartaoTela key={m.id} m={m} />
@@ -56,6 +65,23 @@ function Previa({ iphone, agora }: { iphone: boolean; agora: Date }) {
         ))}
       </span>
     </button>
+  );
+}
+
+/** Como colocar o widget na tela de bloqueio do iPhone. */
+export function PassosIphone() {
+  return (
+    <ol className="tb-passos">
+      <li>
+        Bloqueie o iPhone, <b>segure o dedo</b> na tela e toque em <b>Personalizar</b>.
+      </li>
+      <li>
+        Escolha <b>Tela Bloqueada</b> e toque no espaço <b>embaixo do relógio</b>.
+      </li>
+      <li>
+        Procure <b>Lumbi</b>, toque nele e em <b>OK</b>.
+      </li>
+    </ol>
   );
 }
 
@@ -123,17 +149,7 @@ export function TelaBloqueio({ open, onClose }: { open: boolean; onClose: () => 
           ) : (
             <>
               <h2>{st?.placed ? `O ${nome} já está lá!` : `Coloque o ${nome} em 3 passos`}</h2>
-              <ol className="tb-passos">
-                <li>
-                  Bloqueie o iPhone, <b>segure o dedo</b> na tela e toque em <b>Personalizar</b>.
-                </li>
-                <li>
-                  Escolha <b>Tela Bloqueada</b> e toque no espaço <b>embaixo do relógio</b>.
-                </li>
-                <li>
-                  Procure <b>Lumbi</b>, toque nele e em <b>OK</b>.
-                </li>
-              </ol>
+              <PassosIphone />
               <button className="tb-pronto" onClick={onClose}>
                 Entendi
               </button>

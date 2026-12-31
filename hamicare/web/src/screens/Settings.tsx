@@ -26,13 +26,12 @@ import { ILUSTRA } from '../lib/ilustra';
 import { FurScene } from '../components/FurScene';
 import { Admin } from './Admin';
 
-const NOTIF_LABEL: Record<NotifKind, [string, string]> = {
+const NOTIF_LABEL: Record<Exclude<NotifKind, 'aventura'>, [string, string]> = {
   agua: ['Beber água', 'Nos horários do plano de água'],
   hami: ['Quando o Lumbi precisar de você', 'Com fome ou com saudade, uma vez por dia'],
   tarefas: ['Missões do dia', 'No horário escolhido, se ainda faltar alguma'],
   pausa: ['Pausa da tarde', 'Respirar ou alongar às 15h30'],
   dormir: ['Hora de dormir', 'Para desacelerar antes de deitar'],
-  aventura: ['Volta dos passeios', 'Quando o Lumbi chega da aventura'],
   missoes: ['Desafios novos da semana', 'Segunda de manhã'],
   amigos: ['Amigos', 'Visitas, presentes e pedidos de amizade'],
 };
@@ -171,7 +170,7 @@ export function SettingsSheet({ open, onClose, onPlus, account }: { open: boolea
           />
           {s.settings.notif.enabled && (
             <>
-              {(Object.keys(NOTIF_LABEL) as NotifKind[]).map((k) => (
+              {(Object.keys(NOTIF_LABEL) as (keyof typeof NOTIF_LABEL)[]).map((k) => (
                 <Toggle
                   key={k}
                   id={`set-n-${k}`}

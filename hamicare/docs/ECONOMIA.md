@@ -20,7 +20,7 @@ correr fazendo coisa demais. As sementes não mudaram. Quem já tinha nível nã
 | Escrever no diário | 2 | 3 | 1 por dia |
 | Registrar o humor, guardar algo no pote, momento de bem-estar | 1 | 1 a 2 | 1 por dia cada |
 | Cuidar do Hami (cada cuidado diferente) | 1 | 1 | |
-| Passeio | 3 a 10 | 12 a 45 | teto de 15 XP por dia |
+| Passeio (só versões antigas instaladas) | 3 a 10 | 12 a 45 | teto de 15 XP por dia |
 | Desafio diário | 5 | 5 | 3 por dia |
 | Desafio semanal | 12 | 30 | 2 por semana |
 | Desafio do mês | 25 | 100 | 1 por mês |

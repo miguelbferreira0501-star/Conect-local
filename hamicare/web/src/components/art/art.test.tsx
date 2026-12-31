@@ -4,7 +4,7 @@ import { ART, Glyph, hasArt } from './index';
 import { ITEMS, LOOKS } from '../../data/items';
 import { LIBRARY, TASK_EMOJIS, CATEGORIES } from '../../data/tasks';
 import { FOOD_PRESETS, MEALS } from '../../data/foods';
-import { PLACES } from '../../data/world';
+import { ACHADINHOS } from '../../data/world';
 import { GOALS, INCENTIVES, JOURNEY_TEXT, LIKES, MOODS, TRAITS } from '../../data/lines';
 import { SLEEP_ROUTINE } from '../../data/wellbeing';
 import { ACHIEVEMENTS } from '../../logic/progress';
@@ -21,7 +21,7 @@ describe('ilustrações no lugar dos emojis', () => {
       ...Object.values(CATEGORIES).map((c) => c.emoji),
       ...FOOD_PRESETS.map((f) => f.emoji),
       ...MEALS.map((m) => m.emoji),
-      ...PLACES.flatMap((p) => [p.emoji, ...p.finds.map((f) => f.emoji)]),
+      ...ACHADINHOS.map((f) => f.emoji),
       ...Object.values(GOALS).map((g) => g.emoji),
       ...Object.values(INCENTIVES).map((g) => g.emoji),
       ...Object.values(JOURNEY_TEXT).map((g) => g.emoji),
