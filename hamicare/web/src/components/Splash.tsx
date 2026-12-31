@@ -122,7 +122,7 @@ export function Splash() {
         </svg>
         <span className="sp-no" />
         <div className="sp-cao">
-          <WalkLumbi fur={getState().pet.fur} outfit={getState().pet.outfit} width={170} puxando />
+          <WalkLumbi fur={getState().pet.fur} width={170} speed={2} />
         </div>
       </div>
     </div>,

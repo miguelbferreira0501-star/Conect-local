@@ -226,7 +226,7 @@ const PECAS: Record<string, Peca> = {
   'camisa-praia': havaiana((t) => t.b),
   jardineira: jardineira(() => W, true),
   'n-jardineira': jardineira((t) => t.b),
-  futebol: { corpo: 'curta', cor: (t) => t.a, manga: (t) => mg(tom(t.a, 0.05), t.b), baixo: 'short', corBaixo: () => '#3D6FD8', arteBaixo: () => <path d="M52 146 L47 190 M148 146 L153 190" stroke={W} strokeWidth="9" />, arte: (t) => <><path d="M46 110 L60 108 L55 170 H40Z M154 110 L140 108 L145 170 H160Z" fill={t.b} /><path d="M92 129 L97 126 V146 M104.6 126.4 h7 v19.6 h-7z" fill="none" stroke={t.b} strokeWidth="4.6" strokeLinejoin="round" strokeLinecap="round" /></>, gola: (t) => <GolaV c={t.b} /> },
+  futebol: { corpo: 'curta', cor: (t) => t.a, manga: (t) => mg(tom(t.a, 0.05), t.b), baixo: 'short', corBaixo: () => '#3D6FD8', arteBaixo: () => <path d="M59.4 140C56.6 148 56 156 58 166L60.4 190M140.6 140C143.4 148 144 156 142 166L139.6 190" fill="none" stroke={W} strokeWidth="4" />, arte: (t) => <><path d="M73.6 112C71 124 62.6 131 59.4 140C57.4 146 56.6 150 56.4 156M126.4 112C129 124 137.4 131 140.6 140C142.6 146 143.4 150 143.6 156" fill="none" stroke={t.b} strokeWidth="4" /><path d="M92 129 L97 126 V146 M104.6 126.4 h7 v19.6 h-7z" fill="none" stroke={t.b} strokeWidth="4.6" strokeLinejoin="round" strokeLinecap="round" /></>, gola: (t) => <GolaV c={t.b} /> },
   abelha: { corpo: 'blusa', cor: (t) => t.a, manga: (t) => mg(t.a, t.b), arte: (t) => <path d="M40 122 Q100 132 160 122 M40 142 Q100 152 160 142 M40 162 Q100 172 160 162" fill="none" stroke={t.b} strokeWidth="9" />, gola: () => <GolaBabado c="#FFF6DC" /> },
   avental: avental(undefined, (t) => <g><path d={PEITILHO} fill={t.a} /><Bolso x={84} y={148} w={32} h={17} c={t.b} /><path d={coracao(100, 133, 5)} fill={t.b} /></g>),
   'avental-doce': avental(undefined, (t) => <g><path d={PEITILHO} fill={t.a} />{ondas(t.b, 172, 5, 11, 43)}<path d="M94 136 h12 l-2 9 h-8z" fill={FITA} /><path d="M92 136 a8 8 0 0 1 16 0z" fill={t.b} /><circle cx="100" cy="127" r="2.6" fill="#F0525F" /><Bolso x={86} y={152} w={28} h={13} c={t.ae} /></g>),
@@ -353,6 +353,7 @@ export function PecaCorpo({ u, uid, senta, curta }: { u: PecaUsada; uid: string;
     <g transform={senta && solta ? 'translate(0 -3)' : undefined}>
       <defs>
         <clipPath id={`co${uid}`}><path d={CORPO} /></clipPath>
+        {calca && <clipPath id={`qj${uid}`}><path d={`${QUADRIL_JUSTO} M54 170H146V178.4H54Z`} /></clipPath>}
         {c && <clipPath id={`k${uid}`}><path d={acima(c)} /></clipPath>}
         {solta && <clipPath id={`so${uid}`}><path d={solta} /></clipPath>}
         {p.baixo === 'saia' && <clipPath id={`j${uid}`}><path d={SAIA.saia} /></clipPath>}
@@ -362,7 +363,7 @@ export function PecaCorpo({ u, uid, senta, curta }: { u: PecaUsada; uid: string;
         <g>
           <path d={QUADRIL_JUSTO} fill={cb} stroke={cb} strokeWidth="1.6" clipPath={`url(#q${uid}b)`} />
           <clipPath id={`q${uid}b`}><path d="M40 142H160V190H40Z" /></clipPath>
-          {p.arteBaixo && <g clipPath={`url(#co${uid})`}>{p.arteBaixo(t)}</g>}
+          {p.arteBaixo && <g clipPath={`url(#qj${uid})`}>{p.arteBaixo(t)}</g>}
         </g>
       )}
       {p.baixo === 'saia' && <g><path d={SAIA.saia} fill={cb} />{p.arteBaixo && <g clipPath={`url(#j${uid})`}>{p.arteBaixo(t)}</g>}</g>}
