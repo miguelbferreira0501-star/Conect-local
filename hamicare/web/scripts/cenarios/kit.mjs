@@ -105,5 +105,17 @@ export const garrafa = (x, y, s, a = -24) => gira(a, x, y, g(x, y, s, p('M-26 -8
 export const boia = (x, y, s) => g(x, y, s, el(0, 0, 34, 13, '#F2766B'), p('M-34 0A34 13 0 0 0 34 0C34 9 20 17 0 17C-20 17 -34 9 -34 0Z', '#D95C54'), p('M-24 -9.2L-14 -11.8L-9 -4.4L-20 -2.5ZM14 -11.8L24 -9.2L20 -2.5L9 -4.4ZM-22 14L-19 5L-9 7L-11 16ZM22 14L19 5L9 7L11 16Z', '#FFF6EA'), el(0, -1.5, 18, 5.6, '#2E9CC9'));
 export const vitoria = (x, y, s, [v, vs], fl) => g(x, y, s, el(0, 2.5, 30, 8.5, vs), p('M30 0A30 8.5 0 1 1 14 -7.5L3 0Z', v), l('M0 0L-22 -3M0 0L-14 5M0 0L6 7', vs, 1.6), fl ? [-50, -25, 0, 25, 50].map((a) => `<path transform="translate(-6 -2) rotate(${a})" d="M0 0C-6 -5 -5 -14 0 -19C5 -14 6 -5 0 0Z" fill="${Math.abs(a) > 30 ? '#F58CA8' : a ? '#FFAFC4' : '#FFD0DC'}"/>`).join('') + c(-6, -4, 3, '#FFD678') : '');
 export const patinho = (x, y, s) => g(x, y, s, p('M-20 2C-22 -10 -14 -9 -8 -7C-3 -5 0 -6 1 -9C-4 -16 -1 -26 9 -26C19 -26 22 -17 18 -10C21 -5 20 6 8 8H-10C-16 8 -20 6 -20 2Z', '#FFD35C'), p('M-9 -2C-3 -4 5 -3 7 1C3 6 -6 6 -9 -2Z', '#F0B435'), p('M17 -19C22 -21 27 -19 27 -16C25 -13 20 -13 17 -14Z', '#F2945C'), c(10.5, -18.5, 1.9, '#4A3526'));
+/** Casinha de cachorro em 3/4, com o ossinho na frente. */
+export const casa = (x, y, s) => g(x, y, s,
+  el(58, 1, 84, 8, '#7DB95B'),
+  // lado e telhado
+  em('M84 0L124 -13V-64L84 -50Z', '#DDA565', l('M80 -15.7L130 -32M80 -32.7L130 -49', '#C98F50', 2)),
+  em('M41 -97L84 -110L135 -61L91 -42Z', '#D9574F', l('M52 -78.5L112 -98M69 -61.5L130 -81.5', '#C04A46', 2.4)),
+  // frente
+  em('M0 0V-48L42 -90L84 -48V0Z', '#F6CB8B', p('M62 -90H90V2H62Z', '#EEBD78'), l('M0 -17H84M0 -34H84', '#E6B26C', 2)),
+  em('M19 0V-26A23 23 0 0 1 65 -26V0Z', '#7A4A35', p('M19 0V-8Q42 -18 65 -8V0Z', '#F58B7A'), p('M50 -52H70V2H50Z', '#5F3828', 'opacity=".45"')),
+  l('M19 0V-26A23 23 0 0 1 65 -26V0', '#FFF1D2', 4),
+  p('M-10 -44L42 -97L94 -44L87 -37L42 -82L-3 -37Z', '#F0766A'), p('M42 -97L94 -44L87 -37L42 -82Z', '#E5665D'),
+  osso(42, -61, 0.86, '#FFF8E8'));
 export const svgDe = (W, H, ...k) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 2.5}" height="${H * 2.5}">${k.join('')}</svg>`;
 export const svg = (...k) => svgDe(W, H, ...k);

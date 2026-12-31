@@ -3,11 +3,13 @@
 // linhas cinza com o quadradinho de feito ao lado, os números do bem-estar em blocos e os atalhos.
 // Cores próprias: fundo cinza-lavanda, cartão ameixa e detalhes rosa.
 import { useEffect, useState } from 'react';
-import { type LucideIcon, CalendarHeart, Check, ChevronRight, Clapperboard, Coins, Copy, Crown, FileText, Flame, Lightbulb, Lock, Mail, Map, Orbit, Pencil, Plus, Rainbow, Settings, ShieldCheck, Smartphone, Target, TrendingUp, UserPlus, Wind, X } from 'lucide-react';
+import { type LucideIcon, CalendarHeart, Check, ChevronRight, Clapperboard, Coins, Copy, Crown, FileText, Flame, Lightbulb, Lock, LockKeyhole, Mail, Map, Orbit, Pencil, Plus, Rainbow, Settings, ShieldCheck, Smartphone, Target, TrendingUp, UserPlus, Wind, X } from 'lucide-react';
 import { Hamster } from './Hamster';
 import { WidgetGallery } from './WidgetGallery';
+import { TelaBloqueio } from './TelaBloqueio';
 import { openGuardian } from './Guardian';
-import { guardiansHere } from '../lib/native';
+import { guardiansHere, nativePlatform } from '../lib/native';
+import { telaStatus } from '../lib/telaBloqueio';
 import { openLegal } from './Legal';
 import { showPlusOffers } from './PlusCard';
 import { toast } from './ui';
@@ -28,6 +30,12 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
   const trial = useTrialDays();
   const [code, setCode] = useState<string | null>(null);
   const [gallery, setGallery] = useState(false);
+  const [tela, setTela] = useState(false);
+  // no iPhone, só quando o app já veio com o widget da tela de bloqueio
+  const [temTela, setTemTela] = useState(nativePlatform() !== 'ios');
+  useEffect(() => {
+    if (open && nativePlatform() === 'ios') void telaStatus().then((t) => setTemTela(t.widget));
+  }, [open]);
   const [hop, setHop] = useState(0);
   // som de abrir quando o Cantinho aparece
   useEffect(() => {
@@ -66,10 +74,12 @@ export function MenuScreen({ open, onClose }: { open: boolean; onClose: () => vo
     { icon: TrendingUp, label: 'Evolução', on: () => go('evolucao') },
     { icon: Clapperboard, label: 'Retrospectiva', on: () => go('retrospectiva') },
     { icon: Smartphone, label: 'Widget', on: () => setGallery(true) },
+    ...(temTela ? [{ icon: LockKeyhole, label: 'Tela de bloqueio', on: () => setTela(true) }] : []),
   ];
   return (
     <div className="menu" role="dialog" aria-modal="true" aria-label="Menu">
       <WidgetGallery open={gallery} onClose={() => setGallery(false)} />
+      <TelaBloqueio open={tela} onClose={() => setTela(false)} />
 
       <header className="mn-top">
         <span className="mn-avatar" aria-hidden="true">

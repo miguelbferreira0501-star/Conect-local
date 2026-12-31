@@ -114,4 +114,30 @@ public class HamiWidgetPlugin extends Plugin {
         ret.put("pinned", pinned);
         call.resolve(ret);
     }
+
+    /** Tela de bloqueio: o que está ligado agora. */
+    @PluginMethod
+    public void lockStatus(PluginCall call) {
+        Context ctx = getContext();
+        JSObject ret = new JSObject();
+        ret.put("card", LockScreen.cardOn(ctx));
+        ret.put("wall", LockScreen.wallIsOurs(ctx));
+        ret.put("blocked", LockScreen.blocked(ctx));
+        call.resolve(ret);
+    }
+
+    /** Tela de bloqueio: liga, desliga ou atualiza o cartão e o papel de parede do Lumbi. */
+    @PluginMethod
+    public void lockSet(PluginCall call) {
+        Context ctx = getContext().getApplicationContext();
+        new Thread(() -> {
+            JSObject ret = new JSObject();
+            try {
+                ret.put("ok", LockScreen.set(ctx, call.getData()));
+            } catch (Exception e) {
+                ret.put("ok", false);
+            }
+            call.resolve(ret);
+        }).start();
+    }
 }

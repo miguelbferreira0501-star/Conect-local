@@ -5,6 +5,7 @@ import { Splash } from './components/Splash';
 import { installAppSounds } from './lib/appSounds';
 import { installNativeReminders } from './lib/nativeReminders';
 import { installWidget } from './lib/widget';
+import { installTelaBloqueio } from './lib/telaBloqueio';
 import './fonts.css';
 import './index.css';
 import './live.css';
@@ -21,10 +22,12 @@ import './pede.css';
 import './ciclo.css';
 import './quintal.css';
 import './marca.css';
+import './tela.css';
 
 installAppSounds();
 installNativeReminders();
 installWidget();
+installTelaBloqueio();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

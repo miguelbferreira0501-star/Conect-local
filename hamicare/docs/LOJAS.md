@@ -237,6 +237,16 @@ Sem o passo 6, o app continua saindo sem widget, igual a antes (nada quebra).
 O widget vem junto com o app Android feito com Capacitor (parte 2.2). Depois de instalar: segure a tela
 inicial → **Widgets** → **Lumbi** → arraste o **Hami** para a tela.
 
+### Na tela de bloqueio (menu → Tela de bloqueio)
+- **Android** (a partir da versão que levar este código): dois botões. O **cartãozinho** é uma notificação fixa e sem
+  som, com frases de companhia (`src/data/falasTela.ts`). O **papel de parede** põe o Lumbi da pessoa, com a roupa dele,
+  só na tela de bloqueio, e troca de dia para noite às 18 h. Se a pessoa escolher outra foto, o app não mexe mais nela.
+- **iPhone**: vem junto com o widget (passos 1 a 7 acima, com `HAMI_WIDGET=1`). A pessoa coloca pelo próprio iPhone:
+  segura a tela bloqueada → Personalizar → Tela Bloqueada → espaço embaixo do relógio → Lumbi.
+- Nunca colocar ali nome da pessoa, humor, missões, ciclo, anúncio ou oferta: qualquer um pode ler, e a Google proíbe
+  ganhar dinheiro com a tela bloqueada.
+- Testes do lado Android: `cd hamicare/web/android && ./gradlew :hami-widget:testDebugUnitTest`.
+
 ---
 
 ## 2.2 Android com Capacitor (com widget), no lugar do PWABuilder

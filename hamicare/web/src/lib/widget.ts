@@ -3,6 +3,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { isNativeApp } from './native';
 import { addWater, dayOf, getState, isPremium, litersText, todayTasks, waterGoalOf, watchState } from './store';
+import { FALAS_TELA } from '../data/falasTela';
 import { AFFIRMATIONS, petLine, periodOf } from '../data/lines';
 import { streakOf } from '../logic/streak';
 import { addDays, dayDiff, dayKey } from './util';
@@ -28,6 +29,8 @@ export interface WidgetData {
   move: string;
   plus: boolean;
   kid: boolean;
+  /** Frases da tela de bloqueio do iPhone, por parte do dia. */
+  falas: Record<string, string[]>;
   updatedAt: number;
 }
 
@@ -40,8 +43,11 @@ interface HamiWidgetPlugin {
   pin(o: { kind: string }): Promise<{ ok: boolean; supported: boolean; maker: string }>;
   openPermissions(): Promise<void>;
   takePinned(): Promise<{ pinned: boolean }>;
+  /** Tela de bloqueio (src/lib/telaBloqueio.tsx). */
+  lockStatus(): Promise<{ card?: boolean; wall?: boolean; blocked?: boolean; widget?: boolean; placed?: boolean }>;
+  lockSet(o: { card?: boolean; wall?: boolean; name?: string; falas?: Record<string, string[]>; rosto?: string; cartaoDia?: string; cartaoNoite?: string; paredeDia?: string; paredeNoite?: string }): Promise<{ ok: boolean }>;
 }
-const HamiWidget = registerPlugin<HamiWidgetPlugin>('HamiWidget');
+export const HamiWidget = registerPlugin<HamiWidgetPlugin>('HamiWidget');
 
 /** Resumo do dia que aparece no widget. */
 export function widgetData(s: State, now = new Date()): WidgetData {
@@ -74,6 +80,7 @@ export function widgetData(s: State, now = new Date()): WidgetData {
     })(),
     plus: isPremium(s),
     kid: s.profile.ageGroup === 'ate12',
+    falas: FALAS_TELA,
     updatedAt: Date.now(),
   };
 }

@@ -1,0 +1,51 @@
+/* ---------- Lumbi na tela de bloqueio (TelaBloqueio.tsx) ---------- */
+.tb { position: fixed; inset: 0; z-index: 460; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: #c8f299; color: #2b2240; }
+.tb-topo { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: calc(10px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 14px 4px; }
+.tb-topo h1 { text-align: center; font-family: var(--font-display); font-size: 21px; font-weight: 700; }
+.tb-topo button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, 0.65); color: #2f5d3a; transition: transform 140ms var(--ease-out); }
+.tb-topo button:active { transform: scale(0.95); }
+.tb-palco { display: grid; place-items: center; min-height: 0; padding: 8px 0 18px; container-type: size; }
+/* o celular tem 9:19 e cresce até caber no espaço que sobra */
+.tb-cel { --u: calc(min(100cqh - 26px, 520px) / 100); position: relative; overflow: hidden; height: calc(var(--u) * 100); width: calc(var(--u) * 47.4); border: calc(var(--u) * 1.3) solid #2b2240; border-radius: calc(var(--u) * 6); background: #bfe6fb; box-shadow: 0 calc(var(--u) * 1.6) 0 rgba(47, 93, 58, 0.22); color: #24406b; text-align: center; }
+.tb-cel.is-noite { color: #fff; }
+.tb-cel.sem-parede { background: linear-gradient(165deg, #8d9cc9, #5d6a9b); color: #fff; }
+.tb-cena { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); max-width: none; object-fit: cover; }
+/* mesmo lugar do papel de parede de verdade (LUGAR, em telaBloqueio.tsx): pés em y 952 de 1200 */
+.tb-pet { position: absolute; left: 50%; bottom: calc(var(--u) * 20.3); width: calc(var(--u) * 26.8); transform: translateX(-50%); }
+.tb-pet .still-pet, .tb-pet .icon-still, .tb-pet svg { width: 100% !important; height: auto !important; }
+.tb-data { position: relative; display: block; margin-top: calc(var(--u) * 7.4); font-size: calc(var(--u) * 2.3); font-weight: 700; }
+.tb-hora { position: relative; display: block; font-family: var(--font-display); font-size: calc(var(--u) * 11); font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+.tb-card { position: absolute; left: 4%; right: 4%; top: 34%; display: flex; align-items: center; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 1.5) calc(var(--u) * 1.8); border-radius: calc(var(--u) * 3.4); background: #fff; color: #2b2240; text-align: left; }
+.tb-card i { flex: none; display: grid; place-items: center; width: calc(var(--u) * 6.6); aspect-ratio: 1; border-radius: 50%; background: #c8f299; overflow: hidden; }
+.tb-card i svg { width: 104%; height: auto; margin-top: -8%; }
+.tb-wid i svg { width: 100%; height: auto; }
+.tb-card span, .tb-wid span { display: grid; min-width: 0; }
+.tb-card b, .tb-wid b { font-size: calc(var(--u) * 2.35); font-weight: 800; line-height: 1.2; }
+.tb-card small, .tb-wid small { font-size: calc(var(--u) * 1.95); font-weight: 600; line-height: 1.25; }
+.tb-wid { position: absolute; left: 8%; width: 60%; top: 28%; display: flex; align-items: center; gap: calc(var(--u) * 1.4); color: #fff; text-align: left; }
+.tb-wid i { flex: none; width: calc(var(--u) * 6.4); filter: grayscale(1) brightness(1.25); }
+.tb-folha { display: grid; gap: 10px; width: 100%; max-width: 520px; justify-self: center; padding: 18px 16px calc(14px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); border-radius: 28px 28px 0 0; background: #fffaf0; }
+.tb-folha h2 { font-family: var(--font-display); font-size: 20px; font-weight: 700; text-align: center; }
+.tb-linha { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 16px; border-radius: 20px; background: #fff; box-shadow: 0 3px 0 rgba(43, 34, 64, 0.07); cursor: pointer; }
+.tb-linha > span { display: grid; gap: 1px; min-width: 0; }
+.tb-linha b { font-size: 16px; font-weight: 800; }
+.tb-linha small { font-size: 13px; font-weight: 600; line-height: 1.3; color: #6d6480; }
+.tb-linha .switch:checked { background: #4f9d5b; }
+.tb-nota, .tb-texto { font-size: 13px; font-weight: 600; line-height: 1.35; text-align: center; color: #6d6480; }
+.tb-nota { min-height: 35px; }
+.tb-nota button { display: block; margin: 6px auto 0; padding: 9px 18px; border-radius: 999px; background: #4f9d5b; color: #fff; font-weight: 800; }
+.tb-texto { padding: 14px 10px 20px; font-size: 16px; }
+.tb-passos { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: passo; }
+.tb-passos li { position: relative; padding: 11px 14px 11px 50px; border-radius: 18px; background: #fff; font-size: 14.5px; font-weight: 600; line-height: 1.35; counter-increment: passo; }
+.tb-passos li::before { content: counter(passo); position: absolute; left: 13px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #c8f299; color: #2f5d3a; font-weight: 800; }
+.tb-pronto { min-height: 52px; border-radius: 999px; background: #4f9d5b; color: #fff; font-size: 17px; font-weight: 800; transition: transform 140ms var(--ease-out); }
+.tb-pronto:active { transform: scale(0.97); }
+[data-theme='dark'] .tb { background: #4d6a44; color: #fff; }
+[data-theme='dark'] .tb-folha { background: #262133; }
+[data-theme='dark'] .tb-linha, [data-theme='dark'] .tb-passos li { background: #342d45; }
+[data-theme='dark'] .tb-linha small, [data-theme='dark'] .tb-nota, [data-theme='dark'] .tb-texto { color: #c9c2d8; }
+
+/* dica no Início */
+.wtip .wtip-phone { background-size: cover; background-position: 50% 84%; background-repeat: no-repeat; padding-bottom: 9px; }
+.wtip-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.wtip-outro { min-height: 40px; font-size: 14px; font-weight: 800; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }

@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Papel de parede do Lumbi na tela de bloqueio, só quando a pessoa pede. -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- Depois de reiniciar o celular, o cartão do Lumbi volta para a tela de bloqueio. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application>
+        <receiver android:name="com.hamicare.widget.LockScreen" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <!-- Widget do Lumbi (resumo do dia): o Lumbi, as tarefas de hoje, a água e a ofensiva. -->
         <receiver
             android:name="com.hamicare.widget.HamiWidgetProvider"
