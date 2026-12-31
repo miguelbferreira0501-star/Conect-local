@@ -163,6 +163,33 @@ body:has(.shop-mode.is-aba) { background: #8e4c2f; }
 .sm-grid.is-mini .sm-art .still-pet { width: 68% !important; }
 .sm-grid.is-mini .sm-art .item-ico, .sm-grid.is-mini .sm-art .kit-icon { transform: scale(0.84); }
 
+.sm-amanha li .item-ico, .sm-amanha li .kit-icon { filter: brightness(0); opacity: 0.5; }
+.sm-troca { width: 100%; }
+.lj-peca .kit-icon, .sm-amanha li .kit-icon { position: relative; display: block; }
+.lj-peca .kit-icon svg, .sm-amanha li .kit-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- as portas das lojinhas (tocar em Loja na barra) ---------- */
+.lj-dim { position: fixed; inset: 0; z-index: 28; border: 0; padding: 0; background: rgba(30, 16, 10, 0.66); animation: gm-fade 200ms ease-out; }
+.lj { position: fixed; left: 0; right: 0; z-index: 29; max-width: 480px; margin: 0 auto; padding: 46px 20px 24px; border-radius: 30px 30px 0 0; background: #8e4c2f; display: grid; justify-items: center; animation: gm-up 320ms var(--ease-drawer); }
+.lj-ico { position: absolute; top: -48px; left: 50%; margin-left: -48px; }
+.lj-ico .tab-ico { width: 96px; height: 96px; filter: none; background: none; border-radius: 0; }
+.lj-ico svg { width: 96px; height: 96px; filter: none; overflow: visible; }
+.lj-placa { position: relative; min-width: 184px; padding: 9px 34px 10px; border-radius: 12px; background: #ffdc79; box-shadow: 0 4px 0 #d9a63c; color: #7a3f25; font-family: var(--font-display); font-size: 23px; font-weight: 800; line-height: 1.2; text-align: center; rotate: -1.5deg; }
+.lj-placa::before, .lj-placa::after { content: ''; position: absolute; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: #d9a63c; box-shadow: 0 22px 0 #d9a63c; }
+.lj-placa::before { left: 10px; }
+.lj-placa::after { right: 10px; }
+.lj-portas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: 100%; margin-top: 24px; }
+.lj-porta { position: relative; display: grid; justify-items: center; gap: 6px; padding: 14px 10px 13px; border: 0; border-radius: 28px; background: #ffffff; box-shadow: 0 5px 0 #e0bfa9; color: #4a332a; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.lj-porta:active { transform: translateY(4px); box-shadow: 0 1px 0 #e0bfa9; }
+.lj-porta b { font-family: var(--font-display); font-size: 20px; font-weight: 800; line-height: 1.15; }
+.lj-peca { display: grid; place-items: center; width: 100%; height: 92px; }
+.lj-novo { position: absolute; top: -9px; right: 12px; z-index: 1; padding: 3px 10px; border-radius: 99px; background: #ef5d86; color: #ffffff; font-size: 12px; font-weight: 900; }
+/* a barra acompanha o painel */
+:root[data-portas] .tabbar { background: #7a3f25; box-shadow: none; }
+:root[data-portas] .tabbar .tab, :root[data-portas] .tabbar .tab-label { color: #ffffff !important; }
+:root[data-portas] .tabbar .tab[aria-current='page'] { background: #a45c3c; }
+@media (prefers-reduced-motion: reduce) { .lj, .lj-dim { animation: none; } }
+
 /* ---------- o teste grátis, no fim do começo ---------- */
 .tg { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 12px; overflow-y: auto; padding: calc(clamp(14px, 3.4vh, 40px) + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 24px calc(12px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); background: #fffaf2; color: #4a332a; }
 .tg > * { width: min(400px, 100%); }

@@ -1,6 +1,7 @@
-// Loja (aba própria): uma lojinha só, que muda inteira todo dia.
+// Loja (aba própria): a de roupas ou a de móveis, conforme a porta escolhida (components/marca/PortasDaLoja).
+import type { LojaId } from '../lib/vitrine';
 import { Lojinha } from './Shop';
 
-export function StoreTab({ onPlus, onGift }: { onPlus: () => void; onGift: (itemId: string) => void }) {
-  return <Lojinha onPlus={onPlus} onGift={onGift} />;
+export function StoreTab({ loja, onLoja, onPlus, onGift }: { loja: LojaId; onLoja: (l: LojaId) => void; onPlus: () => void; onGift: (itemId: string) => void }) {
+  return <Lojinha key={loja} loja={loja} onTroca={() => onLoja(loja === 'casa' ? 'roupas' : 'casa')} onPlus={onPlus} onGift={onGift} />;
 }
