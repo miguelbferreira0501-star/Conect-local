@@ -18,7 +18,8 @@ import type { FriendsTab } from './screens/Friends';
 import { Wellbeing } from './screens/Wellbeing';
 import { Grow, GrowHost } from './screens/Grow';
 import { StoreTab } from './screens/StoreTab';
-import { lojaNova } from './lib/vitrine';
+import { lojaNova, type LojaId } from './lib/vitrine';
+import { PortasDaLoja } from './components/marca/PortasDaLoja';
 import { BagTab } from './screens/BagTab';
 import { LumbiTab } from './screens/Friends';
 import type { LumbiSec } from './screens/social/LumbiTop';
@@ -90,6 +91,9 @@ export default function App() {
   const [tab, setTab] = useState<Tab>(initialTab);
   /** Menu do Crescer: abre ao tocar em Crescer na barra (como uma gaveta de opções). */
   const [growMenu, setGrowMenu] = useState(false);
+  /** As portas das lojinhas: abrem ao tocar em Loja na barra; `loja` é a última escolhida. */
+  const [portas, setPortas] = useState(false);
+  const [loja, setLoja] = useState<LojaId>('roupas');
   /** De onde a pessoa abriu as Missões pelo menu do Crescer: o voltar leva de volta para lá. */
   const [missionsFrom, setMissionsFrom] = useState<Tab | null>(null);
   const [settings, setSettings] = useState(false);
@@ -187,7 +191,7 @@ export default function App() {
         else if (t === 'bemestar') setTab('bem-estar');
         else if (t === 'hami') goRef.current('amigos', undefined, 'lumbi');
         else if (t === 'areas') setAreasOpen(true);
-        else if (t === 'loja') setTab('loja');
+        else if (t === 'loja') setPortas(true);
         else if (t === 'retrospectiva') setRecap(recapPick(getState(), todayKey()));
         else if (t === 'ideias') setIdeas(true);
       }),
@@ -223,6 +227,7 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }
   goRef.current = go;
+  const goLoja = (l: LojaId) => (setPortas(false), setLoja(l), go('loja'));
 
   // Tamanho do Lumbi: cresce com os dias de cuidado.
   const growth = useMemo(() => growthOf(careDays(s.days)), [s.days]);
@@ -267,8 +272,8 @@ export default function App() {
         {tab === 'inicio' && <PetMotion.Provider value={true}><Home onGo={go} onSettings={() => setMenu(true)} onEvolution={() => setEvolution(true)} onPlus={() => setPlus(true)} onBag={() => go('bolsa')} onInvite={abrirClareira} /></PetMotion.Provider>}
         {tab === 'atividades' && <Activities onPlus={() => setPlus(true)} onHome={() => go('inicio')} onBack={missionsFrom ? () => go(missionsFrom) : undefined} />}
         {tab === 'crescer' && <Grow onGo={(t) => go(t)} onPlus={() => setPlus(true)} />}
-        {tab === 'loja' && <StoreTab onPlus={() => setPlus(true)} onGift={(id) => (setGift(id), go('amigos'))} />}
-        {tab === 'bolsa' && <BagTab onStore={() => go('loja')} />}
+        {tab === 'loja' && <StoreTab loja={loja} onLoja={goLoja} onPlus={() => setPlus(true)} onGift={(id) => (setGift(id), go('amigos'))} />}
+        {tab === 'bolsa' && <BagTab onStore={goLoja} />}
         {tab === 'bem-estar' && <PetMotion.Provider value={true}><Wellbeing onPlus={() => setPlus(true)} /></PetMotion.Provider>}
         {tab === 'amigos' && <LumbiTab key={lumbiSec.n} sec={lumbiSec.sec} initialTab={friendsTab} giftItem={gift} onGiftDone={() => setGift(null)} account={account} />}
       </main>
@@ -278,12 +283,16 @@ export default function App() {
             <button
               key={id}
               className="tab"
-              aria-current={(growMenu ? 'crescer' : (LIT[tab] ?? tab)) === id ? 'page' : undefined}
-              aria-expanded={id === 'crescer' ? growMenu : undefined}
-              onClick={() => (id === 'crescer' ? setGrowMenu((v) => !v) : (setGrowMenu(false), go(id)))}
+              aria-current={(growMenu ? 'crescer' : portas ? 'loja' : (LIT[tab] ?? tab)) === id ? 'page' : undefined}
+              aria-expanded={id === 'crescer' ? growMenu : id === 'loja' ? portas : undefined}
+              onClick={() => {
+                setGrowMenu(id === 'crescer' ? !growMenu : false);
+                setPortas(id === 'loja' ? !portas : false);
+                if (id !== 'crescer' && id !== 'loja') go(id);
+              }}
             >
               <TabIcon id={id} />
-              {(id === 'loja' || id === 'bolsa') && tab !== id && (isFresh(s, id as Unlockable) || (id === 'loja' && lojaNova(todayKey()))) && <span className="tab-dot" aria-label="Novidade" />}
+              {(id === 'loja' || id === 'bolsa') && tab !== id && (isFresh(s, id as Unlockable) || (id === 'loja' && !portas && (lojaNova(todayKey(), 'roupas') || lojaNova(todayKey(), 'casa')))) && <span className="tab-dot" aria-label="Novidade" />}
               <span className="tab-label">{label}</span>
             </button>
           ))}
@@ -291,6 +300,7 @@ export default function App() {
       </nav>
       {evolution && <Evolution onClose={() => setEvolution(false)} onPlus={() => setPlus(true)} />}
       <GrowMenu open={growMenu} onClose={() => setGrowMenu(false)} onGo={(t) => (setMissionsFrom(t === 'atividades' && tab !== 'atividades' ? tab : null), go(t))} />
+      <PortasDaLoja open={portas} onClose={() => setPortas(false)} onGo={goLoja} />
       <GrowHost onPlus={() => setPlus(true)} />
       <MenuScreen open={menu} onClose={() => setMenu(false)} />
       <PlanetMap open={planets} onClose={() => setPlanets(false)} />

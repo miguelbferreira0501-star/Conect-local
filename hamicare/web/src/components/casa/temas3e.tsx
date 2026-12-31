@@ -201,18 +201,23 @@ export const TEMAS3E: Record<string, Piece3> = {
     ],
   },
   'cadeira-bistro': {
-    // cadeira de bistrô de madeira curvada
+    // cadeira de bistrô de madeira curvada: os pés de trás sobem inteiros e viram o arco do encosto
     dim: [44, 92, 44],
     round: 17,
     make: (c1, c2) => {
-      const arco = (r: number, h: number, w: number): Prim => line3(arc(22, 0, r, 0, 180, 12, 1).map(([x], i, a) => [x, 46 + Math.sin((i / (a.length - 1)) * Math.PI) * h, 39] as P3), c1, w);
+      // metade reta (sai do assento) + meia volta, inclinada um pouquinho para trás
+      const arco = (r: number, y0: number, reto: number, topo: number, w: number, c: string): Prim => {
+        const volta = xs(13).map((i) => (i / 12) * Math.PI).map((a) => [22 + Math.cos(a) * r, reto + Math.sin(a) * (topo - reto)]);
+        return line3([[22 + r * 0.8, y0], [22 + r * 0.93, y0 + 12], ...volta, [22 - r * 0.93, y0 + 12], [22 - r * 0.8, y0]].map(([x, y]) => [x, y, 30 + (Math.max(y - 44, 0) / 48) * 6] as P3), c, w);
+      };
       return [
-        ...[[7, 38], [37, 38], [7, 7], [37, 7]].map(([x, z]) => line3([[x + (x < 22 ? 3 : -3), 42, z], [x, 1, z]], z > 20 ? dk(c1, 0.12) : c1, 4)),
-        line3([[8, 18, 8], [36, 18, 8]], dk(c1, 0.1), 2.4),
-        arco(18, 44, 4.6),
-        arco(10, 31, 3),
-        lathe([22, 41, 22], [[20, 0], [21, 4]], { c: c1, shine: 0 }),
-        lathe([22, 45, 22], [[17, 0], [18, 3], [15, 5]], { c: c2, shine: 0 }),
+        ...[-1, 1].map((l) => line3([[22 + l * 11, 46, 30], [22 + l * 15, 1, 36]], dk(c1, 0.14), 4.4)),
+        ...[-1, 1].map((l) => line3([[22 + l * 12, 42, 10], [22 + l * 15, 1, 6]], c1, 4.4)),
+        line3([[8.4, 17, 7.6], [35.6, 17, 7.6]], dk(c1, 0.1), 2.8),
+        arco(15, 44, 72, 92, 4.6, c1),
+        arco(8.5, 44, 66, 80, 3, lt(c1, 0.08)),
+        lathe([22, 41, 22], [[19, 0], [20, 2], [20, 5]], { c: c1, top: lt(c1, 0.12), shine: 0 }),
+        lathe([22, 46, 22], [[16, 0], [17, 2.4], [14.5, 5]], { c: c2, top: lt(c2, 0.14), shine: 0 }),
       ];
     },
   },

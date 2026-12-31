@@ -482,6 +482,39 @@ export const NOVA_ROUPA_ITEMS: Item[] = [
   W('g-vaquinha', 'Touca de vaquinha', 'chapeu', 140, { base: 'g-vaquinha', c1: '#FFFDF8', c2: '#5B4A55', plus: true }),
   W('g-ovo', 'Ovo frito na cabeça', 'chapeu', 110, { base: 'g-ovo', c1: '#FFFFFF', c2: '#FFC23D', plus: true }),
   W('g-pirata', 'Tricórnio de pirata', 'chapeu', 150, { base: 'g-pirata', c1: '#3B3850', c2: '#F0C35A', plus: true }),
+  // coleção Plus: roupas comuns com capricho (components/novo/comuns.tsx)
+  W('u-colegio', 'Jaqueta de colégio azul', 'roupa', 220, { base: 'u-colegio', c1: '#5B8FCC', c2: '#FFFFFF', plus: true }),
+  W('u-cardiga-laco', 'Cardigã marinho com laço', 'roupa', 210, { base: 'u-cardiga-laco', c1: '#46568A', c2: '#E8606A', plus: true }),
+  W('u-xadrez-escura', 'Camisa xadrez grafite', 'roupa', 190, { base: 'u-xadrez-escura', c1: '#474D5E', c2: '#8E97AD', plus: true }),
+  W('u-trico-marinheiro', 'Tricô com gola e laço', 'roupa', 210, { base: 'u-trico-marinheiro', c1: '#E8BFA2', c2: '#5FA77F', plus: true }),
+  W('u-jeans-pelo', 'Jaqueta jeans de pelinho', 'roupa', 230, { base: 'u-jeans-pelo', c1: '#6F9BCB', c2: '#FFF4E2', plus: true }),
+  W('u-safari', 'Colete de bolsos', 'roupa', 200, { base: 'u-safari', c1: '#C6A17B', c2: '#FFF3DC', plus: true }),
+  W('u-colete-losangos', 'Colete de losangos', 'roupa', 200, { base: 'u-colete-losangos', c1: '#6F9A85', c2: '#E8857A', plus: true }),
+  W('u-trench', 'Trench coat', 'roupa', 240, { base: 'u-trench', c1: '#DDBF95', c2: '#A5704A', plus: true }),
+  W('u-cardiga-rosa', 'Cardigã rosa de botões', 'roupa', 200, { base: 'u-cardiga-rosa', c1: '#F2AFC0', c2: '#E0567C', plus: true }),
+  W('u-corta-vento', 'Corta-vento', 'roupa', 200, { base: 'u-corta-vento', c1: '#4FA8A6', c2: '#F58D6E', plus: true }),
+  W('u-tropical', 'Camisa tropical', 'roupa', 190, { base: 'u-tropical', c1: '#9BDDE6', c2: '#F58B94', plus: true }),
+  W('u-suspensorio', 'Camisa com suspensório', 'roupa', 200, { base: 'u-suspensorio', c1: '#7C98C6', c2: '#33456F', plus: true }),
+  W('u-sherpa', 'Jaqueta forrada marrom', 'roupa', 230, { base: 'u-sherpa', c1: '#85685F', c2: '#FFF1DD', plus: true }),
+  W('u-polo-xadrez', 'Polo de gola xadrez', 'roupa', 170, { base: 'u-polo-xadrez', c1: '#3C446B', c2: '#7E97DD', plus: true }),
+  W('u-vestido-vichy', 'Vestido vichy azul', 'roupa', 210, { base: 'u-vestido-vichy', c1: '#8FB9EC', c2: '#EE6B7E', plus: true }),
+  W('u-tenis', 'Suéter de tênis', 'roupa', 200, { base: 'u-tenis', c1: '#FFF7E6', c2: '#3F558F', plus: true }),
+  W('u-colegio-aberta', 'Jaqueta de colégio preta', 'roupa', 230, { base: 'u-colegio-aberta', c1: '#333F52', c2: '#9CCBF2', plus: true }),
+  W('u-tweed', 'Conjunto de tweed', 'roupa', 250, { base: 'u-tweed', c1: '#F2BCC9', c2: '#FFFFFF', plus: true }),
+  W('u-bomber', 'Jaqueta bomber', 'roupa', 220, { base: 'u-bomber', c1: '#7F9066', c2: '#F0935E', plus: true }),
+  W('u-jardineira-veludo', 'Jardineira de veludo', 'roupa', 210, { base: 'u-jardineira-veludo', c1: '#C98552', c2: '#6E94C8', plus: true }),
+  W('u-raglan', 'Camiseta raglan', 'roupa', 160, { base: 'u-raglan', c1: '#3E4A78', c2: '#F07F86', plus: true }),
+  W('u-rugby', 'Camisa de rúgbi', 'roupa', 180, { base: 'u-rugby', c1: '#4F9A78', c2: '#FFE3A3', plus: true }),
+  W('u-poa', 'Blusa de bolinhas', 'roupa', 180, { base: 'u-poa', c1: '#E06476', c2: '#3C4468', plus: true }),
+  W('u-vestido-jeans', 'Vestido jeans com cinto', 'roupa', 220, { base: 'u-vestido-jeans', c1: '#84A9D8', c2: '#A5704A', plus: true }),
+  W('u-moletom-ziper', 'Moletom de zíper', 'roupa', 190, { base: 'u-moletom-ziper', c1: '#48639F', c2: '#FFC95E', plus: true }),
+  W('u-jaqueta-caramelo', 'Jaqueta caramelo', 'roupa', 240, { base: 'u-jaqueta-caramelo', c1: '#B97C4F', c2: '#FFF1DC', plus: true }),
+  W('s-barra-dobrada', 'Short jeans de barra dobrada', 'short', 130, { base: 's-barra-dobrada', c1: '#6E97CB', c2: '#A5704A', plus: true }),
+  W('s-veludo', 'Short de veludo', 'short', 130, { base: 's-veludo', c1: '#C98552', c2: '#FFFFFF', plus: true }),
+  W('s-esportivo', 'Short esportivo', 'short', 120, { base: 's-esportivo', c1: '#3E4F86', c2: '#FFFFFF', plus: true }),
+  W('s-alfaiataria', 'Short de alfaiataria', 'short', 140, { base: 's-alfaiataria', c1: '#C9C2B8', c2: '#7A5A48', plus: true }),
+  W('s-saia-xadrez', 'Saia xadrez de pregas', 'short', 150, { base: 's-saia-xadrez', c1: '#C4505F', c2: '#4A3350', plus: true }),
+  W('s-saia-botoes', 'Saia de botões', 'short', 140, { base: 's-saia-botoes', c1: '#D9A35E', c2: '#FFFFFF', plus: true }),
   W('v-varsity', 'Jaqueta varsity de estrela', 'roupa', 230, { base: 'v-varsity', c1: '#E1545F', c2: '#FFF4E2', plus: true }),
   W('v-xadrez-aberta', 'Camisa xadrez aberta', 'roupa', 190, { base: 'v-xadrez-aberta', c1: '#F2A65A', c2: '#D9534F', plus: true }),
   W('v-colete-trico', 'Colete de tricô', 'roupa', 200, { base: 'v-colete-trico', c1: '#6E97C9', c2: '#FFD98A', plus: true }),
@@ -1544,6 +1577,10 @@ export const PAINTED_ROUPAS = new Set(['moletom-urso', 'jardineira', 'sueter-tra
 /** Móveis desenhados: só a coleção nova está à venda (os antigos saíram da loja; quem já tem continua usando).
  *  Os objetinhos (bolo, violão, balão…) continuam. As roupas antigas continuam à venda junto com as novas. */
 for (const i of ITEMS) if ((i.kind === 'movel' || i.kind === 'decor' || i.kind === 'brinquedo') && i.svg && !/^[nc]-/.test(i.svg) && !i.souvenir && !i.chestOnly) i.souvenir = true;
+// Roupas que saíram da loja (cenários, galáxias, comidas e fantasias que não agradaram): quem já tem continua usando.
+export const APOSENTADAS = new Set(['morango', 'por-do-sol', 'cogumelo', 'galaxia', 'margarida', 'aquario', 'cupcake', 'carnaval', 'nuvem', 'joaninha', 'principe', 'girassol', 'pipoca', 'heroi', 'cisne', 'campo', 'donut', 'circo', 'limonada', 'cacto', 'pirata', 'melancia', 'patchwork', 'cavaleiro', 'ovo', 'piquenique', 'gala-estrelas', 'tunica-sol'].map((k) => `v-${k}`)
+  .concat(['s-girassol', 's-galaxia', 's-nuvens', 's-saia-arcoiris', 's-saia-tortinha', 's-remendos', 'fantasia-morango', 'fantasia-abacate', 'manto-mago', 'estrelado', 'blusa-jardim', 'g-melancia', 'g-planeta', 'x-pantufa-abacate', 'x-bota-estrelas']));
+for (const i of ITEMS) if (APOSENTADAS.has(i.base ?? i.id) || APOSENTADAS.has(i.id)) i.souvenir = true;
 /** Coleção "Casa": os itens que eram emoji ganham o desenho novo, e todo móvel com desenho novo fica na
  *  largura do seu tipo (as peças ficam na proporção certa entre si). */
 for (const i of ITEMS) {

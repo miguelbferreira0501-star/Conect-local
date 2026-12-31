@@ -13,6 +13,7 @@ import { modeloChapeu } from './chapeus';
 import { REPOUSO, alvo, type Quadro } from '../boneco/motor';
 import { DESENHO } from '../boneco/useMotor';
 import { W, OURO, claridade, tom, cl, acima, SAIA, BARRA, MANGA, Estrela, coracao, Osso, Pata, Flor, Laco, Botoes, Bolso, GolaRedonda, GolaCamisa, GolaBoneca, GolaBabado, GolaV, GolaAlta, Capuz, Lapela, Aberto, Barrinha, Estampa, mg, moletom, sueter, vestido, faixa, ondas, FITA, type Tons, type Manga, type Peca } from './pano';
+import { COMUNS } from './comuns';
 import { LUXO } from './luxo';
 
 const camiseta: Peca = { corpo: 'blusa', cor: (t) => t.a, manga: (t) => mg(tom(t.a, 0.06), t.b), arte: (t) => <path d={coracao(100, 138, 10)} fill={claridade(t.a) > 0.9 ? '#FF7FA0' : W} />, gola: (t) => <GolaRedonda c={t.b} /> };
@@ -63,6 +64,7 @@ const babado: Peca = vestido({ arte: (t) => <>{ondas(cl(t.a, 0.5))}<path d="M30 
 // ---------------------------------------------------------------- o guarda-roupa
 /** Por peça (id) ou por modelo (base). O id ganha do modelo. */
 const PECAS: Record<string, Peca> = {
+  ...COMUNS,
   ...LUXO,
   moletom: moletom((t) => <Pata x={100} y={148} s={0.62} c={cl(t.a, 0.5)} />),
   'moletom-urso': moletom((t) => <path d={coracao(100, 149, 7.4)} fill={cl(t.a, 0.62)} />),
@@ -255,7 +257,7 @@ export function PecaManga({ u, s, uid, q }: { u: PecaUsada; s: 'e' | 'd'; uid: s
   const id = `m${s}${uid}`;
   const k = `b${s}` as const;
   const pe = ate - (m.longa ? 0.15 : 0.16);
-  const tira = (de: number, folga: number, fill?: string) => <path data-m={k} data-de={de} data-ate={ate} data-folga={folga} d={DESENHO[k](q, de, ate, folga)} fill={fill} />;
+  const tira = (de: number, folga: number, fill?: string, fim: number = ate) => <path data-m={k} data-de={de} data-ate={fim} data-folga={folga} d={DESENHO[k](q, de, fim, folga)} fill={fill} />;
   return (
     <g>
       {tira(0, 0.8, m.c)}
@@ -266,6 +268,7 @@ export function PecaManga({ u, s, uid, q }: { u: PecaUsada; s: 'e' | 'd'; uid: s
         </>
       )}
       {m.punho && tira(pe, 1.1, m.punho)}
+      {m.fio && tira(pe + 0.05, 1.3, m.fio, pe + 0.1)}
     </g>
   );
 }

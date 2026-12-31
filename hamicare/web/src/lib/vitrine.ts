@@ -1,7 +1,8 @@
-// A vitrine da lojinha: o que está à venda hoje. Cada prateleira é uma fila que anda todo dia: o que apareceu ontem
+// A vitrine das duas lojinhas (roupas e móveis): o que está à venda hoje. Cada prateleira é uma fila que anda todo dia: o que apareceu ontem
 // não aparece hoje, e com o tempo tudo passa pela loja. A conta depende só da data, então dá para espiar a de amanhã.
 import { ITEMS, STYLES, WEARABLE_KINDS, inSeason, type Item, type StyleSet } from '../data/items';
 import { modeloDe } from '../components/novo/atelier';
+import { COMUNS } from '../components/novo/comuns';
 import { LUXO } from '../components/novo/luxo';
 import { hashStr, mulberry32 } from './util';
 
@@ -32,7 +33,9 @@ function daFila<T>(grupo: string, fila: T[], n: number, dia: number, giro: numbe
 /** Quartos prontos da coleção nova: parede, piso e móveis já arrumados. */
 export const ROOM_SETS: StyleSet[] = STYLES.filter((st) => !st.base && st.items.every((it) => /^[nc]-/.test(it.itemId)));
 
-export interface Vitrine { plus: Item[]; novos: Item[]; casa: Item[]; quartos: StyleSet[] }
+export type LojaId = 'roupas' | 'casa';
+/** Roupas: `plus` e `novos`. Móveis: `casaPlus`, `casa` e `quartos`. */
+export interface Vitrine { plus: Item[]; novos: Item[]; casaPlus: Item[]; casa: Item[]; quartos: StyleSet[] }
 export function vitrine(day: string, giro = 0, kids = false): Vitrine {
   const d = diaN(day);
   const venda = forSale().filter((i) => i.tag !== 'identidade');
@@ -41,8 +44,8 @@ export function vitrine(day: string, giro = 0, kids = false): Vitrine {
     daFila(nome, modelos(venda.filter(quem)), n, d, giro).map((cores) => cores[(((d - giro) % cores.length) + cores.length) % cores.length]);
   const extras = (i: Item) => ['oculos', 'acessorio', 'efeito'].includes(i.kind);
 
-  const v = pega('plus-roupa', 3, (i) => !!i.plus && i.kind === 'roupa' && i.id in LUXO);
-  const f = pega('plus-fantasia', 1, (i) => !!i.plus && i.kind === 'roupa' && !(i.id in LUXO));
+  const v = pega('plus-roupa', 3, (i) => !!i.plus && i.kind === 'roupa' && (i.id in COMUNS || i.id in LUXO));
+  const f = pega('plus-fantasia', 1, (i) => !!i.plus && i.kind === 'roupa' && !(i.id in COMUNS || i.id in LUXO));
   const h = pega('plus-chapeu', 2, (i) => !!i.plus && i.kind === 'chapeu');
   const [c] = pega('plus-calcado', 1, (i) => !!i.plus && i.kind === 'calcado');
   const [m] = pega('plus-mao', 1, (i) => !!i.plus && i.kind === 'mao');
@@ -58,19 +61,20 @@ export function vitrine(day: string, giro = 0, kids = false): Vitrine {
   const [x] = pega('acessorio', 1, (i) => !i.plus && (i.kind === 'acessorio' || i.kind === 'efeito'));
   const novos = [r[0], g, p, s, r[1], a, o, x, r[2]].filter(Boolean);
 
-  const casa = [
-    ...(kids ? [] : pega('casa-plus', 2, (i) => !!i.plus && ['movel', 'decor', 'brinquedo'].includes(i.kind))),
-    ...pega('movel', 2, (i) => !i.plus && i.kind === 'movel'),
-    ...pega('decor', kids ? 4 : 2, (i) => !i.plus && i.kind === 'decor'),
-    ...pega('brinquedo', 1, (i) => !i.plus && i.kind === 'brinquedo'),
-    ...pega('parede', 1, (i) => !(kids && i.plus) && i.kind === 'parede'),
-    ...pega('piso', 1, (i) => !(kids && i.plus) && i.kind === 'piso'),
-  ];
+  const mp = pega('movel-plus', 3, (i) => !!i.plus && i.kind === 'movel');
+  const dp = pega('decor-plus', 3, (i) => !!i.plus && (i.kind === 'decor' || i.kind === 'brinquedo'));
+  const casaPlus = kids ? [] : [mp[0], dp[0], mp[1], dp[1], mp[2], dp[2]].filter(Boolean);
+  const mv = pega('movel', 4, (i) => !i.plus && i.kind === 'movel');
+  const de = pega('decor', 2, (i) => !i.plus && i.kind === 'decor');
+  const [bq] = pega('brinquedo', 1, (i) => !i.plus && i.kind === 'brinquedo');
+  const [pa] = pega('parede', 1, (i) => !i.plus && i.kind === 'parede');
+  const [pi] = pega('piso', 1, (i) => !i.plus && i.kind === 'piso');
+  const casa = [mv[0], de[0], mv[1], mv[2], bq, de[1], pa, mv[3], pi].filter(Boolean);
   const quartos = [
     ...(kids ? [] : daFila('quarto-plus', ROOM_SETS.filter((st) => st.plus), 1, d, giro)),
     ...daFila('quarto', ROOM_SETS.filter((st) => !st.plus), 1, d, giro),
   ];
-  return { plus, novos, casa, quartos };
+  return { plus, novos, casaPlus, casa, quartos };
 }
 
 /** O que nunca sai da loja: o básico baratinho e tudo de "Sou assim" (bandeiras, cordões, aparelhos, cadeira de rodas). */
@@ -81,10 +85,11 @@ export const sempre = () => {
 };
 
 const VISTA = 'lumbi:loja-vista';
-/** A loja mudou e a pessoa ainda não foi olhar? (a bolinha na aba) */
-export const lojaNova = (hoje: string) => {
-  try { return localStorage.getItem(VISTA) !== hoje; } catch { return false; }
+const chave = (l: LojaId) => (l === 'roupas' ? VISTA : `${VISTA}:${l}`);
+/** Esta loja mudou e a pessoa ainda não foi olhar? (a bolinha na aba e o "Novo hoje" na porta) */
+export const lojaNova = (hoje: string, l: LojaId) => {
+  try { return localStorage.getItem(chave(l)) !== hoje; } catch { return false; }
 };
-export const viuLoja = (hoje: string) => {
-  try { localStorage.setItem(VISTA, hoje); } catch { /* sem armazenamento */ }
+export const viuLoja = (hoje: string, l: LojaId) => {
+  try { localStorage.setItem(chave(l), hoje); } catch { /* sem armazenamento */ }
 };

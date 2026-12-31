@@ -420,7 +420,7 @@ function SetsView() {
   );
 }
 
-export function BagTab({ onStore }: { onStore: () => void }) {
+export function BagTab({ onStore }: { onStore: (loja: 'roupas' | 'casa') => void }) {
   const [part, setPart] = useState<Part>('roupas');
   return (
     <div className="bag2">
@@ -429,7 +429,7 @@ export function BagTab({ onStore }: { onStore: () => void }) {
           <HouseTab />
         </div>
       ) : (
-        <Closet key={part} part={part} onStore={onStore} onDecorate={() => setPart('arrumar')} />
+        <Closet key={part} part={part} onStore={() => onStore(part)} onDecorate={() => setPart('arrumar')} />
       )}
       {/* Roupas / Casa / Arrumar, embaixo (como o provador dos apps de pet) */}
       <nav className="bag2-switch" aria-label="Partes da bolsa">

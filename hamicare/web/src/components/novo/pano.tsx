@@ -13,7 +13,7 @@ export type Tons = { a: string; b: string; ae: string; be: string; al: string };
 export type Corpo = 'blusa' | 'curta' | 'longa' | 'vestido' | 'regata' | 'nada';
 export type Baixo = 'short' | 'calca' | 'saia' | 'tule' | 'cauda';
 export type Padrao = 'listras' | 'xadrez' | 'bolas' | 'estrelas' | 'flores' | 'nuvens' | 'patos' | 'escamas';
-export interface Manga { c: string; punho?: string; longa?: boolean; padrao?: [Padrao, string, string?]; arte?: ReactNode }
+export interface Manga { c: string; punho?: string; /** Fio claro no meio do punho. */ fio?: string; longa?: boolean; padrao?: [Padrao, string, string?]; arte?: ReactNode }
 export interface Peca {
   corpo: Corpo;
   /** Cor do tecido do tronco. */

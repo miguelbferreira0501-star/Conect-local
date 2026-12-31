@@ -1,5 +1,5 @@
-// A lojinha: uma página só, com o Lumbi vendedor no alto, fundo marrom e quadradinhos só com o desenho e o preço (o
-// nome aparece ao tocar). Ela muda inteira à meia-noite (lib/vitrine.ts); os baús abrem por cima.
+// As lojinhas de roupas e de móveis: cada uma é uma página só, com o Lumbi vendedor no alto, fundo marrom e quadradinhos
+// só com o desenho e o preço (o nome aparece ao tocar). Elas mudam inteiras à meia-noite (lib/vitrine.ts); os baús abrem por cima.
 import { PieceArt, StillPet } from '../components/StillPet';
 import type { Outfit } from '../types';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -18,7 +18,7 @@ import { lugarLivre } from '../data/vaga';
 import { WEARABLE_KINDS, stylePrice, type Item, type StyleSet } from '../data/items';
 import { periodOf } from '../data/lines';
 import { comPeca } from '../components/novo/atelier';
-import { forSale, sempre, somaDia, vitrine, viuLoja } from '../lib/vitrine';
+import { forSale, sempre, somaDia, vitrine, viuLoja, type LojaId } from '../lib/vitrine';
 import { applySet, buyStyle, currentSet, owned, spinShop, spinsToday } from '../lib/store';
 import { SPIN_MAX, spinPrice } from '../shared/game';
 import { buy, canBuy, claimDailyGift, isPremium, todayKey, toggleWish, useApp, wear as wearItem } from '../lib/store';
@@ -115,9 +115,10 @@ function useRenova() {
   return `${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}`;
 }
 
-/** A lojinha: uma página só, que muda inteira todo dia. Primeiro o que há de mais bonito no Plus, depois o que se compra com lumis. */
-export function Lojinha({ onPlus, onGift }: { onPlus: () => void; onGift: (itemId: string) => void }) {
+/** Uma lojinha (roupas ou móveis): uma página só, que muda inteira todo dia. Primeiro o que há de mais bonito no Plus, depois o que se compra com lumis. */
+export function Lojinha({ loja, onTroca, onPlus, onGift }: { loja: LojaId; onTroca: () => void; onPlus: () => void; onGift: (itemId: string) => void }) {
   const s = useApp();
+  const casa = loja === 'casa';
   const kids = s.profile.ageGroup === 'ate12';
   const today = todayKey();
   const falta = useRenova();
@@ -125,17 +126,22 @@ export function Lojinha({ onPlus, onGift }: { onPlus: () => void; onGift: (itemI
   const hoje = useMemo(() => vitrine(today, spins, kids), [today, spins, kids]);
   const amanha = useMemo(() => {
     const v = vitrine(somaDia(today, 1), 0, kids);
-    return [v.plus[0], v.novos[1], v.plus[3] ?? v.novos[0], v.novos[5], v.plus[1] ?? v.novos[2]].filter(Boolean).slice(0, 4);
-  }, [today, kids]);
-  const fixos = useMemo(() => sempre(), [today]);
+    const { plus: a, novos: b, casaPlus: c, casa: d } = v;
+    // nos móveis, só peças com um contorno que dá para adivinhar (tapete e parede viram uma mancha)
+    return (casa ? [c[0], d[0], c[2] ?? d[2], d[3]] : [a[0], b[1], a[3] ?? b[0], b[5]]).filter(Boolean);
+  }, [today, kids, casa]);
+  const fixos = useMemo(() => {
+    const f = sempre();
+    return { basicos: f.basicos.filter((i) => WEARABLE_KINDS.includes(i.kind) !== casa), souAssim: f.souAssim.filter((i) => WEARABLE_KINDS.includes(i.kind) !== casa) };
+  }, [today, casa]);
   const [tryOn, setTryOn] = useState<Item | null>(null);
   const [baus, setBaus] = useState(false);
   const [rolling, setRolling] = useState(false);
   const cost = spinPrice(spins);
   const pending = s.game.pendingChests.length;
   const giftReady = s.lastGift !== today;
-  const wishes = forSale().filter((i) => s.wishlist.includes(i.id) && !(kids && i.plus));
-  useEffect(() => viuLoja(today), [today]);
+  const wishes = forSale().filter((i) => s.wishlist.includes(i.id) && !(kids && i.plus) && WEARABLE_KINDS.includes(i.kind) !== casa);
+  useEffect(() => viuLoja(today, loja), [today, loja]);
   const spin = () => {
     if (rolling) return;
     if (spins >= SPIN_MAX) return toast('A vitrine já girou bastante hoje. Amanhã tem mais!');
@@ -148,25 +154,45 @@ export function Lojinha({ onPlus, onGift }: { onPlus: () => void; onGift: (itemI
     }, 650);
   };
   return (
-    <div className="shop-mode sm-vendinha is-aba" style={{ ['--tile' as string]: SHOP_COLORS.vendinha.tile, ['--tile-edge' as string]: SHOP_COLORS.vendinha.edge, ['--awning' as string]: SHOPS.vendinha.awning }}>
-      <h1 className="sr-only">Lojinha</h1>
+    <div className="shop-mode sm-vendinha is-aba" style={{ ['--tile' as string]: SHOP_COLORS[loja].tile, ['--tile-edge' as string]: SHOP_COLORS[loja].edge, ['--awning' as string]: SHOPS[loja].awning }}>
+      <h1 className="sr-only">{casa ? 'Loja de móveis' : 'Loja de roupas'}</h1>
       <div className="sm-top">
-        <ShopFront shop="vendinha" />
+        <ShopFront shop={loja} />
         <span className="sm-coins" aria-label={`${s.coins} lumis`}>
           <Coins value={s.coins} />
         </span>
       </div>
       <div className="sm-body">
+        <button className={`sm-spin ${rolling ? 'is-rolling' : ''}`} onClick={spin} disabled={spins >= SPIN_MAX} aria-label={cost ? `Girar a vitrine por ${cost} lumis` : 'Girar a vitrine de graça'}>
+          <span className="sm-spin-wheel" aria-hidden="true">
+            <RefreshCw size={22} strokeWidth={2.6} />
+          </span>
+          <span className="min-w-0 flex-1 text-left">
+            <b>Girar a vitrine</b>
+            <small>{spins >= SPIN_MAX ? 'Volte amanhã' : 'Troca todas as peças'}</small>
+          </span>
+          <span className={`sm-spin-cost ${cost ? '' : 'is-free'}`}>{spins >= SPIN_MAX ? '—' : cost ? <><Seed size={17} /> {cost}</> : 'Grátis'}</span>
+        </button>
         <div key={spins} className={`sm-roll ${rolling ? 'is-out' : ''}`}>
           {!kids && (
             <>
               <Title side={<Renova falta={falta} />}>Só no Lumbi+</Title>
-              <TileGrid items={hoje.plus} onTry={setTryOn} />
+              <TileGrid items={casa ? hoje.casaPlus : hoje.plus} onTry={setTryOn} />
               {!isPremium(s) && <PlusBanner onPlus={onPlus} />}
             </>
           )}
           <Title side={kids ? <Renova falta={falta} /> : undefined}>Chegou hoje</Title>
-          <TileGrid items={hoje.novos} onTry={setTryOn} />
+          <TileGrid items={casa ? hoje.casa : hoje.novos} onTry={setTryOn} />
+          {casa && hoje.quartos.length > 0 && (
+            <>
+              <Title>Quarto pronto</Title>
+              <ul className="rs-list sm-room-day">
+                {hoje.quartos.map((st) => (
+                  <RoomSetCard key={st.id} st={st} onPlus={onPlus} />
+                ))}
+              </ul>
+            </>
+          )}
         </div>
         <section className="sm-amanha" aria-label="Amanhã a loja muda">
           <span className="sm-amanha-txt">
@@ -176,22 +202,12 @@ export function Lojinha({ onPlus, onGift }: { onPlus: () => void; onGift: (itemI
           <ul aria-hidden="true">
             {amanha.map((it) => (
               <li key={it.id}>
-                <PieceArt fur={s.pet.fur} kind={it.kind} id={it.id} size={52} />
+                {casa ? <ItemIcon item={it} size={36} /> : <PieceArt fur={s.pet.fur} kind={it.kind} id={it.id} size={52} />}
                 <i>?</i>
               </li>
             ))}
           </ul>
         </section>
-        <button className={`sm-spin ${rolling ? 'is-rolling' : ''}`} onClick={spin} disabled={spins >= SPIN_MAX} aria-label={cost ? `Girar a vitrine por ${cost} lumis` : 'Girar a vitrine de graça'}>
-          <span className="sm-spin-wheel" aria-hidden="true">
-            <RefreshCw size={22} strokeWidth={2.6} />
-          </span>
-          <span className="min-w-0 flex-1 text-left">
-            <b>Girar a vitrine</b>
-            <small>{spins >= SPIN_MAX ? 'Volte amanhã para girar de novo' : 'Troca tudo de hoje por outras peças'}</small>
-          </span>
-          <span className={`sm-spin-cost ${cost ? '' : 'is-free'}`}>{spins >= SPIN_MAX ? '—' : cost ? <><Seed size={17} /> {cost}</> : 'Grátis'}</span>
-        </button>
         <div className="sm-dupla">
           <button
             className={`sm-gift ${giftReady ? '' : 'is-done'}`}
@@ -217,13 +233,6 @@ export function Lojinha({ onPlus, onGift }: { onPlus: () => void; onGift: (itemI
             </span>
           </button>
         </div>
-        <Title>Para a casinha</Title>
-        <TileGrid items={hoje.casa} onTry={setTryOn} />
-        <ul className="rs-list sm-room-day">
-          {hoje.quartos.map((st) => (
-            <RoomSetCard key={st.id} st={st} onPlus={onPlus} />
-          ))}
-        </ul>
         {wishes.length > 0 && (
           <>
             <Title>
@@ -232,10 +241,28 @@ export function Lojinha({ onPlus, onGift }: { onPlus: () => void; onGift: (itemI
             <TileGrid items={wishes} onTry={setTryOn} />
           </>
         )}
-        <Title side={<span className="sm-chip">Não sai da loja</span>}>Todo dia tem</Title>
-        <TileGrid mini items={fixos.basicos} onTry={setTryOn} />
-        <Title>Sou assim</Title>
-        <TileGrid mini items={fixos.souAssim} onTry={setTryOn} />
+        {!casa && (
+          <>
+            <Title side={<span className="sm-chip">Não sai da loja</span>}>Todo dia tem</Title>
+            <TileGrid mini items={fixos.basicos} onTry={setTryOn} />
+          </>
+        )}
+        {fixos.souAssim.length > 0 && (
+          <>
+            <Title>Sou assim</Title>
+            <TileGrid mini items={fixos.souAssim} onTry={setTryOn} />
+          </>
+        )}
+        <button className="sm-gift sm-troca" onClick={onTroca}>
+          <span className="sm-bau-ico" aria-hidden="true" style={{ background: SHOP_COLORS[casa ? 'roupas' : 'casa'].tile }}>
+            <ShopIcon id={casa ? 'roupas' : 'casa'} size={26} c="#FFFFFF" />
+          </span>
+          <span className="min-w-0 flex-1 text-left">
+            <b>{casa ? 'Loja de roupas' : 'Loja de móveis'}</b>
+            <small>Dar uma passadinha lá também</small>
+          </span>
+          <ChevronRight size={20} aria-hidden="true" />
+        </button>
       </div>
       {baus && <Baus onClose={() => setBaus(false)} />}
       <TryOn item={tryOn} list={tryOn ? [tryOn] : []} onPick={setTryOn} onClose={() => setTryOn(null)} onPlus={onPlus} onGift={onGift} />
