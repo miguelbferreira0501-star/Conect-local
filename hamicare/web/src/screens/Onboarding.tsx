@@ -15,6 +15,7 @@ import { fmtNum } from '../lib/util';
 import { Paywall } from './Paywall';
 import { StoryIntro } from '../components/StoryIntro';
 import { Welcome } from '../components/Welcome';
+import { PedeAvisos } from '../components/PedeAvisos';
 import { LIFE_AREAS, LIFE_ORDER } from '../data/tasks';
 import { AreaArt } from '../components/Areas';
 import { Glyph } from '../components/art';
@@ -25,7 +26,7 @@ import depoisSol from '../assets/onboarding/depois-sol.webp';
 import { isPreview, useAccount } from '../lib/account';
 import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
-type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'challenges' | 'sleep' | 'routine' | 'when' | 'pet' | 'jeito' | 'name' | 'you' | 'plan' | 'conta' | 'plus' | 'carta';
+type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'challenges' | 'sleep' | 'routine' | 'when' | 'pet' | 'jeito' | 'name' | 'you' | 'plan' | 'avisos' | 'conta' | 'plus' | 'carta';
 
 export function Onboarding() {
   const s = useApp();
@@ -56,7 +57,7 @@ export function Onboarding() {
     // Primeiro o Lumbi (menino ou menina, nome, jeitinho), depois você, as áreas e a nossa jornada.
     const list: StepId[] = ['intro', 'gender', 'name', 'pet', 'jeito', 'you', 'age'];
     if (weightJourney) list.push('body-data', 'journey');
-    list.push('focus', 'minutes', 'feeling', 'challenges', 'sleep', 'routine', 'when', 'j1', 'j2', 'j3', 'plan');
+    list.push('focus', 'minutes', 'feeling', 'challenges', 'sleep', 'routine', 'when', 'j1', 'j2', 'j3', 'plan', 'avisos');
     if (askAccount) list.push('conta');
     list.push('plus', 'carta');
     return list;
@@ -78,7 +79,7 @@ export function Onboarding() {
 
   const say = (text: ReactNode) => <h2 className="obx-q">{text}</h2>;
   const section = ['gender', 'name', 'pet', 'jeito'].includes(step) ? 'Sobre mim' : ['j1', 'j2', 'j3', 'plan'].includes(step) ? 'A nossa jornada' : 'Sobre você';
-  const showPet = !['plus', 'carta', 'focus', 'j1', 'j2', 'j3', 'pet', 'challenges', 'plan'].includes(step);
+  const showPet = !['plus', 'carta', 'focus', 'j1', 'j2', 'j3', 'pet', 'challenges', 'plan', 'avisos'].includes(step);
 
   // "Já tenho conta" (celular novo): entra e traz o Lumbi da nuvem; se a conta ainda não tem Lumbi salvo,
   // continua o começo normalmente (já logado).
@@ -615,6 +616,7 @@ export function Onboarding() {
           </>
         )}
 
+        {step === 'avisos' && <PedeAvisos pet={petName} onDone={next} />}
         {step === 'plus' && <Paywall fromOnboarding fur={a.fur} name={petName} onClose={next} />}
         {step === 'carta' && <Carta nome={a.userName.trim().split(' ')[0]} pet={petName} fur={a.fur} onClose={finish} />}
       </div>

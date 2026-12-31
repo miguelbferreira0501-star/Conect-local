@@ -122,10 +122,19 @@ export function installNativeReminders() {
   });
 }
 
-/** No app da loja, pede a permissão de notificação uma vez (depois do começo) e liga os lembretes.
- *  Antes só pedia quando a pessoa ligava os lembretes nos ajustes, e eles começam desligados. */
+const KEY = 'lumbi:notif-perguntado';
+
+/** A página do começo já perguntou (sim ou "mais tarde"): o app não pergunta de novo sozinho. */
+export function jaPerguntouAvisos() {
+  try {
+    localStorage.setItem(KEY, '1');
+  } catch {
+    /* sem armazenamento */
+  }
+}
+
+/** No app da loja, quem não passou pela página de avisos do começo (já usava o app) é perguntado uma vez. */
 async function askOnce() {
-  const KEY = 'lumbi:notif-perguntado';
   const run = async () => {
     const s = getState();
     if (!s.onboarded) return false;
