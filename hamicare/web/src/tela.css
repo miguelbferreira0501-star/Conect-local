@@ -13,11 +13,11 @@
 /* o cartão: 1200×520; tudo dentro dele cresce junto com a largura */
 .tcard { position: relative; display: block; overflow: hidden; container-type: inline-size; aspect-ratio: 1200 / 520; color: var(--tinta); text-align: left; }
 .tcard img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tcard b, .tcard small { position: relative; display: block; margin-left: 5.7cqw; white-space: nowrap; }
+.tcard b, .tcard small { position: relative; display: block; margin-left: 5.7cqw; }
 .tcard b { margin-top: 4.2cqw; font-family: var(--font-display); font-size: 12.6cqw; font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
-.tcard small { margin-top: -0.6cqw; font-size: 4.1cqw; font-weight: 800; line-height: 1.25; }
-.tcard.is-festa b { margin-top: 5.6cqw; font-size: 7cqw; }
-.tcard.is-festa small { margin-top: 0.4cqw; }
+.tcard small { margin-top: -0.6cqw; max-width: 29cqw; font-size: 4.3cqw; font-weight: 800; line-height: 1.2; }
+.tcard.is-festa b { max-width: 34cqw; margin-top: 5cqw; font-size: 6.9cqw; }
+.tcard.is-festa small { margin-top: 1cqw; }
 .tb-cel .tcard { position: absolute; left: 3.4%; right: 3.4%; bottom: 14.5%; border-radius: calc(var(--u) * 2.9); animation: tcard-entra 260ms var(--ease-out); }
 @keyframes tcard-entra { from { opacity: 0; transform: scale(0.97); } }
 .tb-atalhos { position: absolute; left: 10%; right: 10%; bottom: 5%; display: flex; justify-content: space-between; }

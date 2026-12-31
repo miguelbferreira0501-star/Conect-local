@@ -10,10 +10,10 @@ it('com o dia completo comemora, menos na hora de dormir', () => {
   expect(momentoDaTela(as(16), true).id).toBe('conseguiu');
   expect(momentoDaTela(as(23), true).id).toBe('dormir');
 });
-it('todo momento tem imagem e a frase cabe em uma linha', () => {
+it('todo momento tem imagem e a frase cabe em duas linhas', () => {
   const imgs = readdirSync(new URL('../assets/bloqueio/', import.meta.url));
   for (const m of MOMENTOS) {
     expect(imgs).toContain(`${m.id}.webp`);
-    expect(m.frase.length).toBeLessThanOrEqual(19);
+    expect(m.frase.length).toBeLessThanOrEqual(22);
   }
 });
