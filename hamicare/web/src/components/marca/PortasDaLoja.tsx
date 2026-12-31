@@ -50,9 +50,9 @@ function Painel({ bar, onClose, onGo }: { bar: number; onClose: () => void; onGo
         <div className="lj-portas">
           {portas.map(({ id, nome, item }) => (
             <button key={id} className="lj-porta" data-sound="none" onClick={() => (play('abrir'), onGo(id))}>
-              {lojaNova(hoje, id) && <span className="lj-novo">Novo hoje</span>}
+              {lojaNova(hoje, id) && <span className="lj-novo">Novo</span>}
               <span className="lj-peca" aria-hidden="true">
-                {item && (id === 'roupas' ? <PieceArt fur={s.pet.fur} kind={item.kind} id={item.id} size={98} /> : <ItemIcon item={item} size={54} />)}
+                {item && (id === 'roupas' ? <PieceArt fur={s.pet.fur} kind={item.kind} id={item.id} size={50} /> : <ItemIcon item={item} size={27} />)}
               </span>
               <b>{nome}</b>
             </button>
