@@ -1,22 +1,23 @@
 // Quizzes do Bem-estar: tela clara e adulta, com o Lumbi pequeno no topo, lista de quizzes em cartões com
-// ícone e, durante o quiz, pergunta grande e opções em botões largos. O Lumbi reage a cada resposta.
+// ícone e, durante o quiz, a mesma tela de pergunta do começo do app (marca/Pergunta.tsx): cena, pergunta e cartões.
 import { useEffect, useState, type ComponentType } from 'react';
 import { createPortal } from 'react-dom';
 import {
   BatteryMedium, BookHeart, Brain, ChevronLeft, ChevronRight, Compass, HandHeart, Heart, Mail, MessageCircleHeart,
-  Mountain, PenLine, Rocket, RotateCcw, Send, ShieldCheck, Sparkles, Sunrise, Target, Users, Waves, Wind, X,
+  Mountain, PenLine, Rocket, RotateCcw, ShieldCheck, Sparkles, Sunrise, Target, Users, Waves, Wind, X,
   type LucideProps,
 } from 'lucide-react';
 import { Hamster } from './Hamster';
-import { PetAct, type Trick } from './LivePet';
+import { CenaPergunta, ICONE_DA_RESPOSTA, Ico, Resposta, TONS } from './marca/Pergunta';
+import type { Gesto } from './boneco/motor';
 import { addJournal, rememberFact, useApp } from '../lib/store';
 import { reactTo, reactToFact, type ChatReaction } from '../lib/chat';
 import { toast } from './ui';
 import { QUIZZES, WRITE_QUIZZES, type QuizDef, type WriteQuizDef } from '../data/quizzes';
 import { play } from '../lib/sound';
 
-const QUESTION_ACTS: Trick[] = ['curioso', 'estrela', 'coracao', 'acenar', 'late', 'musica'];
-const RESULT_ACTS: Trick[] = ['comemora', 'danca', 'coracao', 'estrela'];
+/** O jeitinho do Lumbi em cada pergunta. */
+const GESTOS: Gesto[] = ['pensa', 'inclina', 'olha-d', 'tchau', 'timido'];
 
 type Tone = 'sage' | 'lavender' | 'sky' | 'peach' | 'rose' | 'sand';
 const QUIZ_ICON: Record<string, [ComponentType<LucideProps>, Tone]> = {
@@ -68,7 +69,8 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
   const [quiz, setQuiz] = useState<QuizDef | null>(null);
   const [wquiz, setWquiz] = useState<WriteQuizDef | null>(null);
   const [answers, setAnswers] = useState<string[]>([]);
-  const [hop, setHop] = useState(0);
+  /** A resposta marcada nesta pergunta (só vale ao tocar em Continuar). */
+  const [marcada, setMarcada] = useState<string | null>(null);
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -79,6 +81,18 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
   const start = (q: QuizDef) => {
     setQuiz(q);
     setAnswers([]);
+    setMarcada(null);
+  };
+  const segue = () => {
+    if (!marcada) return;
+    play('acerto');
+    setAnswers([...answers, marcada]);
+    setMarcada(null);
+  };
+  const volta = () => {
+    if (!qi) return setQuiz(null);
+    setMarcada(answers[qi - 1]);
+    setAnswers(answers.slice(0, -1));
   };
   const qi = answers.length;
   const done = !!quiz && qi >= quiz.questions.length;
@@ -88,9 +102,10 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
     if (done) play('conquista');
   }, [done]);
 
+  const tom = TONS[(quiz ? QUIZZES.indexOf(quiz) + Math.min(qi, quiz.questions.length) : 0) % TONS.length];
   return createPortal(
-    <div className="qz" role="dialog" aria-modal="true" aria-label="Quizzes">
-      <div className="qz-in">
+    <div className={`qz ${quiz || wquiz ? 'is-pq' : ''}`} role="dialog" aria-modal="true" aria-label="Quizzes">
+      <div className={quiz ? `pq is-${tom}` : wquiz ? 'pq is-lilas' : 'qz-in'}>
         {wquiz && <WriteQuiz key={wquiz.id} quiz={wquiz} onBack={() => setWquiz(null)} onClose={onClose} />}
         {!quiz && !wquiz && (
           <>
@@ -129,41 +144,29 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
         {quiz && !done && (
           <>
             <header className="qz-head">
-              <button className="qz-x" onClick={() => (qi ? setAnswers(answers.slice(0, -1)) : setQuiz(null))} aria-label="Voltar">
+              <button className="qz-x" onClick={volta} aria-label="Voltar">
                 <ChevronLeft size={22} />
               </button>
-              <div className="qz-bar" aria-label={`Pergunta ${qi + 1} de ${quiz.questions.length}`}>
-                {quiz.questions.map((_, k) => (
-                  <i key={k} className={k < qi ? 'is-done' : k === qi ? 'is-now' : ''} />
-                ))}
-              </div>
+              <Barra n={quiz.questions.length} qi={qi} />
               <button className="qz-x" onClick={onClose} aria-label="Sair">
                 <X size={20} />
               </button>
             </header>
-            <p className="qz-qtitle">{quiz.title}</p>
-            {qi === 0 && <p className="qz-intro">{quiz.intro}</p>}
-            <div className="qz-ask">
-              <PetAct key={`pet${hop}`} t={QUESTION_ACTS[qi % QUESTION_ACTS.length]} size={112} className="qz-pose" quiet />
-              <p className="qz-q" key={`q${qi}`}>
-                {quiz.questions[qi].q}
-              </p>
-            </div>
-            <div className="qz-opts">
-              {quiz.questions[qi].a.map(([label, key], k) => (
-                <button
-                  key={label}
-                  className="qz-opt"
-                  style={{ animationDelay: `${k * 50}ms` }}
-                  onClick={() => {
-                    play('acerto');
-                    setHop((h) => h + 1);
-                    setAnswers([...answers, key]);
-                  }}
-                >
-                  {label}
+            <CenaPergunta key={`cena${qi}`} fur={s.pet.fur} outfit={s.pet.outfit} gesto={GESTOS[qi % GESTOS.length]} />
+            <div className="pq-corpo" key={`q${qi}`}>
+              <h2 className="obx-q">{quiz.questions[qi].q}</h2>
+              {qi === 0 && <p className="pq-dica">{quiz.intro}</p>}
+              <div className="pq-ops" role="radiogroup" aria-label={quiz.questions[qi].q}>
+                {quiz.questions[qi].a.map(([label, key]) => {
+                  const [I, c] = ICONE_DA_RESPOSTA[key] ?? [Sparkles, '#8F63D2'];
+                  return <Resposta key={label} on={marcada === key} onClick={() => setMarcada(key)} icone={<Ico de={I} c={c} />} titulo={label} />;
+                })}
+              </div>
+              <div className="pq-pe">
+                <button className="pq-btn" onClick={segue} disabled={!marcada}>
+                  {qi === quiz.questions.length - 1 ? 'Ver meu resultado' : 'Continuar'}
                 </button>
-              ))}
+              </div>
             </div>
           </>
         )}
@@ -177,22 +180,23 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
                 <X size={20} />
               </button>
             </header>
-            <div className="qz-result">
-              <span className="qz-burst" aria-hidden="true" />
-              <PetAct t={RESULT_ACTS[quiz.id.length % RESULT_ACTS.length]} size={150} className="qz-rpose" />
-              <small>{quiz.title}</small>
-              <h2>{result.title}</h2>
-              <p>{result.text}</p>
-              <div className="qz-tip">
-                <b>Um passo para hoje</b>
-                <span>{result.tip}</span>
+            <CenaPergunta fur={s.pet.fur} outfit={s.pet.outfit} gesto="festa" duvida={false} />
+            <div className="pq-corpo">
+              <div className="pq-cartao">
+                <small>{quiz.title}</small>
+                <h2>{result.title}</h2>
+                <p>{result.text}</p>
               </div>
-              <div className="grid w-full gap-2">
-                <button className="qz-btn" onClick={() => setQuiz(null)}>
-                  Ver outros quizzes
+              <div className="pq-cartao is-passo">
+                <small>Um passo para hoje</small>
+                <p>{result.tip}</p>
+              </div>
+              <div className="pq-pe">
+                <button className="pq-sorteio" onClick={() => setAnswers([])}>
+                  <RotateCcw size={17} strokeWidth={2.6} /> Refazer este quiz
                 </button>
-                <button className="qz-btn is-ghost" onClick={() => setAnswers([])}>
-                  <RotateCcw size={16} /> Refazer este quiz
+                <button className="pq-btn" onClick={() => setQuiz(null)}>
+                  Ver outros quizzes
                 </button>
               </div>
             </div>
@@ -257,34 +261,30 @@ function WriteQuiz({ quiz, onBack, onClose }: { quiz: WriteQuizDef; onBack: () =
             <X size={20} />
           </button>
         </header>
-        <div className="qz-result">
-          <span className="qz-burst" aria-hidden="true" />
-          <PetAct t="coracao" size={140} className="qz-rpose" />
-          <small>{quiz.title}</small>
-          <h2>{quiz.outro}</h2>
+        <CenaPergunta fur={s.pet.fur} outfit={s.pet.outfit} gesto="carinho" duvida={false} />
+        <div className="pq-corpo">
+          <h2 className="obx-q">{quiz.outro}</h2>
           {filled.length > 0 ? (
-            <ul className="qz-answers">
-              {filled.map((x) => (
-                <li key={x.q}>
-                  <small>{x.q}</small>
-                  <span>{x.a}</span>
-                </li>
-              ))}
-            </ul>
+            filled.map((x) => (
+              <div className="pq-cartao" key={x.q}>
+                <small>{x.q}</small>
+                <p>{x.a}</p>
+              </div>
+            ))
           ) : (
-            <p>Tudo bem pular. Quando quiser, é só voltar aqui.</p>
+            <p className="pq-dica">Tudo bem pular. Quando quiser, é só voltar aqui.</p>
           )}
-          <div className="grid w-full gap-2">
+          <div className="pq-pe">
+            <button className="pq-sorteio" onClick={() => (setAnswers([]), setSaved(false))}>
+              <RotateCcw size={17} strokeWidth={2.6} /> Responder de novo
+            </button>
             {filled.length > 0 && (
-              <button className="qz-btn" onClick={save} disabled={saved}>
-                <BookHeart size={18} /> {saved ? 'Guardado no diário' : 'Guardar no diário'}
+              <button className="pq-btn is-claro" onClick={save} disabled={saved}>
+                <BookHeart size={19} /> {saved ? 'Guardado no diário' : 'Guardar no diário'}
               </button>
             )}
-            <button className={`qz-btn ${filled.length > 0 ? 'is-ghost' : ''}`} onClick={onBack}>
+            <button className="pq-btn" onClick={onBack}>
               Ver outros quizzes
-            </button>
-            <button className="qz-btn is-ghost" onClick={() => (setAnswers([]), setSaved(false))}>
-              <RotateCcw size={16} /> Responder de novo
             </button>
           </div>
         </div>
@@ -298,47 +298,43 @@ function WriteQuiz({ quiz, onBack, onClose }: { quiz: WriteQuizDef; onBack: () =
         <button className="qz-x" onClick={back} aria-label="Voltar">
           <ChevronLeft size={22} />
         </button>
-        <div className="qz-bar" aria-label={`Pergunta ${askedIdx + 1} de ${quiz.questions.length}`}>
-          {quiz.questions.map((_, k) => (
-            <i key={k} className={k < askedIdx || (reaction && k === askedIdx) ? 'is-done' : k === askedIdx ? 'is-now' : ''} />
-          ))}
-        </div>
+        <Barra n={quiz.questions.length} qi={askedIdx + (reaction ? 1 : 0)} />
         <button className="qz-x" onClick={onClose} aria-label="Sair">
           <X size={20} />
         </button>
       </header>
-      <p className="qz-qtitle">{quiz.title}</p>
-      {qi === 0 && !reaction && <p className="qz-intro">{quiz.intro}</p>}
-      <div className="qz-ask">
-        <PetAct key={askedIdx} t={reaction ? (reaction.care ? 'coracao' : 'estrela') : QUESTION_ACTS[askedIdx % QUESTION_ACTS.length]} size={112} className="qz-pose" quiet />
-        <p className={`qz-q ${reaction ? 'is-reply' : ''}`} key={`${askedIdx}:${reaction ? 'r' : 'q'}`}>
-          {reaction ? reaction.text : quiz.questions[askedIdx].q}
-        </p>
-      </div>
+      <CenaPergunta key={askedIdx} fur={s.pet.fur} outfit={s.pet.outfit} gesto={reaction ? 'abraca' : GESTOS[askedIdx % GESTOS.length]} duvida={!reaction} />
       {reaction ? (
-        <div className="qz-opts">
-          {reaction.care && (
-            <a className="qz-btn" href="tel:188">
-              Ligar 188 (CVV)
-            </a>
-          )}
-          <p className="qz-mine">
+        <div className="pq-corpo" key={`r${askedIdx}`}>
+          <h2 className="obx-q is-resposta">{reaction.text}</h2>
+          <div className="pq-cartao">
             <small>Você escreveu</small>
-            {answers[askedIdx]}
-          </p>
-          <button className="qz-btn" onClick={() => setReaction(null)}>
-            {qi >= quiz.questions.length ? 'Ver minhas respostas' : 'Próxima pergunta'} <ChevronRight size={18} />
-          </button>
+            <p>{answers[askedIdx]}</p>
+          </div>
+          <div className="pq-pe">
+            {reaction.care && (
+              <a className="pq-btn is-claro" href="tel:188">
+                Ligar 188 (CVV)
+              </a>
+            )}
+            <button className="pq-btn" onClick={() => setReaction(null)}>
+              {qi >= quiz.questions.length ? 'Ver minhas respostas' : 'Próxima pergunta'}
+            </button>
+          </div>
         </div>
       ) : (
         <form
-          className="qz-write"
+          className="pq-corpo"
+          key={`q${askedIdx}`}
           onSubmit={(e) => {
             e.preventDefault();
             send();
           }}
         >
+          <h2 className="obx-q">{quiz.questions[askedIdx].q}</h2>
+          {qi === 0 && <p className="pq-dica">{quiz.intro}</p>}
           <textarea
+            className="pq-campo is-texto"
             value={text}
             maxLength={280}
             rows={3}
@@ -347,14 +343,24 @@ function WriteQuiz({ quiz, onBack, onClose }: { quiz: WriteQuizDef; onBack: () =
             autoFocus
             onChange={(e) => setText(e.target.value)}
           />
-          <button type="submit" className="qz-btn" disabled={!text.trim()}>
-            <Send size={18} /> Responder
-          </button>
-          <button type="button" className="qz-skip" onClick={skip}>
-            Pular esta
-          </button>
+          <div className="pq-pe">
+            <button type="button" className="pq-sorteio" onClick={skip}>
+              Pular esta
+            </button>
+            <button type="submit" className="pq-btn" disabled={!text.trim()}>
+              Responder
+            </button>
+          </div>
         </form>
       )}
     </>
   );
 }
+
+const Barra = ({ n, qi }: { n: number; qi: number }) => (
+  <div className="qz-bar" role="img" aria-label={`Pergunta ${Math.min(qi + 1, n)} de ${n}`}>
+    {Array.from({ length: n }, (_, k) => (
+      <i key={k} className={k < qi ? 'is-done' : k === qi ? 'is-now' : ''} />
+    ))}
+  </div>
+);

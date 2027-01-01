@@ -121,15 +121,15 @@ span.tcal-ico { background: transparent; }
 .obx-top { display: flex; align-items: center; gap: 12px; }
 .obx-back { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #efedf6; color: #6b6480; flex: none; }
 .obx-bar { flex: 1; height: 8px; border-radius: 99px; background: #ebe8f3; overflow: hidden; }
-.obx-bar span { display: block; height: 100%; border-radius: inherit; background: #8f7ff2; transition: width 400ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+.obx-bar span { display: block; height: 100%; border-radius: inherit; background: #3c68e7; transition: width 400ms cubic-bezier(0.2, 0.9, 0.3, 1); }
 .obx-section { margin-top: -6px; text-align: center; font-size: 12px; font-weight: 800; color: #a29cb6; }
 .obx-q { font-family: var(--font-body); font-size: 21px; font-weight: 900; line-height: 1.3; text-align: center; color: #2b2340; padding: 0 6px; }
 .obx-q b { color: #7b69e8; }
 .obx .opt { justify-content: center; min-height: 56px; padding: 14px 18px; border-radius: 18px; background: #f2f0f8; border: 2px solid transparent; box-shadow: none; text-align: center; font-weight: 800; color: #2b2340; }
 .obx .opt[aria-pressed='true'] { background: #9b8cf2; color: #fff; border-color: #9b8cf2; box-shadow: 0 4px 0 #7b69e8; }
 .obx .opt[aria-pressed='true'] .text-muted { color: rgba(255, 255, 255, 0.85); }
-.obx .btn-primary { background: #8f7ff2; box-shadow: 0 4px 0 #6e5cdc; border: none; color: #fff; }
-.obx .btn-primary:disabled { background: #d7d1f7; box-shadow: none; }
+.obx .btn-primary { background: #3c68e7; box-shadow: 0 4px 0 #2c50c0; border: none; color: #fff; }
+.obx .btn-primary:disabled { background: #a9b8dd; box-shadow: none; }
 .obx .field { border-radius: 16px; background: #f2f0f8; border: 2px solid transparent; }
 .obx .field:focus { border-color: #9b8cf2; }
 .obx-hint { margin-top: -4px; text-align: center; font-size: 12px; font-weight: 700; color: #a29cb6; }
@@ -1498,17 +1498,6 @@ span.tcal-ico { background: transparent; }
 .fw-flame.is-lit { left: 62%; top: 49%; } .fw-flame.is-ember { left: 71%; top: 57%; } .fw-flame.is-lit b { width: 70px; height: 70px; left: -35px; top: -40px; }
 
 /* Perguntas do plano de hábitos: opções com ícone de traço num quadradinho lilás */
-.obq-pick { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px 16px; border-radius: 18px; background: #f4f2fa; border: 2px solid transparent; text-align: left; font-weight: 800; font-size: 16px; color: #2b2340; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, border-color 160ms ease; }
-.obq-pick:active { transform: scale(0.97); }
-.obq-pick.is-on { background: #fff; border-color: #9b8cf2; box-shadow: 0 4px 0 #c9c0f7; }
-.obq-ico { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: #fff; color: #7b69e8; box-shadow: inset 0 0 0 1.5px #e6e1f8; }
-.obq-pick.is-on .obq-ico, .obq-chip.is-on .obq-ico { background: #9b8cf2; color: #fff; box-shadow: none; }
-.obq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.obq-chip { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 9px 10px; border-radius: 16px; background: #f4f2fa; border: 2px solid transparent; text-align: left; font-weight: 800; font-size: 14px; line-height: 1.2; color: #2b2340; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, border-color 160ms ease, opacity 160ms ease; }
-.obq-chip .obq-ico { width: 36px; height: 36px; border-radius: 11px; }
-.obq-chip:active { transform: scale(0.97); }
-.obq-chip.is-on { background: #fff; border-color: #9b8cf2; box-shadow: 0 3px 0 #c9c0f7; }
-.obq-chip:disabled { opacity: 0.45; }
 
 /* Plano de hábitos: agrupado por manhã, tarde e noite, cada hábito com o porquê */
 .obp-for { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: -4px; font-size: 13px; font-weight: 700; color: #8a84a0; }
@@ -1524,7 +1513,7 @@ span.tcal-ico { background: transparent; }
 .obp-note svg { flex: none; margin-top: 2px; }
 .obp-care { text-align: center; font-size: 12px; font-weight: 600; line-height: 1.4; color: #a29cb6; }
 
-/* ---------- Ofensiva: o Lumbi pulando na frente do fogo ---------- */
+/* ---------- Ofensiva: o fogo ---------- */
 .lf { --lf: 1px; position: relative; display: block; width: calc(286 * var(--lf)); height: calc(300 * var(--lf)); margin: 0 auto; }
 .lf-back { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; transform-origin: 50% 100%; animation: lf-light 620ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms both; }
 /* só movimento de figura pronta (transform): nada é redesenhado enquanto o fogo mexe */
@@ -1535,14 +1524,8 @@ span.tcal-ico { background: transparent; }
 @keyframes lf-chama { 0% { transform: skewX(-3.5deg) scale(1.02, 0.96); } 50% { transform: skewX(1.5deg) scale(0.98, 1.05); } 100% { transform: skewX(4deg) scale(1.01, 0.98); } }
 @keyframes lf-chama2 { 0% { transform: skewX(5deg) scale(0.98, 1.04); } 50% { transform: skewX(-1deg) scale(1.02, 0.95); } 100% { transform: skewX(-5deg) scale(0.99, 1.03); } }
 @keyframes lf-light { 0% { opacity: 0; transform: scale(0.5, 0.2); } 55% { opacity: 1; transform: scale(0.94, 1.14); } 100% { transform: none; } }
-.lf-pet { position: absolute; left: 0; right: 0; bottom: calc(6 * var(--lf)); display: grid; justify-items: center; animation: lf-pet 300ms cubic-bezier(0.23, 1, 0.32, 1) both; }
-.lf-pet .lv-img { height: calc(254 * var(--lf)); width: auto; }
-.lv-img { display: block; max-width: none; background: center / 100% 100% no-repeat; margin: 0 auto; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .lf-burst { position: absolute; left: 50%; top: 58%; width: calc(250 * var(--lf)); aspect-ratio: 1; margin: calc(-125 * var(--lf)) 0 0 calc(-125 * var(--lf)); border-radius: 50%; border: calc(12 * var(--lf)) solid #ffd76a; opacity: 0; animation: lf-burst 700ms cubic-bezier(0.23, 1, 0.32, 1) 160ms both; }
-.lv-img.is-pulinho { transform-origin: 50% 100%; animation: lf-pulinho 760ms infinite; }
-@keyframes lf-pulinho { 0%, 100% { transform: scale(1.05, 0.93); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 46% { transform: translateY(-15%) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); } 88% { transform: none; } }
 @keyframes lf-burst { 0% { opacity: 0.9; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.6); } }
-@keyframes lf-pet { from { opacity: 0; transform: translateY(18px) scale(0.92); } to { opacity: 1; transform: none; } }
 
 
 .lf-sparks { position: absolute; inset: 0; }
@@ -1556,7 +1539,7 @@ span.tcal-ico { background: transparent; }
 .sk:has(.streak-hammer) .lf { --lf: clamp(0.5px, calc((var(--sobra) - 480px) / 300), 1px); }
 .fw .lf { --lf: clamp(0.5px, calc((var(--sobra) - 512px) / 300), 1px); }
 .fw .lf-fire.is-0 path { stroke: #fff; stroke-width: 12px; stroke-linejoin: round; paint-order: stroke; }
-@media (prefers-reduced-motion: reduce) { .lf-back, .lf-pet, .lf-fire { animation: none; } .lf-burst, .lf-sparks { display: none; } }
+@media (prefers-reduced-motion: reduce) { .lf-back, .lf-fire { animation: none; } .lf-burst, .lf-sparks { display: none; } }
 
 /* ---------- Começo: ligar as notificações (o Lumbi com a cartinha) ---------- */
 .pav { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: #fff; color: #2b2340; padding: calc(18px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 18px calc(20px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
