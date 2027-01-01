@@ -39,7 +39,7 @@ Depois de criar, abra **Informações do app** e anote o **Apple ID** (um númer
 | `com.hamicare.app.plus.mensal` | Lumbi+ mensal | 1 mês | R$ 10,00 |
 
    Em cada uma: nome de exibição e descrição em português (ex.: "Roupas, casas e jogos exclusivos, relatório
-   da semana e sementes toda semana"), e a imagem de revisão (pode ser a captura `docs/lojas/iphone/6-lojinha.jpg`).
+   da semana e lumis toda semana"), e a imagem de revisão (pode ser a captura `docs/lojas/iphone/6-lojinha.jpg`).
    **Crie a oferta de teste grátis da Apple** em cada uma (Preço da assinatura → Ofertas introdutórias → Grátis):
    **1 semana** no anual e **3 dias** no mensal. O teste sem cartão do próprio app acabou: agora é só pela loja.
 3. Em **Informações do app → Notificações do servidor da App Store**, colocar nos dois campos (Produção e
@@ -87,11 +87,11 @@ AUTOCUIDADO SEM PRESSÃO
 UM CANTINHO SÓ SEU
 • Decore a casa do Lumbi com móveis e coleções temáticas
 • Centenas de roupas e fantasias fofas
-• Brinque com ele no quintal: jogue o graveto, dê petiscos e ganhe corações
+• Visite o quintal, faça carinho nele e veja a amizade crescer
 • Complete a meta do dia e ele viaja por 12 mundos, até a Lua
 
 LUMBI+ (opcional)
-• Roupas, casas e pelagens exclusivas, relatório da semana e sementes toda semana
+• Roupas, casas e pelagens exclusivas, relatório da semana e lumis toda semana
 • Teste grátis de 7 dias no anual (3 no mensal), pela sua conta Apple; cancele antes do fim e nada é cobrado. Depois: R$ 10,00 por mês ou R$ 65,90 por ano, com renovação automática pela sua conta Apple. Cancele quando quiser nos Ajustes do iPhone.
 
 O essencial é sempre grátis e sem anúncios.
@@ -110,7 +110,7 @@ Privacidade: https://www.meulumbi.com.br/privacidade
 
 **Classificação etária:** responder o questionário com sinceridade: conteúdo gerado por usuários (com
 moderação, denúncia e bloqueio), compras no app, sem violência, sem jogos de azar com dinheiro. Os baús são
-prêmios do jogo, comprados só com sementes ganhas no app (nunca com dinheiro).
+prêmios do jogo, comprados só com lumis ganhos no app (nunca com dinheiro).
 
 **Privacidade do app** (perguntas da Apple):
 - Coleta dados? **Sim**. Usados para rastreamento? **Não** (nenhum).
@@ -126,7 +126,7 @@ Conta de teste: [e-mail] / [senha]
 O Lumbi é um app de autocuidado com um bichinho virtual. As missões são hábitos simples (beber água, alongar).
 O Lumbi+ é vendido só pela compra da Apple (Plus → Ver planos → Assinar; "Restaurar compras" também fica em Ajustes).
 O teste grátis (7 dias no anual, 3 no mensal) é a oferta introdutória da própria assinatura da Apple.
-Os baús são prêmios do jogo comprados só com sementes ganhas no app; as chances aparecem antes de abrir. Para menores de 18 anos o conteúdo do baú é mostrado antes.
+Os baús são prêmios do jogo comprados só com lumis ganhos no app; as chances aparecem antes de abrir. Para menores de 18 anos o conteúdo do baú é mostrado antes.
 Amigos e grupos precisam de duas contas; comentários passam por filtro e há denúncia e bloqueio.
 Excluir conta: Ajustes → Conta e nuvem → Excluir conta.
 ```
