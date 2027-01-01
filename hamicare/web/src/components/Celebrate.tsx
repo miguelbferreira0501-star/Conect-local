@@ -3,7 +3,7 @@
 import { LumiPile } from './art/lumi';
 import { useEffect, useState } from 'react';
 import { Hamster } from './Hamster';
-import { LumbiNoFogo, preparaPulo } from './LumbiNoFogo';
+import { Fogo } from './Fogo';
 import { CartaoDoDia } from './marca/CartaoDoDia';
 import { Modal, toast } from './ui';
 import { refLink, shareOut } from '../lib/shareOut';
@@ -32,10 +32,6 @@ export function DailyWelcome({ onClose }: { onClose: () => void }) {
   const st = streakOf(s.days, today, s.createdAt);
   const [step, setStep] = useState<0 | 1>(0);
   const [shown, setShown] = useState(Math.max(0, st.count - 1));
-  // enquanto a pessoa lê as boas-vindas, o pulo da próxima tela já vai abrindo
-  useEffect(() => {
-    if (st.count > 0) preparaPulo();
-  }, [st.count]);
   useEffect(() => {
     if (step !== 1) return;
     const t = setTimeout(() => setShown(st.count), 500);
@@ -74,7 +70,7 @@ export function DailyWelcome({ onClose }: { onClose: () => void }) {
             ))}
           </span>
           {st.count > 0 ? (
-            <LumbiNoFogo />
+            <Fogo />
           ) : (
             <span className="fw-pet">
               <span className="fw-halo" aria-hidden="true" />
@@ -138,7 +134,7 @@ export function useCountUp(n: number, ms = 900, delay = 350) {
 const SHORT_DAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
 /**
- * Ofensiva (dias seguidos): fundo com raios girando devagar, o fogo acende e o Lumbi pula na frente, o número grande sobe,
+ * Ofensiva (dias seguidos): fundo com raios girando devagar, o fogo acende, o número grande sobe,
  * a semana com a trilha preenchida nos dias feitos (o de hoje acende por último) e o recadinho.
  */
 export function StreakScreen({ count, hammer, onClose }: { count: number; hammer?: boolean; onClose: () => void }) {
@@ -173,7 +169,7 @@ export function StreakScreen({ count, hammer, onClose }: { count: number; hammer
               <i key={i} style={{ ['--i' as string]: i }} />
             ))}
           </span>
-          <LumbiNoFogo />
+          <Fogo />
         </div>
         <p className="sk-num" aria-hidden="true">
           {shown}

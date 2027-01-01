@@ -24,10 +24,8 @@ export function CompanionBuddy({ hamster = 176 }: { hamster?: number }) {
   const [hop, setHop] = useState(0);
   if (!pet) return null;
   const size = Math.round(hamster * (0.3 + 0.14 * k));
-  // Dormindo, o Lumbi fica deitado (bem mais comprido): o pet fica do lado, sem encostar nele.
-  const asleep = s.pet.sleeping;
-  const half = asleep ? hamster * 0.36 : 67 * k * (hamster / 200);
-  const style = { left: `calc(50% - ${Math.round(half + (asleep ? size + 6 : 2 + size * 0.8))}px)`, bottom: Math.round(0.07 * (hamster - size)) };
+  const half = (s.pet.sleeping ? 74 : 67) * k * (hamster / 200);
+  const style = { left: `calc(50% - ${Math.round(half + 2 + size * 0.8)}px)`, bottom: Math.round(0.07 * (hamster - size)) };
   return (
     <button
       className="buddy"

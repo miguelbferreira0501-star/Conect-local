@@ -1,86 +1,13 @@
-// Duas poses do Lumbi: largado de barriga para cima (é assim que ele dorme) e pescando na praia.
+// O Lumbi pescando na praia.
 // Mesma cabeça, mesmas cores e mesmas roupas do boneco de pé; o movimento é só de CSS (poses.css).
-import { useContext, useId } from 'react';
-import { Cabeca, Hamster, NO_OUTFIT, PetMotion, colorsOf, mix, shadeHex } from '../Hamster';
+import { useContext } from 'react';
+import { Hamster, NO_OUTFIT, PetMotion, colorsOf, mix } from '../Hamster';
 import { furById } from '../../data/fur';
 import { costumeOf } from '../Wear';
-import { NovaCorpo, costumeLook, novaOf, novaSleeve } from '../novo/roupas';
-import { PecaDeitada, pecaManga, pecaOf, pecaPerna, tapaShort } from '../novo/atelier';
-import { ShortDeitado, shortOf } from '../novo/shorts';
-import { calcadoOf, corCalcado } from '../novo/calcados';
-import { REPOUSO } from '../boneco/motor';
+import { costumeLook, novaOf } from '../novo/roupas';
 import type { Outfit } from '../../types';
 
 interface P { fur?: string; outfit?: Outfit; width?: number; still?: boolean; label?: string }
-
-/** Perna ou braço esticado: um traço gordinho de ponta redonda. A manga ou a calça veste o começo dele. */
-function Tubo({ d, c, w, veste, ate = 72 }: { d: string; c: string; w: number; veste?: string | null; ate?: number }) {
-  const [x, y] = d.slice(1).split(/[ C]/).map(Number);
-  return (
-    <g fill="none" strokeLinejoin="round">
-      <path d={d} stroke={c} strokeWidth={w} strokeLinecap="round" />
-      {veste && <circle cx={x} cy={y} r={w / 2 + 0.6} fill={veste} />}
-      {veste && <path d={d} stroke={veste} strokeWidth={w + 1.2} pathLength={100} strokeDasharray={`${ate} 200`} />}
-    </g>
-  );
-}
-
-const COSTAS = 'M78 150C68 126 84 106 110 104C136 100 150 86 176 90C206 94 218 118 210 138C207 147 200 150 190 150Z';
-
-/** Dormindo todo largado: de barriga para cima, patas moles no ar e a língua de fora. */
-export function Largado({ fur: furId = 'caramelo', outfit = NO_OUTFIT, width = 160, still, label }: P) {
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const motion = useContext(PetMotion);
-  const fur = furById(furId);
-  const C = colorsOf(fur);
-  const membro = mix(C.body, C.rim ?? C.body, 0.34);
-  const fundo = mix(membro, C.rim ?? membro, 0.3);
-  const peca = pecaOf(outfit.roupa);
-  const nova = peca ? null : novaOf(outfit.roupa);
-  const costume = nova || peca ? null : costumeOf(outfit.roupa);
-  const pele = costumeLook(nova)?.body ?? costume?.c1 ?? null;
-  const short = pele || tapaShort(outfit.roupa) ? null : shortOf(outfit.short);
-  const manga = pele ?? (peca ? pecaManga(peca) : novaSleeve(nova));
-  const calca = pecaPerna(peca);
-  const perna = pele ?? calca?.c ?? short?.c1 ?? null;
-  const pernaAte = pele || (calca && calca.ate > 0.6) ? 74 : 38;
-  const pe = calcadoOf(outfit.calcado);
-  const longe = (c: string | null) => c && shadeHex(c, 0.12);
-  return (
-    <svg viewBox="0 0 250 160" width={width} height={(width * 160) / 250} role="img" aria-label={label ?? 'Mascote'} className={`pz${motion && !still ? '' : ' is-parado'}`}>
-      <defs><clipPath id={`lg${uid}`}><path d={COSTAS} /></clipPath></defs>
-      <Tubo d="M196 138C214 144 226 142 234 134" c={pele ?? C.ear} w={18} />
-      <g className="pz-pata" style={{ transformOrigin: '182px 116px', animationDelay: '-.8s' }}><Tubo d="M182 118C184 96 188 84 198 74" c={fundo} w={23} veste={longe(perna)} ate={pernaAte} />{pe && <path d="M192 83L198 74" stroke={shadeHex(corCalcado(pe), 0.1)} strokeWidth="25.4" strokeLinecap="round" />}</g>
-      <g className="pz-pata" style={{ transformOrigin: '128px 108px', animationDelay: '-1.4s' }}><Tubo d="M130 112C130 92 136 80 150 76" c={fundo} w={18} veste={longe(manga)} /></g>
-      <g className="pz-respira" style={{ transformOrigin: '146px 150px' }}>
-        <path d={COSTAS} fill={C.body} />
-        {(peca || nova || costume || short) && (
-          <g clipPath={`url(#lg${uid})`}>
-            {/* a roupa deitada foi desenhada num corpo menor: aqui ela cresce até cobrir a barriga toda */}
-            <g transform="translate(-25.7 9) scale(1.32)">
-              {costume && <rect width="200" height="130" fill={costume.c1} />}
-              {nova && <NovaCorpo n={nova} pose="dorme" w={194} h={126.5} uid={uid} />}
-              {short && <ShortDeitado u={short} uid={uid} />}
-              {peca && <PecaDeitada u={peca} uid={uid} />}
-            </g>
-          </g>
-        )}
-      </g>
-      <g className="pz-pata" style={{ transformOrigin: '196px 124px' }}>
-        <Tubo d="M192 130C198 110 208 100 222 96" c={membro} w={24} veste={perna && shadeHex(perna, 0.05)} ate={pernaAte} />
-        {pe && <path d="M212 99L222 96" stroke={corCalcado(pe)} strokeWidth="26.4" strokeLinecap="round" />}
-        {pe ? <ellipse cx="224.6" cy="95.4" rx="6.4" ry="8.6" transform="rotate(-18 224.6 95.4)" fill={pe.m.sola?.(pe.a, pe.b) ?? shadeHex(corCalcado(pe), 0.08)} /> : <g transform="translate(223 95) rotate(62) scale(1.1)" fill="#F6A98F" opacity=".85"><ellipse cy="2.6" rx="5.6" ry="4.2" /><circle cx="-6.4" cy="-3" r="2.1" /><circle cy="-5.4" r="2.2" /><circle cx="6.4" cy="-3" r="2.1" /></g>}
-      </g>
-      <g className="pz-cabeca" style={{ transformOrigin: '70px 140px' }}>
-        <g transform="translate(66 102) rotate(-58) scale(0.86) translate(-97.7 -60)">
-          <Cabeca {...{ C, fur, outfit, uid, costume, nova }} mood="dormindo" q={{ ...REPOUSO, oe: 112, oec: 30, od: 62, odc: -56 }} />
-          <g transform="translate(105 83) rotate(-22) scale(1.3)"><path d="M-5.4 0H5.4V8.6A5.4 5.4 0 0 1 -5.4 8.6Z" fill="#F0848C" /><path d="M0 1V7" stroke="#D9666F" strokeWidth="1.6" strokeLinecap="round" /></g>
-        </g>
-      </g>
-      <g className="pz-pata" style={{ transformOrigin: '116px 124px', animationDelay: '-.4s' }}><Tubo d="M116 126C116 108 122 96 136 94" c={membro} w={19} veste={manga && shadeHex(manga, 0.05)} /></g>
-    </svg>
-  );
-}
 
 /** Pescando na praia: sentado no caixote, de vara na mão… e o que vem é uma bota. */
 export function Pescando({ fur: furId = 'caramelo', outfit = NO_OUTFIT, width = 160, still, label }: P) {

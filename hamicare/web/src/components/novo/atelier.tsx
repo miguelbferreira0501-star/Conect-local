@@ -273,31 +273,6 @@ export function PecaManga({ u, s, uid, q }: { u: PecaUsada; s: 'e' | 'd'; uid: s
   );
 }
 
-/** Deitado: a mesma peça veste o corpo até o quadril (o bumbum e o rabo ficam de fora, menos na calça e na saia). */
-export function PecaDeitada({ u, uid }: { u: PecaUsada; uid: string }) {
-  const { p, t } = u;
-  const cb = p.baixo ? (p.corBaixo?.(t) ?? t.b) : null;
-  const ate = p.corpo === 'curta' ? 128 : p.corpo === 'vestido' || p.corpo === 'longa' ? 168 : 146;
-  const corte = (x: number) => `M0 0H${x - 8}Q${x + 14} 64 ${x} 130H0Z`;
-  if (p.corpo === 'nada' && !cb) return p.atras ? <path d={corte(150)} fill={t.a} /> : <path d={corte(20)} fill={t.a} />;
-  return (
-    <g>
-      {cb && <path d={corte(p.baixo === 'short' ? 172 : 200)} fill={cb} />}
-      {p.corpo === 'nada' && cb && <path d={corte(126)} fill="none" />}
-      {p.corpo !== 'nada' && (
-        <g>
-          <clipPath id={`dt${uid}`}><path d={corte(ate)} /></clipPath>
-          <g clipPath={`url(#dt${uid})`}>
-            <rect width="200" height="130" fill={p.cor(t)} />
-            {p.padrao && <Estampa p={p.padrao(t)} uid={`dt${uid}`} />}
-            {p.barra && p.cor(t) !== t.a && cb !== t.a && <path d={corte(94)} fill={t.a} />}
-            {(p.barra || (p.cor(t) !== t.a && cb !== t.a)) && <path d={`M${ate - 8} 0Q${ate + 14} 64 ${ate} 130`} fill="none" stroke={p.barra?.(t) ?? t.a} strokeWidth="12" />}
-          </g>
-        </g>
-      )}
-    </g>
-  );
-}
 /** Macacão de fantasia sozinho (miniatura): corpo inteiro com pezinhos, manga comprida e a barriguinha. */
 export function MacacaoThumb({ cor, barriga, listras }: { cor: string; barriga?: string; listras?: string }) {
   const m = tom(cor, 0.07);

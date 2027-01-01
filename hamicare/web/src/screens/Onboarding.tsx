@@ -1,7 +1,8 @@
 import { Alive } from '../components/LivePet';
 import { useMemo, useState, type ReactNode } from 'react';
-import { BatteryLow, BedDouble, Briefcase, Check, ChevronLeft, Clock, CloudRain, HeartHandshake, Home as HomeIcon, type LucideIcon, Moon, MoonStar, Plus as PlusIcon, Shuffle, Sparkles, Sun, Sunrise, Timer, Users, Waves, Wind, Zap } from 'lucide-react';
+import { Check, ChevronLeft, Clock, type LucideIcon, Moon, Plus as PlusIcon, Shuffle, Sparkles, Sun, Sunrise } from 'lucide-react';
 import { Carta } from '../components/marca/Carta';
+import { CenaPergunta, Conversa, CORES_RELOGIO, Ico, Relogio, Resposta, SimboloGenero } from '../components/marca/Pergunta';
 import { TesteGratis, testeDaLoja } from '../components/marca/TesteGratis';
 import { useLoja } from '../lib/iap';
 import { Hamster } from '../components/Hamster';
@@ -28,7 +29,10 @@ import depoisSol from '../assets/onboarding/depois-sol.webp';
 import { isPreview, useAccount } from '../lib/account';
 import { ILUSTRA, furLikeArt } from '../lib/ilustra';
 
-type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'challenges' | 'sleep' | 'routine' | 'when' | 'pet' | 'jeito' | 'name' | 'you' | 'plan' | 'avisos' | 'conta' | 'plus' | 'carta';
+type StepId = 'intro' | 'gender' | 'j1' | 'j2' | 'j3' | 'age' | 'goal' | 'body-data' | 'journey' | 'focus' | 'minutes' | 'likes' | 'incentive' | 'feeling' | 'challenges' | 'sleep' | 'routine' | 'when' | 'pet' | 'jeito' | 'name' | 'you' | 'conversa' | 'plan' | 'avisos' | 'conta' | 'plus' | 'carta';
+
+/** As telas de pergunta (cena, pergunta curta e cartões). */
+const PERGUNTAS: StepId[] = ['gender', 'name', 'jeito', 'you', 'conversa', 'age', 'minutes', 'feeling', 'challenges', 'sleep', 'routine', 'when'];
 
 export function Onboarding() {
   const s = useApp();
@@ -62,7 +66,7 @@ export function Onboarding() {
   const steps: StepId[] = useMemo(() => {
     // Por enquanto só há a área de hábitos saudáveis: sem a pergunta de objetivo nem jornada de peso.
     // Primeiro o Lumbi (menino ou menina, nome, jeitinho), depois você, as áreas e a nossa jornada.
-    const list: StepId[] = ['intro', 'gender', 'name', 'pet', 'jeito', 'you', 'age'];
+    const list: StepId[] = ['intro', 'gender', 'name', 'pet', 'jeito', 'you', 'conversa', 'age'];
     if (weightJourney) list.push('body-data', 'journey');
     list.push('focus', 'minutes', 'feeling', 'challenges', 'sleep', 'routine', 'when', 'j1', 'j2', 'j3', 'plan', 'avisos');
     if (askAccount) list.push('conta');
@@ -86,9 +90,10 @@ export function Onboarding() {
     completeOnboarding({ ...a, goalKg, tracking: a.tracking && consent && !minor });
   }
 
-  const say = (text: ReactNode) => <h2 className="obx-q">{text}</h2>;
+  const pergunta = PERGUNTAS.indexOf(step);
+  const say = (text: ReactNode, sub?: ReactNode) => (pergunta < 0 ? <h2 className="obx-q">{text}</h2> : <CenaPergunta fala={text} sub={sub} />);
   const section = ['gender', 'name', 'pet', 'jeito'].includes(step) ? 'Sobre mim' : ['j1', 'j2', 'j3', 'plan'].includes(step) ? 'A nossa jornada' : 'Sobre você';
-  const showPet = !['plus', 'carta', 'focus', 'j1', 'j2', 'j3', 'pet', 'challenges', 'plan', 'avisos'].includes(step);
+  const showPet = pergunta < 0 && !['plus', 'carta', 'focus', 'j1', 'j2', 'j3', 'pet', 'plan', 'avisos'].includes(step);
 
   if (teste) return <TesteGratis loja={loja} userId={acc.user?.id ?? null} fur={a.fur} onClose={finish} />;
   // "Já tenho conta" (celular novo): entra e traz o Lumbi da nuvem; se a conta ainda não tem Lumbi salvo,
@@ -112,7 +117,7 @@ export function Onboarding() {
     );
 
   return (
-    <div className="shell obx grid content-start gap-4 !pb-10">
+    <div className={`shell obx ${pergunta < 0 ? 'grid content-start gap-4 !pb-10' : 'pq'}`}>
       <div className="obx-top">
         <button className="obx-back" onClick={back} disabled={i <= 1} aria-label="Voltar" style={{ visibility: i <= 1 ? 'hidden' : 'visible' }}>
           <ChevronLeft size={20} />
@@ -121,7 +126,7 @@ export function Onboarding() {
           <span style={{ width: `${(i / (steps.length - 1)) * 100}%` }} />
         </div>
       </div>
-      <p className="obx-section">{section}</p>
+      {pergunta < 0 && <p className="obx-section">{section}</p>}
 
       {/* Na tela do Plus o Lumbi aparece lá dentro, de cartola: aqui em cima ficaria repetido. */}
       {showPet && (
@@ -130,7 +135,7 @@ export function Onboarding() {
         </div>
       )}
 
-      <div className="obx-step grid gap-3" key={step}>
+      <div className={pergunta < 0 ? 'obx-step grid gap-3' : 'pq-corpo'} key={step}>
         {step === 'intro' && (
           <>
             {say(migrated ? <>Oi de novo! O {s.pet.name || 'Xodó'} virou um cachorrinho: o <b>Lumbi</b>. Seus pontos, itens e diário vieram junto. Me responde umas perguntinhas?</> : <>Zzz… Oi! Eu sou o <b>Lumbi</b>. A gente cuida um do outro: posso <b>emagrecer ou ganhar peso junto com você</b>, te ajudar com <b>hábitos saudáveis</b> ou com a <b>ansiedade</b>. Você escolhe.</>)}
@@ -143,16 +148,19 @@ export function Onboarding() {
 
         {step === 'gender' && (
           <>
-            {say('Você quer que eu seja um menino ou uma menina?')}
-            {(
-              [
-                ['menino', 'Menino'],
-                ['menina', 'Menina'],
-                ['outro', 'Tanto faz, do meu jeitinho'],
-              ] as [PetGender, string][]
-            ).map(([g, t]) => (
-              <Opt key={g} on={a.petGender === g} onClick={() => (up({ petGender: g }), setTimeout(next, 220))} emoji="" title={t} />
-            ))}
+            {say('Eu sou menino ou menina?')}
+            <div className="pq-ops" role="radiogroup" aria-label="Menino ou menina">
+              {(
+                [
+                  ['menino', 'Menino'],
+                  ['menina', 'Menina'],
+                  ['outro', 'Tanto faz'],
+                ] as [PetGender, string][]
+              ).map(([g, t]) => (
+                <Resposta key={g} on={a.petGender === g} onClick={() => up({ petGender: g })} icone={<SimboloGenero de={g} />} titulo={t} />
+              ))}
+            </div>
+            <Continuar onClick={next} disabled={!a.petGender} />
           </>
         )}
 
@@ -223,24 +231,24 @@ export function Onboarding() {
 
         {step === 'age' && (
           <>
-            {say('Quantos anos você tem? Isso deixa o app mais seguro pra você.')}
-            {([
-              ['ate12', 'Até 12 anos'],
-              ['13a17', '13 a 17 anos'],
-              ['18mais', '18 anos ou mais'],
-            ] as [AgeGroup, string][]).map(([g, t]) => (
-              <Opt key={g} on={ageSet && a.ageGroup === g} onClick={() => (up({ ageGroup: g, goal: 'habitos' }), setAgeSet(true), setGuardianOk(false))} emoji={g === '18mais' ? '🧑' : g === '13a17' ? '🧒' : '👶'} title={t} />
-            ))}
+            {say('Quantos anos você tem?', 'Assim o app fica mais seguro pra você.')}
+            <div className="pq-ops" role="radiogroup" aria-label="Sua idade">
+              {([
+                ['ate12', 'Até 12 anos', '👶'],
+                ['13a17', '13 a 17 anos', '🧒'],
+                ['18mais', '18 anos ou mais', '🧑'],
+              ] as [AgeGroup, string, string][]).map(([g, t, e]) => (
+                <Resposta key={g} on={ageSet && a.ageGroup === g} onClick={() => (up({ ageGroup: g, goal: 'habitos' }), setAgeSet(true), setGuardianOk(false))} icone={<Glyph e={e} size={34} />} titulo={t} />
+              ))}
+            </div>
             {ageSet && a.ageGroup === 'ate12' && (
-              <label className="flex items-start gap-3 rounded-2xl bg-gold-soft p-4 text-[15px]" htmlFor="guardian">
+              <label className="pq-aceite" htmlFor="guardian">
                 <input id="guardian" type="checkbox" className="mt-1 h-5 w-5 accent-[var(--accent)]" checked={guardianOk} onChange={(e) => setGuardianOk(e.target.checked)} />
                 <span>Sou o adulto responsável, li como o app funciona e autorizo o uso. (Para menores de 13, amigos e grupos ficam desligados.)</span>
               </label>
             )}
-            {ageSet && minor && <p className="text-[14px] text-muted">Para quem tem menos de 18, o Lumbi não muda de peso e não tem contagem de calorias: a jornada é de hábitos e movimento.</p>}
-            <button className="btn btn-primary" onClick={next} disabled={!ageSet || (a.ageGroup === 'ate12' && !guardianOk)}>
-              Continuar
-            </button>
+            {ageSet && minor && a.ageGroup !== 'ate12' && <p className="pq-dica">Para quem tem menos de 18, a jornada é só de hábitos e movimento, sem peso nem calorias.</p>}
+            <Continuar onClick={next} disabled={!ageSet || (a.ageGroup === 'ate12' && !guardianOk)} />
           </>
         )}
 
@@ -385,15 +393,20 @@ export function Onboarding() {
 
         {step === 'minutes' && (
           <>
-            {say('Quanto tempo por dia você tem pra cuidar de você?')}
-            {[
-              [5, '5 minutinhos', 'O básico já conta muito'],
-              [15, '15 minutos', 'Dá pra fazer bastante coisa'],
-              [30, '30 minutos', 'Um bom tempo pra você'],
-              [60, '1 hora ou mais', 'Bora com tudo, no seu ritmo'],
-            ].map(([m, t, sub]) => (
-              <Opt key={m as number} on={a.minutes === m} onClick={() => (up({ minutes: m as number }), next())} emoji="⏱️" title={t as string} sub={sub as string} />
-            ))}
+            {say('Quanto tempo por dia pra você?', 'Dá pra mudar depois.')}
+            <div className="pq-ops" role="radiogroup" aria-label="Tempo por dia">
+              {(
+                [
+                  [5, '5 minutinhos', 'O básico já conta muito'],
+                  [15, '15 minutos', 'Dá pra fazer bastante coisa'],
+                  [30, '30 minutos', 'Um bom tempo pra você'],
+                  [60, '1 hora ou mais', 'No seu ritmo'],
+                ] as [number, string, string][]
+              ).map(([m, t, sub], k) => (
+                <Resposta key={m} on={a.minutes === m} onClick={() => up({ minutes: m })} icone={<Relogio min={m} c={CORES_RELOGIO[k]} />} titulo={t} sub={sub} />
+              ))}
+            </div>
+            <Continuar onClick={next} />
           </>
         )}
 
@@ -424,92 +437,93 @@ export function Onboarding() {
 
         {step === 'feeling' && (
           <>
-            {say('E agora, como você está se sentindo?')}
-            <div className="flex justify-between gap-1">
-              {MOODS.map((m) => (
-                <button key={m.value} className="mood-opt" aria-pressed={a.feeling === m.value} aria-label={m.label} onClick={() => (up({ feeling: m.value as Mood }), next())}>
-                  <Glyph e={m.emoji} size={38} label={m.label} />
-                </button>
+            {say('Como você está hoje?')}
+            <div className="pq-ops is-juntas" role="radiogroup" aria-label="Como você está hoje">
+              {[...MOODS].reverse().map((m) => (
+                <Resposta key={m.value} on={a.feeling === m.value} onClick={() => up({ feeling: m.value as Mood })} icone={<Glyph e={m.emoji} size={32} />} titulo={m.label} />
               ))}
             </div>
-            {a.feeling <= 2 && <p className="text-center text-[14px] text-muted">Obrigado por contar. A gente vai devagarinho.</p>}
+            <Continuar onClick={next}>{a.feeling <= 2 && <p className="pq-dica">Obrigado por contar. A gente vai devagarinho.</p>}</Continuar>
           </>
         )}
 
         {step === 'challenges' && (
           <>
-            {say(<>O que mais <b>pesa</b> pra você hoje?</>)}
-            <p className="obx-hint">Escolha até 3. É com isso que eu monto o seu plano.</p>
-            <div className="obq-grid">
+            {say('O que mais pesa hoje?', 'Escolha até 3. É com isso que eu monto o seu plano.')}
+            <div className="pq-ops is-duas">
               {CHALLENGES.map((c) => {
                 const on = (a.challenges ?? []).includes(c.id);
-                const full = (a.challenges ?? []).length >= 3;
-                const Ico = CH_ICON[c.id];
                 return (
-                  <button
+                  <Resposta
                     key={c.id}
-                    className={`obq-chip ${on ? 'is-on' : ''}`}
-                    aria-pressed={on}
-                    disabled={!on && full}
+                    varias
+                    on={on}
+                    disabled={!on && (a.challenges ?? []).length >= 3}
                     onClick={() => up({ challenges: on ? (a.challenges ?? []).filter((x) => x !== c.id) : [...(a.challenges ?? []), c.id] })}
-                  >
-                    <span className="obq-ico"><Ico size={20} strokeWidth={2.2} /></span>
-                    <span>{c.label}</span>
-                  </button>
+                    icone={<Ico e={CH_ICON[c.id]} size={28} />}
+                    titulo={c.label}
+                  />
                 );
               })}
             </div>
-            <button className="btn btn-primary" onClick={next}>
-              {(a.challenges ?? []).length ? 'Continuar' : 'Nada disso, pular'}
-            </button>
+            <Continuar onClick={next} texto={(a.challenges ?? []).length ? 'Continuar' : 'Nada disso, pular'} />
           </>
         )}
 
         {step === 'sleep' && (
           <>
-            {say('E como anda o seu sono?')}
-            {(
-              [
-                ['bem', Moon, 'Durmo bem', 'Acordo descansada na maioria dos dias'],
-                ['demora', MoonStar, 'Demoro pra pegar no sono', 'A cabeça não desliga na hora de deitar'],
-                ['acorda', Clock, 'Acordo no meio da noite', 'E às vezes fico pensando nas coisas'],
-                ['cansada', BedDouble, 'Acordo cansada', 'Mesmo dormindo, a energia não vem'],
-              ] as [SleepAns, LucideIcon, string, string][]
-            ).map(([v, Ico, t, sub]) => (
-              <Pick key={v} on={a.sleep === v} Ico={Ico} title={t} sub={sub} onClick={() => (up({ sleep: v }), setTimeout(next, 200))} />
-            ))}
+            {say('Como você tem dormido?')}
+            <div className="pq-ops" role="radiogroup" aria-label="Seu sono">
+              {(
+                [
+                  ['bem', '🌙', 'Durmo bem', 'Acordo com energia'],
+                  ['demora', '💡', 'Demoro pra pegar no sono', 'A cabeça não desliga'],
+                  ['acorda', '⏰', 'Acordo no meio da noite', 'E às vezes fico pensando nas coisas'],
+                  ['cansada', '💤', 'Acordo sem energia', 'Mesmo dormindo bastante'],
+                ] as [SleepAns, string, string, string][]
+              ).map(([v, e, t, sub]) => (
+                <Resposta key={v} on={a.sleep === v} onClick={() => up({ sleep: v })} icone={<Ico e={e} />} titulo={t} sub={sub} />
+              ))}
+            </div>
+            <Continuar onClick={next} disabled={!a.sleep} />
           </>
         )}
 
         {step === 'routine' && (
           <>
-            {say('Como é a sua rotina na maior parte dos dias?')}
-            {(
-              [
-                ['fora', Briefcase, 'Trabalho ou estudo fora', 'Passo boa parte do dia fora de casa'],
-                ['casa', HomeIcon, 'Fico mais em casa', 'Trabalho de casa ou estou em casa'],
-                ['cuidando', HeartHandshake, 'Cuido de alguém', 'Filhos, família ou outra pessoa'],
-                ['varia', Shuffle, 'Cada dia é de um jeito', 'Não tenho uma rotina fixa'],
-              ] as [RoutineAns, LucideIcon, string, string][]
-            ).map(([v, Ico, t, sub]) => (
-              <Pick key={v} on={a.routine === v} Ico={Ico} title={t} sub={sub} onClick={() => (up({ routine: v }), setTimeout(next, 200))} />
-            ))}
+            {say('Como é a sua rotina?')}
+            <div className="pq-ops" role="radiogroup" aria-label="Sua rotina">
+              {(
+                [
+                  ['fora', '💼', 'Trabalho ou estudo fora', 'Passo boa parte do dia na rua'],
+                  ['casa', '🏡', 'Fico mais em casa', 'Trabalho de casa ou estou em casa'],
+                  ['cuidando', '🫶', 'Cuido de alguém', 'Filhos, família ou outra pessoa'],
+                  ['varia', '🎲', 'Cada dia é de um jeito', 'Não tenho uma rotina fixa'],
+                ] as [RoutineAns, string, string, string][]
+              ).map(([v, e, t, sub]) => (
+                <Resposta key={v} on={a.routine === v} onClick={() => up({ routine: v })} icone={<Ico e={e} />} titulo={t} sub={sub} />
+              ))}
+            </div>
+            <Continuar onClick={next} disabled={!a.routine} />
           </>
         )}
 
         {step === 'when' && (
           <>
-            {say(<>Qual é o <b>melhor momento</b> do dia pra cuidar de você?</>)}
-            {(
-              [
-                ['manha', Sunrise, 'De manhã', 'Começar o dia com calma'],
-                ['tarde', Sun, 'À tarde', 'Uma pausa no meio do dia'],
-                ['noite', Moon, 'À noite', 'Desacelerar antes de dormir'],
-                ['varia', Timer, 'Quando der', 'Eu encaixo no meu tempo'],
-              ] as [BestTime, LucideIcon, string, string][]
-            ).map(([v, Ico, t, sub]) => (
-              <Pick key={v} on={a.bestTime === v} Ico={Ico} title={t} sub={sub} onClick={() => (up({ bestTime: v }), setTimeout(next, 200))} />
-            ))}
+            {say('Qual é o seu melhor horário?')}
+            <div className="pq-ops" role="radiogroup" aria-label="Melhor momento">
+              {(
+                [
+                  ['manha', '🌅', 'De manhã', 'Começar o dia com calma'],
+                  ['tarde', '☀️', 'À tarde', 'Uma pausa no meio do dia'],
+                  ['noite', '🌙', 'À noite', 'Desacelerar antes de dormir'],
+                  ['varia', '⏱️', 'Quando der', 'Eu encaixo no meu tempo'],
+                ] as [BestTime, string, string, string][]
+              ).map(([v, e, t, sub]) => (
+                <Resposta key={v} on={a.bestTime === v} onClick={() => up({ bestTime: v })} icone={<Ico e={e} />} titulo={t} sub={sub} />
+              ))}
+            </div>
+            <Continuar onClick={next} disabled={!a.bestTime} />
           </>
         )}
 
@@ -526,49 +540,47 @@ export function Onboarding() {
 
         {step === 'jeito' && (
           <>
-            {say('E qual é o meu jeitinho?')}
-            <div className="grid grid-cols-2 gap-2">
+            {say('Como é o meu jeitinho?')}
+            <div className="pq-ops is-juntas" role="radiogroup" aria-label="Jeitinho">
               {(Object.keys(TRAITS) as TraitId[]).map((t) => (
-                <button key={t} className="opt ob-trait !min-h-[52px] !px-3" aria-pressed={a.trait === t} onClick={() => up({ trait: t })}>
-                  <Glyph e={TRAITS[t].emoji} size={28} /> {TRAITS[t].label}
-                </button>
+                <Resposta key={t} on={a.trait === t} onClick={() => up({ trait: t })} icone={<Glyph e={TRAITS[t].emoji} size={30} />} titulo={TRAITS[t].label} />
               ))}
             </div>
-            <button className="btn btn-primary" onClick={next}>
-              Sou eu!
-            </button>
+            <Continuar onClick={next} />
           </>
         )}
 
         {step === 'name' && (
-          <form className="grid gap-3" onSubmit={(e) => (e.preventDefault(), a.petName.trim() && next())}>
-            {say('Me ajuda a escolher um nome que você goste?')}
+          <form className="pq-form" onSubmit={(e) => (e.preventDefault(), a.petName.trim() && next())}>
+            {say('Qual vai ser o meu nome?', 'Você pode mudar quando quiser.')}
             <label className="sr-only" htmlFor="ob-pet">
               Nome do cachorro
             </label>
-            <input id="ob-pet" className="field text-center text-[20px] font-bold" value={a.petName} maxLength={18} autoComplete="off" placeholder="Escreva um nome" onChange={(e) => up({ petName: e.target.value })} />
-            <p className="obx-hint">Você pode mudar quando quiser.</p>
-            <div className="obx-two">
-              <button type="button" className="obx-pick" onClick={() => up({ petName: PET_NAME_IDEAS.filter((n) => n !== a.petName)[Math.floor(Math.random() * (PET_NAME_IDEAS.length - 1))] })}>
-                Escolha por mim
-              </button>
-              <button className="btn btn-primary" type="submit" disabled={!a.petName.trim()}>
-                Bora!
-              </button>
-            </div>
+            <input id="ob-pet" className="pq-campo" value={a.petName} maxLength={18} autoComplete="off" placeholder="Escreva um nome" onChange={(e) => up({ petName: e.target.value })} />
+            <button type="button" className="pq-sorteio" onClick={() => up({ petName: PET_NAME_IDEAS.filter((n) => n !== a.petName)[Math.floor(Math.random() * (PET_NAME_IDEAS.length - 1))] })}>
+              <Shuffle size={18} strokeWidth={2.6} /> Escolha por mim
+            </button>
+            <Continuar submit disabled={!a.petName.trim()} />
           </form>
         )}
 
+        {step === 'conversa' && (
+          <>
+            <Conversa>
+              Agora me conta de você, {a.userName.trim() || 'você'}. Quero te conhecer!
+            </Conversa>
+            <Continuar onClick={next} texto="Vamos lá" />
+          </>
+        )}
+
         {step === 'you' && (
-          <form className="grid gap-3" onSubmit={(e) => (e.preventDefault(), a.userName.trim() && next())}>
-            {say('E você, como quer que eu te chame?')}
+          <form className="pq-form" onSubmit={(e) => (e.preventDefault(), a.userName.trim() && next())}>
+            {say('E você, como se chama?')}
             <label className="sr-only" htmlFor="ob-user">
               Seu nome ou apelido
             </label>
-            <input id="ob-user" className="field text-center text-[20px] font-bold" value={a.userName} maxLength={24} autoComplete="given-name" placeholder="Seu nome ou apelido" onChange={(e) => up({ userName: e.target.value })} />
-            <button className="btn btn-primary" type="submit" disabled={!a.userName.trim()}>
-              Prazer, {petName}!
-            </button>
+            <input id="ob-user" className="pq-campo" value={a.userName} maxLength={24} autoComplete="given-name" placeholder="Seu nome ou apelido" onChange={(e) => up({ userName: e.target.value })} />
+            <Continuar submit texto={`Prazer, ${petName}!`} disabled={!a.userName.trim()} />
           </form>
         )}
 
@@ -646,16 +658,7 @@ function Opt({ on, onClick, emoji, title, sub, big }: { on: boolean; onClick: ()
   );
 }
 
-const CH_ICON: Record<Challenge, LucideIcon> = {
-  ansiedade: Wind,
-  desanimo: CloudRain,
-  sono: MoonStar,
-  energia: BatteryLow,
-  foco: Zap,
-  autoestima: Sparkles,
-  solidao: Users,
-  estresse: Waves,
-};
+const CH_ICON: Record<Challenge, string> = { ansiedade: '💨', desanimo: '💧', sono: '💤', energia: '⚡', foco: '🐌', autoestima: '🌟', solidao: '👥', estresse: '🌊' };
 
 const PLAN_PARTS: [string, string, LucideIcon][] = [
   ['manha', 'Manhã', Sunrise],
@@ -664,14 +667,14 @@ const PLAN_PARTS: [string, string, LucideIcon][] = [
   ['qualquer', 'Qualquer hora', Clock],
 ];
 
-function Pick({ on, onClick, Ico, title, sub }: { on: boolean; onClick: () => void; Ico: LucideIcon; title: string; sub: string }) {
+/** O botão azul, sempre embaixo. `children`: um recadinho logo acima dele. */
+function Continuar({ onClick, disabled, texto = 'Continuar', submit, children }: { onClick?: () => void; disabled?: boolean; texto?: string; submit?: boolean; children?: ReactNode }) {
   return (
-    <button className={`obq-pick ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={onClick}>
-      <span className="obq-ico"><Ico size={22} strokeWidth={2.2} /></span>
-      <span className="min-w-0">
-        <span className="block leading-tight">{title}</span>
-        <span className="block text-[13px] font-semibold text-muted">{sub}</span>
-      </span>
-    </button>
+    <div className="pq-pe">
+      {children}
+      <button type={submit ? 'submit' : 'button'} className={`pq-btn ${submit ? '' : 'is-some'}`} onClick={onClick} disabled={disabled}>
+        {texto}
+      </button>
+    </div>
   );
 }

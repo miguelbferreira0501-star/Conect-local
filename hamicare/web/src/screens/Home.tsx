@@ -14,8 +14,7 @@ import { Fora, OUTDOOR_W } from '../components/fora/Fora';
 import { chaoDeFora, NOME_CURTO } from '../components/fora/cenarios';
 import { skyOf } from '../components/Scene';
 import { gameCfg } from '../lib/game';
-import { Room, useKindOf, HOME_ROOM_H, HOME_ROOM_W } from '../components/Room';
-import { itemById } from '../data/items';
+import { Room, HOME_ROOM_H, HOME_ROOM_W } from '../components/Room';
 import { play } from '../lib/sound';
 import { floorPalette, tonePalette } from '../components/Furniture';
 import { TREK_THEMES, Suitcase, TrekBar, TrekStart, TrekUnpack, finishTrek, trekThemeOf } from '../components/Trek';
@@ -78,8 +77,6 @@ export function useNow(ms: number) {
 const ROOM_H = HOME_ROOM_H;
 /** Largura do Lumbi sentado (adulto): a cabeça fica do mesmo tamanho de quando ele está em pé (LivePet 140). */
 const SIT_W = 152;
-/** Dormindo deitado: a cabecinha fica do mesmo tamanho da dele em pé (antes ficava bem maior). */
-const SLEEP_W = 132;
 /** Pescando na praia: um pouco menor do que em pé, para caber a vara e não tomar a praia toda. */
 const PESCA_W = 160;
 /** Quando a pescaria começa, quanto dura (cada fisgada leva 7 s) e o descanso até a próxima. */
@@ -276,11 +273,11 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onBag, onInvite }:
     wasOn.current = condOn;
   }, [condOn]);
   // O que ele está fazendo agora: fica igual por 15 a 25 minutos (mesmo trocando de aba) e só então muda sozinho.
-  const [visit, setVisit] = useState(() => currentVisit(new Date().getHours()));
+  const [visit, setVisit] = useState(() => currentVisit());
   const activity: Activity = visit.a;
   useEffect(() => {
     const t = window.setTimeout(() => {
-      setVisit(currentVisit(new Date().getHours()));
+      setVisit(currentVisit());
       setAwakeRaw(false);
     }, Math.max(1000, visit.until - Date.now() + 500));
     return () => clearTimeout(t);
@@ -288,18 +285,14 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onBag, onInvite }:
   const act = ACTIVITIES[activity];
   const busy = condOn || justFixed;
   const hardDay = day.battery === 1;
-  // Ao abrir o app ele pode estar dormindo: na caminha (se tiver cama na casa) ou cochilando no chão. Um toque acorda.
   const [awake, setAwakeRaw] = useState(() => !!visit.awake);
-  // acordou/levantou: continua assim ao voltar para o Início, até a próxima mudança
+  // levantou: continua assim ao voltar para o Início, até a próxima mudança
   const setAwake = (v: boolean) => (v && markVisitAwake(), setAwakeRaw(v));
-  const napping = !awake && !busy && !hardDay && !s.trek && (activity === 'soneca' || activity === 'cama');
-  const bed = s.house.items.find((h) => useKindOf(h.itemId, itemById(h.itemId)?.svg) === 'deitar');
-  const inBed = napping && activity === 'cama' && !!bed && !outside;
   // Sentadinho (um toque e ele levanta). Na Lua ele não senta: fica pulando devagarinho, com a gravidade baixa.
   const sittingNow = !awake && !busy && !hardDay && !s.trek && activity === 'sentado' && !onMoon;
   const moonHop = onMoon && !busy && !hardDay && !mood && !s.trek;
   // Na praia, do nada ele senta e começa a pescar. Um toque e ele levanta; depois de um tempo pesca de novo.
-  const naPraia = outside && paisagem === 'tropical' && !s.trek && !s.pet.sleeping && !napping && !busy;
+  const naPraia = outside && paisagem === 'tropical' && !s.trek && !s.pet.sleeping && !busy;
   const [pescando, setPescando] = useState(false);
   const [pescaria, setPescaria] = useState(0);
   useEffect(() => {
@@ -311,14 +304,6 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onBag, onInvite }:
     return () => clearTimeout(t);
   }, [naPraia, pescando, pescaria]);
   const cheerFace: PetMood | null = cheer ? 'risada' : null;
-  useEffect(() => {
-    if (inBed && bed) furniture.useItem(bed.uid, 'deitar', true);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const wake = () => {
-    setAwake(true);
-    play('latido');
-    if (furniture.use?.kind === 'deitar') furniture.stop();
-  };
   const petMood: PetMood = mood ?? (justFixed ? 'risada' : condOn ? (CONDITIONS[cond].teary ? 'manha' : 'feliz') : hardDay ? petMoodOf(s, { hardDay, done, total: tasks.length, hour: new Date(now).getHours() }) : act.mood);
   const scrollToTasks = () => document.querySelector('.hc-tasks')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
 
@@ -338,11 +323,7 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onBag, onInvite }:
 
   const hami = s.pet.sleeping ? (
     <button className="sleep-spot" onClick={() => toast(`${s.pet.name} está dormindo. Shhh…`)} aria-label={`${s.pet.name} dormindo`} data-sound="none">
-      <SleepingHami fur={s.pet.fur} size={SLEEP_W} place="chao" outfit={s.pet.outfit} />
-    </button>
-  ) : napping && !inBed ? (
-    <button className="sleep-spot" onClick={wake} aria-label={`${s.pet.name} cochilando. Toque para acordar`} data-sound="none">
-      <SleepingHami fur={s.pet.fur} size={SLEEP_W} place="chao" outfit={s.pet.outfit} />
+      <SleepingHami fur={s.pet.fur} size={SIT_W} outfit={s.pet.outfit} />
     </button>
   ) : naPraia && pescando ? (
     <button className="sleep-spot pesca-spot" onClick={() => (setPescando(false), setPescaria((n) => n + 1), setAwake(true), play('latido'))} aria-label={`${s.pet.name} pescando. Toque para ele levantar`} data-sound="none">
@@ -400,7 +381,7 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onBag, onInvite }:
           </PanRoom>
         ) : (
           <PanRoom key="casa" px={HOME_ROOM_W}>
-            <Room house={s.house} period={period} height={ROOM_H} onUse={(uid, kind) => (napping && furniture.use?.uid === uid && setAwake(true), furniture.useItem(uid, kind))} usage={furniture.usage} onWardrobe={onBag} onLamp={(uid) => { const on = !!s.house.items.find((i) => i.uid === uid)?.off; toggleLamp(uid); play(on ? 'ligar' : 'desligar'); }} onCeiling={() => { play(s.house.lightOff ? 'ligar' : 'desligar'); toggleCeiling(); }}>
+            <Room house={s.house} period={period} height={ROOM_H} onUse={furniture.useItem} usage={furniture.usage} onWardrobe={onBag} onLamp={(uid) => { const on = !!s.house.items.find((i) => i.uid === uid)?.off; toggleLamp(uid); play(on ? 'ligar' : 'desligar'); }} onCeiling={() => { play(s.house.lightOff ? 'ligar' : 'desligar'); toggleCeiling(); }}>
               {furniture.use ? null : duo}
             </Room>
           </PanRoom>
@@ -499,7 +480,7 @@ export function Home({ onGo, onSettings, onEvolution, onPlus, onBag, onInvite }:
             </button>
           </div>
         )}
-        {!trekTheme && !napping && !s.pet.sleeping && !(outside && !onMoon) && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver lá fora ›' : '‹ arraste para ver a casa ›'}</span>}
+        {!trekTheme && !s.pet.sleeping && !(outside && !onMoon) && <span className="hr-hint" aria-hidden="true">{outside ? '‹ arraste para ver lá fora ›' : '‹ arraste para ver a casa ›'}</span>}
       </section>
 
       <Lugares open={lugares} onClose={() => setLugares(false)} atual={paisagem} onPick={(id) => (salvaLugar(id), setLugar(id), setLugares(false))} />

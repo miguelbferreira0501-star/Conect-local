@@ -227,11 +227,12 @@ sozinho sempre que algo muda (plugin próprio em `hamicare/web/plugins/hami-widg
 3. Em **Identifiers**, abra `com.hamicare.app` → marque **App Groups** → **Configure** → escolha `group.com.hamicare.app` → **Save**.
 4. **Identifiers → + → App IDs → App** → descrição `Lumbi Widget`, Bundle ID `com.hamicare.app.widget`,
    marque **App Groups** e escolha o mesmo grupo → **Register**.
-5. Em **Profiles**, apague os perfis antigos do Lumbi (o Codemagic cria perfis novos já com o App Group).
-6. No Codemagic → app Lumbi → **Environment variables**: adicione `HAMI_WIDGET` = `1`.
-7. Rode o workflow **Lumbi iOS** de novo. No iPhone: segure a tela inicial → **+** → procure **Lumbi**.
+   Se o grupo não aparecer na hora de registrar, abra o ID depois, toque em **Configure** ao lado de App Groups e escolha.
+5. Rode o workflow **Lumbi iOS (TestFlight)**. Antes, no `codemagic.yaml`, troque `HAMI_WIDGET` para `"1"` nos dois fluxos do iPhone. Os perfis novos são
+   criados sozinhos (os antigos ficam inválidos quando o App Group é ligado).
+6. No iPhone: segure a tela inicial → **+** → procure **Lumbi**. Na tela de bloqueio: segure → **Personalizar**.
 
-Sem o passo 6, o app continua saindo sem widget, igual a antes (nada quebra).
+Sem os passos 1 a 4, a etapa de assinatura falha. Com `HAMI_WIDGET: "0"` (como está hoje) o app sai sem widget.
 
 ### No Android
 O widget vem junto com o app Android feito com Capacitor (parte 2.2). Depois de instalar: segure a tela
@@ -245,7 +246,7 @@ inicial → **Widgets** → **Lumbi** → arraste o **Hami** para a tela.
 - **iPhone, cartão grande colorido** (ainda não feito): é uma Atividade ao Vivo, 371×160, no máximo 8 h por vez. Para
   aparecer sem abrir o app precisa de um aviso do servidor (iOS 17.2+) e da chave de notificações da Apple.
 - As artes: prompts em `docs/arte-ia/PROMPTS-TELA-BLOQUEIO.md`.
-- **iPhone, widget pequeno**: vem junto com o widget (passos 1 a 7 acima, com `HAMI_WIDGET=1`). A pessoa coloca pelo próprio iPhone:
+- **iPhone, widget pequeno**: vem junto com o widget (passos acima). A pessoa coloca pelo próprio iPhone:
   segura a tela bloqueada → Personalizar → Tela Bloqueada → espaço embaixo do relógio → Lumbi.
 - Nunca colocar ali nome da pessoa, humor, missões, ciclo, anúncio ou oferta: qualquer um pode ler, e a Google proíbe
   ganhar dinheiro com a tela bloqueada.

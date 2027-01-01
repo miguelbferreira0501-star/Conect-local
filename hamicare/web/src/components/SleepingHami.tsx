@@ -1,13 +1,13 @@
-// O cachorrinho dormindo enroladinho (pose da folha de poses), com a roupa que está usando, respirando devagar
-// e soltando os "z".
-import { DogPose } from './DogPose';
+// O Lumbi dormindo: sentadinho, de olhos fechados, respirando devagar e soltando os "z". Ele nunca deita.
+import { SitPet } from './SitPet';
 import { Zzz } from './HamiPhoto';
 import type { Outfit } from '../types';
 
-export function SleepingHami({ fur, size = 150, place = 'cama', outfit }: { fur: string; size?: number; place?: 'cama' | 'chao'; outfit?: Outfit }) {
+/** `size` é a largura dele sentado (adulto). */
+export function SleepingHami({ fur, size = 152, outfit }: { fur: string; size?: number; outfit?: Outfit }) {
   return (
-    <span className={`sleep-hami sleep-3d is-${place}`} style={{ width: size }} role="img" aria-label={place === 'cama' ? 'Dormindo na caminha' : 'Tirando uma soneca'}>
-      <DogPose kind="dorme" fur={fur} outfit={outfit} width={size} label="" />
+    <span className="sleep-hami sleep-3d" role="img" aria-label="Dormindo sentadinho">
+      <SitPet fur={fur} outfit={outfit} width={size} mood="dormindo" />
       <span className="sleep-zzz">
         <Zzz size={Math.max(26, size * 0.2)} />
       </span>
