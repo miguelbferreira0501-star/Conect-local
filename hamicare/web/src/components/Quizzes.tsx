@@ -149,7 +149,7 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
               </button>
             </header>
             <div className="pq-corpo" key={`q${qi}`}>
-              <CenaPergunta fur={s.pet.fur} outfit={s.pet.outfit} fala={quiz.questions[qi].q} />
+              <CenaPergunta fala={quiz.questions[qi].q} />
               <div className="pq-ops" role="radiogroup" aria-label={quiz.questions[qi].q}>
                 {quiz.questions[qi].a.map(([label, key]) => {
                   return <Resposta key={label} on={marcada === key} onClick={() => setMarcada(key)} icone={<Ico e={ICONE_DA_RESPOSTA[key] ?? '⭐'} />} titulo={label} />;
@@ -174,7 +174,7 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
               </button>
             </header>
             <div className="pq-corpo">
-              <CenaPergunta fur={s.pet.fur} outfit={s.pet.outfit} fala={result.title} />
+              <CenaPergunta fala={result.title} />
               <div className="pq-cartao">
                 <small>{quiz.title}</small>
                 <p>{result.text}</p>
@@ -254,7 +254,7 @@ function WriteQuiz({ quiz, onBack, onClose }: { quiz: WriteQuizDef; onBack: () =
           </button>
         </header>
         <div className="pq-corpo">
-          <CenaPergunta fur={s.pet.fur} outfit={s.pet.outfit} fala={quiz.outro} />
+          <CenaPergunta fala={quiz.outro} />
           {filled.length > 0 ? (
             filled.map((x) => (
               <div className="pq-cartao" key={x.q}>
@@ -296,7 +296,7 @@ function WriteQuiz({ quiz, onBack, onClose }: { quiz: WriteQuizDef; onBack: () =
       </header>
       {reaction ? (
         <div className="pq-corpo" key={`r${askedIdx}`}>
-          <CenaPergunta fur={s.pet.fur} outfit={s.pet.outfit} fala={reaction.text} />
+          <CenaPergunta fala={reaction.text} />
           <div className="pq-cartao">
             <small>Você escreveu</small>
             <p>{answers[askedIdx]}</p>
@@ -321,7 +321,7 @@ function WriteQuiz({ quiz, onBack, onClose }: { quiz: WriteQuizDef; onBack: () =
             send();
           }}
         >
-          <CenaPergunta fur={s.pet.fur} outfit={s.pet.outfit} fala={quiz.questions[askedIdx].q} />
+          <CenaPergunta fala={quiz.questions[askedIdx].q} />
           <textarea
             className="pq-campo is-texto"
             value={text}

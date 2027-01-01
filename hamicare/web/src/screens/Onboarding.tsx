@@ -91,7 +91,7 @@ export function Onboarding() {
   }
 
   const pergunta = PERGUNTAS.indexOf(step);
-  const say = (text: ReactNode, sub?: ReactNode) => (pergunta < 0 ? <h2 className="obx-q">{text}</h2> : <CenaPergunta fur={a.fur} label={petName} fala={text} sub={sub} />);
+  const say = (text: ReactNode, sub?: ReactNode) => (pergunta < 0 ? <h2 className="obx-q">{text}</h2> : <CenaPergunta fala={text} sub={sub} />);
   const section = ['gender', 'name', 'pet', 'jeito'].includes(step) ? 'Sobre mim' : ['j1', 'j2', 'j3', 'plan'].includes(step) ? 'A nossa jornada' : 'Sobre você';
   const showPet = pergunta < 0 && !['plus', 'carta', 'focus', 'j1', 'j2', 'j3', 'pet', 'plan', 'avisos'].includes(step);
 
@@ -566,7 +566,7 @@ export function Onboarding() {
 
         {step === 'conversa' && (
           <>
-            <Conversa fur={a.fur} label={petName}>
+            <Conversa>
               Agora me conta de você, {a.userName.trim() || 'você'}. Quero te conhecer!
             </Conversa>
             <Continuar onClick={next} texto="Vamos lá" />

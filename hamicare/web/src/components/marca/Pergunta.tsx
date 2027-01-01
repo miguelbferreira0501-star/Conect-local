@@ -1,74 +1,15 @@
 // Uma pergunta por tela, no começo do app e nos quizzes: fundo liso, o Lumbi de prancheta na mão fazendo a pergunta
 // num balão, e as respostas em cartões brancos com a bolinha de escolha. O botão aparece quando a pessoa escolhe.
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import lumbiEntrevista from '../../assets/ilustra/lumbi-entrevista.webp';
+import lumbiPergunta from '../../assets/ilustra/lumbi-pergunta.webp';
 import { Glyph } from '../art';
-import { colorsOf, Hamster, mix, shadeHex } from '../Hamster';
-import { furById } from '../../data/fur';
-import type { Outfit } from '../../types';
-
-const SEM: Outfit = { chapeu: null, oculos: null, roupa: null, acessorio: null };
-
-/** O Lumbi saindo de uma bolinha de cor: embaixo o corte acompanha o círculo, em cima a cabeça passa dele.
- *  Ele segura a prancheta (ou o microfone, com `mic`), com as patinhas por cima. */
-function Redondo({ fur, outfit, mic, label }: { fur: string; outfit: Outfit; mic?: boolean; label: string }) {
-  const id = useId().replace(/:/g, '');
-  const c = colorsOf(furById(fur));
-  const pelo = mix(c.body, c.rim ?? c.body, 0.34);
-  const pata = (x: number, y: number, r: number) => (
-    <g transform={`translate(${x} ${y}) rotate(${r})`}>
-      <ellipse rx="10.5" ry="9" fill={pelo} />
-      <path d="M-3 -7.5V-3.5M3 -7.5V-3.5" stroke={shadeHex(pelo, 0.16)} strokeWidth="1.8" strokeLinecap="round" />
-    </g>
-  );
-  return (
-    <svg className="pq-pet" viewBox="0 0 140 150" role="img" aria-label={label}>
-      <clipPath id={`r${id}`}>
-        <path d="M-20 -30H160V92H126A56 56 0 0 1 14 92H-20Z" />
-      </clipPath>
-      <circle cx="70" cy="92" r="56" fill="#FFC44D" />
-      <g clipPath={`url(#r${id})`}>
-        <g transform="translate(-30 -31)">
-          <Hamster fur={fur} outfit={outfit} mood="feliz" gesto="segurar" size={200} label={label} />
-        </g>
-        {!mic && (
-          <>
-            <g transform="rotate(-7 70 130)">
-              <rect x="42" y="107" width="56" height="60" rx="8" fill="#6C7BE8" />
-              <rect x="48" y="114" width="44" height="50" rx="4" fill="#FFFFFF" />
-              <path d="M56 125H84M56 133.500H77" stroke="#C6CFF3" strokeWidth="3.4" strokeLinecap="round" />
-              <path d="M61 103.500a4.6 4.6 0 1 1 3.4-4.600h11.200a4.6 4.6 0 1 1 3.4 4.600a4.6 4.6 0 1 1-3.4 4.600h-11.200a4.6 4.6 0 1 1-3.4-4.600Z" transform="translate(0 4)" fill="#F2789A" />
-            </g>
-            <g transform="translate(103 120) rotate(24)">
-              <path d="M-4.6 -18H4.600V16H-4.600Z" fill="#4FB98A" />
-              <path d="M-4.6 -18L0 -28L4.6 -18Z" fill="#FBE3C2" />
-              <path d="M-1.7 -24.300L0 -28L1.7 -24.300Z" fill="#3A3048" />
-            </g>
-            {pata(42, 126, -24)}
-            {pata(103, 122, 20)}
-          </>
-        )}
-        {mic && (
-          <g transform="translate(0 6)">
-            <path d="M62 122H78L75.5 168H64.500Z" fill="#4B55A8" />
-            <path d="M73 122H78L75.5 168H71Z" fill="#3B448C" />
-            <rect x="57" y="115" width="26" height="9" rx="4.5" fill="#FFFFFF" />
-            <circle cx="70" cy="101" r="17" fill="#F2789A" />
-            <path d="M70 84a17 17 0 0 1 0 34a23 23 0 0 0 0-34Z" fill="#DE5C82" />
-            <path d="M59 97Q61.5 91 67.5 89.5" fill="none" stroke="#FFD0DD" strokeWidth="3.4" strokeLinecap="round" />
-            {pata(61, 131, -14)}
-            {pata(79, 136, 14)}
-          </g>
-        )}
-      </g>
-    </svg>
-  );
-}
 
 /** O Lumbi e o balão com a pergunta. `sub`: uma linha pequena, também no balão. */
-export function CenaPergunta({ fur, outfit = SEM, label = '', fala, sub }: { fur: string; outfit?: Outfit; label?: string; fala: ReactNode; sub?: ReactNode }) {
+export function CenaPergunta({ fala, sub }: { fala: ReactNode; sub?: ReactNode }) {
   return (
     <div className="pq-cena">
-      <Redondo {...{ fur, outfit, label }} />
+      <img className="pq-pet" src={lumbiPergunta} width={480} height={489} alt="" draggable={false} />
       <div className="pq-balao">
         <h2 className="obx-q">{fala}</h2>
         {sub && <p>{sub}</p>}
@@ -81,7 +22,7 @@ export function CenaPergunta({ fur, outfit = SEM, label = '', fala, sub }: { fur
 }
 
 /** Tela de conversa: balão em cima e o Lumbi grande, de microfone, no meio. */
-export function Conversa({ fur, label, children }: { fur: string; label: string; children: ReactNode }) {
+export function Conversa({ children }: { children: ReactNode }) {
   return (
     <div className="pq-conversa">
       <div className="pq-balao">
@@ -90,7 +31,7 @@ export function Conversa({ fur, label, children }: { fur: string; label: string;
           <path d="M0 0H40L23.5 17C21.5 19 18.5 19 16.5 17Z" />
         </svg>
       </div>
-      <Redondo fur={fur} outfit={SEM} mic label={label} />
+      <img className="pq-pet" src={lumbiEntrevista} width={820} height={801} alt="" draggable={false} />
     </div>
   );
 }
