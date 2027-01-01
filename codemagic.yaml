@@ -14,7 +14,7 @@ workflows:
       # Widget do iPhone (tela inicial e de bloqueio). Precisa do App Group no site da Apple (docs/LOJAS.md, 2.1).
       # Para sair sem widget, troque para "0".
       vars:
-        HAMI_WIDGET: "1"
+        HAMI_WIDGET: "0"
       node: 22
       xcode: latest
     scripts: &ios_scripts
@@ -81,7 +81,7 @@ workflows:
       # Widget do iPhone (tela inicial e de bloqueio). Precisa do App Group no site da Apple (docs/LOJAS.md, 2.1).
       # Para sair sem widget, troque para "0".
       vars:
-        HAMI_WIDGET: "1"
+        HAMI_WIDGET: "0"
       node: 22
       xcode: latest
     scripts: *ios_scripts

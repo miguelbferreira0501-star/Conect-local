@@ -228,11 +228,11 @@ sozinho sempre que algo muda (plugin próprio em `hamicare/web/plugins/hami-widg
 4. **Identifiers → + → App IDs → App** → descrição `Lumbi Widget`, Bundle ID `com.hamicare.app.widget`,
    marque **App Groups** e escolha o mesmo grupo → **Register**.
    Se o grupo não aparecer na hora de registrar, abra o ID depois, toque em **Configure** ao lado de App Groups e escolha.
-5. Rode o workflow **Lumbi iOS (TestFlight)**. O `codemagic.yaml` já traz `HAMI_WIDGET: "1"`, e os perfis novos são
+5. Rode o workflow **Lumbi iOS (TestFlight)**. Antes, no `codemagic.yaml`, troque `HAMI_WIDGET` para `"1"` nos dois fluxos do iPhone. Os perfis novos são
    criados sozinhos (os antigos ficam inválidos quando o App Group é ligado).
 6. No iPhone: segure a tela inicial → **+** → procure **Lumbi**. Na tela de bloqueio: segure → **Personalizar**.
 
-Sem os passos 1 a 4, a etapa de assinatura falha. Para sair sem widget, troque `HAMI_WIDGET` para `"0"`.
+Sem os passos 1 a 4, a etapa de assinatura falha. Com `HAMI_WIDGET: "0"` (como está hoje) o app sai sem widget.
 
 ### No Android
 O widget vem junto com o app Android feito com Capacitor (parte 2.2). Depois de instalar: segure a tela
