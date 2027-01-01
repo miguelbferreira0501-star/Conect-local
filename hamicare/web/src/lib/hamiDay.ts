@@ -4,7 +4,7 @@
 //    para melhorar. Enquanto espera, cai num chorinho fofo de tempos em tempos (para dar dó).
 //    É sempre a mesma o dia todo (sorteio fixo pelo dia) e nunca repete a de ontem.
 // 2) Atividade: cada vez que a pessoa abre o app, ele está fazendo uma coisa diferente (lendo, brincando
-//    de bolinha, ouvindo música, fazendo bolhas, tirando uma soneca…), sem repetir a da vez anterior.
+//    de bolinha, ouvindo música, fazendo bolhas…), sem repetir a da vez anterior.
 import type { Outfit, PetMood } from '../types';
 
 export type Condition = 'frio' | 'calor' | 'gripado' | 'chuva' | 'tedio' | 'terra' | 'medo' | 'saudade';
@@ -68,7 +68,7 @@ export const askText = (c: Condition, n: number) => CONDITIONS[c].ask.replace('{
 
 // ---------- Atividades ----------
 
-export type Activity = 'parado' | 'sentado' | 'soneca' | 'cama';
+export type Activity = 'parado' | 'sentado';
 /** O que ele segura enquanto faz a atividade (desenhado no próprio mascote). */
 export type HamiProp = 'livro' | 'fones' | 'desenho' | 'halteres' | 'varinha' | 'coracao' | 'estrela' | 'travesseiro';
 
@@ -78,30 +78,17 @@ export interface ActivityInfo {
   lines: string[];
 }
 
-/** Ao abrir o app ele está tranquilo: em pé, sentadinho ou tirando uma soneca (nada de agitação). */
+/** Ao abrir o app ele está tranquilo: em pé ou sentadinho (nada de agitação; ele nunca deita). */
 export const ACTIVITIES: Record<Activity, ActivityInfo> = {
   parado: { mood: 'feliz', lines: ['Oi! Que bom te ver!', 'Tô aqui te esperando!', 'Vamos fazer as tarefas juntos?'] },
   sentado: { mood: 'feliz', lines: ['Sentadinho aqui, curtindo o dia.', 'Sentei pra te esperar!', 'Tô de boa, só sentadinho.'] },
-  // soneca no chão (enroladinho) ou na caminha
-  soneca: { mood: 'dormindo', lines: ['Zzz… (uma sonequinha rapidinha)', 'Zzz… sonhando com petiscos…'] },
-  cama: { mood: 'dormindo', lines: ['Zzz… que caminha gostosa…', 'Zzz… (abraçadinho no travesseiro)'] },
 };
-export const ACTIVITY_ORDER: Activity[] = ['parado', 'sentado', 'soneca', 'cama'];
+export const ACTIVITY_ORDER: Activity[] = ['parado', 'sentado'];
 
-/**
- * Sorteia o que ele está fazendo agora, sem repetir a anterior. De noite a soneca é mais provável;
- * de dia ela é rara (para ele não parecer que só dorme).
- */
-export function pickActivity(last: Activity | null, hour: number, rnd: number): Activity {
-  const night = hour >= 21 || hour < 7;
-  const weights: number[] = ACTIVITY_ORDER.map((a) => (a === last ? 0 : a === 'soneca' || a === 'cama' ? (night ? 3 : 0.1) : 1));
-  const total = weights.reduce((x, y) => x + y, 0);
-  let r = rnd * total;
-  for (let i = 0; i < ACTIVITY_ORDER.length; i++) {
-    r -= weights[i];
-    if (r < 0) return ACTIVITY_ORDER[i];
-  }
-  return ACTIVITY_ORDER.find((a) => a !== last) ?? 'parado';
+/** Sorteia o que ele está fazendo agora, sem repetir a anterior. */
+export function pickActivity(last: Activity | null, rnd: number): Activity {
+  const pode = ACTIVITY_ORDER.filter((a) => a !== last);
+  return pode[Math.min(pode.length - 1, Math.floor(rnd * pode.length))];
 }
 
 const KEY = 'hamicare:atividade';
@@ -139,10 +126,10 @@ let memo: Visit | null = null;
  * O que ele está fazendo agora. Fica igual por um tempo (15 a 25 minutos), mesmo trocando de aba ou fechando o app:
  * só depois disso ele muda sozinho de posição (sem repetir a anterior).
  */
-export function currentVisit(hour: number, now = Date.now()): Visit {
+export function currentVisit(now = Date.now()): Visit {
   const v = memo ?? readVisit();
   if (v && now < v.until) return (memo = v);
-  const a = pickActivity(v?.a ?? null, hour, Math.random());
+  const a = pickActivity(v?.a ?? null, Math.random());
   const next: Visit = { a, until: now + HOLD_MIN_MS + Math.random() * (HOLD_MAX_MS - HOLD_MIN_MS) };
   writeVisit(next);
   return (memo = next);
@@ -153,8 +140,4 @@ export function markVisitAwake() {
   if (!v || v.awake) return;
   memo = { ...v, awake: true };
   writeVisit(memo);
-}
-/** A atividade desta visita (compatível com o uso antigo). */
-export function activityForVisit(hour: number): Activity {
-  return currentVisit(hour).a;
 }

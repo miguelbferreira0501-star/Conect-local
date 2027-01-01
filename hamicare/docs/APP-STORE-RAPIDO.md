@@ -39,7 +39,7 @@ Depois de criar, abra **Informações do app** e anote o **Apple ID** (um númer
 | `com.hamicare.app.plus.mensal` | Lumbi+ mensal | 1 mês | R$ 10,00 |
 
    Em cada uma: nome de exibição e descrição em português (ex.: "Roupas, casas e jogos exclusivos, relatório
-   da semana e sementes toda semana"), e a imagem de revisão (pode ser a captura `docs/lojas/iphone/3-volei.png`).
+   da semana e sementes toda semana"), e a imagem de revisão (pode ser a captura `docs/lojas/iphone/6-lojinha.jpg`).
    **Crie a oferta de teste grátis da Apple** em cada uma (Preço da assinatura → Ofertas introdutórias → Grátis):
    **1 semana** no anual e **3 dias** no mensal. O teste sem cartão do próprio app acabou: agora é só pela loja.
 3. Em **Informações do app → Notificações do servidor da App Store**, colocar nos dois campos (Produção e
@@ -106,7 +106,7 @@ Privacidade: https://www.meulumbi.com.br/privacidade
 
 **Categoria:** Saúde e fitness (secundária: Estilo de vida) · **Direitos autorais:** `2026 Jessika Neusa Borges Gervin`
 
-**Capturas (iPhone 6,9", 1320×2868):** as 8 de `docs/lojas/iphone/`, nesta ordem. O app é só para iPhone: não precisa de iPad.
+**Capturas (iPhone 6,9", 1320×2868):** as 7 de `docs/lojas/iphone/`, nesta ordem. O app é só para iPhone: não precisa de iPad.
 
 **Classificação etária:** responder o questionário com sinceridade: conteúdo gerado por usuários (com
 moderação, denúncia e bloqueio), compras no app, sem violência, sem jogos de azar com dinheiro. Os baús são

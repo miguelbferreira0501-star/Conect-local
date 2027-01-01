@@ -34,9 +34,7 @@ describe('coleção nova de roupas (feita do zero)', () => {
       if (seen.has(it.base!)) continue;
       seen.add(it.base!);
       const outfit = { ...NONE, [it.kind]: it.id };
-      for (const k of ['senta', 'dorme', 'anda'] as const) {
-        // coisas de pescoço não aparecem dormindo (o queixo fica apoiado nas patinhas)
-        if (it.kind === 'acessorio' && k === 'dorme') continue;
+      for (const k of ['senta', 'anda'] as const) {
         expect(renderToStaticMarkup(<DogPose kind={k} fur="caramelo" outfit={outfit} still />), `${it.id} ${k}`).toContain(it.c1);
       }
       expect(renderToStaticMarkup(<Hamster fur="caramelo" outfit={outfit} idle={false} />).length, it.id).toBeGreaterThan(renderToStaticMarkup(<Hamster fur="caramelo" outfit={NONE} idle={false} />).length);

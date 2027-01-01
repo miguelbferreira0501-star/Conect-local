@@ -158,7 +158,7 @@ export function LivePet({ size = 200, mood = 'feliz', onTap, say, className = ''
       <button className="live-pet-btn" data-sound="none" aria-label={label ?? `Fazer carinho no ${s.pet.name}`} onClick={tap} onContextMenu={(e) => e.preventDefault()}>
         <span className={`live-body ${trick ? (now?.fx ?? '') : fx}`}>
           {asleep ? (
-            <SleepingHami fur={s.pet.fur} size={size * 0.84} place="chao" outfit={s.pet.outfit} />
+            <SleepingHami fur={s.pet.fur} size={size * 0.96} outfit={s.pet.outfit} />
           ) : (
             <Hamster
               fur={s.pet.fur}

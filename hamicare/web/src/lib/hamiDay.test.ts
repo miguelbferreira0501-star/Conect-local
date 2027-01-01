@@ -34,16 +34,15 @@ describe('atividade de cada visita', () => {
   it('nunca repete a anterior', () => {
     let last: Activity | null = null;
     for (let i = 0; i < 200; i++) {
-      const a = pickActivity(last, 14, (i * 0.137) % 1);
+      const a = pickActivity(last, (i * 0.137) % 1);
       expect(a).not.toBe(last);
       last = a;
     }
   });
-  it('só fica tranquilo (em pé, sentado ou dormindo); de dia a soneca é rara e de noite é mais comum', () => {
-    const count = (hour: number) => Array.from({ length: 1000 }, (_, i) => pickActivity(null, hour, (i + 0.5) / 1000)).filter((a) => a === 'soneca' || a === 'cama').length;
-    expect(count(14)).toBeLessThan(120);
-    expect(count(23)).toBeGreaterThan(300);
-    expect(ACTIVITY_ORDER).toEqual(['parado', 'sentado', 'soneca', 'cama']);
+  it('só fica tranquilo: em pé ou sentado, nunca deitado', () => {
+    expect(ACTIVITY_ORDER).toEqual(['parado', 'sentado']);
+    expect(pickActivity(null, 0)).toBe('parado');
+    expect(pickActivity(null, 0.99)).toBe('sentado');
   });
 });
 

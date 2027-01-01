@@ -54,14 +54,12 @@ export function isLamp(svg?: string): boolean {
   return casaKeyOf(svg) === 'pendente';
 }
 
-export type UseKind = 'deitar' | 'banho' | 'sentar' | 'correr' | 'balancar';
+export type UseKind = 'banho' | 'sentar' | 'correr' | 'balancar';
 /** O que o Lumbi faz em cada móvel. */
-export function useKindOf(itemId: string, svg?: string): UseKind | null {
+export function useKindOf(_itemId: string, svg?: string): UseKind | null {
   const ck = casaKeyOf(svg);
   if (ck === 'banheira') return 'banho';
-  if (ck === 'cama' || ck === 'caminha' || ck?.startsWith('cama-') || ck === 'rede' || ck === 'almofada-zen') return 'deitar';
   if (svg === 'n-banheira' || svg === 'k-banheira' || svg === 'k-lua-banheira' || svg === 'c-lua-banheira' || svg === 'k-inv-banheira') return 'banho';
-  if (svg === 'n-cama' || svg === 'n-caminha' || svg === 'k-cama' || svg === 'k-lua-cama' || svg === 'c-lua-cama' || svg === 'k-cama-dossel' || svg === 'k-inv-cama-pinguim' || svg === 'k-jar-cama-cogumelo' || svg === 'k-almofada' || svg === 'caminha' || /^cama/.test(itemId)) return 'deitar';
   if (svg === 'k-rodinha' || svg === 'k-lua-rodinha' || svg === 'c-lua-rodinha' || svg === 'rodinha') return 'correr';
   if (svg === 'k-balanco') return 'balancar';
   return null;

@@ -125,21 +125,6 @@ export function ShortCorpo({ u, uid, porBaixo }: { u: ShortUsado; uid: string; p
   );
 }
 
-/** Deitado: o short veste o quadril encolhido (de onde a blusa acaba até o bumbum). */
-export function ShortDeitado({ u, uid }: { u: ShortUsado; uid: string }) {
-  const { m, c1, c2 } = u;
-  const cinto = m.cinto?.(c2, c1) ?? esc(c1, 0.2);
-  return (
-    <g>
-      <clipPath id={`sd${uid}`}><path d="M118 30Q136 70 122 130H176Q188 70 170 30Z" /></clipPath>
-      <g clipPath={`url(#sd${uid})`}>
-        <rect x="100" y="20" width="100" height="110" fill={c1} />
-        <path d="M118 30Q136 70 122 130" fill="none" stroke={cinto} strokeWidth="15" />
-      </g>
-    </g>
-  );
-}
-
 /** Na vitrine ele aparece um pouco mais comprido (no corpo, as perninhas curtas escondem a barra). */
 const PERNINHAS = 'M51 160H149L152.4 192Q152.6 195 149.4 195.6Q126 200 104.4 195.6Q101.6 195 101.4 192L100 178L98.6 192Q98.4 195 95.6 195.6Q74 200 50.6 195.6Q47.4 195 47.6 192Z';
 /** O short sozinho, na vitrine. */

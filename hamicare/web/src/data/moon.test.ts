@@ -23,9 +23,9 @@ describe('casa na Lua', () => {
     const mine = { ...old, items: old.items.slice(0, 2) };
     expect(upgradeHouse(mine, MOON_N)).toBe(mine);
   });
-  it('o mascote usa a cama, a banheira e a rodinha lunares', () => {
+  it('o mascote usa a banheira e a rodinha lunares (a cama é só decoração)', () => {
     const kind = (id: string) => useKindOf(id, itemById(id)?.svg);
-    expect(kind('lua-cama')).toBe('deitar');
+    expect(kind('lua-cama')).toBeNull();
     expect(kind('lua-banheira')).toBe('banho');
     expect(kind('lua-rodinha')).toBe('correr');
   });
