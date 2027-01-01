@@ -1,54 +1,96 @@
-// Uma pergunta por tela, no começo do app e nos quizzes: o Lumbi num morrinho com flores, a pergunta curta, as
-// respostas em cartões brancos com a bolinha de escolha e um botão azul embaixo. O cenário é todo parado.
-import type { ComponentType, ReactNode } from 'react';
-import {
-  BatteryFull, BatteryLow, BatteryMedium, BedDouble, Bird, BookOpen, Brain, Building2, Cat, CloudRain, Dumbbell, EyeOff, Flame, Footprints,
-  Gauge, Gift, HandHeart, Handshake, Heart, Hourglass, House, Lightbulb, Link, Lock, Megaphone, MessageCircle, Moon, Mountain, Music,
-  Palette, PartyPopper, Pencil, Shield, Smartphone, Snowflake, Sprout, Sun, Sunrise, Timer, Trophy, Users, Utensils, VolumeX, Waves, Wind, Zap,
-  type LucideProps,
-} from 'lucide-react';
-import { Hamster } from '../Hamster';
-import type { Gesto } from '../boneco/motor';
+// Uma pergunta por tela, no começo do app e nos quizzes: fundo liso, o Lumbi de prancheta na mão fazendo a pergunta
+// num balão, e as respostas em cartões brancos com a bolinha de escolha. O botão aparece quando a pessoa escolhe.
+import { useId, type ReactNode } from 'react';
+import { Glyph } from '../art';
+import { colorsOf, Hamster, mix, shadeHex } from '../Hamster';
+import { furById } from '../../data/fur';
 import type { Outfit } from '../../types';
-
-export type Tom = 'ceu' | 'lilas' | 'pessego' | 'menta';
-export const TONS: Tom[] = ['menta', 'lilas', 'ceu', 'pessego'];
-
-/** Flor deitada no morro. */
-const Flor = ({ x, y, s, c = '#FFFDF4', g = 0 }: { x: number; y: number; s: number; c?: string; g?: number }) => (
-  <g transform={`translate(${x} ${y}) scale(${s} ${s * 0.72}) rotate(${g})`}>
-    {[0, 72, 144, 216, 288].map((a) => (
-      <ellipse key={a} cx="0" cy="-12" rx="8.6" ry="11" transform={`rotate(${a})`} fill={c} />
-    ))}
-    <circle cy="1.6" r="7" fill="#E9A23B" />
-    <circle r="6.6" fill="#FFD34D" />
-  </g>
-);
 
 const SEM: Outfit = { chapeu: null, oculos: null, roupa: null, acessorio: null };
 
-export function CenaPergunta({ fur, outfit = SEM, gesto = 'tchau', duvida = true, label = '' }: { fur: string; outfit?: Outfit; gesto?: Gesto; duvida?: boolean; label?: string }) {
+/** O Lumbi saindo de uma bolinha de cor: embaixo o corte acompanha o círculo, em cima a cabeça passa dele.
+ *  Ele segura a prancheta (ou o microfone, com `mic`), com as patinhas por cima. */
+function Redondo({ fur, outfit, mic, label }: { fur: string; outfit: Outfit; mic?: boolean; label: string }) {
+  const id = useId().replace(/:/g, '');
+  const c = colorsOf(furById(fur));
+  const pelo = mix(c.body, c.rim ?? c.body, 0.34);
+  const pata = (x: number, y: number, r: number) => (
+    <g transform={`translate(${x} ${y}) rotate(${r})`}>
+      <ellipse rx="10.5" ry="9" fill={pelo} />
+      <path d="M-3 -7.5V-3.5M3 -7.5V-3.5" stroke={shadeHex(pelo, 0.16)} strokeWidth="1.8" strokeLinecap="round" />
+    </g>
+  );
+  return (
+    <svg className="pq-pet" viewBox="0 0 140 150" role="img" aria-label={label}>
+      <clipPath id={`r${id}`}>
+        <path d="M-20 -30H160V92H126A56 56 0 0 1 14 92H-20Z" />
+      </clipPath>
+      <circle cx="70" cy="92" r="56" fill="#FFC44D" />
+      <g clipPath={`url(#r${id})`}>
+        <g transform="translate(-30 -31)">
+          <Hamster fur={fur} outfit={outfit} mood="feliz" gesto="segurar" size={200} label={label} />
+        </g>
+        {!mic && (
+          <>
+            <g transform="rotate(-7 70 130)">
+              <rect x="42" y="107" width="56" height="60" rx="8" fill="#6C7BE8" />
+              <rect x="48" y="114" width="44" height="50" rx="4" fill="#FFFFFF" />
+              <path d="M56 125H84M56 133.500H77" stroke="#C6CFF3" strokeWidth="3.4" strokeLinecap="round" />
+              <path d="M61 103.500a4.6 4.6 0 1 1 3.4-4.600h11.200a4.6 4.6 0 1 1 3.4 4.600a4.6 4.6 0 1 1-3.4 4.600h-11.200a4.6 4.6 0 1 1-3.4-4.600Z" transform="translate(0 4)" fill="#F2789A" />
+            </g>
+            <g transform="translate(103 120) rotate(24)">
+              <path d="M-4.6 -18H4.600V16H-4.600Z" fill="#4FB98A" />
+              <path d="M-4.6 -18L0 -28L4.6 -18Z" fill="#FBE3C2" />
+              <path d="M-1.7 -24.300L0 -28L1.7 -24.300Z" fill="#3A3048" />
+            </g>
+            {pata(42, 126, -24)}
+            {pata(103, 122, 20)}
+          </>
+        )}
+        {mic && (
+          <g transform="translate(0 6)">
+            <path d="M62 122H78L75.5 168H64.500Z" fill="#4B55A8" />
+            <path d="M73 122H78L75.5 168H71Z" fill="#3B448C" />
+            <rect x="57" y="115" width="26" height="9" rx="4.5" fill="#FFFFFF" />
+            <circle cx="70" cy="101" r="17" fill="#F2789A" />
+            <path d="M70 84a17 17 0 0 1 0 34a23 23 0 0 0 0-34Z" fill="#DE5C82" />
+            <path d="M59 97Q61.5 91 67.5 89.5" fill="none" stroke="#FFD0DD" strokeWidth="3.4" strokeLinecap="round" />
+            {pata(61, 131, -14)}
+            {pata(79, 136, 14)}
+          </g>
+        )}
+      </g>
+    </svg>
+  );
+}
+
+/** O Lumbi e o balão com a pergunta. `sub`: uma linha pequena, também no balão. */
+export function CenaPergunta({ fur, outfit = SEM, label = '', fala, sub }: { fur: string; outfit?: Outfit; label?: string; fala: ReactNode; sub?: ReactNode }) {
   return (
     <div className="pq-cena">
-      <span className="pq-morro" aria-hidden="true" />
-      <svg className="pq-flores" viewBox="0 0 130 120" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
-        <Flor x={44} y={58} s={1.45} g={12} />
-        <Flor x={101} y={30} s={0.72} c="#FFE3EC" g={40} />
-        <Flor x={98} y={98} s={0.86} g={-14} />
-      </svg>
-      <svg className="pq-flores is-dir" viewBox="0 0 130 120" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-        <Flor x={33} y={92} s={0.9} c="#FFE3EC" g={8} />
-        <Flor x={93} y={52} s={1.12} g={-20} />
-      </svg>
-      <span className="pq-pet">
-        <i className="pq-sombra" aria-hidden="true" />
-        <Hamster fur={fur} outfit={outfit} mood="feliz" gesto={gesto} size={160} label={label} />
-        {duvida && (
-          <b className="pq-duvida" aria-hidden="true">
-            ?
-          </b>
-        )}
-      </span>
+      <Redondo {...{ fur, outfit, label }} />
+      <div className="pq-balao">
+        <h2 className="obx-q">{fala}</h2>
+        {sub && <p>{sub}</p>}
+        <svg className="pq-bico" viewBox="0 0 40 24" aria-hidden="true">
+          <path d="M14 0H40C28 5 17 12 7.4 21.500C4.8 24 1.2 21.8 2.8 18.600C6 12.4 9.5 6.2 14 0Z" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/** Tela de conversa: balão em cima e o Lumbi grande, de microfone, no meio. */
+export function Conversa({ fur, label, children }: { fur: string; label: string; children: ReactNode }) {
+  return (
+    <div className="pq-conversa">
+      <div className="pq-balao">
+        <h2 className="obx-q">{children}</h2>
+        <svg className="pq-bico" viewBox="0 0 40 20" aria-hidden="true">
+          <path d="M0 0H40L23.5 17C21.5 19 18.5 19 16.5 17Z" />
+        </svg>
+      </div>
+      <Redondo fur={fur} outfit={SEM} mic label={label} />
     </div>
   );
 }
@@ -71,9 +113,9 @@ export function Resposta({ on, onClick, icone, titulo, sub, varias, disabled }: 
   );
 }
 
-export const Ico = ({ de: De, c, size = 28 }: { de: ComponentType<LucideProps>; c: string; size?: number }) => <De size={size} color={c} strokeWidth={2.5} />;
+export const Ico = ({ e, size = 34 }: { e: string; size?: number }) => <Glyph e={e} size={size} />;
 
-const AZUL = '#4A8FE0', ROSA = '#E8608A', ROXO = '#8F63D2', VERDE = '#3FA66B', LARANJA = '#EE8A3C', OURO = '#E0A21B', CINZA = '#7C87A8', VERMELHO = '#E25C55', AGUA = '#2FA7AE';
+const AZUL = '#4A8FE0', ROSA = '#E8608A', ROXO = '#8F63D2', VERDE = '#3FA66B', LARANJA = '#EE8A3C';
 
 /** Menino, menina ou tanto faz. */
 export function SimboloGenero({ de }: { de: 'menino' | 'menina' | 'outro' }) {
@@ -100,20 +142,20 @@ export function Relogio({ min, c }: { min: number; c: string }) {
 export const CORES_RELOGIO = [VERDE, AZUL, ROXO, LARANJA];
 
 /** O desenho de cada tipo de resposta dos quizzes (a chave do resultado que ela soma). */
-export const ICONE_DA_RESPOSTA: Record<string, [ComponentType<LucideProps>, string]> = {
-  dura: [CloudRain, AZUL], exigente: [Gauge, LARANJA], gentil: [HandHeart, ROSA], evita: [EyeOff, CINZA],
-  calma: [Moon, ROXO], social: [Users, AZUL], criativo: [Palette, ROSA], movimento: [Footprints, VERDE],
-  sono: [BedDouble, ROXO], tela: [Smartphone, AZUL], comida: [Utensils, LARANJA], cobranca: [Megaphone, VERMELHO],
-  cede: [Handshake, LARANJA], engole: [Lock, CINZA], firme: [Shield, VERDE], foge: [Wind, AGUA],
-  palavras: [MessageCircle, AZUL], tempo: [Hourglass, LARANJA], gestos: [Gift, ROXO], abraco: [Heart, ROSA],
-  acelera: [Zap, OURO], trava: [Snowflake, AZUL], fala: [MessageCircle, ROSA],
-  cotovia: [Sunrise, LARANJA], 'beija-flor': [Sun, OURO], coruja: [Moon, ROXO], gato: [Cat, CINZA],
-  corpo: [Dumbbell, VERDE], mente: [Brain, ROXO], alegria: [PartyPopper, LARANJA],
-  silencio: [VolumeX, CINZA], musica: [Music, ROSA], prazo: [Timer, VERMELHO], companhia: [Users, AZUL],
-  conquista: [Trophy, OURO], conexao: [Link, ROSA], aprender: [BookOpen, AZUL], liberdade: [Bird, AGUA],
-  guarda: [Lock, CINZA], escreve: [Pencil, ROXO],
-  conselheiro: [Lightbulb, OURO], animado: [PartyPopper, ROSA], leal: [Shield, AZUL], cuidador: [HandHeart, VERDE],
-  praia: [Waves, AZUL], montanha: [Mountain, VERDE], casa: [House, LARANJA], cidade: [Building2, ROXO],
-  empatia: [Heart, ROSA], coragem: [Flame, VERMELHO], criatividade: [Palette, ROXO], paciencia: [Sprout, VERDE],
-  cheia: [BatteryFull, VERDE], media: [BatteryMedium, OURO], baixa: [BatteryLow, VERMELHO], agitada: [Zap, LARANJA],
+export const ICONE_DA_RESPOSTA: Record<string, string> = {
+  dura: '💧', exigente: '⏱️', gentil: '💗', evita: '🙈',
+  calma: '🌙', social: '👥', criativo: '🎨', movimento: '👟',
+  sono: '💤', tela: '📺', comida: '🍲', cobranca: '📝',
+  cede: '🫶', engole: '🔒', firme: '🦸', foge: '💨',
+  palavras: '💬', tempo: '⏰', gestos: '🎁', abraco: '🤗',
+  acelera: '⚡', trava: '❄️', fala: '💬',
+  cotovia: '🌅', 'beija-flor': '☀️', coruja: '🌙', gato: '🌟',
+  corpo: '💪', mente: '📖', alegria: '🎉',
+  silencio: '🌿', musica: '🎵', prazo: '⏱️', companhia: '👥',
+  conquista: '🏆', conexao: '🫶', aprender: '📚', liberdade: '🐦',
+  guarda: '🔒', escreve: '📔',
+  conselheiro: '💡', animado: '🎉', leal: '🏅', cuidador: '🌱',
+  praia: '🐚', montanha: '⛰️', casa: '🏡', cidade: '🏙️',
+  empatia: '💗', coragem: '🦸', criatividade: '🎨', paciencia: '🐢',
+  cheia: '🌞', media: '🌱', baixa: '💤', agitada: '⚡',
 };

@@ -8,16 +8,13 @@ import {
   type LucideProps,
 } from 'lucide-react';
 import { Hamster } from './Hamster';
-import { CenaPergunta, ICONE_DA_RESPOSTA, Ico, Resposta, TONS } from './marca/Pergunta';
-import type { Gesto } from './boneco/motor';
+import { CenaPergunta, ICONE_DA_RESPOSTA, Ico, Resposta } from './marca/Pergunta';
 import { addJournal, rememberFact, useApp } from '../lib/store';
 import { reactTo, reactToFact, type ChatReaction } from '../lib/chat';
 import { toast } from './ui';
 import { QUIZZES, WRITE_QUIZZES, type QuizDef, type WriteQuizDef } from '../data/quizzes';
 import { play } from '../lib/sound';
 
-/** O jeitinho do Lumbi em cada pergunta. */
-const GESTOS: Gesto[] = ['pensa', 'inclina', 'olha-d', 'tchau', 'timido'];
 
 type Tone = 'sage' | 'lavender' | 'sky' | 'peach' | 'rose' | 'sand';
 const QUIZ_ICON: Record<string, [ComponentType<LucideProps>, Tone]> = {
@@ -102,10 +99,9 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
     if (done) play('conquista');
   }, [done]);
 
-  const tom = TONS[(quiz ? QUIZZES.indexOf(quiz) + Math.min(qi, quiz.questions.length) : 0) % TONS.length];
   return createPortal(
     <div className={`qz ${quiz || wquiz ? 'is-pq' : ''}`} role="dialog" aria-modal="true" aria-label="Quizzes">
-      <div className={quiz ? `pq is-${tom}` : wquiz ? 'pq is-lilas' : 'qz-in'}>
+      <div className={quiz || wquiz ? 'pq' : 'qz-in'}>
         {wquiz && <WriteQuiz key={wquiz.id} quiz={wquiz} onBack={() => setWquiz(null)} onClose={onClose} />}
         {!quiz && !wquiz && (
           <>
@@ -152,18 +148,15 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
                 <X size={20} />
               </button>
             </header>
-            <CenaPergunta key={`cena${qi}`} fur={s.pet.fur} outfit={s.pet.outfit} gesto={GESTOS[qi % GESTOS.length]} />
             <div className="pq-corpo" key={`q${qi}`}>
-              <h2 className="obx-q">{quiz.questions[qi].q}</h2>
-              {qi === 0 && <p className="pq-dica">{quiz.intro}</p>}
+              <CenaPergunta fur={s.pet.fur} outfit={s.pet.outfit} fala={quiz.questions[qi].q} />
               <div className="pq-ops" role="radiogroup" aria-label={quiz.questions[qi].q}>
                 {quiz.questions[qi].a.map(([label, key]) => {
-                  const [I, c] = ICONE_DA_RESPOSTA[key] ?? [Sparkles, '#8F63D2'];
-                  return <Resposta key={label} on={marcada === key} onClick={() => setMarcada(key)} icone={<Ico de={I} c={c} />} titulo={label} />;
+                  return <Resposta key={label} on={marcada === key} onClick={() => setMarcada(key)} icone={<Ico e={ICONE_DA_RESPOSTA[key] ?? '⭐'} />} titulo={label} />;
                 })}
               </div>
               <div className="pq-pe">
-                <button className="pq-btn" onClick={segue} disabled={!marcada}>
+                <button className="pq-btn is-some" onClick={segue} disabled={!marcada}>
                   {qi === quiz.questions.length - 1 ? 'Ver meu resultado' : 'Continuar'}
                 </button>
               </div>
@@ -180,11 +173,10 @@ export function Quizzes({ onClose }: { onClose: () => void }) {
                 <X size={20} />
               </button>
             </header>
-            <CenaPergunta fur={s.pet.fur} outfit={s.pet.outfit} gesto="festa" duvida={false} />
             <div className="pq-corpo">
+              <CenaPergunta fur={s.pet.fur} outfit={s.pet.outfit} fala={result.title} />
               <div className="pq-cartao">
                 <small>{quiz.title}</small>
-                <h2>{result.title}</h2>
                 <p>{result.text}</p>
               </div>
               <div className="pq-cartao is-passo">
@@ -261,9 +253,8 @@ function WriteQuiz({ quiz, onBack, onClose }: { quiz: WriteQuizDef; onBack: () =
             <X size={20} />
           </button>
         </header>
-        <CenaPergunta fur={s.pet.fur} outfit={s.pet.outfit} gesto="carinho" duvida={false} />
         <div className="pq-corpo">
-          <h2 className="obx-q">{quiz.outro}</h2>
+          <CenaPergunta fur={s.pet.fur} outfit={s.pet.outfit} fala={quiz.outro} />
           {filled.length > 0 ? (
             filled.map((x) => (
               <div className="pq-cartao" key={x.q}>
@@ -303,10 +294,9 @@ function WriteQuiz({ quiz, onBack, onClose }: { quiz: WriteQuizDef; onBack: () =
           <X size={20} />
         </button>
       </header>
-      <CenaPergunta key={askedIdx} fur={s.pet.fur} outfit={s.pet.outfit} gesto={reaction ? 'abraca' : GESTOS[askedIdx % GESTOS.length]} duvida={!reaction} />
       {reaction ? (
         <div className="pq-corpo" key={`r${askedIdx}`}>
-          <h2 className="obx-q is-resposta">{reaction.text}</h2>
+          <CenaPergunta fur={s.pet.fur} outfit={s.pet.outfit} fala={reaction.text} />
           <div className="pq-cartao">
             <small>Você escreveu</small>
             <p>{answers[askedIdx]}</p>
@@ -331,8 +321,7 @@ function WriteQuiz({ quiz, onBack, onClose }: { quiz: WriteQuizDef; onBack: () =
             send();
           }}
         >
-          <h2 className="obx-q">{quiz.questions[askedIdx].q}</h2>
-          {qi === 0 && <p className="pq-dica">{quiz.intro}</p>}
+          <CenaPergunta fur={s.pet.fur} outfit={s.pet.outfit} fala={quiz.questions[askedIdx].q} />
           <textarea
             className="pq-campo is-texto"
             value={text}
