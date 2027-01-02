@@ -106,7 +106,7 @@ Privacidade: https://www.meulumbi.com.br/privacidade
 
 **Categoria:** Saúde e fitness (secundária: Estilo de vida) · **Direitos autorais:** `2026 Jessika Neusa Borges Gervin`
 
-**Capturas (iPhone 6,9", 1320×2868):** as 7 de `docs/lojas/iphone/`, nesta ordem. O app é só para iPhone: não precisa de iPad.
+**Capturas (7 de cada, nesta ordem):** tela média 1206×2622 em `docs/lojas/iphone-medio/` (a obrigatória hoje), tela grande 1320×2868 em `docs/lojas/iphone/` e Face ID grande (6,5") 1284×2778 em `docs/lojas/iphone-65/` (só se faltar a grande). O app é só para iPhone: não precisa de iPad.
 
 **Classificação etária:** responder o questionário com sinceridade: conteúdo gerado por usuários (com
 moderação, denúncia e bloqueio), compras no app, sem violência, sem jogos de azar com dinheiro. Os baús são
